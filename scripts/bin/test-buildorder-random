@@ -8,7 +8,7 @@ export TERMUX_ARCH="${TERMUX_ARCH:-}"
 
 cd "${TERMUX_SCRIPTDIR}" || exit 1
 
-repos="$(jq -r 'del(.pkg_format) | keys | .[]' repo.json)"
+repos="$(jq -r 'del(.pkg_format) | keys | .[]' scripts/repo.json)"
 if [[ -z "${repos}" ]]; then
 	echo "ERROR: missing repo data" 1>&2
 	exit 1

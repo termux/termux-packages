@@ -44,9 +44,9 @@ jobs:
         run: |
           source scripts/aptly_api.sh
 
-          for repo in $(jq --raw-output 'del(.pkg_format) | keys | .[]' repo.json); do
-            export REPOSITORY_NAME=$(jq --raw-output '.["'$repo'"].name' repo.json)
-            export REPOSITORY_DISTRIBUTION=$(jq --raw-output '.["'$repo'"].distribution' repo.json)
+          for repo in $(jq --raw-output 'del(.pkg_format) | keys | .[]' scripts/repo.json); do
+            export REPOSITORY_NAME=$(jq --raw-output '.["'$repo'"].name' scripts/repo.json)
+            export REPOSITORY_DISTRIBUTION=$(jq --raw-output '.["'$repo'"].distribution' scripts/repo.json)
             queries="$OUTPUT_DIR/obsolete-${REPOSITORY_NAME}.txt"
             [ -s "$queries" ] || continue
 
