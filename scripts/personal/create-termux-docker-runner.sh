@@ -44,7 +44,7 @@ __change_container_pid_max() {
 $SUDO docker run \
 	-dit \
 	--volume $HOME/termux-apt-repo:/apt:ro \
-	--volume $PWD:/data/data/com.termux/files/usr/termux-packages:rw \
+	--volume $PWD:/data/data/com.termux/files/home/termux-packages:rw \
 	--name "$CONTAINER_NAME" \
 	"$TERMUX_DOCKER_IMAGE_NAME"
 
