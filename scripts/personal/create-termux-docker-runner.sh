@@ -52,7 +52,7 @@ __change_container_pid_max
 
 # Update the entrypoint.sh
 $SUDO docker exec -it $CONTAINER_NAME bash -c 'cp /entrypoint.sh /entrypoint-backup.sh'
-$SUDO docker exec -it $CONTAINER_NAME sed -e 's|-i \\|-i LD_PRELOAD="$PREFIX/lib/libtermux-exec-ld-preload.so" \\|g' /entrypoint.sh
+$SUDO docker exec -it $CONTAINER_NAME sed -i -e 's|-i \\|-i LD_PRELOAD="$PREFIX/lib/libtermux-exec-ld-preload.so" \\|g' /entrypoint.sh
 
 $SUDO docker exec -it $CONTAINER_NAME /entrypoint.sh bash -c 'echo "deb file:///apt/termux-main staging main" > $PREFIX/etc/apt/sources.list'
 $SUDO docker exec -it $CONTAINER_NAME /entrypoint.sh bash -c 'mkdir -p $PREFIX/etc/apt/sources.list.d'
@@ -70,7 +70,7 @@ $SUDO docker exec -it $CONTAINER_NAME /entrypoint.sh bash -c 'apt-get update'
 
 # Install libeatmydata
 $SUDO docker exec -it $CONTAINER_NAME /entrypoint.sh bash -c 'apt-get install -y libeatmydata'
-$SUDO docker exec -it $CONTAINER_NAME sed -e 's|-i LD_PRELOAD="|-i LD_PRELOAD="$PREFIX/lib/libeatmydata.so:|g' /entrypoint.sh
+$SUDO docker exec -it $CONTAINER_NAME sed -i -e 's|-i LD_PRELOAD="|-i LD_PRELOAD="$PREFIX/lib/libeatmydata.so:|g' /entrypoint.sh
 
 
 # Now install some packages which are handy
