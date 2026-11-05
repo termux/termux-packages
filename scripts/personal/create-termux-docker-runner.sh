@@ -50,6 +50,11 @@ $SUDO docker run \
 
 __change_container_pid_max
 
+# Update the entrypoint.sh
+$SUDO docker exec -it $CONTAINER_NAME bash -c 'cp /entrypoint.sh /entrypoint-backup.sh'
+$SUDO docker exec -it $CONTAINER_NAME sed -e 's|-i \\|-i LD_PRELOAD="$PREFIX/lib/libtermux-exec-ld-preload.so" \\|g' /entrypoint.sh
+$SUDO docker exec -it $CONTAINER_NAME cat /entrypoint.sh
+
 $SUDO docker exec -it $CONTAINER_NAME /entrypoint.sh bash -c 'echo "deb file:///apt/termux-main staging main" > $PREFIX/etc/apt/sources.list'
 $SUDO docker exec -it $CONTAINER_NAME /entrypoint.sh bash -c 'mkdir -p $PREFIX/etc/apt/sources.list.d'
 $SUDO docker exec -it $CONTAINER_NAME /entrypoint.sh bash -c 'echo "deb file:///apt/termux-root staging stable" > $PREFIX/etc/apt/sources.list.d/root.list'
