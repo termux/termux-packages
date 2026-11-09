@@ -68,9 +68,9 @@ $SUDO docker exec -it $CONTAINER_NAME /entrypoint.sh bash -c 'echo "deb file:///
 
 $SUDO docker exec -it $CONTAINER_NAME /entrypoint.sh bash -c 'apt-get update'
 
-# Install libeatmydata
-$SUDO docker exec -it $CONTAINER_NAME /entrypoint.sh bash -c 'apt-get install -y libeatmydata'
-$SUDO docker exec -it $CONTAINER_NAME sed -i -e 's|-i LD_PRELOAD="|-i LD_PRELOAD="$PREFIX/lib/libeatmydata.so:|g' /entrypoint.sh
+# # Install libeatmydata
+# $SUDO docker exec -it $CONTAINER_NAME /entrypoint.sh bash -c 'apt-get install -y libeatmydata'
+# $SUDO docker exec -it $CONTAINER_NAME sed -i -e 's|-i LD_PRELOAD="|-i LD_PRELOAD="$PREFIX/lib/libeatmydata.so:|g' /entrypoint.sh
 
 
 # Now install some packages which are handy

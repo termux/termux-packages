@@ -2,6 +2,7 @@
 set -euo pipefail
 
 TERMUX_DOCKER_CONTAINER_PREFIX="termux-docker-container-"
+TERMUX_SCRIPTDIR=$(cd "$(realpath "$(dirname "$0")")"; cd ../..; pwd)
 
 if [ -n "${TERMUX_DOCKER_USE_SUDO-}" ]; then
 	SUDO="sudo"
@@ -11,11 +12,7 @@ fi
 
 if (( $# < 1 )); then
 	echo "No container name specified"
-	echo "Available containers:"
-	for container in $($SUDO docker ps --format '{{.Names}}' | grep "^${TERMUX_DOCKER_CONTAINER_PREFIX}"); do
-		echo "  ${container#"${TERMUX_DOCKER_CONTAINER_PREFIX}"}"
-	done
-	exit 1
+	$TERMUX_SCRIPTDIR/scripts/personal/list-termux.sh
 fi
 
 CONTAINER_NAME="${TERMUX_DOCKER_CONTAINER_PREFIX}$1"
