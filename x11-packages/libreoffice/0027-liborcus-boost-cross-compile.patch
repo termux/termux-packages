@@ -1,0 +1,35 @@
+Let bundled liborcus find system Boost and configure in cross-compiling mode.
+
+--- a/external/liborcus/ExternalProject_liborcus.mk
++++ b/external/liborcus/ExternalProject_liborcus.mk
+@@ -65,9 +65,8 @@ liborcus_CXXFLAGS+=$(call gb_ExternalProject_get_build_flags,liborcus)
+ ifeq ($(COM),MSC)
+ liborcus_CXXFLAGS+=$(BOOST_CXXFLAGS)
+ endif
+-ifeq ($(SYSTEM_BOOST),)
+ liborcus_CXXFLAGS+=${BOOST_CPPFLAGS}
+-else
++ifneq ($(SYSTEM_BOOST),)
+ liborcus_LDFLAGS+=$(BOOST_LDFLAGS)
+ endif
+ ifneq (,$(PTHREAD_LIBS))
+@@ -103,12 +105,15 @@ $(call gb_ExternalProject_get_state_target,liborcus,build) :
+                        --disable-werror \
+                        $(if $(WITH_PARQUET_FILTER),--with-parquet-filter) \
+                        $(if $(filter MACOSX,$(OS)),--prefix=/@.__________________________________________________OOO) \
+-                       $(if $(SYSTEM_BOOST),,\
++                       $(if $(SYSTEM_BOOST),\
++				--with-boost=@TERMUX_PREFIX@ \
++			,\
+ 				--with-boost=$(WORKDIR)/UnpackedTarball/boost \
+-				boost_cv_lib_iostreams=yes \
+-				boost_cv_lib_system=yes \
+-				boost_cv_lib_filesystem=yes \
+ 			) \
++			boost_cv_lib_iostreams=yes \
++			boost_cv_lib_system=yes \
++			boost_cv_lib_filesystem=yes \
++			cross_compiling=yes \
+ 			$(gb_CONFIGURE_PLATFORMS) \
+ 		&& $(if $(verbose),V=1) \
+ 		   $(MAKE) \
