@@ -54,5 +54,7 @@ $SUDO docker run \
 	--volume $HOME/termux-apt-repo:/apt:ro \
 	--volume $PWD/output:/data/data/com.termux/files/home/termux-packages/output:rw \
 	--volume $PWD:/data/data/com.termux/files/home/termux-packages:rw \
+	--tmpfs /data/data/com.termux/files/usr/tmp \
+	--tmpfs /data/data/com.termux/cache \
 	--name "$CONTAINER_NAME" \
 	"$TERMUX_DOCKER_IMAGE_NAME"
