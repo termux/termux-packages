@@ -2,13 +2,12 @@ TERMUX_PKG_HOMEPAGE=https://github.com/sharkdp/bat
 TERMUX_PKG_DESCRIPTION="A cat(1) clone with wings"
 TERMUX_PKG_LICENSE="Apache-2.0"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="0.26.1"
-TERMUX_PKG_REVISION=1
+TERMUX_PKG_VERSION="0.27.0"
 TERMUX_PKG_SRCURL=https://github.com/sharkdp/bat/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz
-TERMUX_PKG_SHA256=4474de87e084953eefc1120cf905a79f72bbbf85091e30cf37c9214eafcaa9c9
+TERMUX_PKG_SHA256=e7da57c30a7bf3c731bbc95d0be29ef14bab9e26ef8f0871df8ccaee241678dc
 TERMUX_PKG_AUTO_UPDATE=true
 # bat calls less with '--RAW-CONTROL-CHARS' which busybox less does not support:
-TERMUX_PKG_DEPENDS="less, libgit2"
+TERMUX_PKG_DEPENDS="less"
 TERMUX_PKG_BUILD_IN_SRC=true
 
 termux_step_pre_configure() {
@@ -24,11 +23,6 @@ termux_step_pre_configure() {
 	export CARGO_HOME
 
 	cargo fetch --target "${CARGO_TARGET_NAME}"
-
-	local f
-	for f in "$CARGO_HOME"/registry/src/*/libgit2-sys-*/build.rs; do
-		sed -i -E 's/\.range_version\(([^)]*)\.\.[^)]*\)/.atleast_version(\1)/g' "${f}"
-	done
 }
 
 termux_step_post_make_install() {
