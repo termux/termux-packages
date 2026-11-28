@@ -3,7 +3,7 @@ TERMUX_PKG_DESCRIPTION="Nim programming language compiler"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_VERSION="2.4.2"
-TERMUX_PKG_REVISION=1
+TERMUX_PKG_REVISION=2
 TERMUX_PKG_SRCURL="https://nim-lang.org/download/nim-$TERMUX_PKG_VERSION.tar.xz"
 TERMUX_PKG_SHA256=b28bf4da1fce46dba9d16685c981b3d5e98de8db1b60d66f279b0bd2af2d8211
 TERMUX_PKG_DEPENDS="clang, git, libandroid-glob, openssl, libandroid-spawn"
@@ -41,19 +41,17 @@ termux_pkg_auto_update() {
 	termux_pkg_upgrade_version "${latest_version}"
 }
 
-termux_step_pre_configure() {
-	termux_setup_nim
-	declare -ag _NIM_TOOLS=(
-		"koch"
-		"dist/nimble/src/nimble"
-		"nimpretty/nimpretty"
-		"nimsuggest/nimsuggest"
-		"testament/testament"
-		"tools/nimgrep"
-	)
-}
+_NIM_TOOLS=(
+	"koch"
+	"dist/nimble/src/nimble"
+	"nimpretty/nimpretty"
+	"nimsuggest/nimsuggest"
+	"testament/testament"
+	"tools/nimgrep"
+)
 
 termux_step_make() {
+	termux_setup_nim
 	NIM_ARCH="$TERMUX_ARCH"
 	case "$TERMUX_ARCH" in
 		"aarch64") NIM_ARCH="arm64";;
@@ -63,48 +61,35 @@ termux_step_make() {
 			sed -i 's/arm64/amd64/g' makefile
 			;;
 	esac
-	CFLAGS+=" $CPPFLAGS -w -fno-strict-aliasing"
+	CFLAGS+=" $CPPFLAGS"
 	LDFLAGS+=" -landroid-glob -landroid-spawn"
 
 	for cmd in "${_NIM_TOOLS[@]}"; do
-		case "$cmd" in
-			"koch") nim_flags="--opt:size";;
-			*) nim_flags="";;
-		esac
-		(
-			cd "$(dirname "$cmd")" && \
-			nim \
-				--cc:clang \
-				--clang.exe="$CC" \
-				--clang.linkerexe="$CC" \
-				--cpu:"$NIM_ARCH" \
-				--define:termux \
-				--os:android \
-				-d:"tempDir:$TERMUX_PREFIX/tmp" \
-				-d:release \
-				-d:sslVersion=3 \
-				-l:"$LDFLAGS" \
-				-t:"$CFLAGS" \
-				$nim_flags \
-				c \
-				"$(basename "$cmd").nim"
-		)
+		nim	--cc:clang \
+			--clang.exe="$CC" \
+			--clang.linkerexe="$CC" \
+			--cpu:"$NIM_ARCH" \
+			--define:termux \
+			--os:android \
+			-d:"tempDir:$TERMUX_PREFIX/tmp" \
+			-d:release \
+			-d:sslVersion=3 \
+			-l:"$LDFLAGS" \
+			-t:"$CFLAGS" \
+			c \
+			"$cmd.nim"
 	done
 
 	make \
 		-j "$TERMUX_PKG_MAKE_PROCESSES" \
 		mycpu="$NIM_ARCH" \
-		myos=android \
-		uos=linux
+		myos=android
 }
 
 termux_step_make_install() {
 	./install.sh "$TERMUX_PREFIX/lib"
-	ln -sfr "$TERMUX_PREFIX/lib/nim/bin/nim" "$TERMUX_PREFIX/bin/"
-	for cmd in "${_NIM_TOOLS[@]}"; do
-		cp "$cmd" "$TERMUX_PREFIX/lib/nim/bin/"
-		ln -sfr "$TERMUX_PREFIX/lib/nim/bin/$(basename "$cmd")" "$TERMUX_PREFIX/bin/"
-	done
+	cp "${_NIM_TOOLS[@]}" "$TERMUX_PREFIX/lib/nim/bin/"
+	ln -sfr "$TERMUX_PREFIX"/lib/nim/bin/* "$TERMUX_PREFIX/bin/"
 	mkdir -p "$TERMUX_PREFIX/lib/nim/tools"
 	cp -r tools/dochack "$TERMUX_PREFIX/lib/nim/tools/"
 }
