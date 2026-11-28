@@ -1,0 +1,20 @@
+Use ToolbarButtonHighlightPathGenerator_DropUtil in brave's toolbar_ink_drop_util.cc override.
+The jumbo patch 0112-chrome.patch renames the class ToolbarButtonHighlightPathGenerator of the
+original toolbar_ink_drop_util.cc with a macro and #undef's it at the end of that file, so the
+override, which uses the class after including the original source, no longer finds it:
+"unknown type name 'ToolbarButtonHighlightPathGenerator'; did you mean
+'ToolbarButtonHighlightPathGenerator_DropUtil'?". In a jumbo file the name used to resolve to
+the unrelated class of toolbar_button.cc ("no matching constructor"). Use the renamed class.
+
+diff --git a/brave/chromium_src/chrome/browser/ui/views/toolbar/toolbar_ink_drop_util.cc b/brave/chromium_src/chrome/browser/ui/views/toolbar/toolbar_ink_drop_util.cc
+--- a/brave/chromium_src/chrome/browser/ui/views/toolbar/toolbar_ink_drop_util.cc
++++ b/brave/chromium_src/chrome/browser/ui/views/toolbar/toolbar_ink_drop_util.cc
+@@ -16,7 +16,7 @@
+     std::unique_ptr<views::HighlightPathGenerator> highlight_generator) {
+   if (!highlight_generator) {
+     highlight_generator =
+-        std::make_unique<ToolbarButtonHighlightPathGenerator>();
++        std::make_unique<ToolbarButtonHighlightPathGenerator_DropUtil>();
+   }
+ 
+   host->SetHasInkDropActionOnClick(true);

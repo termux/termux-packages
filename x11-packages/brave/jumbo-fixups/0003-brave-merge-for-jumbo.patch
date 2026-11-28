@@ -1,0 +1,46 @@
+Make the jumbo files include brave's chromium_src overrides.
+Brave overrides some chromium .cc files with a file of the same path in //brave/chromium_src.
+Its build only applies the overrides through siso, and build.sh does it with a compiler
+wrapper (redirect-cc.sh) for files compiled one by one. A jumbo file `#include`s the sources
+by a path relative to the out dir, which the compiler resolves to the chromium original even
+with -iquote //brave/chromium_src, so the overrides were silently skipped and the brave patched
+originals failed to compile (e.g. base/logging/rust_logger/print_rust_log_ffi.cc).
+Include the override from merge_for_jumbo.py instead.
+
+diff --git a/build/config/merge_for_jumbo.py b/build/config/merge_for_jumbo.py
+index 6d037a8..e6f98f0 100644
+--- a/build/config/merge_for_jumbo.py
++++ b/build/config/merge_for_jumbo.py
+@@ -17,6 +17,23 @@ import hashlib
+ import io
+ import os
+ 
++# Brave overrides some chromium sources with a file of the same path in
++# //brave/chromium_src. Its build applies the overrides when compiling a source
++# file, but a jumbo file includes the sources, so include the override instead.
++SRC_ROOT = os.path.normpath(
++    os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
++BRAVE_CHROMIUM_SRC = os.path.join(SRC_ROOT, 'brave', 'chromium_src')
++
++def brave_chromium_src_override(filename):
++  rel = os.path.relpath(os.path.normpath(os.path.join(os.getcwd(), filename)),
++                        SRC_ROOT)
++  if rel.startswith('..'):
++    return filename
++  override = os.path.join(BRAVE_CHROMIUM_SRC, rel)
++  if os.path.isfile(override):
++    return os.path.relpath(override, os.getcwd())
++  return filename
++
+ def cut_ranges(boundaries):
+   # Given an increasing sequence of boundary indices, generate a sequence of
+   # non-overlapping ranges. The total range is inclusive of the first index
+@@ -91,7 +108,7 @@ def write_jumbo_files(inputs, outputs, written_input_set, written_output_set):
+     while written_inputs < input_limit:
+       filename = inputs[written_inputs]
+       written_inputs += 1
+-      out.write("#include \"%s\"\n" % filename)
++      out.write("#include \"%s\"\n" % brave_chromium_src_override(filename))
+       written_input_set.add(filename)
+     new_jumbo_file = out.getvalue()
+     out.close()

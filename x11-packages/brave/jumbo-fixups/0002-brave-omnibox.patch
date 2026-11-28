@@ -1,0 +1,29 @@
+Move the jumbo_excluded_sources hunk of chromium-host-tools' 0107-components.patch back
+into jumbo_static_library("browser"). Because brave's patch added a line to the sources of
+that target, the hunk only applied with fuzz and landed in the omnibox_vector_icons target
+(//components/omnibox/browser/BUILD.gn), where gn rejects it with "Assignment had no effect".
+
+diff --git a/components/omnibox/browser/BUILD.gn b/components/omnibox/browser/BUILD.gn
+index b620c17..3f6497a 100644
+--- a/components/omnibox/browser/BUILD.gn
++++ b/components/omnibox/browser/BUILD.gn
+@@ -114,9 +114,6 @@ aggregate_vector_icons("omnibox_vector_icons") {
+     "wb_sunny.icon",
+     "wb_sunny_filled.icon",
+   ]
+-  jumbo_excluded_sources = [
+-    "omnibox_metrics_provider.cc",
+-  ]
+ 
+   if (is_mac) {
+     sources += [
+@@ -380,6 +377,9 @@ jumbo_static_library("browser") {
+     "zero_suggest_verbatim_match_provider.cc",
+     "zero_suggest_verbatim_match_provider.h",
+   ]
++  jumbo_excluded_sources = [
++    "omnibox_metrics_provider.cc",
++  ]
+   sources += brave_components_omnibox_browser_sources
+ 
+   public_deps = [

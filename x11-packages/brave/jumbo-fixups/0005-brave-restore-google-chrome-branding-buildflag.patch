@@ -1,0 +1,34 @@
+Restore BUILDFLAG(GOOGLE_CHROME_BRANDING) after brave's chromium_src overrides.
+metrics_service_accessor.cc and metrics_reporting_handler.cc force the flag to 1 around the
+include of the original source and then #undef it, which leaves it undefined for the rest of
+the translation unit. That is harmless when each file is compiled on its own, but a jumbo file
+includes further sources afterwards (e.g. metrics_state_manager.cc, version_utils.cc), which
+then fail with "use of undeclared identifier 'BUILDFLAG_INTERNAL_GOOGLE_CHROME_BRANDING'".
+Save and restore the macro with push_macro/pop_macro instead.
+
+diff --git a/brave/chromium_src/components/metrics/metrics_service_accessor.cc b/brave/chromium_src/components/metrics/metrics_service_accessor.cc
+--- a/brave/chromium_src/components/metrics/metrics_service_accessor.cc
++++ b/brave/chromium_src/components/metrics/metrics_service_accessor.cc
+@@ -13,7 +13,8 @@
+ #include "components/prefs/pref_service.h"
+ #include "components/variations/hashing.h"
+ 
++#pragma push_macro("BUILDFLAG_INTERNAL_GOOGLE_CHROME_BRANDING")
+ #undef BUILDFLAG_INTERNAL_GOOGLE_CHROME_BRANDING
+ #define BUILDFLAG_INTERNAL_GOOGLE_CHROME_BRANDING() (1)
+ #include <components/metrics/metrics_service_accessor.cc>
+-#undef BUILDFLAG_INTERNAL_GOOGLE_CHROME_BRANDING
++#pragma pop_macro("BUILDFLAG_INTERNAL_GOOGLE_CHROME_BRANDING")
+diff --git a/brave/chromium_src/chrome/browser/ui/webui/settings/metrics_reporting_handler.cc b/brave/chromium_src/chrome/browser/ui/webui/settings/metrics_reporting_handler.cc
+--- a/brave/chromium_src/chrome/browser/ui/webui/settings/metrics_reporting_handler.cc
++++ b/brave/chromium_src/chrome/browser/ui/webui/settings/metrics_reporting_handler.cc
+@@ -18,7 +18,8 @@
+ #include "components/prefs/pref_service.h"
+ #include "content/public/browser/web_ui.h"
+ 
++#pragma push_macro("BUILDFLAG_INTERNAL_GOOGLE_CHROME_BRANDING")
+ #undef BUILDFLAG_INTERNAL_GOOGLE_CHROME_BRANDING
+ #define BUILDFLAG_INTERNAL_GOOGLE_CHROME_BRANDING() (1)
+ #include <chrome/browser/ui/webui/settings/metrics_reporting_handler.cc>
+-#undef BUILDFLAG_INTERNAL_GOOGLE_CHROME_BRANDING
++#pragma pop_macro("BUILDFLAG_INTERNAL_GOOGLE_CHROME_BRANDING")

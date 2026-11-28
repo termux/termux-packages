@@ -1,0 +1,26 @@
+Avoid a redefinition of ToLegacyDestinationEndpoint() in the net jumbo files.
+net/socket/transport_connect_job.cc, net/socket/tcp_connect_job.cc and brave's override of
+net/socket/socks5_client_socket.cc each define a function of that name in an anonymous
+namespace. In a jumbo file they end up in the same translation unit, which fails with
+"redefinition of 'ToLegacyDestinationEndpoint'". chromium-host-tools' 0103-net.patch already
+renames the one in tcp_connect_job.cc, so rename the one in transport_connect_job.cc as well
+and keep brave's override as it is.
+
+diff --git a/net/socket/transport_connect_job.cc b/net/socket/transport_connect_job.cc
+--- a/net/socket/transport_connect_job.cc
++++ b/net/socket/transport_connect_job.cc
+@@ -37,6 +37,8 @@
+ #include "url/scheme_host_port.h"
+ #include "url/url_constants.h"
+ 
++#define ToLegacyDestinationEndpoint ToLegacyDestinationEndpoint_TransportConnectJob
++
+ namespace net {
+ 
+ namespace {
+@@ -589,3 +591,5 @@
+ }
+ 
+ }  // namespace net
++
++#undef ToLegacyDestinationEndpoint

@@ -1,0 +1,24 @@
+Make brave's feature_compiler.py override work with an out dir that is not two levels below //.
+The override assumes that the feature files are passed as "../../<path>". Here the out dir is
+$BUILDDIR/out/Release and the sources are in $BUILDDIR/../src, so they are passed as
+"../../../src/<path>". The remaining "../src/<path>" is neither skipped for //brave/ nor found in
+KNOWN_FILES, which fails with "RuntimeError: Unknown features file
+../src/brave/common/extensions/api/_api_features.json".
+
+diff --git a/brave/chromium_src/tools/json_schema_compiler/feature_compiler.py b/brave/chromium_src/tools/json_schema_compiler/feature_compiler.py
+--- a/brave/chromium_src/tools/json_schema_compiler/feature_compiler.py
++++ b/brave/chromium_src/tools/json_schema_compiler/feature_compiler.py
+@@ -78,7 +78,12 @@
+ 
+     for source_file in self._source_files:
+         assert source_file.startswith(parent_dir_prefix), source_file
+-        source_file = source_file[len(parent_dir_prefix) :]
++        # Strip all the "../" and the name of the source dir as well, as the out
++        # dir is not necessarily two levels below //, e.g. "../../../src/...".
++        while source_file.startswith("../"):
++            source_file = source_file[len("../") :]
++        if source_file.startswith("src/"):
++            source_file = source_file[len("src/") :]
+ 
+         # Skip files that we never override.
+         if source_file.startswith("brave/") or "/test/" in source_file:
