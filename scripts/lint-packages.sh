@@ -6,6 +6,10 @@ start_time="$(date +%10s.%3N)"
 
 TERMUX_SCRIPTDIR=$(realpath "$(dirname "$0")/../")
 . "$TERMUX_SCRIPTDIR/scripts/properties.sh"
+# Intentionally ignore local TERMUX_MIRRORS_CONF so PR linting validates strictly against repo mirrors.conf
+unset TERMUX_MIRRORS_CONF
+# shellcheck source=scripts/build/get_source/termux_resolve_mirror_urls.sh
+. "$TERMUX_SCRIPTDIR/scripts/build/get_source/termux_resolve_mirror_urls.sh"
 
 check_package_license() {
 	local pkg_licenses license license_ok=true
@@ -502,6 +506,18 @@ lint_package() {
 					;;
 					git+file:) protocol_type="Local Git repository";;
 					git+*) protocol_type="Git/NON-HTTPS (acceptable)";;
+					mirror:)
+						local -a _resolved_mirrors=()
+						if ! termux_resolve_mirror_urls "$url" _resolved_mirrors > /dev/null 2>&1; then
+							tarball_type="invalid"
+							printf -v lint_msg '%s\n' \
+								"FAIL (Unknown or malformed mirror://<mirror-name>/ URL)" \
+								"  Url: $url" \
+								"  Check scripts/build/mirrors.conf for supported mirror names."
+						else
+							protocol_type="Mirror"
+						fi
+					;;
 					*) protocol_type="NON-HTTPS (acceptable)";;
 				esac
 
@@ -571,7 +587,7 @@ lint_package() {
 					*) # Known host, known pattern, or host with no checked tarball URL patterns.
 						# $user and $repo corresponds to those URL components for e.g. GitHub.
 						# but it may not do so for other tarball hosts, they are included for additional context.
-						echo "PASS - (${tarball_type+"${tarball_type}/"}${protocol_type}) ${host}/${user}/${repo}"
+						echo "PASS - (${tarball_type:+"${tarball_type}/"}${protocol_type}) ${host}/${user}/${repo}"
 					;;
 				esac
 			done

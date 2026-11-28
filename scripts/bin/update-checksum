@@ -36,6 +36,8 @@ fi
 # We'll need these later when sourcing build scripts.
 # shellcheck source=scripts/properties.sh
 source "$REPO_ROOT/scripts/properties.sh"
+# shellcheck source=scripts/build/get_source/termux_resolve_mirror_urls.sh
+source "$REPO_ROOT/scripts/build/get_source/termux_resolve_mirror_urls.sh"
 
 for package_dir in "$@"; do
 	buildsh_path=
@@ -70,8 +72,14 @@ for package_dir in "$@"; do
 			dl_tmpdir="$(mktemp -d "${TMPDIR-/tmp}/termux.src.dl.XXXXXXXX")"
 
 			if [[ -d "${dl_tmpdir}" ]]; then
-				if ! curl --fail --location --retry 3 --output "${dl_tmpdir}/source-bundle" "$url" >&2; then
-					rm -rf "${dl_tmpdir}"
+				declare -a resolved_urls=()
+				if termux_resolve_mirror_urls "$url" resolved_urls; then
+					for candidate_url in "${resolved_urls[@]}"; do
+						if curl --fail --location --retry 3 --output "${dl_tmpdir}/source-bundle" "$candidate_url" >&2; then
+							break
+						fi
+						rm -f "${dl_tmpdir}/source-bundle"
+					done
 				fi
 
 				if [[ -f "${dl_tmpdir}/source-bundle" ]]; then
