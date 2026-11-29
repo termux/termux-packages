@@ -1,0 +1,302 @@
+--- a/exp_chan.c
++++ b/exp_chan.c
+@@ -43,10 +43,12 @@ static int		ExpBlockModeProc _ANSI_ARGS_((ClientData instanceData,
+ 			    int mode));
+ static int		ExpCloseProc _ANSI_ARGS_((ClientData instanceData,
+ 			    Tcl_Interp *interp));
++static int		ExpClose2Proc _ANSI_ARGS_((ClientData instanceData,
++			    Tcl_Interp *interp, int flags));
+ static int		ExpInputProc _ANSI_ARGS_((ClientData instanceData,
+ 		            char *buf, int toRead, int *errorCode));
+ static int		ExpOutputProc _ANSI_ARGS_((
+-			    ClientData instanceData, char *buf, int toWrite,
++			    ClientData instanceData, const char *buf, int toWrite,
+                             int *errorCode));
+ static void		ExpWatchProc _ANSI_ARGS_((ClientData instanceData,
+ 		            int mask));
+@@ -59,8 +61,8 @@ static int		ExpGetHandleProc _ANSI_ARGS_((ClientData instanceData,
+ 
+ Tcl_ChannelType expChannelType = {
+     "exp",				/* Type name. */
+-    ExpBlockModeProc,			/* Set blocking/nonblocking mode.*/
+-    ExpCloseProc,			/* Close proc. */
++    TCL_CHANNEL_VERSION_5,		/* Version. */
++    NULL,				/* Close proc. */
+     ExpInputProc,			/* Input proc. */
+     ExpOutputProc,			/* Output proc. */
+     NULL,				/* Seek proc. */
+@@ -68,9 +70,22 @@ Tcl_ChannelType expChannelType = {
+     NULL,				/* Get option proc. */
+     ExpWatchProc,			/* Initialize notifier. */
+     ExpGetHandleProc,			/* Get OS handles out of channel. */
+-    NULL,				/* Close2 proc */
++    ExpClose2Proc,			/* Close2 proc */
++    ExpBlockModeProc,			/* Set blocking/nonblocking mode.*/
+ };
+ 
++static int
++ExpClose2Proc(instanceData, interp, flags)
++    ClientData instanceData;
++    Tcl_Interp *interp;
++    int flags;
++{
++    if (flags != 0) {
++	return EINVAL;
++    }
++    return ExpCloseProc(instanceData, interp);
++}
++
+ typedef struct ThreadSpecificData {
+     /*
+      * List of all exp channels currently open.  This is per thread and is
+@@ -259,7 +274,7 @@ ExpInputProc(instanceData, buf, toRead, errorCodePtr)
+ static int
+ ExpOutputProc(instanceData, buf, toWrite, errorCodePtr)
+     ClientData instanceData;		/* Exp state. */
+-    char *buf;				/* The data buffer. */
++    const char *buf;			/* The data buffer. */
+     int toWrite;			/* How many bytes to write? */
+     int *errorCodePtr;			/* Where to store error code. */
+ {
+--- a/exp_int.h
++++ b/exp_int.h
+@@ -27,8 +27,8 @@ void	expDiagLogPtr       _ANSI_ARGS_((char *));
+ void	expDiagLogPtrX      _ANSI_ARGS_((char *,int));
+ void	expDiagLogPtrStr    _ANSI_ARGS_((char *,char *));
+ void	expDiagLogPtrStrStr _ANSI_ARGS_((char *,char *,char *));
+-void	expErrnoMsgSet      _ANSI_ARGS_((char * (*) _ANSI_ARGS_((int))));
+-char * expErrnoMsg    _ANSI_ARGS_((int));
++void	expErrnoMsgSet      _ANSI_ARGS_((const char * (*) _ANSI_ARGS_((int))));
++const char * expErrnoMsg    _ANSI_ARGS_((int));
+ 
+ #ifdef NO_STDLIB_H
+ #  include "../compat/stdlib.h"
+--- a/exp_inter.c
++++ b/exp_inter.c
+@@ -696,8 +696,8 @@ static char *
+ inter_updateproc(
+     ClientData clientData,
+     Tcl_Interp *interp,	/* Interpreter containing variable. */
+-    char *name1,	/* Name of variable. */
+-    char *name2,	/* Second part of variable name. */
++    const char *name1,	/* Name of variable. */
++    const char *name2,	/* Second part of variable name. */
+     int flags)		/* Information about what happened. */
+ {
+ 	exp_configure_count++;
+@@ -793,7 +793,11 @@ Exp_InteractObjCmd(
+ 	if (!new_cmd) return TCL_ERROR;
+ 
+ 	/* Replace old arguments with result of reparse */
+-	Tcl_ListObjGetElements (interp, new_cmd, &objc, &objv);
++	{
++	    Tcl_Size n_;
++	    Tcl_ListObjGetElements (interp, new_cmd, &n_, &objv);
++	    objc = (int) n_;
++	}
+ 
+     } else if ((objc == 3) && streq(Tcl_GetString(objv[1]),"-brace")) {
+ 	/* expect -brace {...} ... fake command line for reparsing */
+@@ -805,7 +809,11 @@ Exp_InteractObjCmd(
+ 	new_cmd = exp_eval_with_one_arg(clientData,interp,new_objv);
+ 	if (!new_cmd) return TCL_ERROR;
+ 	/* Replace old arguments with result of reparse */
+-	Tcl_ListObjGetElements (interp, new_cmd, &objc, &objv);
++	{
++	    Tcl_Size n_;
++	    Tcl_ListObjGetElements (interp, new_cmd, &n_, &objv);
++	    objc = (int) n_;
++	}
+     }
+ 
+     objv_copy = objv;
+--- a/exp_main_sub.c
++++ b/exp_main_sub.c
+@@ -542,7 +542,7 @@ Tcl_Interp *interp;
+       return TCL_ERROR;
+     }
+ #else
+-    if (Tcl_InitStubs(interp, "8.1", 0) == NULL) {
++    if (Tcl_InitStubs(interp, "9.0", 0) == NULL) {
+       return TCL_ERROR;
+     }
+ #endif
+--- a/exp_pty.c
++++ b/exp_pty.c
+@@ -351,9 +351,9 @@ expDiagLogPtrStrStr(fmt,str1,str2)
+   (*expDiagLogPtrVal)(buf);
+ }
+ 
+-static char *		(*expErrnoMsgVal) _ANSI_ARGS_((int));
++static const char *		(*expErrnoMsgVal) _ANSI_ARGS_((int));
+ 
+-char *
++const char *
+ expErrnoMsg(errorNo)
+ int errorNo;
+ {
+@@ -362,7 +362,7 @@ int errorNo;
+ 
+ void
+ expErrnoMsgSet(fn)
+-     char * (*fn) _ANSI_ARGS_((int));
++     const char * (*fn) _ANSI_ARGS_((int));
+ {
+   expErrnoMsgVal = fn;
+ }
+--- a/exp_tty.c
++++ b/exp_tty.c
+@@ -370,7 +370,7 @@ Exp_SttyCmd(
+     ClientData clientData,
+     Tcl_Interp *interp,
+     int argc,
+-    char **argv)
++    const char **argv)
+ {
+ 	/* redirection symbol is not counted as a stty arg in terms */
+ 	/* of recognition. */
+@@ -382,11 +382,11 @@ Exp_SttyCmd(
+ 	int cooked = FALSE;
+ 	int was_raw, was_echo;
+ 
+-	char **redirect;	/* location of "<" */
+-	char *infile = 0;
++	const char **redirect;	/* location of "<" */
++	const char *infile = 0;
+ 	int fd;			/* (slave) fd of infile */
+ 	int master = -1;	/* master fd of infile */
+-	char **argv0 = argv;
++	const char **argv0 = argv;
+ 
+ 	for (argv=argv0+1;*argv;argv++) {
+ 		if (argv[0][0] == '<') {
+@@ -569,7 +569,7 @@ Exp_SystemCmd(
+     ClientData clientData,
+     Tcl_Interp *interp,
+     int argc,
+-    char **argv)
++    const char **argv)
+ {
+ 	int result = TCL_OK;
+ 	RETSIGTYPE (*old)();	/* save old sigalarm handler */
+--- a/expect.c
++++ b/expect.c
+@@ -163,8 +163,8 @@ static char *exp_indirect_update1( /* 1-part Tcl variable names */
+ static char *exp_indirect_update2( /* 2-part Tcl variable names */
+     ClientData clientData,
+     Tcl_Interp *interp,	/* Interpreter containing variable. */
+-    char *name1,	/* Name of variable. */
+-    char *name2,	/* Second part of variable name. */
++    const char *name1,	/* Name of variable. */
++    const char *name2,	/* Second part of variable name. */
+     int flags);		/* Information about what happened. */
+ 
+ #ifdef SIMPLE_EVENT
+@@ -285,7 +285,7 @@ exp_eval_with_one_arg(
+     CONST char *p;
+     CONST char *next;
+     int rc;
+-    int bytesLeft, numWords;
++    Tcl_Size bytesLeft, numWords;
+     Tcl_Parse parse;
+ 
+     /*
+@@ -325,8 +325,12 @@ exp_eval_with_one_arg(
+ 		 numWords--, tokenPtr += (tokenPtr->numComponents + 1)) {
+ 		/* FUTURE: Save token information, do substitution later */
+ 
+-		Tcl_Obj* w = Tcl_EvalTokens(interp, tokenPtr+1,
+-			tokenPtr->numComponents);
++		Tcl_Obj* w = NULL;
++		if (Tcl_EvalTokensStandard(interp, tokenPtr+1,
++			tokenPtr->numComponents) == TCL_OK) {
++		    w = Tcl_GetObjResult(interp);
++		    Tcl_IncrRefCount(w);
++		}
+ 		/* w has refCount 1 here, if not NULL */
+ 		if (w == NULL) {
+ 		    Tcl_DecrRefCount (res);
+@@ -490,7 +494,7 @@ parse_expect_args(
+ 		{
+ 		    Tcl_Obj* g;
+ 		    Tcl_UniChar* str;
+-		    int strlen;
++		    Tcl_Size strlen;
+ 
+ 		    str = Tcl_GetUnicodeFromObj (objv[i], &strlen);
+ 		    g = exp_retoglob (str, strlen);
+@@ -852,7 +856,7 @@ eval_case_string(
+ 	expDiagLog("\"? ");
+ 
+ 	if (e->gate) {
+-	    int plen;
++	    Tcl_Size plen;
+ 	    Tcl_UniChar* pat = Tcl_GetUnicodeFromObj(e->gate,&plen);
+ 
+ 	    expDiagLog("Gate \"");
+@@ -915,7 +919,7 @@ eval_case_string(
+ 	expDiagLogU(expPrintify(Tcl_GetString(e->pat)));
+ 	expDiagLog("\"? ");
+ 	if (str) {
+-	    int plen;
++	    Tcl_Size plen;
+ 	    Tcl_UniChar* pat = Tcl_GetUnicodeFromObj(e->pat,&plen);
+ 
+ 	    match = Exp_StringCaseMatch(str,numchars, pat, plen,
+@@ -932,7 +936,7 @@ eval_case_string(
+ 	}
+ 	expDiagLogU(no);
+     } else if (e->use == PAT_EXACT) {
+-	int patLength;
++	Tcl_Size patLength;
+ 	char *pat = Tcl_GetStringFromObj(e->pat, &patLength);
+ 	Tcl_UniChar *p;
+ 
+@@ -1414,7 +1418,11 @@ Exp_ExpectGlobalObjCmd(
+ 
+     if (new_cmd) {
+ 	/* Replace old arguments with result of the reparse */
+-	Tcl_ListObjGetElements (interp, new_cmd, &objc, (Tcl_Obj***) &objv);
++	{
++	    Tcl_Size n_;
++	    Tcl_ListObjGetElements (interp, new_cmd, &n_, (Tcl_Obj***) &objv);
++	    objc = (int) n_;
++	}
+     }
+ 
+     if (objc > 1 && (Tcl_GetString(objv[1])[0] == '-')) {
+@@ -2121,8 +2129,8 @@ static char *
+ exp_indirect_update2(
+     ClientData clientData,
+     Tcl_Interp *interp,	/* Interpreter containing variable. */
+-    char *name1,	/* Name of variable. */
+-    char *name2,	/* Second part of variable name. */
++    const char *name1,	/* Name of variable. */
++    const char *name2,	/* Second part of variable name. */
+     int flags)		/* Information about what happened. */
+ {
+ 	char *msg;
+@@ -2580,7 +2588,11 @@ Exp_ExpectObjCmd(
+ 
+     if (new_cmd) {
+ 	/* Replace old arguments with result of the reparse */
+-	Tcl_ListObjGetElements (interp, new_cmd, &objc, (Tcl_Obj***) &objv);
++	{
++	    Tcl_Size n_;
++	    Tcl_ListObjGetElements (interp, new_cmd, &n_, (Tcl_Obj***) &objv);
++	    objc = (int) n_;
++	}
+     }
+ 
+     Tcl_GetTime (&temp_time);
+--- a/retoglob.c
++++ b/retoglob.c
+@@ -100,7 +100,7 @@ exp_retoglob (
+ #define CHOPC(c) {while (*str != (c) && strlen) CHOP(1) ;}
+ #define EMIT(c)  {lastsz = 1; *nexto++ = (c);}
+ #define EMITX(c) {lastsz++;   *nexto++ = (c);}
+-#define MATCH(lit) ((strlen >= (sizeof (lit)/sizeof (Tcl_UniChar))) && (0 == Tcl_UniCharNcmp (str,(lit),sizeof(lit)/sizeof (Tcl_UniChar))))
++#define MATCH(lit) ((strlen >= (sizeof (lit)/sizeof (Tcl_UniChar))) && (0 == memcmp (str,(lit),sizeof(lit))))
+ #define MATCHC(c) (strlen && (*str == (c)))
+ #define PUSHPAREN {*nextp++ = nexto;}
+ #define UNEMIT {nexto -= lastsz; lastsz = -1;}
