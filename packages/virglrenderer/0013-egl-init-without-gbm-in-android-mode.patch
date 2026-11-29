@@ -1,0 +1,29 @@
+--- a/src/vrend/vrend_winsys_egl.c
++++ b/src/vrend/vrend_winsys_egl.c
+@@ -49,6 +49,7 @@
+ 
+ #include "virglrenderer.h"
+ #include "vrend_winsys.h"
++#include "vrend_mode.h"
+ #include "vrend_winsys_egl.h"
+ #include "virgl_hw.h"
+ #ifdef ENABLE_GBM
+@@ -336,7 +337,7 @@ struct virgl_egl *virgl_egl_init(EGLNativeDisplayType display_id, bool surfacele
+    if (surfaceless)
+       conf_att[1] = EGL_PBUFFER_BIT;
+ #ifdef ENABLE_GBM
+-   if (!gbm && (!surfaceless || !has_egl_base))
++   if (!gbm && !g_vrend_android_mode && (!surfaceless || !has_egl_base))
+       goto fail;
+    egl->gbm = gbm;
+ #endif
+@@ -365,7 +366,8 @@ struct virgl_egl *virgl_egl_init(EGLNativeDisplayType display_id, bool surfacele
+ #endif
+    } else {
+ #ifdef ENABLE_GBM
+-      egl->egl_display = eglGetDisplay((EGLNativeDisplayType)egl->gbm->device);
++      egl->egl_display = eglGetDisplay(egl->gbm ? (EGLNativeDisplayType)egl->gbm->device
++                                                : EGL_DEFAULT_DISPLAY);
+ #else
+       egl->egl_display = eglGetDisplay(display_id);
+ #endif
