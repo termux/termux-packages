@@ -1,0 +1,37 @@
+--- a/libs/kwi-terminal/src/process/ProcessScope.cpp
++++ b/libs/kwi-terminal/src/process/ProcessScope.cpp
+@@ -30,7 +30,7 @@
+ #include <chrono>
+ #include <cstring>
+ #include <utility>
+-#ifdef Q_OS_LINUX
++#if defined(Q_OS_LINUX) && !defined(__ANDROID__)
+ #include <sys/socket.h>
+ #include <sys/syscall.h>
+ #include <unistd.h>
+@@ -56,7 +56,7 @@
+     return QStringLiteral("app-%1-%2.scope").arg(escaped, QUuid::createUuid().toString(QUuid::Id128));
+ }
+ 
+-#ifdef Q_OS_LINUX
++#if defined(Q_OS_LINUX) && !defined(__ANDROID__)
+ Q_STATIC_LOGGING_CATEGORY(scopeLog, "org.kde.kwi.terminal.scope", QtWarningMsg)
+ 
+ constexpr int scopeTimeoutMs = 5000;
+@@ -243,7 +243,7 @@
+ {
+ void startNative(KPtyProcess &process)
+ {
+-#ifdef Q_OS_LINUX
++#if defined(Q_OS_LINUX) && !defined(__ANDROID__)
+     auto *scope = new ScopeLaunch(&process);
+     const int reader{scope->reader()};
+     const int writer{scope->writer()};
+@@ -310,6 +310,6 @@
+ }
+ }
+ 
+-#ifdef Q_OS_LINUX
++#if defined(Q_OS_LINUX) && !defined(__ANDROID__)
+ #include "ProcessScope.moc"
+ #endif
