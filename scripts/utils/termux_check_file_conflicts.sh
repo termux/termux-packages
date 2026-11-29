@@ -270,7 +270,11 @@ for repo in $(jq --raw-output 'del(.pkg_format) | keys | .[]' repo.json); do
 					IFS=',' read -r -a owner_list <<< "$owners"
 					for owner in "${owner_list[@]}"; do
 						[[ "$owner" == "$pkg_name" ]] && continue
-						termux_pkg_relations_match "$declared" "$owner" "$deb_version" && continue
+						owner_version=$(awk -v pkg="$owner" '
+							$0 == "Package: " pkg { found=1; next }
+							found && /^Version: / { print $2; exit }
+						' "Packages-${repo}-${arch}")
+						termux_pkg_relations_match "$declared" "$owner" "${owner_version:-$deb_version}" && continue
 						owner_declared=$(awk -v pkg="$owner" '
 							$0 == "Package: " pkg { found=1 }
 							found && /^(Conflicts|Replaces|Breaks):/ { print }
