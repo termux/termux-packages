@@ -1,0 +1,81 @@
+--- a/src/if_tcl.c
++++ b/src/if_tcl.c
+@@ -76,6 +76,15 @@ TODO:
+ #include <tcl.h>
+ #include <string.h>
+ 
++#if TCL_MAJOR_VERSION >= 9
++# ifndef CONST
++#  define CONST const
++# endif
++# ifndef _ANSI_ARGS_
++#  define _ANSI_ARGS_(x) x
++# endif
++#endif
++
+ typedef struct
+ {
+     Tcl_Interp *interp;
+@@ -703,7 +712,7 @@ bufselfcmd(
+ 		 * elements, * the lines from {n}+length({list}) through {m}
+ 		 * are deleted.
+ 		 */
+-		int	    lc;
++		Tcl_Size    lc;
+ 		Tcl_Obj	    **lv;
+ 
+ 		err = tclgetlinenum(interp, objv[3], &val2, buf);
+@@ -1577,6 +1586,16 @@ tcl_channel_close(ClientData instance, Tcl_Interp *interp UNUSED)
+     return err;
+ }
+ 
++#if TCL_MAJOR_VERSION >= 9
++    static int
++tcl_channel_close2(ClientData instance, Tcl_Interp *interp, int flags)
++{
++    if (flags != 0)
++	return EINVAL;
++    return tcl_channel_close(instance, interp);
++}
++#endif
++
+     static int
+ tcl_channel_input(
+     ClientData	instance UNUSED,
+@@ -1649,6 +1668,28 @@ tcl_channel_gethandle(
+ }
+ 
+ 
++#if TCL_MAJOR_VERSION >= 9
++static Tcl_ChannelType tcl_channel_type =
++{
++    "vimmessage",	// typeName
++    TCL_CHANNEL_VERSION_5, // version
++    NULL,		// closeProc
++    tcl_channel_input,	// inputProc
++    tcl_channel_output,	// outputProc
++    NULL,		// seekProc
++    NULL,		// setOptionProc
++    NULL,		// getOptionProc
++    tcl_channel_watch,	// watchProc
++    tcl_channel_gethandle, // getHandleProc
++    tcl_channel_close2,	// close2Proc
++    NULL,		// blockModeProc
++    NULL,		// flushProc
++    NULL,		// handlerProc
++    NULL,		// wideSeekProc
++    NULL,		// threadActionProc
++    NULL		// truncateProc
++};
++#else
+ static Tcl_ChannelType tcl_channel_type =
+ {
+     "vimmessage",	// typeName
+@@ -1679,6 +1720,7 @@ static Tcl_ChannelType tcl_channel_type =
+     NULL		// truncateProc
+ #endif
+ };
++#endif
+ 
+ ///////////////////////////////////
+ // Interface to vim
