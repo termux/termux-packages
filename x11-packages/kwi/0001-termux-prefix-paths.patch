@@ -1,0 +1,88 @@
+--- a/libs/kwi-terminal/src/ProcessLaunch.cpp
++++ b/libs/kwi-terminal/src/ProcessLaunch.cpp
+@@ -19,7 +19,7 @@
+         shell = KUser{}.shell();
+     }
+ 
+-    return shell.isEmpty() ? QStringLiteral("/bin/sh") : shell;
++    return shell.isEmpty() ? QStringLiteral("@TERMUX_PREFIX@/bin/sh") : shell;
+ }
+ 
+ QMap<QString, std::optional<QString>> TerminalLaunch::resolvedEnvironmentChanges() const
+--- a/libs/kwi-terminal/src/process/HostProcess.cpp
++++ b/libs/kwi-terminal/src/process/HostProcess.cpp
+@@ -32,7 +32,7 @@
+ 
+ struct HostEnvironment {
+     QProcessEnvironment values;
+-    QStringList commandPrefix{QStringLiteral("/usr/bin/env")};
++    QStringList commandPrefix{QStringLiteral("@TERMUX_PREFIX@/bin/env")};
+ };
+ 
+ HostEnvironment hostEnvironment(const QMap<QString, std::optional<QString>> &changes)
+@@ -57,7 +57,7 @@
+     // Use blocking KSandbox calls because teardown must finish without a GUI
+     // or worker event loop. HostCommandQuery needs event delivery for cleanup.
+     QProcess query;
+-    const auto command = Protocol::boundedQueryCommand({QStringLiteral("/bin/sh"),
++    const auto command = Protocol::boundedQueryCommand({QStringLiteral("@TERMUX_PREFIX@/bin/sh"),
+                                                         QStringLiteral("-c"),
+                                                         Protocol::inspectProcessScript(),
+                                                         QStringLiteral("kwi-host-query"),
+@@ -114,7 +114,7 @@
+ 
+     if (observation && owned && !observation->members.isEmpty()) {
+         const auto cleanup = Protocol::command(QStringLiteral("/"),
+-                                               {QStringLiteral("/bin/sh"),
++                                               {QStringLiteral("@TERMUX_PREFIX@/bin/sh"),
+                                                 QStringLiteral("-c"),
+                                                 Protocol::cleanupProcessScript(),
+                                                 QStringLiteral("kwi-host-cleanup"),
+@@ -318,7 +318,7 @@
+                 spawn(launch);
+             });
+ 
+-    query->start({QStringLiteral("/bin/sh"),
++    query->start({QStringLiteral("@TERMUX_PREFIX@/bin/sh"),
+                   QStringLiteral("-c"),
+                   Protocol::resolveCommandScript(),
+                   QStringLiteral("kwi-host-query"),
+@@ -487,7 +487,7 @@
+         });
+     });
+ 
+-    query->start({QStringLiteral("/bin/sh"),
++    query->start({QStringLiteral("@TERMUX_PREFIX@/bin/sh"),
+                   QStringLiteral("-c"),
+                   Protocol::inspectProcessScript(),
+                   QStringLiteral("kwi-host-query"),
+--- a/libs/kwi-terminal/src/process/NativeProcess.cpp
++++ b/libs/kwi-terminal/src/process/NativeProcess.cpp
+@@ -29,8 +29,8 @@
+ {
+ bool registeredShell(const QString &executable, const QProcessEnvironment &inherited)
+ {
+-    QStringList shells{inherited.value(QStringLiteral("SHELL")), KUser().shell(), QStringLiteral("/bin/sh")};
+-    QFile registered{QStringLiteral("/etc/shells")};
++    QStringList shells{inherited.value(QStringLiteral("SHELL")), KUser().shell(), QStringLiteral("@TERMUX_PREFIX@/bin/sh")};
++    QFile registered{QStringLiteral("@TERMUX_PREFIX@/etc/shells")};
+ 
+     if (registered.open(QIODevice::ReadOnly)) {
+         while (!registered.atEnd()) {
+@@ -58,12 +58,16 @@
+     QString path{environment.value(QStringLiteral("PATH"))};
+ 
+     if (!environment.contains(QStringLiteral("PATH"))) {
++#ifdef __ANDROID__
++        path = QStringLiteral("@TERMUX_PREFIX@/bin");
++#else
+         const size_t length{confstr(_CS_PATH, nullptr, 0)};
+         QByteArray defaultPath(qsizetype(length), Qt::Uninitialized);
+ 
+         if (length > 0 && confstr(_CS_PATH, defaultPath.data(), length) > 0) {
+             path = QString::fromLocal8Bit(defaultPath.constData());
+         }
++#endif
+     }
+ 
+     auto directories = path.split(QLatin1Char(':'), Qt::KeepEmptyParts);
