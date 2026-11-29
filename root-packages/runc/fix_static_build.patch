@@ -1,6 +1,6 @@
---- runc-1.4.1/Makefile
-+++ runc-1.4.1.mod/Makefile
-@@ -30,28 +30,12 @@
+--- a/Makefile
++++ b/Makefile
+@@ -37,28 +37,12 @@ GOARCH := $(shell $(GO) env GOARCH)
  TRIMPATH := -trimpath
  
  GO_BUILDMODE :=
@@ -10,8 +10,9 @@
 -		GO_BUILDMODE := "-buildmode=pie"
 -	endif
 -endif
- GO_BUILD := $(GO) build $(TRIMPATH) $(GO_BUILDMODE) \
- 	$(EXTRA_FLAGS) -tags "$(BUILDTAGS)" \
+-GO_BUILD := $(GO) build $(TRIMPATH) $(GO_BUILDMODE) \
++GO_BUILD :=$(GO) build $(TRIMPATH) $(GO_BUILDMODE) \
+ 	$(EXTRA_FLAGS) -tags "$(BUILDTAGS) urfave_cli_no_template godbus_no_tcp" \
  	-ldflags "$(LDFLAGS_COMMON) $(EXTRA_LDFLAGS)"
  
  GO_BUILDMODE_STATIC :=
@@ -27,5 +28,5 @@
 -endif
 -# Enable static PIE binaries on supported platforms.
  GO_BUILD_STATIC := $(GO) build $(TRIMPATH) $(GO_BUILDMODE_STATIC) \
- 	$(EXTRA_FLAGS) -tags "$(BUILDTAGS) netgo osusergo" \
+ 	$(EXTRA_FLAGS) -tags "$(BUILDTAGS) urfave_cli_no_template godbus_no_tcp netgo osusergo" \
  	-ldflags "$(LDFLAGS_COMMON) $(LDFLAGS_STATIC) $(EXTRA_LDFLAGS)"

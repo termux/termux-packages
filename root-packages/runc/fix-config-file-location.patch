@@ -1,10 +1,11 @@
---- runc-1.5.1/libcontainer/criu_linux.go	2025-01-07 04:50:22.000000000 +0530
-+++ runc-1.5.1.mod/libcontainer/criu_linux.go	2025-01-17 02:05:05.490165001 +0530
-@@ -167,7 +167,7 @@
+--- a/libcontainer/criu_linux.go
++++ b/libcontainer/criu_linux.go
+@@ -184,7 +184,7 @@ func (c *Container) handleCriuConfigurationFile(rpcOpts *criurpc.CriuOpts) {
  	} else {
  		// If the mentioned annotation has not been found, specify
  		// a default CRIU configuration file.
--		rpcOpts.ConfigFile = mkPtr("/etc/criu/runc.conf")
-+		rpcOpts.ConfigFile = mkPtr("@TERMUX_PREFIX@/etc/criu/runc.conf")
+-		rpcOpts.ConfigFile = new("/etc/criu/runc.conf")
++		rpcOpts.ConfigFile = new("@TERMUX_PREFIX@/etc/criu/runc.conf")
  	}
  }
+ 

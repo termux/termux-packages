@@ -2,9 +2,9 @@ TERMUX_PKG_HOMEPAGE=https://www.opencontainers.org/
 TERMUX_PKG_DESCRIPTION="A tool for spawning and running containers according to the OCI specification"
 TERMUX_PKG_LICENSE="Apache-2.0"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="1.5.3"
+TERMUX_PKG_VERSION="1.6.0"
 TERMUX_PKG_SRCURL="https://github.com/opencontainers/runc/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=22e3e29e93c71b9d56caa95fed66b6448dd2db282129067ead987b2003837d1a
+TERMUX_PKG_SHA256=e3ee6cd56e1a7ce9c21620d9a3dd04c18211ba369a8bc958c4c546d41f580ed5
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_BUILD_DEPENDS="libseccomp-static"
 
@@ -12,7 +12,7 @@ termux_step_make() {
 	${CC} -c -o stubs.o "$TERMUX_PKG_BUILDER_DIR/stubs.c"
 	${AR} rcs liblog.a stubs.o
 
-	export CGO_LDFLAGS="-L$TERMUX_PKG_BUILDDIR"
+	export CGO_LDFLAGS="-L$TERMUX_PKG_BUILDDIR -Wl,--wrap=madvise"
 
 	termux_setup_golang
 
