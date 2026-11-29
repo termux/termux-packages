@@ -3,6 +3,7 @@ TERMUX_PKG_DESCRIPTION="SQLCipher is an SQLite extension that provides 256 bit A
 TERMUX_PKG_LICENSE="BSD"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_VERSION="4.20.0"
+TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL="https://github.com/sqlcipher/sqlcipher/archive/refs/tags/v$TERMUX_PKG_VERSION.tar.gz"
 TERMUX_PKG_SHA256=38705f51b61ac0636a5fd064f9a77fafabc7227b2aa2513f1b14c8bb1102affc
 TERMUX_PKG_DEPENDS="libedit, openssl"
@@ -24,7 +25,7 @@ TERMUX_PKG_EXTRA_CONFIGURE_ARGS="
 --enable-rtree
 --enable-session
 --with-tcl=${TERMUX__PREFIX__LIB_DIR}
-TCLLIBDIR=${TERMUX__PREFIX__LIB_DIR}/tcl8.6/sqlite
+TCLLIBDIR=${TERMUX__PREFIX__LIB_DIR}/tcl9.1/sqlite
 "
 
 termux_step_pre_configure() {
