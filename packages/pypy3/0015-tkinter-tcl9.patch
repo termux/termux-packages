@@ -1,0 +1,287 @@
+--- a/lib_pypy/_tkinter/app.py
++++ b/lib_pypy/_tkinter/app.py
+@@ -3,7 +3,7 @@
+ from .tklib_cffi import ffi as tkffi, lib as tklib
+ from . import TclError
+ from .tclobj import (Tcl_Obj, FromObj, FromTclString, AsObj, TypeCache,
+-                     FromBignumObj, FromWideIntObj)
++                     FromBignumObj, FromWideIntObj, FromIntObj)
+ 
+ import contextlib
+ import sys
+@@ -368,7 +368,7 @@ class TkApp(object):
+         warnings.warn("split() is deprecated; consider using splitlist() instead",
+                       DeprecationWarning)
+         if isinstance(arg, Tcl_Obj):
+-            objc = tkffi.new("int*")
++            objc = tkffi.new("Tcl_Size*")
+             objv = tkffi.new("Tcl_Obj***")
+             status = tklib.Tcl_ListObjGetElements(self.interp, arg._value, objc, objv)
+             if status == tklib.TCL_ERROR:
+@@ -389,7 +389,7 @@ class TkApp(object):
+ 
+     def splitlist(self, arg):
+         if isinstance(arg, Tcl_Obj):
+-            objc = tkffi.new("int*")
++            objc = tkffi.new("Tcl_Size*")
+             objv = tkffi.new("Tcl_Obj***")
+             status = tklib.Tcl_ListObjGetElements(self.interp, arg._value, objc, objv)
+             if status == tklib.TCL_ERROR:
+@@ -405,7 +405,7 @@ class TkApp(object):
+         elif isinstance(arg, str):
+             arg = arg.encode('utf8')
+ 
+-        argc = tkffi.new("int*")
++        argc = tkffi.new("Tcl_Size*")
+         argv = tkffi.new("char***")
+         res = tklib.Tcl_SplitList(self.interp, arg, argc, argv)
+         if res == tklib.TCL_ERROR:
+@@ -439,7 +439,7 @@ class TkApp(object):
+             # Recursively invoke SplitObj for all list items.
+             return tuple(self._splitObj(elem) for elem in arg)
+         elif isinstance(arg, str):
+-            argc = tkffi.new("int*")
++            argc = tkffi.new("Tcl_Size*")
+             argv = tkffi.new("char***")
+             list_ = arg.encode('utf-8')
+             res = tklib.Tcl_SplitList(tkffi.NULL, list_, argc, argv)
+@@ -449,7 +449,7 @@ class TkApp(object):
+             if argc[0] > 1:
+                 return self._split(list_)
+         elif isinstance(arg, bytes):
+-            argc = tkffi.new("int*")
++            argc = tkffi.new("Tcl_Size*")
+             argv = tkffi.new("char***")
+             list_ = arg
+             res = tklib.Tcl_SplitList(tkffi.NULL, list_, argc, argv)
+@@ -461,7 +461,7 @@ class TkApp(object):
+         return arg
+ 
+     def _split(self, arg):
+-        argc = tkffi.new("int*")
++        argc = tkffi.new("Tcl_Size*")
+         argv = tkffi.new("char***")
+         res = tklib.Tcl_SplitList(tkffi.NULL, arg, argc, argv)
+         if res == tklib.TCL_ERROR:
+@@ -536,6 +536,8 @@ class TkApp(object):
+             try:
+                 if tklib.HAVE_LIBTOMMATH:
+                     return FromBignumObj(self, value)
++                elif tklib.HAVE_TCL9:
++                    return FromIntObj(self, value)
+                 else:
+                     return FromWideIntObj(self, value)
+             finally:
+--- a/lib_pypy/_tkinter/tclobj.py
++++ b/lib_pypy/_tkinter/tclobj.py
+@@ -20,7 +20,7 @@ class TypeCache(object):
+         # Some types are not registered in Tcl.
+         result = app.call('expr', 'true')
+         typePtr = AsObj(result).typePtr
+-        if tkffi.string(typePtr.name) == b"booleanString":
++        if tkffi.string(typePtr.name) in (b"booleanString", b"boolean"):
+             self.BooleanType = typePtr
+ 
+         result = app.call('expr', '2**63')
+@@ -28,6 +28,19 @@ class TypeCache(object):
+         if tkffi.string(typePtr.name) == b"bignum":
+             self.BigNumType = typePtr
+ 
++        if tklib.HAVE_TCL9:
++            self.ByteArrayType = self._type_of(b"")
++            self.IntType = self._type_of(0)
++
++    @staticmethod
++    def _type_of(value):
++        obj = AsObj(value)
++        tklib.Tcl_IncrRefCount(obj)
++        try:
++            return obj.typePtr
++        finally:
++            tklib.Tcl_DecrRefCount(obj)
++
+ 
+ def FromTclString(s):
+     try:
+@@ -79,6 +92,16 @@ def FromWideIntObj(app, value):
+         app.raiseTclError()
+     return wide[0]
+ 
++# Only when tklib.HAVE_TCL9.
++def FromIntObj(app, value):
++    wide = tkffi.new("Tcl_WideInt*")
++    if tklib.Tcl_GetWideIntFromObj(tkffi.NULL, value, wide) == tklib.TCL_OK:
++        return wide[0]
++    try:
++        return int(FromTclString(tkffi.string(tklib.Tcl_GetString(value))), 0)
++    except ValueError:
++        return FromWideIntObj(app, value)
++
+ # Only when tklib.HAVE_LIBTOMMATH!
+ def FromBignumObj(app, value):
+     bigValue = tkffi.new("mp_int*")
+@@ -127,19 +150,23 @@ def FromObj(app, value):
+             app.raiseTclError()
+         return bool(value_ptr[0])
+     if value.typePtr == typeCache.ByteArrayType:
+-        size = tkffi.new('int*')
++        size = tkffi.new('Tcl_Size*')
+         data = tklib.Tcl_GetByteArrayFromObj(value, size)
+         return tkffi.buffer(data, size[0])[:]
+     if value.typePtr == typeCache.DoubleType:
+         return value.internalRep.doubleValue
+     if value.typePtr == typeCache.IntType:
++        if tklib.HAVE_TCL9:
++            return FromIntObj(app, value)
+         return value.internalRep.longValue
+     if value.typePtr == typeCache.WideIntType:
+         return FromWideIntObj(app, value)
+     if value.typePtr == typeCache.BigNumType and tklib.HAVE_LIBTOMMATH:
+         return FromBignumObj(app, value)
++    if value.typePtr == typeCache.BigNumType and tklib.HAVE_TCL9:
++        return FromIntObj(app, value)
+     if value.typePtr == typeCache.ListType:
+-        size = tkffi.new('int*')
++        size = tkffi.new('Tcl_Size*')
+         status = tklib.Tcl_ListObjLength(app.interp, value, size)
+         if status == tklib.TCL_ERROR:
+             app.raiseTclError()
+@@ -155,6 +182,10 @@ def FromObj(app, value):
+     if value.typePtr == typeCache.ProcBodyType:
+         pass  # fall through and return tcl object.
+     if value.typePtr == typeCache.StringType:
++        if tklib.HAVE_TCL9:
++            size = tkffi.new('Tcl_Size*')
++            s = tklib.Tcl_GetStringFromObj(value, size)
++            return tkffi.buffer(s, size[0])[:].decode('utf-8', 'surrogatepass')
+         buf = tklib.Tcl_GetUnicode(value)
+         length = tklib.Tcl_GetCharLength(value)
+         buf = tkffi.buffer(tkffi.cast("char*", buf), length*2)[:]
+@@ -196,6 +227,8 @@ def AsObj(value):
+             # rather than storing the surrogates as Unicode characters.
+             encoded_utf8 = value.encode('utf-8', 'surrogateescape')
+             return tklib.Tcl_NewStringObj(encoded_utf8, len(encoded_utf8))
++        if tklib.HAVE_TCL9:
++            return tklib.Tcl_NewStringObj(encoded_utf8, len(encoded_utf8))
+         encoded = value.encode('utf-16', 'surrogatepass')[2:]
+         buf = tkffi.new("char[]", encoded)
+         inbuf = tkffi.cast("Tcl_UniChar*", buf)
+@@ -238,7 +271,7 @@ class Tcl_Obj(object):
+     def string(self):
+         "the string representation of this object, either as str or bytes"
+         if self._string is None:
+-            length = tkffi.new("int*")
++            length = tkffi.new("Tcl_Size*")
+             s = tklib.Tcl_GetStringFromObj(self._value, length)
+             value = tkffi.buffer(s, length[0])[:]
+             value = value.decode('utf-8')
+--- a/lib_pypy/_tkinter/tklib_build.py
++++ b/lib_pypy/_tkinter/tklib_build.py
+@@ -29,7 +29,7 @@ elif sys.platform == 'darwin':
+ elif os.path.exists("@TERMUX_PREFIX@"):
+     incdirs = ["@TERMUX_PREFIX@/include"]
+     libdirs = ["@TERMUX_PREFIX@/lib"]
+-    linklibs = ['tcl8.6', 'tk8.6']
++    linklibs = ['tcl9.1', 'tcl9tk9.1']
+ else:
+     # On some Linux distributions, the tcl and tk libraries are
+     # stored in /usr/include, so we must check this case also
+@@ -88,7 +88,7 @@ else:
+ TK_HEX_VERSION = config_lib.TK_HEX_VERSION
+ 
+ HAVE_LIBTOMMATH = int((0x08050208 <= TK_HEX_VERSION < 0x08060000) or
+-                      (0x08060200 <= TK_HEX_VERSION))
++                      (0x08060200 <= TK_HEX_VERSION < 0x09000000))
+ HAVE_WIDE_INT_TYPE = config_lib.HAVE_WIDE_INT_TYPE
+ 
+ tkffi = FFI()
+@@ -100,6 +100,7 @@ char *get_tk_patch_level();
+ char *get_tcl_patch_level();
+ #define HAVE_LIBTOMMATH ...
+ #define HAVE_WIDE_INT_TYPE ...
++#define HAVE_TCL9 ...
+ 
+ #define TCL_READABLE ...
+ #define TCL_WRITABLE ...
+@@ -114,7 +115,8 @@ char *get_tcl_patch_level();
+ 
+ #define TCL_DONT_WAIT ...
+ 
+-typedef unsigned short Tcl_UniChar;
++typedef int... Tcl_Size;
++typedef int... Tcl_UniChar;
+ typedef ... Tcl_Interp;
+ typedef ...* Tcl_ThreadId;
+ typedef ...* Tcl_Command;
+@@ -125,7 +127,7 @@ typedef struct Tcl_ObjType {
+ } Tcl_ObjType;
+ typedef struct Tcl_Obj {
+     char *bytes;
+-    int length;
++    Tcl_Size length;
+     const Tcl_ObjType *typePtr;
+     union {                     /* The internal representation: */
+         long longValue;         /*   - an long integer value. */
+@@ -153,8 +155,8 @@ Tcl_Obj *Tcl_GetVar2Ex(Tcl_Interp* interp, const char* name1, const char* name2,
+ int Tcl_UnsetVar2(Tcl_Interp* interp, const char* name1, const char* name2, int flags);
+ const Tcl_ObjType *Tcl_GetObjType(const char* typeName);
+ 
+-Tcl_Obj *Tcl_NewStringObj(const char* bytes, int length);
+-Tcl_Obj *Tcl_NewUnicodeObj(const Tcl_UniChar* unicode, int numChars);
++Tcl_Obj *Tcl_NewStringObj(const char* bytes, Tcl_Size length);
++Tcl_Obj *Tcl_NewUnicodeObj(const Tcl_UniChar* unicode, Tcl_Size numChars);
+ Tcl_Obj *Tcl_NewLongObj(long longValue);
+ Tcl_Obj *Tcl_NewBooleanObj(int boolValue);
+ Tcl_Obj *Tcl_NewDoubleObj(double doubleValue);
+@@ -167,9 +169,9 @@ int Tcl_GetInt(Tcl_Interp* interp, const char* src, int* intPtr);
+ int Tcl_GetDouble(Tcl_Interp* interp, const char* src, double* doublePtr);
+ int Tcl_GetBooleanFromObj(Tcl_Interp* interp, Tcl_Obj* objPtr, int* valuePtr);
+ char *Tcl_GetString(Tcl_Obj* objPtr);
+-char *Tcl_GetStringFromObj(Tcl_Obj* objPtr, int* lengthPtr);
+-unsigned char *Tcl_GetByteArrayFromObj(Tcl_Obj* objPtr, int* lengthPtr);
+-Tcl_Obj *Tcl_NewByteArrayObj(unsigned char *bytes, int length);
++char *Tcl_GetStringFromObj(Tcl_Obj* objPtr, Tcl_Size* lengthPtr);
++unsigned char *Tcl_GetByteArrayFromObj(Tcl_Obj* objPtr, Tcl_Size* lengthPtr);
++Tcl_Obj *Tcl_NewByteArrayObj(unsigned char *bytes, Tcl_Size length);
+ 
+ int Tcl_ExprBoolean(Tcl_Interp* interp, const char *expr, int *booleanPtr);
+ int Tcl_ExprLong(Tcl_Interp* interp, const char *expr, long* longPtr);
+@@ -177,18 +179,18 @@ int Tcl_ExprDouble(Tcl_Interp* interp, const char *expr, double* doublePtr);
+ int Tcl_ExprString(Tcl_Interp* interp, const char *expr);
+ 
+ Tcl_UniChar *Tcl_GetUnicode(Tcl_Obj* objPtr);
+-int Tcl_GetCharLength(Tcl_Obj* objPtr);
++Tcl_Size Tcl_GetCharLength(Tcl_Obj* objPtr);
+ 
+-Tcl_Obj *Tcl_NewListObj(int objc, Tcl_Obj* const objv[]);
+-int Tcl_ListObjGetElements(Tcl_Interp *interp, Tcl_Obj *listPtr, int *objcPtr, Tcl_Obj ***objvPtr);
+-int Tcl_ListObjLength(Tcl_Interp* interp, Tcl_Obj* listPtr, int* intPtr);
+-int Tcl_ListObjIndex(Tcl_Interp* interp, Tcl_Obj* listPtr, int index, Tcl_Obj** objPtrPtr);
+-int Tcl_SplitList(Tcl_Interp* interp, char* list, int* argcPtr, const char*** argvPtr);
+-char* Tcl_Merge(int argc, const char * const* argv);
++Tcl_Obj *Tcl_NewListObj(Tcl_Size objc, Tcl_Obj* const objv[]);
++int Tcl_ListObjGetElements(Tcl_Interp *interp, Tcl_Obj *listPtr, Tcl_Size *objcPtr, Tcl_Obj ***objvPtr);
++int Tcl_ListObjLength(Tcl_Interp* interp, Tcl_Obj* listPtr, Tcl_Size* intPtr);
++int Tcl_ListObjIndex(Tcl_Interp* interp, Tcl_Obj* listPtr, Tcl_Size index, Tcl_Obj** objPtrPtr);
++int Tcl_SplitList(Tcl_Interp* interp, char* list, Tcl_Size* argcPtr, const char*** argvPtr);
++char* Tcl_Merge(Tcl_Size argc, const char * const* argv);
+ 
+ int Tcl_Eval(Tcl_Interp* interp, const char* script);
+ int Tcl_EvalFile(Tcl_Interp* interp, const char* filename);
+-int Tcl_EvalObjv(Tcl_Interp* interp, int objc, Tcl_Obj** objv, int flags);
++int Tcl_EvalObjv(Tcl_Interp* interp, Tcl_Size objc, Tcl_Obj** objv, int flags);
+ Tcl_Obj *Tcl_GetObjResult(Tcl_Interp* interp);
+ const char *Tcl_GetStringResult(Tcl_Interp* interp);
+ void Tcl_SetObjResult(Tcl_Interp* interp, Tcl_Obj* objPtr);
+@@ -245,6 +247,11 @@ c_header ="""
+ #include <tcl.h>
+ #include <tk.h>
+ 
++#define HAVE_TCL9 (TCL_MAJOR_VERSION >= 9)
++#if TCL_MAJOR_VERSION < 9
++typedef int Tcl_Size;
++#endif
++
+ #if HAVE_LIBTOMMATH
+ #include <tclTomMath.h>
+ #endif 
