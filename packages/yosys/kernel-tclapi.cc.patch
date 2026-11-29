@@ -1,0 +1,14 @@
+--- a/kernel/tclapi.cc
++++ b/kernel/tclapi.cc
+@@ -208,8 +208,9 @@ bool mp_int_to_const(mp_int *a, Const &b, bool is_signed)
+ 	}
+ 
+ 	std::vector<unsigned char> buf;
+-	buf.resize(mp_unsigned_bin_size(a));
+-	if (mp_to_unsigned_bin(a, buf.data()) != MP_OKAY)
++	size_t buf_written = 0;
++	buf.resize(mp_ubin_size(a));
++	if (mp_to_ubin(a, buf.data(), buf.size(), &buf_written) != MP_OKAY)
+ 		return false;
+ 
+ 	Const::Builder b_bits(mp_count_bits(a) + is_signed);

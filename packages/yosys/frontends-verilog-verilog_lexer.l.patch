@@ -1,0 +1,14 @@
+--- a/frontends/verilog/verilog_lexer.l
++++ b/frontends/verilog/verilog_lexer.l
+@@ -60,6 +60,11 @@ using namespace AST;
+ using namespace VERILOG_FRONTEND;
+ using parser = frontend_verilog_yy::parser;
+ 
++int frontend_verilog_yyFlexLexer::yyread(char *buf, size_t max_size)
++{
++	return LexerInput(buf, (int)max_size);
++}
++
+ YOSYS_NAMESPACE_BEGIN
+ #undef YY_DECL
+ #define YY_DECL parser::symbol_type VerilogLexer::nextToken()
