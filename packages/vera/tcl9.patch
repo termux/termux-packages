@@ -1,0 +1,52 @@
+--- a/src/plugins/tcl/cpptcl-1.1.4/cpptcl.cpp
++++ b/src/plugins/tcl/cpptcl-1.1.4/cpptcl.cpp
+@@ -749,7 +749,7 @@ char const * object::get<char const *>(interpreter &) const
+ template <>
+ std::string object::get<std::string>(interpreter &) const
+ {
+-     int len;
++     Tcl_Size len;
+      char const *buf = Tcl_GetStringFromObj(obj_, &len);
+      return std::string(buf, buf + len);
+ }
+@@ -761,7 +761,7 @@ char const * object::get() const
+ 
+ char const * object::get(size_t &size) const
+ {
+-     int len;
++     Tcl_Size len;
+      unsigned char *buf = Tcl_GetByteArrayFromObj(obj_, &len);
+      size = len;
+      return const_cast<char const *>(reinterpret_cast<char *>(buf));
+@@ -769,7 +769,7 @@ char const * object::get(size_t &size) const
+ 
+ size_t object::length(interpreter &i) const
+ {
+-     int len;
++     Tcl_Size len;
+      int res = Tcl_ListObjLength(i.get(), obj_, &len);
+ 
+      if (res != TCL_OK)
+@@ -835,7 +835,7 @@ object & object::replace(interpreter &i, size_t index, size_t count,
+ object & object::replace_list(interpreter &i, size_t index, size_t count,
+      object const &o)
+ {
+-     int objc;
++     Tcl_Size objc;
+      Tcl_Obj **objv;
+ 
+      int res = Tcl_ListObjGetElements(i.get(), o.obj_, &objc, &objv);
+@@ -891,11 +891,8 @@ interpreter::~interpreter()
+ 
+ void interpreter::make_safe()
+ {
+-     int cc = Tcl_MakeSafe(interp_);
+-     if (cc != TCL_OK)
+-     {
+-          throw tcl_error(interp_);
+-     }
++     Tcl_AppendResult(interp_, "make_safe is not supported", static_cast<char *>(0));
++     throw tcl_error(interp_);
+ }
+ 
+ details::result interpreter::eval(std::string const &script)
