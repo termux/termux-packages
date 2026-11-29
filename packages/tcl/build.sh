@@ -3,9 +3,9 @@ TERMUX_PKG_DESCRIPTION="Powerful but easy to learn dynamic programming language"
 TERMUX_PKG_LICENSE="custom"
 TERMUX_PKG_LICENSE_FILE="license.terms"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="8.6.16"
+TERMUX_PKG_VERSION="9.1.0"
 TERMUX_PKG_SRCURL=https://downloads.sourceforge.net/project/tcl/Tcl/${TERMUX_PKG_VERSION}/tcl${TERMUX_PKG_VERSION}-src.tar.gz
-TERMUX_PKG_SHA256=91cb8fa61771c63c262efb553059b7c7ad6757afa5857af6265e4b0bdc2a14a5
+TERMUX_PKG_SHA256=536c45543f64d6eb11832d97ba3494aacff046fbc5040273bd55258d0e448ff1
 TERMUX_PKG_AUTO_UPDATE=false
 TERMUX_PKG_DEPENDS="zlib"
 TERMUX_PKG_BREAKS="tcl-dev, tcl-static"
@@ -22,6 +22,7 @@ tcl_cv_strtod_buggy=ok
 tcl_cv_strtod_unbroken=ok
 tcl_cv_strtoul_unbroken=ok
 --disable-rpath
+--disable-zipfs
 --enable-man-symlinks
 --mandir=$TERMUX_PREFIX/share/man
 "
