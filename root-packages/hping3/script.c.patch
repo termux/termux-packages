@@ -1,6 +1,19 @@
---- hping3-20051105/script.c	2018-02-28 13:08:48.837000712 +0530
-+++ hping3-3.0.0/script.c	2018-02-11 20:10:14.000000000 +0530
-@@ -24,7 +24,7 @@
+--- a/script.c
++++ b/script.c
+@@ -14,6 +14,12 @@
+ #include <stdlib.h>
+ #include <string.h>
+ #include <tcl.h>
++#ifndef CONST
++#define CONST const
++#endif
++#ifndef panic
++#define panic Tcl_Panic
++#endif
+ #include <sys/time.h>
+ #include <sys/socket.h>
+ #include <netinet/in.h>
+@@ -24,7 +30,7 @@
  
  #include <sys/ioctl.h>
  #include <pcap.h>
@@ -9,3 +22,39 @@
  
  #include "release.h"
  #include "hping2.h"
+@@ -221,7 +227,7 @@ static int HpingSendRawCmd(ClientData clientData, Tcl_Interp *interp,
+ 	Tcl_Obj *result;
+ 	struct sockaddr_in sa;
+ 	char *pkt;
+-	int pktlen;
++	Tcl_Size pktlen;
+ 	struct ars_iphdr *ip;
+ 
+ 	if (objc != 3) {
+@@ -674,7 +680,7 @@ static int HpingChecksumCmd(ClientData clientData, Tcl_Interp *interp,
+ 	Tcl_Obj *result;
+ 	u_int16_t cksum;
+ 	char *data;
+-	int len;
++	Tcl_Size len;
+ 
+ 	result = Tcl_GetObjResult(interp);
+ 
+@@ -741,7 +747,7 @@ static int HpingEventCmd(ClientData clientData, Tcl_Interp *interp,
+ 	struct recv_handler *ra;
+ 	char *ifname;
+ 	Tcl_Obj *result;
+-	int scriptlen;
++	Tcl_Size scriptlen;
+ 
+ 	result = Tcl_GetObjResult(interp);
+ 	if (objc != 3 && objc != 4) {
+@@ -1250,7 +1256,7 @@ static int BigSrandObjCmd(ClientData clientData, Tcl_Interp *interp,
+ 		int objc, Tcl_Obj *CONST objv[])
+ {
+ 	char *seed;
+-	int len;
++	Tcl_Size len;
+ 
+ 	if (objc != 2) {
+ 		Tcl_WrongNumArgs(interp, 1, objv, "seed-string");
