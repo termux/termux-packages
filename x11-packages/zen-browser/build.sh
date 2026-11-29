@@ -3,6 +3,7 @@ TERMUX_PKG_DESCRIPTION="Zen is a firefox-based browser with the aim of pushing y
 TERMUX_PKG_LICENSE="MPL-2.0"
 TERMUX_PKG_MAINTAINER="@sabamdarif"
 TERMUX_PKG_VERSION="1.24.3b"
+TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL="https://github.com/zen-browser/desktop/releases/download/${TERMUX_PKG_VERSION}/zen.source.tar.zst"
 TERMUX_PKG_SHA256=c165124818352f4a4dffd6454b70e8d63c017e2311f4c941a7ba6a3572ce51b4
 # ffmpeg and pulseaudio are dependencies through dlopen(3):
