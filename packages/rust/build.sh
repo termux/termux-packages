@@ -3,10 +3,9 @@ TERMUX_PKG_HOMEPAGE=https://www.rust-lang.org/
 TERMUX_PKG_DESCRIPTION="Systems programming language focused on safety, speed and concurrency"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="1.100.0"
-TERMUX_PKG_REVISION=1
+TERMUX_PKG_VERSION="1.100.1"
 TERMUX_PKG_SRCURL="https://static.rust-lang.org/dist/rustc-${TERMUX_PKG_VERSION}-src.tar.xz"
-TERMUX_PKG_SHA256=90dab90b8084eb57c35ae2b1d0b70c8e5138ace6023b22c60a5a400f586f63b2
+TERMUX_PKG_SHA256=0478d9d8c0e462dfc51bc277c77dab80de8f93d83a39ad8f258bf92e6678a5ad
 TERMUX_PKG_DEPENDS="clang, libandroid-execinfo, libc++, libllvm (<< $TERMUX_LLVM_NEXT_MAJOR_VERSION), lld, openssl, zlib"
 TERMUX_PKG_BUILD_DEPENDS="wasi-libc"
 TERMUX_PKG_SUGGESTS="rust-analyzer"
@@ -68,9 +67,11 @@ termux_pkg_auto_update() {
 		return
 	fi
 
-	sed \
-		-e "s/^\tlocal BOOTSTRAP_VERSION=.*/\tlocal BOOTSTRAP_VERSION=${TERMUX_PKG_VERSION}/" \
-		-i "${TERMUX_PKG_BUILDER_DIR}/build.sh"
+	if [[ "${latest_version%.*}" != "${TERMUX_PKG_VERSION%.*}" ]]; then
+		sed \
+			-e "s/^\tlocal BOOTSTRAP_VERSION=.*/\tlocal BOOTSTRAP_VERSION=${TERMUX_PKG_VERSION}/" \
+			-i "${TERMUX_PKG_BUILDER_DIR}/build.sh"
+	fi
 
 	termux_pkg_upgrade_version "${latest_version}"
 }
