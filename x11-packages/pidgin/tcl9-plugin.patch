@@ -1,0 +1,290 @@
+--- a/libpurple/plugins/tcl/tcl.c
++++ b/libpurple/plugins/tcl/tcl.c
+@@ -176,7 +176,8 @@ static gboolean tcl_probe_plugin(PurplePlugin *plugin)
+ 	Tcl_Obj *result, **listitems;
+ 	char *buf;
+ 	const char *next;
+-	int found = 0, err = 0, nelems;
++	int found = 0, err = 0;
++	Tcl_Size nelems;
+ 	gsize len;
+ 	gboolean status = FALSE;
+ 
+@@ -509,7 +510,7 @@ static void tcl_init_plugin(PurplePlugin *plugin)
+ 		return;
+ 
+ 	if(!Tcl_InitStubs(interp, TCL_VERSION, 0)) {
+-		purple_debug(PURPLE_DEBUG_ERROR, "tcl", "Tcl_InitStubs: %s\n", interp->result);
++		purple_debug(PURPLE_DEBUG_ERROR, "tcl", "Tcl_InitStubs: %s\n", Tcl_GetStringResult(interp));
+ 		return;
+ 	}
+ #endif
+@@ -520,7 +521,7 @@ static void tcl_init_plugin(PurplePlugin *plugin)
+ 	Tk_Init(interp);
+ 
+ 	if(!Tk_InitStubs(interp, TK_VERSION, 0)) {
+-		purple_debug(PURPLE_DEBUG_ERROR, "tcl", "Error Tk_InitStubs: %s\n", interp->result);
++		purple_debug(PURPLE_DEBUG_ERROR, "tcl", "Error Tk_InitStubs: %s\n", Tcl_GetStringResult(interp));
+ 		Tcl_DeleteInterp(interp);
+ 		return;
+ 	}
+--- a/libpurple/plugins/tcl/tcl_cmds.c
++++ b/libpurple/plugins/tcl/tcl_cmds.c
+@@ -96,7 +96,7 @@ static PurpleConnection *tcl_validate_gc(Tcl_Obj *obj, Tcl_Interp *interp)
+ 	return NULL;
+ }
+ 
+-int tcl_cmd_account(ClientData unused, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
++int tcl_cmd_account(ClientData unused, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+ {
+ 	Tcl_Obj *result, *list, *elem;
+ 	const char *cmds[] = { "alias", "connect", "connection", "disconnect",
+@@ -382,7 +382,7 @@ int tcl_cmd_account(ClientData unused, Tcl_Interp *interp, int objc, Tcl_Obj *CO
+ 	return TCL_OK;
+ }
+ 
+-static PurpleBlistNode *tcl_list_to_buddy(Tcl_Interp *interp, int count, Tcl_Obj **elems)
++static PurpleBlistNode *tcl_list_to_buddy(Tcl_Interp *interp, Tcl_Size count, Tcl_Obj **elems)
+ {
+ 	PurpleBlistNode *node = NULL;
+ 	PurpleAccount *account;
+@@ -409,7 +409,7 @@ static PurpleBlistNode *tcl_list_to_buddy(Tcl_Interp *interp, int count, Tcl_Obj
+ 	return node;
+ }
+ 
+-int tcl_cmd_buddy(ClientData unused, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
++int tcl_cmd_buddy(ClientData unused, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+ {
+ 	Tcl_Obj *list, *tclgroup, *tclgrouplist, *tclcontact, *tclcontactlist, *tclbud, **elems, *result;
+ 	const char *cmds[] = { "alias", "handle", "info", "list", NULL };
+@@ -419,7 +419,8 @@ int tcl_cmd_buddy(ClientData unused, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
+ 	PurpleAccount *account;
+ 	PurpleBuddy *bud;
+ 	PurpleChat *cnode;
+-	int error, all = 0, count;
++	int error, all = 0;
++	Tcl_Size count;
+ 
+ 	if (objc < 2) {
+ 		Tcl_WrongNumArgs(interp, 1, objv, "subcommand ?args?");
+@@ -560,7 +561,7 @@ int tcl_cmd_buddy(ClientData unused, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
+ 	return TCL_OK;
+ }
+ 
+-int tcl_cmd_cmd(ClientData unused, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
++int tcl_cmd_cmd(ClientData unused, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+ {
+ 	const char *cmds[] = { "do", "help", "list", "register", "unregister", NULL };
+ 	enum { CMD_CMD_DO, CMD_CMD_HELP, CMD_CMD_LIST, CMD_CMD_REGISTER, CMD_CMD_UNREGISTER } cmd;
+@@ -680,7 +681,7 @@ int tcl_cmd_cmd(ClientData unused, Tcl_Interp *interp, int objc, Tcl_Obj *CONST
+ 	return TCL_OK;
+ }
+ 
+-int tcl_cmd_connection(ClientData unused, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
++int tcl_cmd_connection(ClientData unused, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+ {
+ 	Tcl_Obj *list, *elem;
+ 	const char *cmds[] = { "account", "displayname", "handle", "list", "state", NULL };
+@@ -764,7 +765,7 @@ int tcl_cmd_connection(ClientData unused, Tcl_Interp *interp, int objc, Tcl_Obj
+ 	return TCL_OK;
+ }
+ 
+-int tcl_cmd_conversation(ClientData unused, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
++int tcl_cmd_conversation(ClientData unused, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+ {
+ 	Tcl_Obj *list, *elem;
+ 	const char *cmds[] = { "find", "handle", "list", "new", "write", "name", "title", "send", NULL };
+@@ -922,7 +923,7 @@ int tcl_cmd_conversation(ClientData unused, Tcl_Interp *interp, int objc, Tcl_Ob
+ 	return TCL_OK;
+ }
+ 
+-int tcl_cmd_core(ClientData unused, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
++int tcl_cmd_core(ClientData unused, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+ {
+ 	const char *cmds[] = { "handle", "quit", NULL };
+ 	enum { CMD_CORE_HANDLE, CMD_CORE_QUIT } cmd;
+@@ -958,7 +959,7 @@ int tcl_cmd_core(ClientData unused, Tcl_Interp *interp, int objc, Tcl_Obj *CONST
+ 	return TCL_OK;
+ }
+ 
+-int tcl_cmd_debug(ClientData unused, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
++int tcl_cmd_debug(ClientData unused, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+ {
+ 	char *category, *message;
+ 	int lev;
+@@ -983,7 +984,7 @@ int tcl_cmd_debug(ClientData unused, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
+ 	return TCL_OK;
+ }
+ 
+-int tcl_cmd_notify(ClientData unused, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
++int tcl_cmd_notify(ClientData unused, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+ {
+ 	int error, type;
+ 	const char *opts[] = { "-error", "-warning", "-info", NULL };
+@@ -1014,7 +1015,7 @@ int tcl_cmd_notify(ClientData unused, Tcl_Interp *interp, int objc, Tcl_Obj *CON
+ 	return TCL_OK;
+ }
+ 
+-int tcl_cmd_plugins(ClientData unused, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
++int tcl_cmd_plugins(ClientData unused, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+ {
+ 	const char *cmds[] = { "handle", NULL };
+ 	enum { CMD_PLUGINS_HANDLE } cmd;
+@@ -1043,7 +1044,7 @@ int tcl_cmd_plugins(ClientData unused, Tcl_Interp *interp, int objc, Tcl_Obj *CO
+ 	return TCL_OK;
+ }
+ 
+-int tcl_cmd_prefs(ClientData unused, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
++int tcl_cmd_prefs(ClientData unused, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+ {
+ 	Tcl_Obj *list, *elem, **elems;
+ 	const char *cmds[] = { "get", "set", "type", NULL };
+@@ -1052,7 +1053,8 @@ int tcl_cmd_prefs(ClientData unused, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
+ 	/* enum { TCL_PREFS_NONE, TCL_PREFS_BOOL, TCL_PREFS_INT, TCL_PREFS_STRING, TCL_PREFS_STRINGLIST } type; */
+ 	PurplePrefType preftype;
+ 	GList *cur;
+-	int error, intval, nelem, i;
++	int error, intval, i;
++	Tcl_Size nelem;
+ 
+ 	if (objc < 2) {
+ 		Tcl_WrongNumArgs(interp, 1, objv, "subcommand ?args?");
+@@ -1176,7 +1178,7 @@ int tcl_cmd_prefs(ClientData unused, Tcl_Interp *interp, int objc, Tcl_Obj *CONS
+ 	return TCL_OK;
+ }
+ 
+-int tcl_cmd_presence(ClientData unused, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
++int tcl_cmd_presence(ClientData unused, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+ {
+ 	const char *cmds[] = { "account", "active_status", "available",
+ 			       "chat_user", "context", "conversation", "idle",
+@@ -1389,7 +1391,7 @@ int tcl_cmd_presence(ClientData unused, Tcl_Interp *interp, int objc, Tcl_Obj *C
+ 	return TCL_OK;
+ }
+ 
+-int tcl_cmd_savedstatus(ClientData unused, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
++int tcl_cmd_savedstatus(ClientData unused, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+ {
+ 	Tcl_Obj *result;
+ 	const char *cmds[] = { "current", "handle", NULL };
+@@ -1433,7 +1435,7 @@ int tcl_cmd_savedstatus(ClientData unused, Tcl_Interp *interp, int objc, Tcl_Obj
+ 	return TCL_OK;
+ }
+ 
+-int tcl_cmd_send_im(ClientData unused, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
++int tcl_cmd_send_im(ClientData unused, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+ {
+ 	PurpleConnection *gc;
+ 	char *who, *text;
+@@ -1454,7 +1456,7 @@ int tcl_cmd_send_im(ClientData unused, Tcl_Interp *interp, int objc, Tcl_Obj *CO
+ 	return TCL_OK;
+ }
+ 
+-int tcl_cmd_signal(ClientData unused, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
++int tcl_cmd_signal(ClientData unused, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+ {
+ 	const char *cmds[] = { "connect", "disconnect", NULL };
+ 	enum { CMD_SIGNAL_CONNECT, CMD_SIGNAL_DISCONNECT } cmd;
+@@ -1507,7 +1509,7 @@ int tcl_cmd_signal(ClientData unused, Tcl_Interp *interp, int objc, Tcl_Obj *CON
+ 	return TCL_OK;
+ }
+ 
+-int tcl_cmd_status(ClientData unused, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
++int tcl_cmd_status(ClientData unused, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+ {
+ 	const char *cmds[] = { "attr", "type", NULL };
+ 	enum { CMD_STATUS_ATTR, CMD_STATUS_TYPE } cmd;
+@@ -1594,7 +1596,7 @@ int tcl_cmd_status(ClientData unused, Tcl_Interp *interp, int objc, Tcl_Obj *CON
+ 	return TCL_OK;
+ }
+ 
+-int tcl_cmd_status_attr(ClientData unused, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
++int tcl_cmd_status_attr(ClientData unused, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+ {
+ 	const char *cmds[] = { "id", "name", NULL };
+ 	enum { CMD_STATUS_ATTR_ID, CMD_STATUS_ATTR_NAME } cmd;
+@@ -1635,7 +1637,7 @@ int tcl_cmd_status_attr(ClientData unused, Tcl_Interp *interp, int objc, Tcl_Obj
+ 	return TCL_OK;
+ }
+ 
+-int tcl_cmd_status_type(ClientData unused, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
++int tcl_cmd_status_type(ClientData unused, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+ {
+ 	const char *cmds[] = { "attr", "attrs", "available", "exclusive", "id",
+ 	                       "independent", "name", "primary_attr",
+@@ -1795,7 +1797,7 @@ static gboolean unload_self(gpointer data)
+ 	return FALSE;
+ }
+ 
+-int tcl_cmd_unload(ClientData unused, Tcl_Interp *interp, int objc, Tcl_Obj *CONST objv[])
++int tcl_cmd_unload(ClientData unused, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+ {
+ 	PurplePlugin *plugin;
+ 	if (objc != 1) {
+--- a/libpurple/plugins/tcl/tcl_glib.c
++++ b/libpurple/plugins/tcl/tcl_glib.c
+@@ -68,10 +68,6 @@
+ 
+ #include "tcl_glib.h"
+ 
+-#ifndef CONST86
+-#  define CONST86
+-#endif
+-
+ struct tcl_file_handler {
+ 	int source;
+ 	int fd;
+@@ -90,8 +86,8 @@ static guint tcl_timer;
+ static gboolean tcl_timer_pending;
+ static GHashTable *tcl_file_handlers;
+ 
+-static void tcl_set_timer(CONST86 Tcl_Time *timePtr);
+-static int tcl_wait_for_event(CONST86 Tcl_Time *timePtr);
++static void tcl_set_timer(const Tcl_Time *timePtr);
++static int tcl_wait_for_event(const Tcl_Time *timePtr);
+ static void tcl_create_file_handler(int fd, int mask, Tcl_FileProc *proc, ClientData data);
+ static void tcl_delete_file_handler(int fd);
+ 
+@@ -124,7 +120,7 @@ void tcl_glib_init ()
+ 	tcl_file_handlers = g_hash_table_new(g_direct_hash, g_direct_equal);
+ }
+ 
+-static void tcl_set_timer(CONST86 Tcl_Time *timePtr)
++static void tcl_set_timer(const Tcl_Time *timePtr)
+ {
+ 	guint interval;
+ 
+@@ -141,7 +137,7 @@ static void tcl_set_timer(CONST86 Tcl_Time *timePtr)
+ 	tcl_timer_pending = TRUE;
+ }
+ 
+-static int tcl_wait_for_event(CONST86 Tcl_Time *timePtr)
++static int tcl_wait_for_event(const Tcl_Time *timePtr)
+ {
+ 	if (!timePtr || (timePtr->sec == 0 && timePtr->usec == 0)) {
+ 		g_main_context_iteration(NULL, FALSE);
+--- a/libpurple/plugins/tcl/tcl_purple.h
++++ b/libpurple/plugins/tcl/tcl_purple.h
+@@ -25,6 +25,10 @@
+ 
+ #include <tcl.h>
+ 
++#if TCL_MAJOR_VERSION < 9
++typedef int Tcl_Size;
++#endif
++
+ #include "internal.h"
+ #include "cmds.h"
+ #include "plugin.h"
+--- a/libpurple/plugins/tcl/tcl_ref.c
++++ b/libpurple/plugins/tcl/tcl_ref.c
+@@ -42,6 +42,9 @@ static Tcl_ObjType purple_tcl_ref = {
+ 	purple_tcl_ref_dup,
+ 	purple_tcl_ref_update,
+ 	purple_tcl_ref_set
++#ifdef TCL_OBJTYPE_V0
++	, TCL_OBJTYPE_V0
++#endif
+ };
+ 
+ void purple_tcl_ref_init()

@@ -1,0 +1,11 @@
+--- a/configure.ac
++++ b/configure.ac
+@@ -2188,7 +2188,7 @@ Use --disable-tcl if you do not need Tcl scripting support.
+ 	else
+ 		. $TCLCONFIG
+ 		AC_MSG_CHECKING([Tcl version compatability])
+-		if test "$TCL_MAJOR_VERSION" -ne 8 -o "$TCL_MINOR_VERSION" -lt 3; then
++		if test "$TCL_MAJOR_VERSION" -lt 8 -o \( "$TCL_MAJOR_VERSION" -eq 8 -a "$TCL_MINOR_VERSION" -lt 3 \); then
+ 			AC_MSG_RESULT([bad, $TCL_VERSION found but 8.3 or later required])
+ 			enable_tcl=no
+ 		else
