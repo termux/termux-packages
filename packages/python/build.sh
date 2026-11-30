@@ -4,11 +4,12 @@ TERMUX_PKG_DESCRIPTION="Python 3 programming language intended to enable clear p
 TERMUX_PKG_LICENSE="custom"
 TERMUX_PKG_LICENSE_FILE="LICENSE"
 TERMUX_PKG_MAINTAINER="Yaksh Bariya <thunder-coding@termux.dev>"
+# Revbump tk after updating
 TERMUX_PKG_VERSION=(
 	"3.14.10"
 	"f358ab52bf2932ad55b1a72a29c9762169e6ac47"
 )
-TERMUX_PKG_REVISION=1
+TERMUX_PKG_REVISION=2
 TERMUX_PKG_SRCURL=(
 	"https://www.python.org/ftp/python/${TERMUX_PKG_VERSION[0]}/Python-${TERMUX_PKG_VERSION[0]}.tar.xz"
 	"https://salsa.debian.org/cpython-team/python3-defaults/-/archive/${TERMUX_PKG_VERSION[1]}/python3-defaults-${TERMUX_PKG_VERSION[1]}.tar.gz"
@@ -19,9 +20,7 @@ TERMUX_PKG_SHA256=(
 )
 TERMUX_PKG_AUTO_UPDATE=false
 TERMUX_PKG_DEPENDS="gdbm, libandroid-posix-semaphore, libandroid-support, libbz2, libcrypt, libexpat, libffi, liblzma, libsqlite, ncurses, ncurses-ui-libs, openssl, readline, zlib, zstd"
-TERMUX_PKG_BUILD_DEPENDS="tk"
-TERMUX_PKG_RECOMMENDS="python-ensurepip-wheels, python-pip"
-TERMUX_PKG_SUGGESTS="python-tkinter"
+TERMUX_PKG_RECOMMENDS="python-ensurepip-wheels, python-pip, python-tkinter"
 TERMUX_PKG_BREAKS="python2 (<= 2.7.15), python-dev"
 TERMUX_PKG_REPLACES="python-dev"
 # Let "python3" will be alias to this package.
@@ -63,8 +62,18 @@ TERMUX_PKG_EXTRA_CONFIGURE_ARGS+=" --with-build-python=python$_MAJOR_VERSION"
 TERMUX_PKG_EXTRA_CONFIGURE_ARGS+=" ac_cv_header_sys_xattr_h=no"
 # https://github.com/termux/termux-packages/issues/28684 (termux has inline getgrent stub in grp.h header patch)
 TERMUX_PKG_EXTRA_CONFIGURE_ARGS+=" ac_cv_func_getgrent=yes"
+# _tkinter is built by the tk package (python-tkinter subpackage), which sets TERMUX_PYTHON_TKINTER_ONLY
+if [[ "${TERMUX_PYTHON_TKINTER_ONLY:-}" != "true" ]]; then
+	TERMUX_PKG_EXTRA_CONFIGURE_ARGS+=" py_cv_module__tkinter=n/a"
+fi
 
 TERMUX_PKG_RM_AFTER_INSTALL="
+bin/idle*
+lib/python${_MAJOR_VERSION}/idlelib
+lib/python${_MAJOR_VERSION}/tkinter
+lib/python${_MAJOR_VERSION}/turtle.py
+lib/python${_MAJOR_VERSION}/turtledemo
+lib/python${_MAJOR_VERSION}/__pycache__/turtle.*
 lib/python${_MAJOR_VERSION}/test
 lib/python${_MAJOR_VERSION}/*/test
 lib/python${_MAJOR_VERSION}/*/tests
@@ -135,7 +144,6 @@ termux_step_pre_configure() {
 
 termux_step_post_make_install() {
 	(cd $TERMUX_PREFIX/bin
-	ln -sf idle${_MAJOR_VERSION} idle
 	ln -sf python${_MAJOR_VERSION} python
 	ln -sf python${_MAJOR_VERSION}-config python-config
 	ln -sf pydoc${_MAJOR_VERSION} pydoc)
@@ -153,7 +161,7 @@ termux_step_post_make_install() {
 
 termux_step_post_massage() {
 	# Verify that desired modules have been included:
-	for module in _bz2 _curses _lzma _multiprocessing _sqlite3 _ssl _tkinter zlib _zstd; do
+	for module in _bz2 _curses _lzma _multiprocessing _sqlite3 _ssl zlib _zstd; do
 		if [ ! -f "${TERMUX_PREFIX}/lib/python${_MAJOR_VERSION}/lib-dynload/${module}".*.so ]; then
 			termux_error_exit "Python module library $module not built"
 		fi
