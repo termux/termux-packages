@@ -678,7 +678,15 @@ lint_package() {
 		echo -n "TERMUX_PKG_PLATFORM_INDEPENDENT: "
 
 			case "$TERMUX_PKG_PLATFORM_INDEPENDENT" in
-				'true'|'false')
+				'true')
+					if (( ${#TERMUX_PKG_EXCLUDED_ARCHES} )); then
+						echo "INVALID (TERMUX_PKG_EXCLUDED_ARCHES is set)"
+						pkg_lint_error=true
+					else
+						echo "PASS"
+					fi
+					;;
+				'false')
 					echo "PASS";;
 				*)
 					echo "INVALID (allowed: true / false)"
