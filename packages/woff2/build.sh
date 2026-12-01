@@ -3,10 +3,9 @@ TERMUX_PKG_DESCRIPTION="font compression reference code"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="@termux"
 # Revdep rebuild may be required with every version bump.
-TERMUX_PKG_VERSION=1.0.2
-TERMUX_PKG_REVISION=4
+TERMUX_PKG_VERSION=1.0.3
 TERMUX_PKG_SRCURL=https://github.com/google/woff2/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz
-TERMUX_PKG_SHA256=add272bb09e6384a4833ffca4896350fdb16e0ca22df68c0384773c67a175594
+TERMUX_PKG_SHA256=d57762026a77a83f85f6fac7b73fbf431e3258305cdfd8497447bad5b36f36c3
 # SOVERSION is equal to VERSION. Do not enable auto-update.
 TERMUX_PKG_AUTO_UPDATE=false
 TERMUX_PKG_DEPENDS="brotli, libc++"
