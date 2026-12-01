@@ -1,0 +1,70 @@
+--- a/linux-user/syscall.c
++++ b/linux-user/syscall.c
+@@ -7675,6 +7675,59 @@ static inline int tswapid(int id)
+ #define __NR_sys_setregid __NR_setregid
+ #endif
+ 
++#ifdef __ANDROID__
++#define ID_KEPT(id, cur) ((id) == (typeof(id))-1 || (id) == (cur))
++
++static int sys_id_kept(bool kept)
++{
++    if (kept) {
++        return 0;
++    }
++    errno = EPERM;
++    return -1;
++}
++
++static int sys_setuid(uid_t uid)
++{
++    return sys_id_kept(uid == getuid());
++}
++
++static int sys_setgid(gid_t gid)
++{
++    return sys_id_kept(gid == getgid());
++}
++
++static int sys_setresuid(uid_t ruid, uid_t euid, uid_t suid)
++{
++    uid_t r, e, s;
++
++    getresuid(&r, &e, &s);
++    return sys_id_kept(ID_KEPT(ruid, r) && ID_KEPT(euid, e) && ID_KEPT(suid, s));
++}
++
++static int sys_setresgid(gid_t rgid, gid_t egid, gid_t sgid)
++{
++    gid_t r, e, s;
++
++    getresgid(&r, &e, &s);
++    return sys_id_kept(ID_KEPT(rgid, r) && ID_KEPT(egid, e) && ID_KEPT(sgid, s));
++}
++
++static int sys_setgroups(int size, gid_t *grouplist)
++{
++    return sys_id_kept(size == 0);
++}
++
++static int sys_setreuid(uid_t ruid, uid_t euid)
++{
++    return sys_id_kept(ID_KEPT(ruid, getuid()) && ID_KEPT(euid, geteuid()));
++}
++
++static int sys_setregid(gid_t rgid, gid_t egid)
++{
++    return sys_id_kept(ID_KEPT(rgid, getgid()) && ID_KEPT(egid, getegid()));
++}
++#else
+ _syscall1(int, sys_setuid, uid_t, uid)
+ _syscall1(int, sys_setgid, gid_t, gid)
+ _syscall3(int, sys_setresuid, uid_t, ruid, uid_t, euid, uid_t, suid)
+@@ -7682,6 +7735,7 @@ _syscall3(int, sys_setresgid, gid_t, rgid, gid_t, egid, gid_t, sgid)
+ _syscall2(int, sys_setgroups, int, size, gid_t *, grouplist)
+ _syscall2(int, sys_setreuid, uid_t, ruid, uid_t, euid);
+ _syscall2(int, sys_setregid, gid_t, rgid, gid_t, egid);
++#endif
+ 
+ void syscall_init(void)
+ {
