@@ -2,7 +2,7 @@ TERMUX_PKG_HOMEPAGE=https://dbeaver.io/
 TERMUX_PKG_DESCRIPTION="Free universal database tool and SQL client (Community Edition)"
 TERMUX_PKG_LICENSE="Apache-2.0"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
-TERMUX_PKG_VERSION="26.2.5.2"
+TERMUX_PKG_VERSION="26.3.0"
 
 # Built from four source trees: dbeaver, dbeaver-common (parent POM),
 # datadam-api (API module required by product/aggregate/pom.xml since 26.2.1)
@@ -13,21 +13,23 @@ TERMUX_PKG_VERSION="26.2.5.2"
 # and rewritten by termux_pkg_auto_update() at the end of this file. The
 # update fails if the dbeaver-common/datadam-api release branch or the SWT
 # tag of the new release is missing.
-_COMMON_COMMIT="ff8075984db138fda8898998ea530ec1abab4d05"
-_DATADAM_COMMIT="da22e472818c0d1c81f99a704c2b8029eadd003f"
-_SWT_TAG="R4_41"
+_COMMON_COMMIT="4cf28367bd8de1ef0c25ed6b7ec475a44d4ae88a"
+_DATADAM_COMMIT="8a4b5b59397385d1059ae366b23dfe46d68da835"
+_SWT_TAG="R4_42"
 
 TERMUX_PKG_SRCURL=(
 	"https://github.com/dbeaver/dbeaver/archive/refs/tags/${TERMUX_PKG_VERSION}.tar.gz"
 	"https://github.com/dbeaver/dbeaver-common/archive/${_COMMON_COMMIT}.tar.gz"
 	"https://github.com/dbeaver/datadam-api/archive/${_DATADAM_COMMIT}.tar.gz"
 	"https://github.com/eclipse-platform/eclipse.platform.swt/archive/refs/tags/${_SWT_TAG}.tar.gz"
+	"https://download.java.net/java/GA/jdk25/bd75d5f9689641da8e1daabeccb5528b/36/GPL/openjdk-25_linux-x64_bin.tar.gz"
 )
 TERMUX_PKG_SHA256=(
-	865197eb794677651711ad87c91b1174460082337e55d07ebf53e3eed4125f26
-	89e9a25a849169cefac83276734a2087667d8cecb3288cef2fd4fd7600e9047b
-	ae1123b16b5738ccb46969fa4d00543e257525c7e0fe522b03aa76c31d09bd05
-	4dae25b05a6431d28e7bb18297a89222e2f5d8b4acb797c7ba692e4dcff5bbd9
+	15ca2e3421a884f8d5efafd6aef25b8bd49f285735ef3f6926231d2289548b92
+	4c166707bb57d43500f4716c8ce1f2cf423c1cd61ee7a32e4b2029ddd1dc9b40
+	f08a85d2f060a8b2cf4379abc48fe1a3cf78ecee32a35b276dbdbeddf0052ef0
+	6d89adf87eff1a00559e93adb2bcac7551504bd114a9e1b4c154b4096ab5c716
+	59cdcaf255add4721de38eb411d4ecfe779356b61fb671aee63c7dec78054c2b
 )
 TERMUX_PKG_AUTO_UPDATE=true
 
@@ -40,7 +42,7 @@ TERMUX_PKG_SUGGESTS="termux-x11-nightly"
 TERMUX_PKG_EXCLUDED_ARCHES="arm, i686"
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_HAS_DEBUG=false
-# Tycho needs several GB of RAM and a host JDK 21+.
+# Tycho needs several GB of RAM and a host JDK 25 (downloaded during the build).
 TERMUX_PKG_ON_DEVICE_BUILD_NOT_SUPPORTED=true
 
 # shellcheck source=x11-packages/dbeaver/helpers.sh
@@ -63,10 +65,15 @@ termux_step_post_get_source() {
 		rm -rf "$top/eclipse.platform.swt"
 		mv "$TERMUX_PKG_SRCDIR/eclipse.platform.swt-${_SWT_TAG}" "$top/eclipse.platform.swt"
 	fi
+	if [ -d "$TERMUX_PKG_SRCDIR/jdk-25" ]; then
+		rm -rf "$top/host-jdk-25"
+		mv "$TERMUX_PKG_SRCDIR/jdk-25" "$top/host-jdk-25"
+	fi
 
 	[ -f "$top/dbeaver-common/pom.xml" ] || termux_error_exit "dbeaver-common sources not found in $top"
 	[ -f "$top/datadam-api/apis/pom.xml" ] || termux_error_exit "datadam-api sources not found in $top"
 	[ -d "$top/eclipse.platform.swt/bundles/org.eclipse.swt" ] || termux_error_exit "SWT sources not found in $top"
+	[ -x "$top/host-jdk-25/bin/javac" ] || termux_error_exit "host JDK 25 not found in $top"
 }
 
 termux_step_pre_configure() {
@@ -77,22 +84,17 @@ termux_step_pre_configure() {
 
 	_WORKSPACE_TOP="$(dirname "$TERMUX_PKG_SRCDIR")"
 	_JAVA_TARGET_HOME="$TERMUX_PREFIX/lib/jvm/java-25-openjdk"
+
+	# dbeaver-common compiles with java.version=25, which a host JDK 21 (the
+	# newest one installed in the build image) rejects with "invalid target
+	# release: 25". Use the same precompiled GNU/Linux JDK 25 as openjdk-25.
+	_HOST_JDK="$_WORKSPACE_TOP/host-jdk-25"
 }
 
 termux_step_make() {
-	# Tycho 5 needs JDK 21+ on the host (default is 17).
-	local host_jdk=""
-	local candidate
-	for candidate in /usr/lib/jvm/java-21-openjdk-* /usr/lib/jvm/java-25-openjdk-*; do
-		if [ -x "$candidate/bin/javac" ]; then
-			host_jdk="$candidate"
-			break
-		fi
-	done
-	[ -n "$host_jdk" ] || termux_error_exit "A host JDK 21+ (/usr/lib/jvm/java-21-openjdk-*) is required to run Tycho"
-
 	(
-		export JAVA_HOME="$host_jdk"
+		# Tycho 5 runs on the host JDK 25 downloaded in termux_step_pre_configure.
+		export JAVA_HOME="$_HOST_JDK"
 		export PATH="$JAVA_HOME/bin:$PATH"
 		export MAVEN_OPTS="${MAVEN_OPTS:--Xmx4g}"
 
@@ -192,7 +194,7 @@ termux_step_make_install() {
 	set +f
 
 	# /tmp does not exist on Android.
-	exec "$TERMUX_PREFIX/bin/java" \$VMARGS \\
+	exec "$_JAVA_TARGET_HOME/bin/java" \$VMARGS \\
 		-Dswt.library.path="\$DBEAVER_HOME/swt" \\
 		-Djava.io.tmpdir="\${TMPDIR:-$TERMUX_PREFIX/tmp}" \\
 		-jar "\$LAUNCHER_JAR" "\$@"
