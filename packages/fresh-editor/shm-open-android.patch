@@ -1,0 +1,75 @@
+--- a/crates/fresh-editor/src/services/terminal/graphics/command.rs
++++ b/crates/fresh-editor/src/services/terminal/graphics/command.rs
+@@ -412,6 +412,54 @@ const NAME_BASE64: base64::engine::GeneralPurpose = base64::engine::GeneralPurpo
+         .with_decode_padding_mode(base64::engine::DecodePaddingMode::Indifferent),
+ );
+ 
++#[cfg(unix)]
++mod shm {
++    #[cfg(not(target_os = "android"))]
++    pub use libc::{shm_open as open, shm_unlink as unlink};
++
++    #[cfg(target_os = "android")]
++    fn path(name: *const libc::c_char) -> Option<std::ffi::CString> {
++        // SAFETY: callers pass a valid NUL-terminated string.
++        let name = unsafe { std::ffi::CStr::from_ptr(name) }.to_bytes();
++        let name = name.strip_prefix(b"/").unwrap_or(name);
++        if name.is_empty() || name.contains(&b'/') {
++            return None;
++        }
++        // "/tmp" is prefixed with $TERMUX_PREFIX by the sed in termux_step_pre_configure.
++        std::ffi::CString::new([b"/tmp/", name].concat()).ok()
++    }
++
++    #[cfg(target_os = "android")]
++    pub unsafe fn open(
++        name: *const libc::c_char,
++        oflag: libc::c_int,
++        mode: libc::mode_t,
++    ) -> libc::c_int {
++        match path(name) {
++            Some(path) => libc::open(
++                path.as_ptr(),
++                oflag | libc::O_CLOEXEC,
++                libc::c_uint::from(mode),
++            ),
++            None => {
++                *libc::__errno() = libc::EINVAL;
++                -1
++            }
++        }
++    }
++
++    #[cfg(target_os = "android")]
++    pub unsafe fn unlink(name: *const libc::c_char) -> libc::c_int {
++        match path(name) {
++            Some(path) => libc::unlink(path.as_ptr()),
++            None => {
++                *libc::__errno() = libc::EINVAL;
++                -1
++            }
++        }
++    }
++}
++
+ /// Read the POSIX shared memory object a `t=s` transmission names, and
+ /// unlink it, as the protocol says the terminal does. The name is passed to
+ /// `shm_open` as given; the object is opened without blocking
+@@ -427,7 +475,7 @@ fn read_shared_memory(cmd: &Command, payload: &[u8]) -> Result<Vec<u8>> {
+     let name = std::ffi::CString::new(name).map_err(|_| "name holds a NUL".to_string())?;
+     // SAFETY: `name` is a valid NUL-terminated string; the result is
+     // checked before use.
+-    let fd = unsafe { libc::shm_open(name.as_ptr(), SHM_OPEN_FLAGS, 0) };
++    let fd = unsafe { shm::open(name.as_ptr(), SHM_OPEN_FLAGS, 0) };
+     if fd < 0 {
+         return Err(os_error("shm_open"));
+     }
+@@ -436,7 +484,7 @@ fn read_shared_memory(cmd: &Command, payload: &[u8]) -> Result<Vec<u8>> {
+     let file = unsafe { std::fs::File::from_raw_fd(fd) };
+     // The open descriptor keeps the object readable after its name goes.
+     // SAFETY: as for `shm_open`.
+-    unsafe { libc::shm_unlink(name.as_ptr()) };
++    unsafe { shm::unlink(name.as_ptr()) };
+     let meta = file.metadata().map_err(|e| format!("fstat: {e}"))?;
+     let len = meta.len();
+     if !is_shared_memory_object(&meta) {
