@@ -2,9 +2,9 @@ TERMUX_PKG_HOMEPAGE=https://www.luanti.org
 TERMUX_PKG_DESCRIPTION="An open source voxel game engine."
 TERMUX_PKG_LICENSE="LGPL-2.1"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="1:5.18.0"
+TERMUX_PKG_VERSION="1:5.18.1"
 TERMUX_PKG_SRCURL="https://github.com/luanti-org/luanti/archive/refs/tags/${TERMUX_PKG_VERSION:2}.tar.gz"
-TERMUX_PKG_SHA256=384f1eafeb2bbb769eeb5b20cea35396daccd04b13df22344573100f3e8d3ccd
+TERMUX_PKG_SHA256=bb471ca0499e890efa482b37dd6d7f81e4c212927fd3939a598831ba50368b62
 TERMUX_PKG_AUTO_UPDATE=true
 # libandroid-stub is required to prevent large ELF executables that depend on harfbuzz, or any
 # of whose dependencies depend on harfbuzz, recursively,
