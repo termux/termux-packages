@@ -2,7 +2,7 @@ TERMUX_PKG_HOMEPAGE=https://www.vim.org
 TERMUX_PKG_DESCRIPTION="Vi IMproved - enhanced vi editor"
 TERMUX_PKG_LICENSE="VIM License"
 TERMUX_PKG_MAINTAINER="Joshua Kahn <tom@termux.dev>"
-TERMUX_PKG_DEPENDS="gdk-pixbuf, glib, gtk3, libcairo, libcanberra, libice, libiconv, libsm, libsodium, libx11, libxt, ncurses, pango"
+TERMUX_PKG_DEPENDS="gdk-pixbuf, glib, gtk3, libcairo, libcanberra, libice, libiconv, libpixman, libsm, libsodium, libx11, libxt, ncurses, pango"
 TERMUX_PKG_BUILD_DEPENDS="luajit, perl, python, ruby, tcl"
 TERMUX_PKG_SUGGESTS="luajit, perl, python, ruby, tcl"
 TERMUX_PKG_RECOMMENDS="diffutils, xxd"
@@ -11,7 +11,7 @@ TERMUX_PKG_BREAKS="vim-python"
 TERMUX_PKG_REPLACES="vim-python"
 TERMUX_PKG_PROVIDES="vim-python"
 TERMUX_PKG_VERSION="9.2.1400"
-TERMUX_PKG_REVISION=1
+TERMUX_PKG_REVISION=2
 TERMUX_PKG_SRCURL="https://github.com/vim/vim/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
 TERMUX_PKG_SHA256=d50ba71265d99993de333cc414aaa7efd8a78652b91aadaff29486a52e483ce6
 TERMUX_PKG_BUILD_IN_SRC=true
@@ -47,6 +47,7 @@ vi_cv_var_python3_version=${TERMUX_PYTHON_VERSION}
 --enable-tclinterp=dynamic
 --enable-gui=gtk3
 --with-x
+--enable-pixman=yes
 "
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_UPDATE_TAG_TYPE="newest-tag" # Vim doesn't use release tags
