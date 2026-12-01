@@ -2,15 +2,16 @@ TERMUX_PKG_HOMEPAGE=https://github.com/KhronosGroup/SPIRV-LLVM-Translator
 TERMUX_PKG_DESCRIPTION="SPIR-V LLVM Translator"
 TERMUX_PKG_LICENSE="Apache-2.0"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="21.1.13"
-_SPIRV_HEADERS_COMMIT=cb42dec3830d3ac67fa449ecdc0c0f73d5e74498
+TERMUX_PKG_VERSION="21.1.14"
+# from spirv-headers-tag.conf
+_SPIRV_HEADERS_COMMIT=5c6004e758e0c80185ef2cee93ae5c10fa342a5b
 TERMUX_PKG_SRCURL=(
 	"https://github.com/KhronosGroup/SPIRV-LLVM-Translator/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
 	"https://github.com/KhronosGroup/SPIRV-Headers/archive/${_SPIRV_HEADERS_COMMIT}.tar.gz"
 )
 TERMUX_PKG_SHA256=(
-	f80d32d266df54eeb75e41b87ed4ea4bfdbe8f0eaea510de1d7cc3f088ebbd9d
-	117010e525fe36b1ce006e0e58a6e0a3b415aabc9179d912b92737f41f3f994f
+	b9b79eb00109d6d4c4338e7dc4930647c33d32781cd2f6fd7cb8513f82e761c2
+	cc1bdb9d3ecee75c00eab4e60387909d27152ec5f13ac928ee984ae952b6f70c
 )
 TERMUX_PKG_DEPENDS="libc++, libllvm (<< $TERMUX_LLVM_NEXT_MAJOR_VERSION)"
 TERMUX_PKG_BUILD_DEPENDS="libllvm-static, spirv-tools"
