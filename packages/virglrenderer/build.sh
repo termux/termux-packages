@@ -4,7 +4,7 @@ TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="@twaik"
 TERMUX_PKG_VERSION="1.3.0"
 _LIBEPOXY_VERSION="1.5.10"
-TERMUX_PKG_REVISION=2
+TERMUX_PKG_REVISION=3
 TERMUX_PKG_SRCURL=(
 	https://gitlab.freedesktop.org/virgl/virglrenderer/-/archive/virglrenderer-${TERMUX_PKG_VERSION}/virglrenderer-virglrenderer-${TERMUX_PKG_VERSION}.tar.gz
 	https://github.com/anholt/libepoxy/archive/refs/tags/${_LIBEPOXY_VERSION}.tar.gz
@@ -15,7 +15,11 @@ TERMUX_PKG_SHA256=(
 )
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_DEPENDS="libdrm, libglvnd, mesa, virglrenderer-bin"
-TERMUX_PKG_EXTRA_CONFIGURE_ARGS="-Dplatforms=egl -Dlibexecdir=libexec/virglrenderer"
+TERMUX_PKG_EXTRA_CONFIGURE_ARGS="
+-Dplatforms=egl
+-Dvenus=true
+-Dlibexecdir=libexec/virglrenderer
+"
 
 termux_step_post_get_source() {
 	mv libepoxy-${_LIBEPOXY_VERSION} subprojects/libepoxy
@@ -30,10 +34,6 @@ termux_step_pre_configure() {
 
 	local origin_rpath='-Wl,-rpath=$ORIGIN'
 	LDFLAGS="${LDFLAGS//-Wl,-rpath=${TERMUX_PREFIX}\/lib/${origin_rpath}}"
-
-	if [[ $TERMUX_ARCH != "arm" ]]; then
-		TERMUX_PKG_EXTRA_CONFIGURE_ARGS+=" -Dvenus=true"
-	fi
 }
 
 termux_step_post_make_install() {
