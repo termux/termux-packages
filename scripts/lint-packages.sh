@@ -593,6 +593,33 @@ lint_package() {
 			done
 			unset i url protocol host user repo ref_path protocol_type tarball_type lint_msg
 
+			if (( ${#TERMUX_PKG_SRCURL_FALLBACKS[@]} )); then
+				echo -n "TERMUX_PKG_SRCURL_FALLBACKS: "
+				if (( ${#TERMUX_PKG_SRCURL[@]} > 1 && ${#TERMUX_PKG_SRCURL_FALLBACKS[@]} != ${#TERMUX_PKG_SRCURL[@]} )); then
+					echo "FAIL (Length of TERMUX_PKG_SRCURL_FALLBACKS does not match TERMUX_PKG_SRCURL)"
+					pkg_lint_error=true
+				else
+					local fb_entry fb_url fb_ok=true
+					local -a fb_urls=() _fb_resolved=()
+					for fb_entry in "${TERMUX_PKG_SRCURL_FALLBACKS[@]}"; do
+						fb_urls=()
+						IFS=$' \t\n' read -r -a fb_urls <<< "$fb_entry"
+						for fb_url in "${fb_urls[@]}"; do
+							if [[ "$fb_url" == mirror://* ]] && ! termux_resolve_mirror_urls "$fb_url" _fb_resolved > /dev/null 2>&1; then
+								echo "FAIL (Unknown or malformed mirror://<mirror-name>/ URL in TERMUX_PKG_SRCURL_FALLBACKS: $fb_url)"
+								pkg_lint_error=true
+								fb_ok=false
+								break 2
+							fi
+						done
+					done
+					if [[ "$fb_ok" == "true" ]]; then
+						echo "PASS"
+					fi
+					unset fb_entry fb_url fb_ok fb_urls _fb_resolved
+				fi
+			fi
+
 			echo -n "TERMUX_PKG_SHA256: "
 			if (( ${#TERMUX_PKG_SHA256} )); then
 				if (( ${#TERMUX_PKG_SRCURL[@]} == ${#TERMUX_PKG_SHA256[@]} )); then

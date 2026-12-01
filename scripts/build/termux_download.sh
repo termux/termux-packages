@@ -14,13 +14,17 @@ if ! declare -F termux_resolve_mirror_urls >/dev/null 2>&1; then
 fi
 
 termux_download() {
-	if [[ $# != 2 ]] && [[ $# != 3 ]]; then
-		echo "termux_download(): Invalid arguments - expected <URL> <DESTINATION> [<CHECKSUM>]" 1>&2
+	if (( $# < 2 )); then
+		echo "termux_download(): Invalid arguments - expected <URL> <DESTINATION> [<CHECKSUM>] [<FALLBACK_URL>...]" 1>&2
 		return 1
 	fi
 	local URL="$1"
 	local DESTINATION="$2"
 	local CHECKSUM="${3:-SKIP_CHECKSUM}"
+	local -a EXTRA_FALLBACK_URLS=()
+	if (( $# > 3 )); then
+		EXTRA_FALLBACK_URLS=("${@:4}")
+	fi
 
 	if [[ "$URL" =~ ^file://(/[^/]+)+$ ]]; then
 		local source="${URL:7}" # Remove `file://` prefix
@@ -48,16 +52,37 @@ termux_download() {
 	fi
 
 	local -a URLS_TO_TRY=()
-	if declare -F termux_resolve_mirror_urls >/dev/null 2>&1; then
-		if ! termux_resolve_mirror_urls "$URL" URLS_TO_TRY; then
-			return 1
+	local -a _resolved_urls=()
+	local -A _seen_urls=()
+	local _input_url _candidate
+	for _input_url in "$URL" "${EXTRA_FALLBACK_URLS[@]}"; do
+		[[ -n "$_input_url" ]] || continue
+		_resolved_urls=()
+		if declare -F termux_resolve_mirror_urls >/dev/null 2>&1; then
+			if ! termux_resolve_mirror_urls "$_input_url" _resolved_urls; then
+				if [[ "$_input_url" == "$URL" ]]; then
+					return 1
+				fi
+				echo "termux_download(): Ignoring invalid fallback URL: $_input_url" 1>&2
+				continue
+			fi
+		elif [[ "$_input_url" == mirror://* ]]; then
+			if [[ "$_input_url" == "$URL" ]]; then
+				echo "termux_download(): mirror:// URLs require termux_resolve_mirror_urls.sh: $_input_url" 1>&2
+				return 1
+			fi
+			echo "termux_download(): Ignoring mirror:// fallback URL without resolver: $_input_url" 1>&2
+			continue
+		else
+			_resolved_urls=("$_input_url")
 		fi
-	elif [[ "$URL" == mirror://* ]]; then
-		echo "termux_download(): mirror:// URLs require termux_resolve_mirror_urls.sh: $URL" 1>&2
-		return 1
-	else
-		URLS_TO_TRY=("$URL")
-	fi
+		for _candidate in "${_resolved_urls[@]}"; do
+			if [[ -z "${_seen_urls[$_candidate]+x}" ]]; then
+				_seen_urls["$_candidate"]=1
+				URLS_TO_TRY+=("$_candidate")
+			fi
+		done
+	done
 
 	if (( ${#URLS_TO_TRY[@]} == 0 )); then
 		return 1
