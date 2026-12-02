@@ -1,0 +1,11 @@
+--- a/path.c
++++ b/path.c
+@@ -164,7 +164,7 @@
+         gcount = getgroups(gcount, groups);
+         if (gcount > 0) {
+             for (int i = 0; i < gcount; i++)
+-                if (gid == groups[i])
++                if (st.st_gid == groups[i])
+                     return st.st_mode & S_IRWXG;
+         }
+     }
