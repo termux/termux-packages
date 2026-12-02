@@ -1,0 +1,12 @@
+Skip the empty soundfont entry, otherwise a soundfont directory is picked as the soundfont file.
+
+--- a/src/gui/midi_synth.h
++++ b/src/gui/midi_synth.h
+@@ -122,6 +122,7 @@ std::string Find_SoundFont(const std::string& sf /* Should not include path sepa
+ 
+     for(size_t d = 0; d < sizeof(directories) / sizeof(directories[0]); d++) {
+         for(size_t i = 0; i < sizeof(soundfonts) / sizeof(soundfonts[0]); i++) {
++            if(!*soundfonts[i]) continue;
+             const std::string path = std::string(directories[d]) + soundfonts[i];
+             if(FILE* file = fopen(path.c_str(), "r")) {
+                 fclose(file);
