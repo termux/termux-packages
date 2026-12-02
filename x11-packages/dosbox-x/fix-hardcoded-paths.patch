@@ -2,52 +2,17 @@ diff --git a/src/gui/midi_synth.h b/src/gui/midi_synth.h
 index 5eea88632..362dea410 100644
 --- a/src/gui/midi_synth.h
 +++ b/src/gui/midi_synth.h
-@@ -186,16 +186,16 @@ public:
+@@ -110,8 +110,8 @@ std::string Find_SoundFont(const std::string& sf /* Should not include path sepa
  #else
- 			// Default on "other" platforms according to fluidsynth docs
- 			// This works on RH and Fedora, if a soundfont is installed
--			if (FILE *file = fopen("/usr/share/soundfonts/default.sf2", "r")) {
-+			if (FILE *file = fopen("@TERMUX_PREFIX@/share/soundfonts/default.sf2", "r")) {
- 				fclose(file);
--				sf = "/usr/share/soundfonts/default.sf2";
-+				sf = "@TERMUX_PREFIX@/share/soundfonts/default.sf2";
- 			// Ubuntu and Debian don't have a default.sf2...
--			} else if (FILE *file = fopen("/usr/share/sounds/sf2/FluidR3_GM.sf2", "r")) {
-+			} else if (FILE *file = fopen("@TERMUX_PREFIX@/share/sounds/sf2/FluidR3_GM.sf2", "r")) {
- 				fclose(file);
--				sf = "/usr/share/sounds/sf2/FluidR3_GM.sf2";
--			} else if (FILE *file = fopen("/usr/share/sounds/sf2/GeneralUser_GS.sf2", "r")) {
-+				sf = "@TERMUX_PREFIX@/share/sounds/sf2/FluidR3_GM.sf2";
-+			} else if (FILE *file = fopen("@TERMUX_PREFIX@/share/sounds/sf2/GeneralUser_GS.sf2", "r")) {
- 				fclose(file);
--				sf = "/usr/share/sounds/sf2/GeneralUser_GS.sf2";
-+				sf = "@TERMUX_PREFIX@/share/sounds/sf2/GeneralUser_GS.sf2";
- 			} else {
- 				LOG_MSG("MIDI:synth: Specify .SF2 sound font file with midiconfig=");
- 				return false;
-@@ -363,16 +363,16 @@ public:
- #else
- 			// Default on "other" platforms according to fluidsynth docs
- 			// This works on RH and Fedora, if a soundfont is installed
--			if (FILE *file = fopen("/usr/share/soundfonts/default.sf2", "r")) {
-+			if (FILE *file = fopen("@TERMUX_PREFIX@/share/soundfonts/default.sf2", "r")) {
- 				fclose(file);
--				sf = "/usr/share/soundfonts/default.sf2";
-+				sf = "@TERMUX_PREFIX@/share/soundfonts/default.sf2";
- 			// Ubuntu and Debian don't have a default.sf2...
--			} else if (FILE *file = fopen("/usr/share/sounds/sf2/FluidR3_GM.sf2", "r")) {
-+			} else if (FILE *file = fopen("@TERMUX_PREFIX@/share/sounds/sf2/FluidR3_GM.sf2", "r")) {
- 				fclose(file);
--				sf = "/usr/share/sounds/sf2/FluidR3_GM.sf2";
--			} else if (FILE *file = fopen("/usr/share/sounds/sf2/GeneralUser_GS.sf2", "r")) {
-+				sf = "@TERMUX_PREFIX@/share/sounds/sf2/FluidR3_GM.sf2";
-+			} else if (FILE *file = fopen("@TERMUX_PREFIX@/share/sounds/sf2/GeneralUser_GS.sf2", "r")) {
- 				fclose(file);
--				sf = "/usr/share/sounds/sf2/GeneralUser_GS.sf2";
-+				sf = "@TERMUX_PREFIX@/share/sounds/sf2/GeneralUser_GS.sf2";
- 			} else {
- 				LOG_MSG("MIDI:fluidsynth: SoundFont not specified, and no system SoundFont found");
- 				return false;
+         // Default on "other" platforms according to fluidsynth docs
+         // This works on RH and Fedora, if a soundfont is installed
+-        "/usr/share/soundfonts/",
+-        "/usr/share/sounds/sf2/"
++        "@TERMUX_PREFIX@/share/soundfonts/",
++        "@TERMUX_PREFIX@/share/sounds/sf2/"
+ #if defined (MACOSX)
+         // Default on macOS
+         , "/Library/Audio/Sounds/Banks/",
 diff --git a/src/hardware/parport/printer.cpp b/src/hardware/parport/printer.cpp
 index 9853fca32..9785815b5 100644
 --- a/src/hardware/parport/printer.cpp
