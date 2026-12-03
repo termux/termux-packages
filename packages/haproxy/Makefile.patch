@@ -1,7 +1,6 @@
-diff -uNr haproxy-2.3.1/Makefile haproxy-2.3.1.mod/Makefile
---- haproxy-2.3.1/Makefile	2020-11-13 20:20:03.000000000 +0000
-+++ haproxy-2.3.1.mod/Makefile	2020-11-23 13:37:28.797578825 +0000
-@@ -134,10 +134,10 @@
+--- a/Makefile
++++ b/Makefile
+@@ -162,10 +162,10 @@ EXTRA_UNINSTALL     =
  #### Installation options.
  DESTDIR =
  INSTALL = install
@@ -15,12 +14,12 @@ diff -uNr haproxy-2.3.1/Makefile haproxy-2.3.1.mod/Makefile
  
  #### TARGET system
  # Use TARGET=<target_name> to optimize for a specific target OS among the
-@@ -161,7 +161,7 @@
- ARCH =
- 
- #### Toolchain options.
--CC = cc
-+CC ?= cc
+@@ -199,7 +199,7 @@ endif
+ # CROSS_TOOLCHAIN is an optional prefix for the target's tools, e.g.
+ # CROSS_TOOLCHAIN=arm-linux-gnueabi- for arm-linux-gnueabi-gcc, -nm, etc.
+ CROSS_TOOLCHAIN =
+-CC = $(if $(CROSS_TOOLCHAIN),$(CROSS_TOOLCHAIN)gcc,cc)
++CC ?= $(if $(CROSS_TOOLCHAIN),$(CROSS_TOOLCHAIN)gcc,cc)
  LD = $(CC)
- 
- #### Debug flags (typically "-g").
+ NM = $(CROSS_TOOLCHAIN)nm
+ OBJCOPY = $(CROSS_TOOLCHAIN)objcopy
