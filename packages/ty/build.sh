@@ -1,10 +1,10 @@
 TERMUX_PKG_HOMEPAGE=https://github.com/astral-sh/ty
 TERMUX_PKG_DESCRIPTION="An extremely fast Python type checker and language server, written in Rust"
-TERMUX_PKG_VERSION="1.0.0"
+TERMUX_PKG_VERSION="1.1.0"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_SRCURL="https://github.com/astral-sh/ty/releases/download/$TERMUX_PKG_VERSION/source.tar.gz"
-TERMUX_PKG_SHA256=8612d9b07223fa42d9c1ce9fd7eb04c30f618f5256757dd8b35c5e11de4e3fed
+TERMUX_PKG_SHA256=908dc30f1e3100a212dca96ae4e70a3e2011fdcaa16b18c38fb0ad806a452f8e
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_AUTO_UPDATE=true
 
