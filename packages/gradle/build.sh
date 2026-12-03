@@ -50,7 +50,9 @@ termux_step_make() {
 	local np_src=$TERMUX_PKG_TMPDIR/native-platform-$_NATIVE_PLATFORM_VERSION/native-platform/src
 	local fe_src=$TERMUX_PKG_TMPDIR/gradle-fileevents-$_FILEEVENTS_VERSION/src/main
 	local out=$TERMUX_PKG_TMPDIR/native
-	local classpath=$(ls lib/*.jar | tr '\n' ':')
+	local classpath
+	classpath="$(printf '%s:' lib/*.jar)"
+	classpath="${classpath%:}"
 	# Differs from the upstream version so that libraries extracted to
 	# ~/.gradle/native by earlier builds of this package are not reused
 	local np_version=$_NATIVE_PLATFORM_VERSION-termux
