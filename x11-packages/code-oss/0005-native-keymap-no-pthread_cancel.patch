@@ -1,18 +1,58 @@
 --- a/node-native-keymap-src/src/keyboard_x.cc
 +++ b/node-native-keymap-src/src/keyboard_x.cc
-@@ -351,7 +351,11 @@ void* ListenToXEvents(void *arg) {
-   struct timeval tv;
-   int x11_fd = ConnectionNumber(display);
+@@ -32,6 +32,15 @@
  
-+#ifndef __ANDROID__
-   while (true) {
-+#else
-+  while (!data->interrupted.load()) {
+ typedef struct _XDisplay XDisplay;
+ 
++#ifdef __ANDROID__
++// No thread cancellation in bionic: the listener polls a flag instead.
++#define PTHREAD_CANCEL_ENABLE 0
++#define PTHREAD_CANCEL_DISABLE 1
++static inline int pthread_setcancelstate(int, int*) {
++  return 0;
++}
 +#endif
-     // See https://stackoverflow.com/a/8592969 which explains
-     // the technique of waiting for an XEvent with a timeout
++
+ namespace {
  
-@@ -395,7 +399,11 @@ void RegisterKeyboardLayoutChangeListenerImpl(NotificationCallbackData *data) {
+ class KeyModifierMaskToXModifierMask {
+@@ -538,7 +547,11 @@ static void ListenUntilLost(XListener *listener, int xkb_base_event_code, KbStat
+ 
+   XkbEvent event;
+   KbState current_state;
++#ifndef __ANDROID__
+   while (!listener->lost) {
++#else
++  while (!listener->lost && !data->interrupted.load()) {
++#endif
+     // Wait for an event or a second, cancellable only here.
+     pfd.revents = 0;
+     pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL);
+@@ -592,7 +605,11 @@ void* ListenToXEvents(void *arg) {
+ 
+   bool first_attempt = true;
+   bool has_xkb = true;
++#ifndef __ANDROID__
+   while (has_xkb) {
++#else
++  while (has_xkb && !data->interrupted.load()) {
++#endif
+     if (OpenListenerDisplay(listener)) {
+       Display *display = listener->display;
+       int opcode = 0;
+@@ -612,6 +629,11 @@ void* ListenToXEvents(void *arg) {
+           InvokeNotificationCallback(data);
+         }
+         ListenUntilLost(listener, xkb_base_event_code, &last_state, data);
++#ifdef __ANDROID__
++        if (data->interrupted.load()) {
++          break;
++        }
++#endif
+         CloseListenerDisplay(listener);
+         // The X server is gone: callers read the keymap again.
+         InvokeNotificationCallback(data);
+@@ -668,7 +690,11 @@ void RegisterKeyboardLayoutChangeListenerImpl(NotificationCallbackData *data) {
  }
  
  void DisposeKeyboardLayoutChangeListenerImpl(NotificationCallbackData *data) {
@@ -23,7 +63,7 @@
 +#endif
    void *res;
    pthread_join(data->tid, &res);
- }
+ #ifdef NATIVE_KEYMAP_WAYLAND
 --- a/node-native-keymap-src/src/keymapping.h
 +++ b/node-native-keymap-src/src/keymapping.h
 @@ -12,6 +12,9 @@
