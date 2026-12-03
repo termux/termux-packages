@@ -2,9 +2,9 @@ TERMUX_PKG_HOMEPAGE=https://nextjs.org/
 TERMUX_PKG_DESCRIPTION="Rust-based incremental compilation engine and bundler for Next.js"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_LICENSE="MIT"
-TERMUX_PKG_VERSION="16.4.6"
+TERMUX_PKG_VERSION="16.5.0"
 TERMUX_PKG_SRCURL=https://github.com/vercel/next.js/archive/refs/tags/v${TERMUX_PKG_VERSION//\~/-}.tar.gz
-TERMUX_PKG_SHA256=248d0ea591b75872ae83215f17c244fa107172cd4a3870a6bcababa20d4ceb26
+TERMUX_PKG_SHA256=2a88babc01a8c81746671548bca93b493966f8e73b12ab3559c226d9e4650b36
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_EXCLUDED_ARCHES="arm, i686"
 TERMUX_PKG_DEPENDS="ca-certificates"
@@ -27,12 +27,21 @@ termux_step_make() {
 		export "CARGO_TARGET_${ENV_PREFIX}_LINKER"="$CC"
 		export "CC_${CARGO_TARGET_NAME//-/_}"="$CC"
 	fi
+
+	cargo vendor
+	find ./vendor \
+		-mindepth 1 -maxdepth 1 -type d \
+		! -wholename ./vendor/stacker \
+		-exec rm -rf '{}' \;
+	patch -p1 -d vendor/stacker < "$TERMUX_PKG_BUILDER_DIR/stacker-android-stack-limit.diff"
+	sed -i '/^\[patch\.crates-io\]/a stacker = { path = "./vendor/stacker" }' Cargo.toml
+
 	local NAPI_DIR="$TERMUX_PKG_TMPDIR/napi"
 	mkdir -p "$NAPI_DIR"
 	npm install --prefix "$NAPI_DIR" "@napi-rs/cli@3.4.1"
 	export PATH="$NAPI_DIR/node_modules/.bin:$PATH"
 	cd packages/next-swc
-	node "$NAPI_DIR/node_modules/@napi-rs/cli/dist/cli.js" build --platform -p next-napi-bindings --manifest-path ../../Cargo.toml --release --features image-extended,tracing/release_max_level_trace --no-js -o native --target "$CARGO_TARGET_NAME"
+	node "$NAPI_DIR/node_modules/@napi-rs/cli/dist/cli.js" build --platform -p next-napi-bindings --manifest-path ../../Cargo.toml --release --features tracing/release_max_level_trace --no-js -o native --target "$CARGO_TARGET_NAME"
 }
 
 termux_step_make_install() {
