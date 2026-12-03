@@ -20,6 +20,55 @@ TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_DEPENDS="libc++, ncurses, openjdk-21 | openjdk-25 | openjdk-17"
 TERMUX_PKG_BUILD_IN_SRC=true
 
+termux_pkg_auto_update() {
+	local latest_tag
+	latest_tag="$(curl -fsSL https://services.gradle.org/versions/current | jq -r '.version')"
+	(( ${#latest_tag} )) || {
+		printf '%s\n' 'WARN: Auto update failure!' "latest_tag=${latest_tag}"
+		return 1
+	} >&2
+
+	if [[ "${latest_tag}" == "${TERMUX_PKG_VERSION#*:}" ]]; then
+		echo "INFO: No update needed. Already at version '${latest_tag}'."
+		return
+	fi
+
+	# The JNI libraries must match the versions bundled with this gradle release
+	local tmpdir np_version fe_version jansi_version
+	tmpdir="$(mktemp -d)"
+	curl -fsSL -o "${tmpdir}/distribution.versions.toml" \
+		"https://raw.githubusercontent.com/gradle/gradle/v${latest_tag}/gradle/dependency-management/distribution.versions.toml"
+	np_version="$(sed -n 's/^nativePlatform = "\([^"]*\)".*/\1/p' "${tmpdir}/distribution.versions.toml")"
+	fe_version="$(sed -n 's/^gradleFileEvents = "\([^"]*\)".*/\1/p' "${tmpdir}/distribution.versions.toml")"
+	jansi_version="$(sed -n 's/^jansi = "\([^"]*\)".*/\1/p' "${tmpdir}/distribution.versions.toml")"
+	rm -rf "${tmpdir}"
+	# Upstream appends "!!" to force the version
+	np_version="${np_version%!!}"
+	fe_version="${fe_version%!!}"
+	jansi_version="${jansi_version%!!}"
+
+	if [[ -z "${np_version}" || -z "${fe_version}" || -z "${jansi_version}" ]]; then
+		printf '%s\n' 'WARN: Auto update failure!' \
+			"native-platform=${np_version}" \
+			"gradle-fileevents=${fe_version}" \
+			"jansi=${jansi_version}"
+		return 1
+	fi
+
+	sed \
+		-e "s|^_NATIVE_PLATFORM_VERSION=.*|_NATIVE_PLATFORM_VERSION=${np_version}|" \
+		-e "s|^_FILEEVENTS_VERSION=.*|_FILEEVENTS_VERSION=${fe_version}|" \
+		-e "s|^_JANSI_VERSION=.*|_JANSI_VERSION=${jansi_version}|" \
+		-i "${TERMUX_PKG_BUILDER_DIR}/build.sh"
+
+	printf 'GRADLE_VERSION    : %s\n' "${latest_tag}"
+	printf 'NATIVE_PLATFORM   : %s\n' "${np_version}"
+	printf 'GRADLE_FILEEVENTS : %s\n' "${fe_version}"
+	printf 'JANSI             : %s\n' "${jansi_version}"
+
+	termux_pkg_upgrade_version "${latest_tag}"
+}
+
 termux_step_post_get_source() {
 	local jar
 	for jar in native-platform-$_NATIVE_PLATFORM_VERSION gradle-fileevents-$_FILEEVENTS_VERSION jansi-$_JANSI_VERSION; do
