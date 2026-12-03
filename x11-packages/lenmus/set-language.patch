@@ -1,0 +1,18 @@
+--- a/src/app/lenmus_app.cpp
++++ b/src/app/lenmus_app.cpp
+@@ -710,13 +710,8 @@ void TheApp::set_up_locale(wxString lang)
+     // locale object re-initialization
+     delete m_pLocale;
+     m_pLocale = LENMUS_NEW wxLocale();
+-    if (!m_pLocale->Init("", lang, "", false))
+-    {
+-        wxMessageBox( wxString::Format("Language %s can not be set. "
+-            "Please, verify that any required language codepages are installed in your system.",
+-            sLangName.wx_str()));
+-    }
+-    else if (lang != "en")
++    m_pLocale->Init("", lang, "", false);
++    if (lang != "en")
+     {
+         wxString sPath = pPaths->GetLocaleRootPath();
+         m_pLocale->AddCatalogLookupPathPrefix( sPath );
