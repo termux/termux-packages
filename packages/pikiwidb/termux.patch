@@ -238,12 +238,14 @@ I just changed things until it works for Android
  set(REDISCACHE_INCLUDE_DIR ${INSTALL_INCLUDEDIR})
  set(REDISCACHE_LIBRARY ${INSTALL_LIBDIR}/librediscache.a)
  
-@@ -744,7 +764,7 @@ endif()
+@@ -744,7 +764,9 @@ endif()
  if(${OS_VERSION} MATCHES "Rocky" OR ${OS_VERSION} MATCHES "CentOS")
    set(ROCKSDB_LIBRARY ${INSTALL_LIBDIR_64}/librocksdb.a)
  else()
 -  set(ROCKSDB_LIBRARY ${INSTALL_LIBDIR}/librocksdb.a)
-+  set(ROCKSDB_LIBRARY ${INSTALL_LIBDIR}/librocksdb.so)
++  if(NOT ROCKSDB_LIBRARY)
++    set(ROCKSDB_LIBRARY ${INSTALL_LIBDIR}/librocksdb.a)
++  endif()
  endif()
  
  set(ROCKSDB_INCLUDE_DIR ${INSTALL_INCLUDEDIR})
@@ -268,7 +270,7 @@ I just changed things until it works for Android
    pstd
    ${GLOG_LIBRARY}
 -  librocksdb.a
-+  librocksdb.so
++  ${ROCKSDB_LIBRARY}
    ${LIB_PROTOBUF}
    ${LIB_GFLAGS}
    ${LIB_FMT}
