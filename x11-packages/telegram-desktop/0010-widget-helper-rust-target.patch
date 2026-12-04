@@ -1,13 +1,13 @@
 --- a/Telegram/cmake/build_widget_helper_rust.cmake
 +++ b/Telegram/cmake/build_widget_helper_rust.cmake
-@@ -72,8 +72,8 @@ if (DEFINED HELPER_ARCHS)
+@@ -77,8 +77,8 @@ if (HELPER_ARCHS)
+     publish("${HELPER_OUT}/libtwidget_helper_ffi.a.new" "${HELPER_OUT}/libtwidget_helper_ffi.a")
      file(REMOVE "${HELPER_OUT}/libtwidget_helper_ffi.a.new")
-     return()
  elseif (NOT DEFINED HELPER_TARGET)
--    build()
+-    build(release/libtwidget_helper_ffi.d)
 -    publish("${HELPER_OUT}/target/release/libtwidget_helper_ffi.a" "${HELPER_OUT}/libtwidget_helper_ffi.a")
-+    build(--target $ENV{CARGO_TARGET_NAME})
++    build($ENV{CARGO_TARGET_NAME}/release/libtwidget_helper_ffi.d --target $ENV{CARGO_TARGET_NAME})
 +    publish("${HELPER_OUT}/target/$ENV{CARGO_TARGET_NAME}/release/libtwidget_helper_ffi.a" "${HELPER_OUT}/libtwidget_helper_ffi.a")
-     return()
- endif()
- 
+ else()
+     set(rustflags -C target-feature=+crt-static -C control-flow-guard)
+     if (DEFINED ENV{CARGO_ENCODED_RUSTFLAGS})

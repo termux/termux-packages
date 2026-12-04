@@ -1,7 +1,7 @@
 --- a/lexilla/src/makefile
 +++ b/lexilla/src/makefile
-@@ -43,7 +43,7 @@
- BASE_FLAGS += --std=c++17
+@@ -44,7 +44,7 @@ LIBLEXILLA=$(DIR_BIN)/liblexilla.a
+ BASE_FLAGS += --std=c++20
  
  ifdef CLANG
 -CXX = clang++
@@ -9,12 +9,12 @@
  ifdef windir
  # Clang on Win32 uses MSVC headers so will complain about strcpy without this
  DEFINES += -D_CRT_SECURE_NO_DEPRECATE=1
-@@ -78,7 +78,7 @@
+@@ -79,7 +79,7 @@ vpath %.h ../include ../../scintilla/include ../lexlib
  vpath %.cxx ../src ../lexlib ../lexers
  
  DEFINES += -D$(if $(DEBUG),DEBUG,NDEBUG)
 -BASE_FLAGS += $(if $(DEBUG),-g,-O3)
 +BASE_FLAGS += $(if $(DEBUG),-g,)
  
- INCLUDES = -I ../include -I $(SCINTILLA_INCLUDE) -I ../src -I ../lexlib
+ INCLUDES = -I ../include -I $(SCINTILLA_INCLUDE) -I ../lexlib
  LDFLAGS += -shared
