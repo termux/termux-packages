@@ -2,9 +2,9 @@ TERMUX_PKG_HOMEPAGE=https://xapian.org
 TERMUX_PKG_DESCRIPTION="Xapian search engine library"
 TERMUX_PKG_LICENSE="GPL-2.0"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="2.1.0"
+TERMUX_PKG_VERSION="2.2.0"
 TERMUX_PKG_SRCURL=https://oligarchy.co.uk/xapian/${TERMUX_PKG_VERSION}/xapian-core-${TERMUX_PKG_VERSION}.tar.xz
-TERMUX_PKG_SHA256=8e1259586d342e3d12b5e1f772e9185a10f2ba16e541566b5c3c239f71b8aacc
+TERMUX_PKG_SHA256=9b6dafef9fbdb20a49c7a918279fb3acefa2a9d7cb2b5ffd06846d4cf345f595
 TERMUX_PKG_AUTO_UPDATE=true
 # Note that we cannot /proc/sys/kernel/random/uuid (permission denied on
 # new android versions) so need libuuid.

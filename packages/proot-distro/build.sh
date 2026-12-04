@@ -3,9 +3,9 @@ TERMUX_PKG_DESCRIPTION="Termux official utility for managing proot'ed Linux dist
 TERMUX_PKG_LICENSE="GPL-3.0"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_GENERATE_REPOLOGY_METADATA=false
-TERMUX_PKG_VERSION="5.10.3"
+TERMUX_PKG_VERSION="5.11.0"
 TERMUX_PKG_SRCURL="https://github.com/termux/proot-distro/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=ce78b303943867271e88f6ba172517797de7ac344080592ef066001566dd9f2f
+TERMUX_PKG_SHA256=bbf98ffbcf0f25b8f2d887e2c4780cce91dd2d6aba49e932782e02bfb68a5354
 # note for regular maintainers of proot-distro: since version 5.1.5, proot-distro
 # has been detected by termux_step_create_python_debscripts as depending conditionally
 # on pytest. since termux_step_create_python_debscripts cannot fully resolve conditional

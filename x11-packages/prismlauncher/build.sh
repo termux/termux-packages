@@ -2,7 +2,7 @@ TERMUX_PKG_HOMEPAGE=https://prismlauncher.org/
 TERMUX_PKG_DESCRIPTION="A custom launcher for Minecraft that allows you to easily manage multiple installations of Minecraft at once"
 TERMUX_PKG_LICENSE="GPL-3.0"
 TERMUX_PKG_MAINTAINER="@CosmyBeyondStars"
-TERMUX_PKG_VERSION="11.1.1"
+TERMUX_PKG_VERSION="12.0.0"
 TERMUX_PKG_GIT_BRANCH="${TERMUX_PKG_VERSION}"
 # Has submodules. Must be cloned from Git.
 TERMUX_PKG_SRCURL="git+https://github.com/PrismLauncher/PrismLauncher"
