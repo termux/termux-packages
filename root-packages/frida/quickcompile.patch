@@ -1,28 +1,26 @@
-diff -ur ../frida-gum.orig/bindings/gumjs/generate-runtime.py ./frida-gum/bindings/gumjs/generate-runtime.py
---- ../frida-gum.orig/bindings/gumjs/generate-runtime.py	2025-07-11 09:34:38.438694151 +0000
-+++ ./subprojects/frida-gum/bindings/gumjs/generate-runtime.py	2025-07-11 17:51:08.710560958 +0000
-@@ -38,7 +38,7 @@
-             gum_dir,
-             capstone_incdir,
-             libtcc_incdir,
+--- a/subprojects/frida-gum/bindings/gumjs/generate-runtime.py
++++ b/subprojects/frida-gum/bindings/gumjs/generate-runtime.py
+@@ -29,7 +29,7 @@ def main(argv):
+             output_dir,
+             priv_dir,
+             input_dir,
 -            quickcompile,
 +            'quickcompile',
              backends,
-             arch,
-             endian,
-@@ -83,7 +83,7 @@
+         )
+     except Exception as e:
+@@ -63,7 +63,7 @@ def generate_runtime(
              priv_dir,
              input_dir,
              [s for s in js_sources if s.component is None or s.component == "quickjs"],
 -            quickcompile,
 +            'quickcompile',
-             qcflags,
          )
  
-diff -ur ../frida-gum.orig/bindings/gumjs/meson.build ./frida-gum/bindings/gumjs/meson.build
---- ../frida-gum.orig/bindings/gumjs/meson.build	2025-07-11 09:34:38.447416154 +0000
-+++ ./subprojects/frida-gum/bindings/gumjs/meson.build	2025-07-11 17:50:14.510559829 +0000
-@@ -57,10 +57,6 @@
+     if "v8" in backends:
+--- a/subprojects/frida-gum/bindings/gumjs/meson.build
++++ b/subprojects/frida-gum/bindings/gumjs/meson.build
+@@ -61,10 +61,6 @@ if quickjs_dep.found()
      gumjs_sources += 'gumquickdatabase.c'
    endif
  
@@ -33,12 +31,36 @@ diff -ur ../frida-gum.orig/bindings/gumjs/meson.build ./frida-gum/bindings/gumjs
  else
    quickcompile = ''
  endif
-@@ -241,7 +241,7 @@
-     meson.project_source_root() / 'gum',
-     capstone_dep.get_variable('includedir') / 'capstone',
-     libtcc_incdir,
+@@ -219,7 +215,7 @@ gumjs_runtime = custom_target('gumjs-runtime',
+     meson.current_build_dir(),
+     '@PRIVATE_DIR@',
+     meson.current_source_dir(),
 -    quickcompile,
 +    'quickcompile',
      ','.join(backends),
-     host_arch,
-     host_machine.endian(),
+     '@INPUT@',
+   ],
+--- a/subprojects/frida-gum/meson.build
++++ b/subprojects/frida-gum/meson.build
+@@ -414,13 +414,6 @@ frida_glib_probe = '''
+ void * _frida_detect_glib_fork (void) { return (void *) g_thread_set_callbacks; }
+ '''
+ 
+-glib_dep_native = dependency('glib-2.0', version: glib_version_req, native: true, default_options: glib_options)
+-native_cc = meson.get_compiler('c', native: true)
+-if glib_dep_native.type_name() == 'internal' or native_cc.compiles(frida_glib_probe, dependencies: [glib_dep_native], name: 'Frida GLib fork (native)')
+-  add_project_arguments('-DHAVE_FRIDA_GLIB=1', language: languages, native: true)
+-endif
+-gio_dep_native = dependency('gio-2.0', native: true)
+-
+ capstone_options = [
+   'default_library=static',
+   'profile=' + (diet ? 'tiny' : 'full'),
+@@ -694,7 +687,6 @@ if have_gumjs
+   cdata.set('HAVE_QUICKJS', quickjs_dep.found())
+   if quickjs_dep.found()
+     gumjs_extra_requires += 'quickjs'
+-    quickjs_dep_native = dependency('quickjs', native: true, default_options: quickjs_options)
+   endif
+ 
+   v8_dep = dependency('v8-15.7',

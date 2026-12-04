@@ -3,10 +3,9 @@ TERMUX_PKG_DESCRIPTION="Dynamic instrumentation toolkit for developers, reverse-
 TERMUX_PKG_LICENSE="wxWindows"
 TERMUX_PKG_MAINTAINER="Henrik Grimler @Grimler91"
 _MAJOR_VERSION=17
-_MINOR_VERSION=2
-_MICRO_VERSION=14
+_MINOR_VERSION=30
+_MICRO_VERSION=1
 TERMUX_PKG_VERSION=${_MAJOR_VERSION}.${_MINOR_VERSION}.${_MICRO_VERSION}
-TERMUX_PKG_REVISION=4
 TERMUX_PKG_GIT_BRANCH=$TERMUX_PKG_VERSION
 TERMUX_PKG_SRCURL=git+https://github.com/frida/frida
 TERMUX_PKG_AUTO_UPDATE=false
@@ -55,7 +54,6 @@ termux_step_pre_configure() {
 	local patch="${TERMUX_PKG_BUILDER_DIR}/ndk-version-and-api-level.diff"
 	echo "Applying patch: $(basename $patch)"
 	test -f "$patch" && sed \
-		-e "s%\@TERMUX_PKG_API_LEVEL\@%${TERMUX_PKG_API_LEVEL}%g" \
 		-e "s%\@TERMUX_NDK_VERSION_NUM\@%${TERMUX_NDK_VERSION_NUM}%g" \
 		"$patch" | patch --silent -p1 -d "${TERMUX_PKG_SRCDIR}"
 
@@ -99,8 +97,8 @@ termux_step_post_configure() {
 	# android. To work around issue we build glib in
 	# post_configure and replace the library that was fetched as
 	# part of the sdk in the configure step.
-	local _FRIDA_GLIB_COMMIT=8f43c78bc4f6a510c610c7738fdf23ecf99c6be8
-	git clone https://github.com/frida/glib \
+	local _FRIDA_GLIB_COMMIT=c0b58a65f1137fafaf5847fbdd459f1f3a337056
+	git clone https://github.com/frida-forks/glib \
 		$TERMUX_PKG_SRCDIR/subprojects/glib
 	cd $TERMUX_PKG_SRCDIR/subprojects/glib
 	git checkout ${_FRIDA_GLIB_COMMIT}
@@ -115,6 +113,7 @@ termux_step_post_configure() {
 		-Dselinux=disabled
 		-Dxattr=false
 		-Dlibmount=disabled
+		-Dsysprof=disabled
 		-Dtests=false
 		--force-fallback-for=pcre
 		-Diconv=external
@@ -134,7 +133,8 @@ termux_step_post_configure() {
 		setup \
 		$TERMUX_PKG_SRCDIR/subprojects/glib \
 		$TERMUX_PKG_BUILDDIR/subprojects/glib \
-		--$(test "${TERMUX_PKG_MESON_NATIVE}" = "true" && echo "native-file" || echo "cross-file") $TERMUX_MESON_CROSSFILE \
+		--native-file $TERMUX_PKG_BUILDDIR/frida-linux-x86_64.txt \
+		--cross-file $TERMUX_PKG_BUILDDIR/frida-android-${FRIDA_ARCH}.txt \
 		--prefix $TERMUX_PREFIX \
 		--libdir $(test "${TERMUX_ARCH}" = "${TERMUX_REAL_ARCH}" && echo "lib" || echo "lib32") \
 		--includedir $(test "${TERMUX_ARCH}" = "${TERMUX_REAL_ARCH}" && echo "include" || echo "include32") \

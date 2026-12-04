@@ -1,0 +1,23 @@
+Excluded calls run natively and may be outlined epilogues restoring x21..x28
+(as in the prebuilt libffi), so resync Stalker's shadow copies of them.
+
+--- a/subprojects/frida-gum/gum/backend-arm64/gumstalker-arm64.c
++++ b/subprojects/frida-gum/gum/backend-arm64/gumstalker-arm64.c
+@@ -4905,6 +4905,17 @@ static void
+ gum_exec_ctx_write_end_call (GumExecCtx * ctx,
+                              GumArm64Writer * cw)
+ {
++  guint i;
++
++  gum_arm64_writer_put_ldr_reg_address (cw, ARM64_REG_LR,
++      GUM_ADDRESS (ctx->scratch_shadow));
++  for (i = 0; i != GUM_SCRATCH_REG_COUNT; i += 2)
++  {
++    gum_arm64_writer_put_stp_reg_reg_reg_offset (cw,
++        GUM_SCRATCH_REG_BOTTOM + i, GUM_SCRATCH_REG_BOTTOM + i + 1,
++        ARM64_REG_LR, i * sizeof (guint64), GUM_INDEX_SIGNED_OFFSET);
++  }
++
+   gum_exec_ctx_write_spill_pair (ctx, cw, ARM64_REG_X16, ARM64_REG_X17);
+ 
+   /* ctx->pending_calls-- */
