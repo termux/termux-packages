@@ -4,9 +4,9 @@ TERMUX_PKG_DESCRIPTION="Telegram Desktop Client"
 TERMUX_PKG_LICENSE="custom"
 TERMUX_PKG_LICENSE_FILE="LICENSE, LEGAL"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="7.5.0"
+TERMUX_PKG_VERSION="7.5.1"
 TERMUX_PKG_SRCURL="https://github.com/telegramdesktop/tdesktop/releases/download/v$TERMUX_PKG_VERSION/tdesktop-$TERMUX_PKG_VERSION-full.tar.gz"
-TERMUX_PKG_SHA256=44bc8c8e8e8a05dc7c6258a1755e23d31e060031f120412ffdf39193f0f1fa00
+TERMUX_PKG_SHA256=deb041a4f4c7cbec5086699a451b80aef55ce11d68f031c0ddd2c5bb51d7700b
 TERMUX_PKG_DEPENDS="abseil-cpp, boost, ffmpeg, glib, hicolor-icon-theme, hunspell, kf6-kcoreaddons, libandroid-shmem, libc++, libdispatch, libdrm, libjxl, liblz4, libminizip, protobuf, librnnoise, libsigc++-3.0, libx11, libxcomposite, libxdamage, libxrandr, libxtst, openal-soft, opengl, openh264, openssl, pipewire, pulseaudio, qt6-qtbase, qt6-qtimageformats, qt6-qtshadertools, qt6-qtsvg, qt6-qtwayland, xxhash, zlib"
 TERMUX_PKG_BUILD_DEPENDS="ada, aosp-libs, boost-headers, glib-cross, qt6-qtbase-cross-tools, qt6-qtshadertools-cross-tools"
 TERMUX_PKG_VERSIONED_GIR=false
@@ -71,6 +71,24 @@ __tdesktop_rust_fetch_source() {
 	rm -rf "$TERMUX_PKG_SRCDIR/tinylid"
 	mkdir -p "$TERMUX_PKG_SRCDIR/tinylid"
 	tar -xf "$_tinylid_archive" --strip-components=1 -C "$TERMUX_PKG_SRCDIR/tinylid"
+
+	local _tmath_archive="$TERMUX_PKG_CACHEDIR/tmath-07d31874.tar.gz"
+	termux_download \
+		"https://github.com/desktop-app/tmath/archive/07d318749f99f6fb876d94191fb816595eb32eb3.tar.gz" \
+		"$_tmath_archive" \
+		"1d766ae406eb0499f0dabddd30ac89dbd5221dee849f5b5e99183f3a07bdb1fb"
+	rm -rf "$TERMUX_PKG_SRCDIR/tmath"
+	mkdir -p "$TERMUX_PKG_SRCDIR/tmath"
+	tar -xf "$_tmath_archive" --strip-components=1 -C "$TERMUX_PKG_SRCDIR/tmath"
+
+	local _tmarkdown_archive="$TERMUX_PKG_CACHEDIR/tmarkdown-dd7cf486.tar.gz"
+	termux_download \
+		"https://github.com/desktop-app/tmarkdown/archive/dd7cf4866be733acc1e22becc257143f4720c198.tar.gz" \
+		"$_tmarkdown_archive" \
+		"c4568ae93feb714d717d046918a002a077ff4a5eebb8d9471cdfbe8968bdbaeb"
+	rm -rf "$TERMUX_PKG_SRCDIR/tmarkdown"
+	mkdir -p "$TERMUX_PKG_SRCDIR/tmarkdown"
+	tar -xf "$_tmarkdown_archive" --strip-components=1 -C "$TERMUX_PKG_SRCDIR/tmarkdown"
 }
 
 __tg_owt_fetch_source() {
@@ -180,15 +198,17 @@ __tdesktop_rust_build() {
 	local _rust_dir="$TERMUX_PKG_BUILDDIR/tdesktop_rust"
 	local _rust_prefix="$TERMUX_PKG_BUILDDIR/tdesktop_rust-prefix"
 	rm -rf "$_rust_dir" "$_rust_prefix"
-	mkdir -p "$_rust_dir" "$_rust_prefix"/{lib,include/{tlottie,wallet_engine,tinyasr,tinylid}}
+	mkdir -p "$_rust_dir" "$_rust_prefix"/{lib,include/{tlottie,wallet_engine,tinyasr,tinylid,tmath,tmarkdown}}
 
 	pushd "$_rust_dir"
 	cargo init --lib --vcs none --name tdesktop_rust .
-	printf 'pub use ::tlottie;\npub use ::wallet_engine;\npub use ::tinyasr;\npub use ::tinylid;\n' > src/lib.rs
+	printf 'pub use ::tlottie;\npub use ::wallet_engine;\npub use ::tinyasr;\npub use ::tinylid;\npub use ::tmath_c;\npub use ::tmarkdown_c;\n' > src/lib.rs
 	cargo add --path "$TERMUX_PKG_SRCDIR/tlottie" --features c-api
 	cargo add --path "$TERMUX_PKG_SRCDIR/wallet-engine"
 	cargo add --path "$TERMUX_PKG_SRCDIR/tinyasr" --features c-api
 	cargo add --path "$TERMUX_PKG_SRCDIR/tinylid" --features c-api
+	cargo add --path "$TERMUX_PKG_SRCDIR/tmath/ffi"
+	cargo add --path "$TERMUX_PKG_SRCDIR/tmarkdown/ffi"
 	cargo rustc --lib --release \
 		--jobs "$TERMUX_PKG_MAKE_PROCESSES" \
 		--target "$CARGO_TARGET_NAME" \
@@ -202,6 +222,9 @@ __tdesktop_rust_build() {
 	cp "$TERMUX_PKG_SRCDIR/tlottie/include/tlottie.h" "$_rust_prefix/include/tlottie/"
 	cp "$TERMUX_PKG_SRCDIR/tinyasr/include/tinyasr.h" "$_rust_prefix/include/tinyasr/"
 	cp "$TERMUX_PKG_SRCDIR/tinylid/include/tinylid.h" "$_rust_prefix/include/tinylid/"
+	cp "$TERMUX_PKG_SRCDIR/tmath/include/tmath.h" "$_rust_prefix/include/tmath/"
+	cp -R "$TERMUX_PKG_SRCDIR/tmath/replay/." "$_rust_prefix/include/tmath/"
+	cp "$TERMUX_PKG_SRCDIR/tmarkdown/include/tmarkdown.h" "$_rust_prefix/include/tmarkdown/"
 	(
 		unset CARGO_BUILD_TARGET CC CXX CFLAGS CXXFLAGS CPPFLAGS LDFLAGS AR RANLIB
 		cargo run --release \
@@ -217,6 +240,8 @@ __tdesktop_rust_build() {
 	TERMUX_PKG_EXTRA_CONFIGURE_ARGS+=" -DDESKTOP_APP_WALLET_ENGINE_INCLUDE_DIR=$_rust_prefix/include/wallet_engine"
 	TERMUX_PKG_EXTRA_CONFIGURE_ARGS+=" -DDESKTOP_APP_TINYASR_INCLUDE_DIR=$_rust_prefix/include/tinyasr"
 	TERMUX_PKG_EXTRA_CONFIGURE_ARGS+=" -DDESKTOP_APP_TINYLID_INCLUDE_DIR=$_rust_prefix/include/tinylid"
+	TERMUX_PKG_EXTRA_CONFIGURE_ARGS+=" -DDESKTOP_APP_TMATH_INCLUDE_DIR=$_rust_prefix/include/tmath"
+	TERMUX_PKG_EXTRA_CONFIGURE_ARGS+=" -DDESKTOP_APP_TMARKDOWN_INCLUDE_DIR=$_rust_prefix/include/tmarkdown"
 }
 
 __tg_owt_build() {
