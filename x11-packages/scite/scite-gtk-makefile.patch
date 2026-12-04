@@ -1,6 +1,6 @@
 --- a/scite/gtk/makefile
 +++ b/scite/gtk/makefile
-@@ -19,9 +19,8 @@
+@@ -19,9 +19,8 @@ ifdef CLANG
  # thread also need to create Position Independent Executable -> search online documentation
  SANITIZE = address
  #SANITIZE = undefined
@@ -11,8 +11,8 @@
 +CC ?= clang
  WARNINGS += -Wno-deprecated-register
  WARNINGS += -Wno-empty-body
- else
-@@ -70,7 +69,7 @@
+ WARNINGS += -Wno-c2y-extensions
+@@ -71,7 +70,7 @@ DEFINES += -DGTK
  DEFINES += -DPIXMAP_PATH=\"$(pixmapdir)\" -DSYSCONF_PATH=\"$(SYSCONF_PATH)\"
  
  DEFINES += -D$(if $(DEBUG),DEBUG,NDEBUG)
