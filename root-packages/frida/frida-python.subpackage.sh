@@ -15,6 +15,7 @@ bin/frida-pm
 bin/frida-pull
 bin/frida-push
 bin/frida-rm
+bin/frida-strace
 lib/python*
 share/gir-1.0
 share/fish
