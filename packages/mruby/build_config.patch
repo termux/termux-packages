@@ -1,6 +1,6 @@
 --- a/build_config/android-termux.rb
 +++ b/build_config/android-termux.rb
-@@ -0,0 +1,13 @@
+@@ -0,0 +1,15 @@
 +MRuby::CrossBuild.new('android-termux') do |conf|
 +  params = {
 +    :toolchain => :clang,
@@ -11,6 +11,8 @@
 +  conf.cc.flags << ENV['CFLAGS_FOR_TARGET'] || ''
 +  conf.linker.command = conf.cc.command
 +  conf.linker.flags << ENV['LDFLAGS_FOR_TARGET'] || ''
++
++  conf.ports :posix
 +
 +  conf.gembox 'default'
 +end
