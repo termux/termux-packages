@@ -1,0 +1,14 @@
+wx does not define __LINUX__ on Android, so the search window style and font size constants were never declared. Use them for every platform except Windows and macOS.
+
+diff --git a/espanso-modulo/src/sys/search/search.cpp b/espanso-modulo/src/sys/search/search.cpp
+--- a/espanso-modulo/src/sys/search/search.cpp
++++ b/espanso-modulo/src/sys/search/search.cpp
+@@ -47,7 +47,7 @@ const long DEFAULT_STYLE = wxSTAY_ON_TOP | wxFRAME_TOOL_WINDOW | wxRESIZE_BORDER
+ const int SEARCH_BAR_FONT_SIZE = 20;
+ const long DEFAULT_STYLE = wxSTAY_ON_TOP | wxRESIZE_BORDER;
+ #endif
+-#ifdef __LINUX__
++#if !defined(__WXMSW__) && !defined(__WXOSX__)
+ const int SEARCH_BAR_FONT_SIZE = 20;
+ const long DEFAULT_STYLE = wxSTAY_ON_TOP | wxRESIZE_BORDER;
+ #endif

@@ -1,0 +1,64 @@
+Adds an Android service backend without systemd: register/unregister explain that systemd is missing and `espanso start` always runs unmanaged.
+
+diff --git a/espanso/src/cli/service/android.rs b/espanso/src/cli/service/android.rs
+new file mode 100644
+--- /dev/null
++++ b/espanso/src/cli/service/android.rs
+@@ -0,0 +1,31 @@
++
++use anyhow::Result;
++use thiserror::Error;
++
++use crate::error_eprintln;
++
++pub fn register() -> Result<()> {
++    error_eprintln!("systemd is not available on Termux");
++    error_eprintln!("run `espanso start` to start it manually");
++    Err(ServiceError::Unsupported.into())
++}
++
++pub fn unregister() -> Result<()> {
++    error_eprintln!("systemd is not available on Termux");
++    error_eprintln!("run `espanso stop` to stop it");
++    Err(ServiceError::Unsupported.into())
++}
++
++pub fn is_registered() -> bool {
++    false
++}
++
++pub fn start_service() -> Result<()> {
++    Err(ServiceError::Unsupported.into())
++}
++
++#[derive(Error, Debug)]
++pub enum ServiceError {
++    #[error("managed services are not supported on Termux")]
++    Unsupported,
++}
+diff --git a/espanso/src/cli/service/mod.rs b/espanso/src/cli/service/mod.rs
+--- a/espanso/src/cli/service/mod.rs
++++ b/espanso/src/cli/service/mod.rs
+@@ -52,6 +52,11 @@ mod linux;
+ #[cfg(target_os = "linux")]
+ use linux::*;
+ 
++#[cfg(target_os = "android")]
++mod android;
++#[cfg(target_os = "android")]
++use android::*;
++
+ mod stop;
+ 
+ pub fn new() -> CliModule {
+@@ -116,7 +121,9 @@ fn start_main(paths: &Paths, _paths_overrides: &PathsOverrides, args: &ArgMatche
+     }
+     drop(lock_file);
+ 
+-    if args.is_present("unmanaged") && !cfg!(target_os = "windows") {
++    if (args.is_present("unmanaged") || cfg!(target_os = "android"))
++        && !cfg!(target_os = "windows")
++    {
+         // Unmanaged service
+         #[cfg(unix)]
+         {

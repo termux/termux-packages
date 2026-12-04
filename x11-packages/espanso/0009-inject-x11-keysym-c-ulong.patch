@@ -1,0 +1,58 @@
+KeySym is a 64-bit u64 in espanso-inject, but Xutf8LookupString writes a C unsigned long, which is 32-bit on arm and i686. Read the keysym into a c_ulong and widen it to KeySym.
+
+diff --git a/espanso-inject/src/x11/default/mod.rs b/espanso-inject/src/x11/default/mod.rs
+--- a/espanso-inject/src/x11/default/mod.rs
++++ b/espanso-inject/src/x11/default/mod.rs
+@@ -20,7 +20,7 @@
+ use std::{
+     collections::{HashMap, HashSet},
+     ffi::{CStr, CString},
+-    os::raw::c_char,
++    os::raw::{c_char, c_ulong},
+     slice,
+ };
+ 
+@@ -193,7 +193,7 @@ impl X11DefaultInjector {
+                     };
+ 
+                     unsafe { XFilterEvent(&mut key_event, 0) };
+-                    let mut sym: KeySym = 0;
++                    let mut sym_raw: c_ulong = 0;
+                     let mut buffer: [c_char; 10] = [0; 10];
+ 
+                     let result = unsafe {
+@@ -202,10 +202,11 @@ impl X11DefaultInjector {
+                             &mut key_event,
+                             buffer.as_mut_ptr(),
+                             (buffer.len() - 1) as i32,
+-                            &mut sym,
++                            &mut sym_raw,
+                             std::ptr::null_mut(),
+                         )
+                     };
++                    let sym = sym_raw as KeySym;
+ 
+                     let key_record = KeyRecord {
+                         main: KeyPair {
+@@ -272,7 +273,7 @@ impl X11DefaultInjector {
+ 
+                 let filter = unsafe { XFilterEvent(&mut event, 0) };
+                 if filter == 1 {
+-                    let mut sym: KeySym = 0;
++                    let mut sym_raw: c_ulong = 0;
+                     let mut buffer: [c_char; 10] = [0; 10];
+ 
+                     unsafe {
+@@ -281,10 +282,11 @@ impl X11DefaultInjector {
+                             &mut event,
+                             buffer.as_mut_ptr(),
+                             (buffer.len() - 1) as i32,
+-                            &mut sym,
++                            &mut sym_raw,
+                             std::ptr::null_mut(),
+                         )
+                     };
++                    let sym = sym_raw as KeySym;
+ 
+                     if sym != 0 && !seen_keysyms.contains(&sym) {
+                         let key_record = KeyPair {

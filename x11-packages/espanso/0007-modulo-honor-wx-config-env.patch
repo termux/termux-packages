@@ -1,0 +1,25 @@
+Lets espanso-modulo use the WX_CONFIG environment variable so cross builds can point at the target's wx-config.
+
+diff --git a/espanso-modulo/build.rs b/espanso-modulo/build.rs
+--- a/espanso-modulo/build.rs
++++ b/espanso-modulo/build.rs
+@@ -459,7 +459,8 @@ fn build_native() {
+     let wx_config_command = possible_wx_config_names
+         .iter()
+         .find(|&name| {
+-            std::process::Command::new(name)
++            std::env::var_os("WX_CONFIG").is_some()
++                || std::process::Command::new(name)
+                 .arg("--version")
+                 .output()
+                 .is_ok()
+@@ -471,7 +472,8 @@ fn build_native() {
+             )
+         });
+ 
+-    let config_path = PathBuf::from(wx_config_command);
++    let config_path = std::env::var_os("WX_CONFIG")
++        .map_or_else(|| PathBuf::from(wx_config_command), PathBuf::from);
+     let cpp_flags = get_cpp_flags(&config_path);
+ 
+     let mut build = cc::Build::new();
