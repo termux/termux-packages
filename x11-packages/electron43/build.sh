@@ -22,6 +22,15 @@ termux_pkg_auto_update() {
 		return 0
 	fi
 
+	if ! curl -fsL "https://packages-cf.termux.dev/apt/termux-x11/dists/x11/main/binary-aarch64/Packages" |
+		awk -v version="${latest_version}" '
+			/^Package: electron43-host-tools$/, /^$/ { split($2, v, "-"); if ($1 == "Version:" && v[1] == version) found = 1 }
+			END { exit !found }
+		'; then
+		echo "INFO: electron43-host-tools ${latest_version} is not published yet."
+		return 0
+	fi
+
 	termux_error_exit \
 		"Electron 43 version ${latest_version} is available. Please update manually."
 }
