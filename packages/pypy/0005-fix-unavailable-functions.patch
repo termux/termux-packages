@@ -137,11 +137,12 @@
  
 --- a/rpython/rlib/rvmprof/cintf.py
 +++ b/rpython/rlib/rvmprof/cintf.py
-@@ -22,15 +22,15 @@ class VMProfPlatformUnsupported(Exception):
- # vmprof works only on x86 for now
- IS_SUPPORTED = False
+@@ -25,18 +25,18 @@ IS_SUPPORTED = False
+ # only needs these
+ STACK_SUPPORTED = False
  NATIVE_PROFILING_SUPPORTED = False
 -if sys.platform in ('darwin', 'linux', 'linux2') or sys.platform.startswith('freebsd'):
+-    STACK_SUPPORTED = True
 -    try:
 -        proc = detect_cpu.autodetect()
 -        IS_SUPPORTED = (proc.startswith('x86')
@@ -150,7 +151,10 @@
 -        NATIVE_PROFILING_SUPPORTED = proc.startswith('x86')
 -    except detect_cpu.ProcessorAutodetectError:
 -        print("PROCESSOR NOT DETECTED, SKIPPING VMPROF")
+-elif sys.platform == 'win32':
+-    STACK_SUPPORTED = True
 +# if sys.platform in ('darwin', 'linux', 'linux2') or sys.platform.startswith('freebsd'):
++#     STACK_SUPPORTED = True
 +#     try:
 +#         proc = detect_cpu.autodetect()
 +#         IS_SUPPORTED = (proc.startswith('x86')
@@ -159,6 +163,8 @@
 +#         NATIVE_PROFILING_SUPPORTED = proc.startswith('x86')
 +#     except detect_cpu.ProcessorAutodetectError:
 +#         print("PROCESSOR NOT DETECTED, SKIPPING VMPROF")
++# elif sys.platform == 'win32':
++#     STACK_SUPPORTED = True
  
  ROOT = py.path.local(rpythonroot).join('rpython', 'rlib', 'rvmprof')
  SRC = ROOT.join('src')
@@ -181,7 +187,7 @@
          interpleveldefs['makedev'] = 'interp_posix.makedev'
 --- a/rpython/rlib/rposix.py
 +++ b/rpython/rlib/rposix.py
-@@ -3102,7 +3102,7 @@ elif not _WIN32:
+@@ -3200,7 +3200,7 @@ elif not _WIN32:
  # ____________________________________________________________
  # Support for *xattr functions
  

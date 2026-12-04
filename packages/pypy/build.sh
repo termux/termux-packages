@@ -3,17 +3,16 @@ TERMUX_PKG_DESCRIPTION="A fast, compliant alternative implementation of Python"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="@licy183"
 _MAJOR_VERSION=2.7
-TERMUX_PKG_VERSION="8.0.1"
-TERMUX_PKG_REVISION=2
+TERMUX_PKG_VERSION="8.1.1"
 TERMUX_PKG_SRCURL=(
 	"https://downloads.python.org/pypy/pypy$_MAJOR_VERSION-v$TERMUX_PKG_VERSION-src.tar.gz"
 	"https://downloads.python.org/pypy/pypy2.7-v$TERMUX_PKG_VERSION-linux64.tar.gz"
 	"https://downloads.python.org/pypy/pypy2.7-v$TERMUX_PKG_VERSION-linux32.tar.gz"
 )
 TERMUX_PKG_SHA256=(
-	1397c303c46fdb6eb28091377668bf2bf89909fdf5824dfe067f9b47da31844a
-	78674cdf95eb4cb1dd5a9b68a70200387111cb29467f8a472ab7cf07a251653c
-	956365de00b86c4741acd719caff28edf3df2306962f7767ca0e2c9a73e262e5
+	6be793db4b2a97e1b6aa440fe655f527f78bd2b977d53c4d462868bfe63419e8
+	7f5b4e888da76bdf4c0e4d13a6bb978650b2d47bd715c89c72e7492808ba5812
+	fbd6857832a54ad01eb55dd23155be9124cc1d9b0afa7b5fe1adcb08e9121f3b
 )
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_DEPENDS="gdbm, libandroid-posix-semaphore, libandroid-support, libbz2, libcrypt, libexpat, libffi, liblzma, libsqlite, ncurses, ncurses-ui-libs, openssl, zlib"
