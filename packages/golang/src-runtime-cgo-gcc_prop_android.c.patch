@@ -1,0 +1,49 @@
+diff --git a/src/runtime/cgo/gcc_prop_android.c b/src/runtime/cgo/gcc_prop_android.c
+new file mode 100644
+index 0000000..fc4c6b6
+--- /dev/null
++++ b/src/runtime/cgo/gcc_prop_android.c
+@@ -0,0 +1,43 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++//go:build android
++
++#include <stdint.h>
++#include <string.h>
++#include <sys/system_properties.h>
++#include "libcgo.h"
++
++typedef struct {
++	const char *name;
++	char *buf;
++	size_t buflen;
++	size_t ret;
++} android_getprop_args;
++
++void
++x_cgo_android_getprop(android_getprop_args *a)
++{
++	char tmp[PROP_VALUE_MAX];
++	int n;
++	size_t len;
++
++	if (a == NULL || a->name == NULL || a->buf == NULL || a->buflen == 0) {
++		return;
++	}
++	a->ret = 0;
++
++	_cgo_tsan_acquire();
++	n = __system_property_get(a->name, tmp);
++	_cgo_tsan_release();
++	if (n > 0) {
++		len = (size_t)n;
++		if (len >= a->buflen) {
++			len = a->buflen - 1;
++		}
++		memcpy(a->buf, tmp, len);
++		a->buf[len] = '\0';
++		a->ret = len;
++	}
++}
