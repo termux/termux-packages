@@ -11,7 +11,7 @@
  ]
  
  translation_optiondescription = OptionDescription(
-@@ -264,8 +268,17 @@ translation_optiondescription = OptionDescription(
+@@ -267,8 +271,17 @@ translation_optiondescription = OptionDescription(
      ChoiceOption("platform",
                   "target platform", ['host'] + PLATFORMS, default='host',
                   cmdline='--platform',
@@ -33,7 +33,7 @@
                 "Ensure full separation of GC and non-GC pointers", default=False),
 --- a/rpython/translator/platform/__init__.py
 +++ b/rpython/translator/platform/__init__.py
-@@ -350,6 +350,8 @@ elif sys.platform == 'cygwin':
+@@ -358,6 +358,8 @@ elif sys.platform == 'cygwin':
  else:
      raise ValueError('unknown sys.platform "%s"', sys.platform)
  
@@ -42,7 +42,7 @@
  platform = host = host_factory()
  
  def pick_platform(new_platform, cc):
-@@ -358,6 +360,18 @@ def pick_platform(new_platform, cc):
+@@ -366,6 +368,18 @@ def pick_platform(new_platform, cc):
      elif new_platform == 'arm':
          from rpython.translator.platform.arm import ARM
          return ARM(cc)
