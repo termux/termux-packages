@@ -4,7 +4,7 @@ TERMUX_PKG_LICENSE="GPL-2.0"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_SRCURL=git+https://github.com/pulseaudio/pulseaudio
 TERMUX_PKG_VERSION="17.0"
-TERMUX_PKG_REVISION=5
+TERMUX_PKG_REVISION=6
 TERMUX_PKG_DEPENDS="dbus, libandroid-stub, libandroid-execinfo, libandroid-glob, libc++, libltdl, libsndfile, libsoxr, libwebrtc-audio-processing, speexdsp"
 TERMUX_PKG_BREAKS="libpulseaudio-dev, libpulseaudio"
 TERMUX_PKG_REPLACES="libpulseaudio-dev, libpulseaudio"
@@ -61,6 +61,37 @@ termux_step_post_make_install() {
 		-e '/^load-module module-detect$/s/^/#/'
 	echo "load-module module-sles-sink" >> $TERMUX_PREFIX/etc/pulse/default.pa
 	echo "#load-module module-aaudio-sink" >> $TERMUX_PREFIX/etc/pulse/default.pa
+
+	# The mpg123 PulseAudio output module depends on PulseAudio, so build it
+	# here instead of in libmpg123. This breaks the libmpg123 -> pulseaudio ->
+	# libsndfile -> libmpg123 build cycle.
+	# Revbump pulseaudio after updating libmpg123.
+	(
+		TERMUX_PKG_BUILDER_DIR="$TERMUX_SCRIPTDIR/packages/libmpg123"
+		TERMUX_PKG_BUILDDIR="$TERMUX_PKG_TMPDIR/mpg123-pulse-build"
+		TERMUX_PKG_SRCDIR="$TERMUX_PKG_TMPDIR/mpg123-pulse-src"
+		mkdir -p "$TERMUX_PKG_BUILDDIR" "$TERMUX_PKG_SRCDIR"
+		# Sourcing another build script for nested build
+		. "$TERMUX_PKG_BUILDER_DIR/build.sh"
+		cd "$TERMUX_PKG_CACHEDIR"
+
+		termux_step_get_source
+		cd "$TERMUX_PKG_SRCDIR"
+		termux_step_post_get_source
+		termux_step_patch_package
+		termux_step_replace_guess_scripts
+		termux_step_pre_configure
+
+		cd "$TERMUX_PKG_BUILDDIR"
+		export LIBS=""
+		TERMUX_PKG_EXTRA_CONFIGURE_ARGS="--disable-components --enable-libout123-modules --with-audio=pulse --disable-static"
+		termux_step_configure
+
+		cd "$TERMUX_PKG_BUILDDIR"
+		termux_step_make
+		cd "$TERMUX_PKG_BUILDDIR"
+		termux_step_make_install
+	)
 }
 
 termux_step_post_massage() {
