@@ -14,6 +14,12 @@ TERMUX_PKG_EXTRA_CONFIGURE_ARGS="
 -DKDE_INSTALL_QTPLUGINDIR=lib/qt6/plugins
 "
 
+termux_pkg_auto_update() {
+	local latest
+	latest="$(curl -fsSL https://download.kde.org/stable/kwi/ | grep -oP 'href="\K[0-9]+(\.[0-9]+)+(?=/")' | sort -rV | head -n1)"
+	termux_pkg_upgrade_version "$latest"
+}
+
 termux_step_pre_configure() {
 	if [[ "$TERMUX_ON_DEVICE_BUILD" == "false" ]]; then
 		TERMUX_PKG_EXTRA_CONFIGURE_ARGS+=" -DKF6_HOST_TOOLING=$TERMUX_PREFIX/opt/kf6/cross/lib/cmake/"

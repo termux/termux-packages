@@ -1,8 +1,6 @@
-diff --git a/Cargo.lock b/Cargo.lock
-index ce3e3631..889ece5f 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
-@@ -2282,6 +2282,16 @@ dependencies = [
+@@ -2315,6 +2315,16 @@ dependencies = [
   "windows-sys 0.59.0",
  ]
  
@@ -19,19 +17,17 @@ index ce3e3631..889ece5f 100644
  [[package]]
  name = "fs_extra"
  version = "1.3.0"
-@@ -4329,6 +4339,7 @@ dependencies = [
-  "console-subscriber",
+@@ -4387,6 +4397,7 @@ dependencies = [
   "dhat",
   "flate2",
+  "fs-err",
 + "fs2",
   "futures-util",
   "getrandom 0.2.15",
   "iana-time-zone",
-diff --git a/crates/next-napi-bindings/Cargo.toml b/crates/next-napi-bindings/Cargo.toml
-index fe127e66..5be103bd 100644
 --- a/crates/next-napi-bindings/Cargo.toml
 +++ b/crates/next-napi-bindings/Cargo.toml
-@@ -121,6 +121,9 @@ turbo-tasks-malloc = { workspace = true, default-features = false, features = [
+@@ -118,6 +118,9 @@ turbo-tasks-malloc = { workspace = true, default-features = false, features = [
      "custom_allocator",
  ] }
  
@@ -41,67 +37,44 @@ index fe127e66..5be103bd 100644
  [target.'cfg(windows)'.dependencies]
  windows-sys = "0.60"
  
-diff --git a/crates/next-napi-bindings/src/lockfile.rs b/crates/next-napi-bindings/src/lockfile.rs
-index a79642c2..1faaba79 100644
 --- a/crates/next-napi-bindings/src/lockfile.rs
 +++ b/crates/next-napi-bindings/src/lockfile.rs
-@@ -74,7 +74,7 @@ pub fn lockfile_try_acquire_sync(
+@@ -117,7 +117,31 @@ fn lockfile_try_acquire_sync_inner(
          }
      };
  
 -    #[cfg(not(windows))]
-+    #[cfg(all(not(windows), not(target_os = "android")))]
-     return {
-         use std::{fs::TryLockError, io::Seek};
- 
-@@ -105,6 +105,42 @@ pub fn lockfile_try_acquire_sync(
-             Err(TryLockError::Error(err)) => Err(err.into()),
-         }
-     };
-+
 +    #[cfg(target_os = "android")]
-+    return {
-+        use std::io::{Seek, SeekFrom};
++    let mut file = {
 +        use fs2::FileExt;
 +
-+        let mut open_options = OpenOptions::new();
++        let mut open_options = fs_err::OpenOptions::new();
 +        open_options.write(true).create(true).read(true);
 +
-+        let file = open_options.open(&path)?;
-+
-+        match file.try_lock_exclusive() {
++        let file = open_options.open(path)?;
++        match FileExt::try_lock_exclusive(file.file()) {
 +            Ok(_) => {
 +                file.set_len(0)?;
-+                (&file).seek(SeekFrom::Start(0))?;
-+                
-+                if let Some(ref data) = content {
-+                    (&file).write_all(data.as_bytes())?;
-+                    (&file).flush()?;
-+                }
-+
-+                Ok(Some(External::new(Mutex::new(ManuallyDrop::new(Some(
-+                    LockfileInner {
-+                        file,
-+                        path: path.into(),
-+                    },
-+                ))))))
++                file
 +            }
-+            Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {
-+                Ok(None)
++            Err(error) if error.kind() == io::ErrorKind::WouldBlock => {
++                return Ok(LockfileResult::WouldBlock);
 +            }
-+            Err(e) => {
-+                Err(e.into())
++            Err(error) => {
++                return Ok(LockfileResult::Error {
++                    error: LockfileError::new_from_lock_acquire(error, path),
++                });
 +            }
 +        }
 +    };
- }
++
++    #[cfg(all(not(windows), not(target_os = "android")))]
+     let mut file = {
+         use std::fs::TryLockError;
  
- #[napi(ts_return_type = "Promise<{ __napiType: \"Lockfile\" } | null>")]
-diff --git a/packages/next/src/build/swc/index.ts b/packages/next/src/build/swc/index.ts
-index 5af81e39..2eceafe7 100644
 --- a/packages/next/src/build/swc/index.ts
 +++ b/packages/next/src/build/swc/index.ts
-@@ -146,7 +146,7 @@ function checkVersionMismatch(pkgData: any) {
+@@ -145,7 +145,7 @@ function checkVersionMismatch(pkgData: any) {
  // we'll not include native bindings for these platform at all.
  const knownDefaultWasmFallbackTriples = [
    'x86_64-unknown-freebsd',
@@ -110,8 +83,6 @@ index 5af81e39..2eceafe7 100644
    'arm-linux-androideabi',
    'armv7-unknown-linux-gnueabihf',
    'i686-pc-windows-msvc',
-diff --git a/turbopack/crates/turbo-tasks-fetch/Cargo.toml b/turbopack/crates/turbo-tasks-fetch/Cargo.toml
-index e83753a0..17fd8ec3 100644
 --- a/turbopack/crates/turbo-tasks-fetch/Cargo.toml
 +++ b/turbopack/crates/turbo-tasks-fetch/Cargo.toml
 @@ -43,7 +43,7 @@ reqwest = { workspace = true, features = ["rustls"] }
@@ -123,8 +94,6 @@ index e83753a0..17fd8ec3 100644
  reqwest = { workspace = true, features = ["rustls-no-provider"] }
  rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
  
-diff --git a/turbopack/crates/turbo-tasks-fetch/src/client.rs b/turbopack/crates/turbo-tasks-fetch/src/client.rs
-index f8ed7565..ad1975d1 100644
 --- a/turbopack/crates/turbo-tasks-fetch/src/client.rs
 +++ b/turbopack/crates/turbo-tasks-fetch/src/client.rs
 @@ -85,7 +85,7 @@ impl FetchClientConfig {
@@ -221,7 +190,7 @@ index f8ed7565..ad1975d1 100644
          builder.build()
      }
  }
-@@ -356,6 +434,32 @@ fn parse_cache_control(headers: &reqwest::header::HeaderMap) -> Option<u64> {
+@@ -361,6 +439,32 @@ fn parse_cache_control(headers: &reqwest::header::HeaderMap) -> Option<u64> {
      max_age
  }
  
@@ -254,8 +223,6 @@ index f8ed7565..ad1975d1 100644
  #[doc(hidden)]
  pub fn __test_only_reqwest_client_cache_clear() {
      CLIENT_CACHE.clear()
-diff --git a/turbopack/crates/turbo-tasks-malloc/src/counter.rs b/turbopack/crates/turbo-tasks-malloc/src/counter.rs
-index a864af80..2b2e91f2 100644
 --- a/turbopack/crates/turbo-tasks-malloc/src/counter.rs
 +++ b/turbopack/crates/turbo-tasks-malloc/src/counter.rs
 @@ -15,6 +15,9 @@ use std::{cell::UnsafeCell, ptr::NonNull};
@@ -369,17 +336,15 @@ index a864af80..2b2e91f2 100644
      })
  }
  
-diff --git a/turbopack/crates/turbo-tasks-malloc/src/lib.rs b/turbopack/crates/turbo-tasks-malloc/src/lib.rs
-index ad5bcb96..f02dfe5b 100644
 --- a/turbopack/crates/turbo-tasks-malloc/src/lib.rs
 +++ b/turbopack/crates/turbo-tasks-malloc/src/lib.rs
 @@ -1,3 +1,5 @@
 +#![feature(thread_local)]
 +
+ mod base;
  mod counter;
- mod memory_pressure;
- 
-@@ -7,8 +9,31 @@ use std::{
+ mod eager_purge;
+@@ -26,9 +28,32 @@ use std::{
      ops::{Add, AddAssign},
  };
  
@@ -387,6 +352,7 @@ index ad5bcb96..f02dfe5b 100644
 +use std::cell::UnsafeCell;
 +
  use self::counter::{add, flush, remove, update};
+ pub use self::eager_purge::EagerPurgeGuard;
  
 +#[cfg(target_os = "android")]
 +#[thread_local]
@@ -411,7 +377,7 @@ index ad5bcb96..f02dfe5b 100644
  #[derive(Default, Clone, Debug)]
  pub struct AllocationInfo {
      pub allocations: usize,
-@@ -127,6 +152,11 @@ impl TurboMalloc {
+@@ -147,6 +172,11 @@ impl TurboMalloc {
      /// so a thread that reuses its slot does not inherit the previous totals.
      pub fn thread_stop() {
          flush();
@@ -423,14 +389,14 @@ index ad5bcb96..f02dfe5b 100644
      }
  
      pub fn thread_park() {
-@@ -194,30 +224,91 @@ unsafe fn base_alloc_size(ptr: *const u8, layout: Layout) -> usize {
- 
+@@ -268,34 +298,102 @@ impl TurboMalloc {
  unsafe impl GlobalAlloc for TurboMalloc {
+     #[inline]
      unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
 +
 +        #[cfg(target_os = "android")]
 +        if should_bypass() {
-+            return unsafe { base_alloc().alloc(layout) };
++            return unsafe { base::alloc(layout).0 };
 +        }
 +
 +        #[cfg(target_os = "android")]
@@ -438,9 +404,8 @@ index ad5bcb96..f02dfe5b 100644
 +            IN_ALLOCATOR = true;
 +        }
 +
-         let ret = unsafe { base_alloc().alloc(layout) };
+         let (ret, size) = unsafe { base::alloc(layout) };
          if !ret.is_null() {
-             let size = unsafe { base_alloc_size(ret, layout) };
              add(size);
          }
 +
@@ -452,11 +417,13 @@ index ad5bcb96..f02dfe5b 100644
          ret
      }
  
+     #[inline]
      unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
 +
 +        #[cfg(target_os = "android")]
 +        if should_bypass() {
-+            return unsafe { base_alloc().dealloc(ptr, layout) };
++            unsafe { base::dealloc(ptr, layout) };
++            return;
 +        }
 +
 +        #[cfg(target_os = "android")]
@@ -464,8 +431,7 @@ index ad5bcb96..f02dfe5b 100644
 +            IN_ALLOCATOR = true;
 +        }
 +
-         let size = unsafe { base_alloc_size(ptr, layout) };
-         unsafe { base_alloc().dealloc(ptr, layout) };
+         let size = unsafe { base::dealloc(ptr, layout) };
          remove(size);
 +
 +        #[cfg(target_os = "android")]
@@ -474,11 +440,12 @@ index ad5bcb96..f02dfe5b 100644
 +        }
      }
  
+     #[inline]
      unsafe fn alloc_zeroed(&self, layout: Layout) -> *mut u8 {
 +
 +        #[cfg(target_os = "android")]
 +        if should_bypass() {
-+            return unsafe { base_alloc().alloc_zeroed(layout) };
++            return unsafe { base::alloc_zeroed(layout).0 };
 +        }
 +
 +        #[cfg(target_os = "android")]
@@ -486,9 +453,8 @@ index ad5bcb96..f02dfe5b 100644
 +            IN_ALLOCATOR = true;
 +        }
 +
-         let ret = unsafe { base_alloc().alloc_zeroed(layout) };
+         let (ret, size) = unsafe { base::alloc_zeroed(layout) };
          if !ret.is_null() {
-             let size = unsafe { base_alloc_size(ret, layout) };
              add(size);
          }
 +
@@ -500,11 +466,12 @@ index ad5bcb96..f02dfe5b 100644
          ret
      }
  
+     #[inline]
      unsafe fn realloc(&self, ptr: *mut u8, layout: Layout, new_size: usize) -> *mut u8 {
 +
 +        #[cfg(target_os = "android")]
 +        if should_bypass() {
-+            return unsafe { base_alloc().realloc(ptr, layout, new_size) };
++            return unsafe { base::realloc(ptr, layout, new_size).0 };
 +        }
 +
 +        #[cfg(target_os = "android")]
@@ -512,11 +479,8 @@ index ad5bcb96..f02dfe5b 100644
 +            IN_ALLOCATOR = true;
 +        }
 +
-         let old_size = unsafe { base_alloc_size(ptr, layout) };
-         let ret = unsafe { base_alloc().realloc(ptr, layout, new_size) };
+         let (ret, old_size, new_size) = unsafe { base::realloc(ptr, layout, new_size) };
          if !ret.is_null() {
-@@ -227,6 +318,12 @@ unsafe impl GlobalAlloc for TurboMalloc {
-             let new_size = unsafe { base_alloc_size(ret, new_layout) };
              update(old_size, new_size);
          }
 +

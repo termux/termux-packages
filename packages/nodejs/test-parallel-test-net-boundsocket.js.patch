@@ -1,0 +1,13 @@
+diff --git a/test/parallel/test-net-boundsocket.js b/test/parallel/test-net-boundsocket.js
+index 2d11d0d4ba8..58a46268a4e 100644
+--- a/test/parallel/test-net-boundsocket.js
++++ b/test/parallel/test-net-boundsocket.js
+@@ -6,7 +6,7 @@ const net = require('net');
+ const tmpdir = require('../common/tmpdir');
+ tmpdir.refresh();
+ 
+-const isLinux = process.platform === 'linux';
++const isLinux = (process.platform === 'linux' || process.platform === 'android');
+ 
+ // Constructing a BoundSocket binds synchronously and address() reports the
+ // resolved address, including the OS-assigned ephemeral port when port is 0.

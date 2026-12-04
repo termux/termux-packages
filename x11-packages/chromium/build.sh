@@ -2,9 +2,9 @@ TERMUX_PKG_HOMEPAGE=https://www.chromium.org/Home
 TERMUX_PKG_DESCRIPTION="Chromium web browser"
 TERMUX_PKG_LICENSE="BSD 3-Clause"
 TERMUX_PKG_MAINTAINER="@licy183"
-TERMUX_PKG_VERSION="158.0.8127.88"
+TERMUX_PKG_VERSION="158.0.8127.107"
 TERMUX_PKG_SRCURL="https://github.com/chromium-linux-tarballs/chromium-tarballs/releases/download/$TERMUX_PKG_VERSION/chromium-$TERMUX_PKG_VERSION-linux.tar.xz"
-TERMUX_PKG_SHA256=603f9ff4a42f7242fdcb2294f98e0ba2eee0486c141c4cc471d82f223d4e5cba
+TERMUX_PKG_SHA256=c629fc831c52371b12154af8ac927c62f361e611489c9a9545d116587c5589ce
 TERMUX_PKG_DEPENDS="atk, cups, dbus, fontconfig, gtk3, krb5, libc++, libevdev, libxkbcommon, libminizip, libnss, libx11, mesa, openssl, pango, pipewire, pulseaudio, zlib"
 TERMUX_PKG_BUILD_DEPENDS="chromium-host-tools, libffi-static"
 # Chromium doesn't support i686 on Linux.
@@ -21,6 +21,15 @@ termux_pkg_auto_update() {
 	if ! termux_pkg_is_update_needed \
 		"${TERMUX_PKG_VERSION#*:}" "${latest_version}"; then
 		echo "INFO: No update needed. Already at version '${latest_version}'."
+		return 0
+	fi
+
+	if ! curl -fsL "https://packages-cf.termux.dev/apt/termux-x11/dists/x11/main/binary-aarch64/Packages" |
+		awk -v version="${latest_version}" '
+			/^Package: chromium-host-tools$/, /^$/ { split($2, v, "-"); if ($1 == "Version:" && v[1] == version) found = 1 }
+			END { exit !found }
+		'; then
+		echo "INFO: chromium-host-tools ${latest_version} is not published yet."
 		return 0
 	fi
 
