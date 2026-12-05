@@ -507,14 +507,14 @@ termux_step_make() {
 	# Put the real ninja ahead of depot_tools in PATH.
 	termux_setup_ninja
 
-	# Build v8 snapshot in another action
+	# Build the v8 snapshot and the v8 tools (torque, mksnapshot, ...) in another action
 	ninja -C out/Release \
 		run_mksnapshot_default \
 		run_torque \
 		generate_bytecode_builtins_list \
 		v8:run_gen-regexp-special-case
 
-	# Build generate steps in another action
+	# Build the generators, which run on the host, in another action
 	ninja -C out/Release \
 		generate_top_domain_list_variables_file \
 		generate_chrome_colors_info \
