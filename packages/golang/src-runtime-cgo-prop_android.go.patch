@@ -1,0 +1,21 @@
+diff --git a/src/runtime/cgo/prop_android.go b/src/runtime/cgo/prop_android.go
+new file mode 100644
+index 0000000..4b07fc5
+--- /dev/null
++++ b/src/runtime/cgo/prop_android.go
+@@ -0,0 +1,15 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++//go:build android
++
++package cgo
++
++import _ "unsafe" // for go:linkname
++
++//go:cgo_import_static x_cgo_android_getprop
++//go:linkname x_cgo_android_getprop x_cgo_android_getprop
++//go:linkname _cgo_android_getprop runtime._cgo_android_getprop
++var x_cgo_android_getprop byte
++var _cgo_android_getprop = &x_cgo_android_getprop

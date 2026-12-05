@@ -1,0 +1,52 @@
+diff --git a/src/runtime/os_android.go b/src/runtime/os_android.go
+index 52c8c86..4d86b2b 100644
+--- a/src/runtime/os_android.go
++++ b/src/runtime/os_android.go
+@@ -4,7 +4,7 @@
+ 
+ package runtime
+ 
+-import _ "unsafe" // for go:cgo_export_static and go:cgo_export_dynamic
++import "unsafe" // for go:cgo_export_static, go:cgo_export_dynamic, and go:linkname
+ 
+ // Export the main function.
+ //
+@@ -13,3 +13,38 @@ import _ "unsafe" // for go:cgo_export_static and go:cgo_export_dynamic
+ 
+ //go:cgo_export_static main.main
+ //go:cgo_export_dynamic main.main
++
++//go:linkname _cgo_android_getprop
++var _cgo_android_getprop unsafe.Pointer // pointer to C function
++
++type androidGetPropArgs struct {
++	name   unsafe.Pointer
++	buf    unsafe.Pointer
++	buflen uintptr
++	ret    uintptr
++}
++
++//go:linkname time_androidGetProp time.cgoAndroidGetProp
++func time_androidGetProp(name string) (string, bool) {
++	if _cgo_android_getprop == nil {
++		return "", false
++	}
++	var cname [128]byte
++	if len(name) >= len(cname) {
++		return "", true
++	}
++	copy(cname[:], name)
++	var buf [256]byte
++	arg := androidGetPropArgs{
++		name:   unsafe.Pointer(&cname[0]),
++		buf:    unsafe.Pointer(&buf[0]),
++		buflen: uintptr(len(buf)),
++	}
++	asmcgocall(_cgo_android_getprop, unsafe.Pointer(&arg))
++	KeepAlive(&cname)
++	KeepAlive(&buf)
++	if arg.ret == 0 || arg.ret > uintptr(len(buf)) {
++		return "", true
++	}
++	return string(buf[:arg.ret]), true
++}
