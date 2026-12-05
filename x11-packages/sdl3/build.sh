@@ -13,7 +13,7 @@ TERMUX_PKG_EXTRA_CONFIGURE_ARGS="
 -DCMAKE_SYSTEM_NAME=Linux
 -DSDL_INSTALL_TESTS=OFF
 -DSDL_TESTS=OFF
-"
+-DSDL_KMSDRM=OFF"
 
 termux_step_post_get_source() {
 	# Do not forget to bump revision of reverse dependencies and rebuild them
