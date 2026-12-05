@@ -1,0 +1,43 @@
+`cc-rs` changed how it collects `CFLAGS` from environment variables. It used the
+first match of the lookup order (`CFLAGS_<target>`, `CFLAGS_<target_underscored>`,
+`TARGET_CFLAGS`, `CFLAGS`), but now concatenates all matches and passes them to `CC`.
+This breaks Termux's build, since Termux's `CFLAGS` include flags related to the
+Android target and unrelated to the host target when brave's cargo-built host tools
+(`tools/crates`) compile C code, which is `x86_64-linux-gnu`.
+
+This patch restores the old behaviour, like firefox's
+0028-rust-cc-do-not-concatenates-all-the-CFLAGS.patch does. The checksum of
+src/lib.rs is updated as well, since cargo verifies it for vendored sources.
+
+diff --git a/brave/tools/crates/vendor/cc/.cargo-checksum.json b/brave/tools/crates/vendor/cc/.cargo-checksum.json
+index f931261..c882519 100644
+--- a/brave/tools/crates/vendor/cc/.cargo-checksum.json
++++ b/brave/tools/crates/vendor/cc/.cargo-checksum.json
+@@ -1 +1 @@
+-{"files":{".cargo_vcs_info.json":"4ba4e479fb4f9fd703bfbdff423706e7f664c6968e79973fa642b6e897b03381","CHANGELOG.md":"4a37843fd9a2d725675e81c19a11dccb3fae523bb2024b8f793fc51bc946f102","Cargo.lock":"3f152e33766bb02e308cc87ba959e4b68afc6f5f41cc5ed67379e6bfb962b0c1","Cargo.toml":"27128026fde87406e88e9e16e462c1758baca19ca581e92e8af6ce2ece1f23e4","Cargo.toml.orig":"48f4ceedf43e23c3777db931c6aef9a63b4cbccbd6e0a35ae186e2434e55c9cf","LICENSE-APACHE":"a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2","LICENSE-MIT":"378f5840b258e2779c39418f3f2d7b2ba96f1c7917dd6be0713f88305dbda397","README.md":"f1ddbede208a5b78333a25dac0a7598e678e9b601a7d99a791069bddaf180dfe","clippy.toml":"aa7850db4350883c8f373bd0d6b4d19bf3b75f13c1c238e24368c109cb52fb1d","src/command_helpers.rs":"2e53ac6e632845157829c3cb8845c3301eb00d57567e3607884a624715024dab","src/detect_compiler_family.c":"97ca4b021495611e828becea6187add37414186a16dfedd26c2947cbce6e8b2f","src/flags.rs":"f02e40538531bffee9b7b94d5c908e7756075a62b040a5b7f6c0f55dae94b611","src/lib.rs":"af9a6a3ab2d6c4a169509b5a7e3f00a2f2f7b4055d6d0454ad765e72fe722a6b","src/parallel/async_executor.rs":"4ce24435fff6b6555b43fee042c16bd65d4150d0346567f246b9190d85b45983","src/parallel/command_runner.rs":"1d17d9a037de93b31cc7ee6a914a1e1f6c1ac156cf8619f0014dcbaca6a0b215","src/parallel/job_token.rs":"6cceffcf0f7e7d82d775287e88a4f9a62dc690c321933204f9b531cf40072bf1","src/parallel/mod.rs":"bf156170790d40a76015a8c78cc2a391cbe1b60bb96c1fac1d047d26e342386a","src/parallel/stderr.rs":"840fe8d0ba613c98fa92cbebc374a028a3212ba7dcea58285483223a31acc7eb","src/target.rs":"a9d2d347a3a08015531f00b32bc8a7478f5636822cc8e0237ea9efa3f07d4cd4","src/target/apple.rs":"da9411b2c4db419e0fa39f765ee53b8665b3837fb39827679a53238734a4a1c1","src/target/generated.rs":"b031935c5b543b743b3a1e37f3e59234098b4d7c3ef3a5a96cf1b69595bf8efd","src/target/llvm.rs":"190fe8d2b204cd4a6e68f2a1aada17ecd6390799564ed25792fcc08ab34710ba","src/target/parser.rs":"fb18f00f92c6a5160b208317d8739bacab687da18716fa8a50cea0d4271add2e","src/tempfile.rs":"3d9a4bd894862a345aa230a61ec266f0c68f4ef9713d1d9c727482e61f1ea7c3","src/tool.rs":"1d279a6f0738f9164ca794c85bd55951aa95e2adc788e75a6bb8133393d6cce8","src/utilities.rs":"52b30b24a1c31cdefb105309ee5220cfc9fca76eaf4e6d6509c3e19f431448fe"},"package":"9f50d563227a1c37cc0a263f64eca3334388c01c5e4c4861a9def205c614383c"}
+\ No newline at end of file
++{"files":{".cargo_vcs_info.json":"4ba4e479fb4f9fd703bfbdff423706e7f664c6968e79973fa642b6e897b03381","CHANGELOG.md":"4a37843fd9a2d725675e81c19a11dccb3fae523bb2024b8f793fc51bc946f102","Cargo.lock":"3f152e33766bb02e308cc87ba959e4b68afc6f5f41cc5ed67379e6bfb962b0c1","Cargo.toml":"27128026fde87406e88e9e16e462c1758baca19ca581e92e8af6ce2ece1f23e4","Cargo.toml.orig":"48f4ceedf43e23c3777db931c6aef9a63b4cbccbd6e0a35ae186e2434e55c9cf","LICENSE-APACHE":"a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2","LICENSE-MIT":"378f5840b258e2779c39418f3f2d7b2ba96f1c7917dd6be0713f88305dbda397","README.md":"f1ddbede208a5b78333a25dac0a7598e678e9b601a7d99a791069bddaf180dfe","clippy.toml":"aa7850db4350883c8f373bd0d6b4d19bf3b75f13c1c238e24368c109cb52fb1d","src/command_helpers.rs":"2e53ac6e632845157829c3cb8845c3301eb00d57567e3607884a624715024dab","src/detect_compiler_family.c":"97ca4b021495611e828becea6187add37414186a16dfedd26c2947cbce6e8b2f","src/flags.rs":"f02e40538531bffee9b7b94d5c908e7756075a62b040a5b7f6c0f55dae94b611","src/lib.rs":"e82e9fb6ae52d1f6ebecb0a56570928ce303c7c00d304d7744a416bfc7fa8c7b","src/parallel/async_executor.rs":"4ce24435fff6b6555b43fee042c16bd65d4150d0346567f246b9190d85b45983","src/parallel/command_runner.rs":"1d17d9a037de93b31cc7ee6a914a1e1f6c1ac156cf8619f0014dcbaca6a0b215","src/parallel/job_token.rs":"6cceffcf0f7e7d82d775287e88a4f9a62dc690c321933204f9b531cf40072bf1","src/parallel/mod.rs":"bf156170790d40a76015a8c78cc2a391cbe1b60bb96c1fac1d047d26e342386a","src/parallel/stderr.rs":"840fe8d0ba613c98fa92cbebc374a028a3212ba7dcea58285483223a31acc7eb","src/target.rs":"a9d2d347a3a08015531f00b32bc8a7478f5636822cc8e0237ea9efa3f07d4cd4","src/target/apple.rs":"da9411b2c4db419e0fa39f765ee53b8665b3837fb39827679a53238734a4a1c1","src/target/generated.rs":"b031935c5b543b743b3a1e37f3e59234098b4d7c3ef3a5a96cf1b69595bf8efd","src/target/llvm.rs":"190fe8d2b204cd4a6e68f2a1aada17ecd6390799564ed25792fcc08ab34710ba","src/target/parser.rs":"fb18f00f92c6a5160b208317d8739bacab687da18716fa8a50cea0d4271add2e","src/tempfile.rs":"3d9a4bd894862a345aa230a61ec266f0c68f4ef9713d1d9c727482e61f1ea7c3","src/tool.rs":"1d279a6f0738f9164ca794c85bd55951aa95e2adc788e75a6bb8133393d6cce8","src/utilities.rs":"52b30b24a1c31cdefb105309ee5220cfc9fca76eaf4e6d6509c3e19f431448fe"},"package":"9f50d563227a1c37cc0a263f64eca3334388c01c5e4c4861a9def205c614383c"}
+\ No newline at end of file
+diff --git a/brave/tools/crates/vendor/cc/src/lib.rs b/brave/tools/crates/vendor/cc/src/lib.rs
+index 6a17378..d551ccf 100644
+--- a/brave/tools/crates/vendor/cc/src/lib.rs
++++ b/brave/tools/crates/vendor/cc/src/lib.rs
+@@ -3913,14 +3913,13 @@ impl Build {
+ 
+     /// Get values from CFLAGS-style environment variable.
+     fn envflags(&self, env: &str) -> Result<Option<Vec<String>>, Error> {
+-        // Collect from all environment variables, in reverse order as in
+-        // `getenv_with_target_prefixes` precedence (so that `CFLAGS_$TARGET`
+-        // can override flags in `TARGET_CFLAGS`, which overrides those in
+-        // `CFLAGS`).
+         let mut any_set = false;
+         let mut res = vec![];
+-        for env in self.target_envs(env)?.iter().rev() {
++        for env in self.target_envs(env)?.iter() {
+             if let Some(var) = self.getenv(env) {
++                if any_set {
++                    continue;
++                }
+                 any_set = true;
+ 
+                 let var = var.to_string_lossy();

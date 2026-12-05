@@ -1,0 +1,37 @@
+import("//brave/build/args/brave_defaults.gni")
+import("//brave/build/args/blink_platform_defaults.gni")
+import("//brave/build/args/branding_defaults.gni")
+import("//brave/build/args/desktop_defaults.gni")
+# Widevine and Tor ship glibc binaries that cannot run here
+enable_widevine = false
+enable_tor = false
+# Updates come from the package manager
+enable_update_notifications = false
+enable_hangout_services_extension = false
+enable_cdm_host_verification = false
+skip_signing = true
+brave_channel = ""
+# Official builds assert that these service keys are set. The real keys are Brave's
+# secrets, so use placeholders; the services they guard won't accept them.
+brave_services_key = "dummy"
+service_key_search = "dummy"
+service_key_stt = "dummy"
+service_key_aichat = "dummy"
+# Optional features that brave's reduced "Brave Origin" edition ships disabled too, so this
+# combination is built and tested upstream. They are left out to keep the build within the
+# 6 hours limit of the CI. The browser itself does not depend on any of them.
+enable_brave_wallet = false
+enable_brave_ads = false
+enable_brave_rewards = false
+enable_ai_chat = false
+enable_local_ai = false
+enable_brave_news = false
+enable_playlist = false
+enable_brave_talk = false
+enable_brave_stats_updater = false
+enable_speedreader = false
+enable_web_discovery = false
+enable_web_discovery_native = false
+enable_psst = false
+enable_brave_wayback_machine = false
+enable_brave_education = false

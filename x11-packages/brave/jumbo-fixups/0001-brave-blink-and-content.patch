@@ -1,0 +1,47 @@
+Redo the hunks of chromium-host-tools' jumbo patches that conflict with brave's patches.
+0106-blink-and-mojo.patch (third_party/blink/renderer/core/BUILD.gn) and 0109-content.patch
+(content/browser/BUILD.gn, content/public/browser/BUILD.gn) each have hunks that don't apply
+once brave's patches changed the surrounding lines, so build.sh ignores their rejects and
+applies this patch afterwards. Applied from build.sh, not by termux, hence the subdirectory.
+
+diff --git a/content/browser/BUILD.gn b/content/browser/BUILD.gn
+index 5697aac..4215275 100644
+--- a/content/browser/BUILD.gn
++++ b/content/browser/BUILD.gn
+@@ -2490,8 +2490,6 @@ jumbo_source_set("browser") {
+     ]
+ 
+     sources += [
+-      "$target_gen_dir/devtools/protocol/bluetooth_emulation.cc",
+-      "$target_gen_dir/devtools/protocol/bluetooth_emulation.h",
+       "devtools/protocol/bluetooth_emulation_handler.cc",
+       "devtools/protocol/bluetooth_emulation_handler.h",
+     ]
+diff --git a/content/public/browser/BUILD.gn b/content/public/browser/BUILD.gn
+index 3d18afe..643bead 100644
+--- a/content/public/browser/BUILD.gn
++++ b/content/public/browser/BUILD.gn
+@@ -3,6 +3,7 @@
+ # found in the LICENSE file.
+ 
+ import("//brave/content/public/browser/sources.gni")
++import("//build/config/jumbo.gni")
+ import("//build/config/ui.gni")
+ import("//content/common/features.gni")
+ import("//content/public/common/features.gni")
+diff --git a/third_party/blink/renderer/core/BUILD.gn b/third_party/blink/renderer/core/BUILD.gn
+index 085422f..3cb2444 100644
+--- a/third_party/blink/renderer/core/BUILD.gn
++++ b/third_party/blink/renderer/core/BUILD.gn
+@@ -265,9 +265,11 @@ jumbo_component("core") {
+     "core_initializer.cc",
+     "core_initializer.h",
+   ]
++  jumbo_excluded_sources = [ ]
+   sources += brave_blink_renderer_core_sources
+ 
+   sources += blink_core_sources_bindings
++  jumbo_excluded_sources += blink_core_sources_bindings_jumbo_excluded
+ 
+   # If you create a new subdirectory 'foo', make 'foo/build.gni' to define
+   # blink_core_sources_foo, and include it here. Add any dependencies in the

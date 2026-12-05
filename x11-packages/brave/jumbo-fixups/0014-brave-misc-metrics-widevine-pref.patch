@@ -1,0 +1,40 @@
+Do not read the widevine pref in ProcessMiscMetrics if it is not registered.
+kWidevineEnabled ("brave.widevine_opted_in") is registered by brave_local_state_prefs.cc only
+#if BUILDFLAG(ENABLE_WIDEVINE), and every other user of it is guarded the same way, but
+ProcessMiscMetrics reads it unconditionally. The build has enable_widevine = false, so
+PrefService::GetBoolean() reaches a CHECK for an unregistered pref when the browser process is
+created, and the browser dies with SIGTRAP in BraveBrowserProcessImpl::process_misc_metrics()
+before it shows anything. Ask the PrefService whether the pref exists instead of using the
+buildflag, which would need another dependency for the generated header.
+
+diff --git a/brave/browser/misc_metrics/process_misc_metrics.cc b/brave/browser/misc_metrics/process_misc_metrics.cc
+--- a/brave/browser/misc_metrics/process_misc_metrics.cc
++++ b/brave/browser/misc_metrics/process_misc_metrics.cc
+@@ -35,10 +35,13 @@
+ ProcessMiscMetrics::ProcessMiscMetrics(PrefService* local_state)
+     : local_state_(local_state) {
+   pref_change_registrar_.Init(local_state);
+-  pref_change_registrar_.Add(
+-      kWidevineEnabled,
+-      base::BindRepeating(&ProcessMiscMetrics::ReportSimpleMetrics,
+-                          base::Unretained(this)));
++  // kWidevineEnabled is only registered if the build has widevine enabled.
++  if (local_state->FindPreference(kWidevineEnabled)) {
++    pref_change_registrar_.Add(
++        kWidevineEnabled,
++        base::BindRepeating(&ProcessMiscMetrics::ReportSimpleMetrics,
++                            base::Unretained(this)));
++  }
+ 
+ #if !BUILDFLAG(IS_ANDROID)
+   menu_metrics_ = std::make_unique<MenuMetrics>(local_state);
+@@ -126,6 +129,9 @@
+ }
+ 
+ void ProcessMiscMetrics::ReportSimpleMetrics() {
++  if (!local_state_->FindPreference(kWidevineEnabled)) {
++    return;
++  }
+   UMA_HISTOGRAM_BOOLEAN(kWidevineEnabledHistogramName,
+                         local_state_->GetBoolean(kWidevineEnabled));
+ }

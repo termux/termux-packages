@@ -1,0 +1,29 @@
+Do not rename MediaClient::IsDecoderSupportedVideoType() in media/base/supported_types.cc.
+brave's chromium_src/media/base/supported_types.cc renames the free functions of this file
+with object-like macros, e.g. "#define IsDecoderSupportedVideoType
+IsDecoderSupportedVideoType_ChromiumImpl". The macro also hits the call of the MediaClient
+method of the same name, which fails with "no member named
+'IsDecoderSupportedVideoType_ChromiumImpl' in 'media::MediaClient'". Temporarily drop the
+macro around that call.
+
+diff --git a/media/base/supported_types.cc b/media/base/supported_types.cc
+--- a/media/base/supported_types.cc
++++ b/media/base/supported_types.cc
+@@ -419,8 +419,15 @@
+ }
+ 
+ bool IsDecoderSupportedVideoType(const VideoType& type) {
+-  if (auto* media_client = GetMediaClient())
+-    return media_client->IsDecoderSupportedVideoType(type);
++  if (auto* media_client = GetMediaClient()) {
++    // brave's chromium_src override renames the free function with a macro,
++    // which must not rename the MediaClient method as well.
++#pragma push_macro("IsDecoderSupportedVideoType")
++#undef IsDecoderSupportedVideoType
++    const bool supported = media_client->IsDecoderSupportedVideoType(type);
++#pragma pop_macro("IsDecoderSupportedVideoType")
++    return supported;
++  }
+   return IsDefaultDecoderSupportedVideoType(type);
+ }
+ 

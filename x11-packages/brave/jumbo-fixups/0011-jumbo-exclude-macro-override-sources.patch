@@ -1,0 +1,88 @@
+Compile brave's chromium_src overrides that rename identifiers with macros outside of the jumbo files.
+Such an override does "#define X X_ChromiumImpl", includes the original source and renames
+declarations only if the headers are included for the first time inside the macro. In a jumbo
+file an earlier source has already included them, so the renamed uses no longer match the
+declarations ("out-of-line definition ... does not match any declaration", "no member named
+'GetVectorIcon_Chromium'", "only virtual member functions can be marked 'override'", a private
+member being used, ...). The same goes for functions or classes that brave's sources define in an
+anonymous namespace with the name of one of upstream's ("redefinition of 'is_android'", of
+'IsFrameWithOpaqueOrigin', ToolbarButtonHighlightPathGenerator which picked upstream's class).
+So these are excluded from the jumbo files and compiled one by one, as in brave's own build:
+- //components/send_tab_to_self: entry_point_display_reason.cc
+- //components/content_settings/renderer: content_settings_agent_impl.cc
+- //components/omnibox/browser: autocomplete_match.cc, zero_suggest_verbatim_match_provider.cc
+- //chrome/browser/ui/sync:impl: tab_contents_synced_tab_delegate.cc
+- //chrome/browser/ui/views/toolbar:impl: toolbar_ink_drop_util.cc
+- //chrome/browser:core: chrome_browser_main.cc, chrome_browser_main_posix.cc
+
+diff --git a/components/send_tab_to_self/BUILD.gn b/components/send_tab_to_self/BUILD.gn
+--- a/components/send_tab_to_self/BUILD.gn
++++ b/components/send_tab_to_self/BUILD.gn
+@@ -8,6 +8,7 @@
+ 
+ import("//build/config/jumbo.gni")
+ jumbo_static_library("send_tab_to_self") {
++  jumbo_excluded_sources = [ "entry_point_display_reason.cc" ]
+   sources = [
+     "entry_point_display_reason.cc",
+     "entry_point_display_reason.h",
+diff --git a/components/content_settings/renderer/BUILD.gn b/components/content_settings/renderer/BUILD.gn
+--- a/components/content_settings/renderer/BUILD.gn
++++ b/components/content_settings/renderer/BUILD.gn
+@@ -6,6 +6,7 @@
+ import("//build/config/jumbo.gni")
+ 
+ jumbo_source_set("renderer") {
++  jumbo_excluded_sources = [ "content_settings_agent_impl.cc" ]
+   sources = [
+     "content_settings_agent_impl.cc",
+     "content_settings_agent_impl.h",
+diff --git a/chrome/browser/ui/sync/BUILD.gn b/chrome/browser/ui/sync/BUILD.gn
+--- a/chrome/browser/ui/sync/BUILD.gn
++++ b/chrome/browser/ui/sync/BUILD.gn
+@@ -35,6 +35,7 @@
+ }
+ 
+ jumbo_source_set("impl") {
++  jumbo_excluded_sources = [ "tab_contents_synced_tab_delegate.cc" ]
+   sources = [ "tab_contents_synced_tab_delegate.cc" ]
+   deps = [
+     ":sync",
+diff --git a/chrome/browser/ui/views/toolbar/BUILD.gn b/chrome/browser/ui/views/toolbar/BUILD.gn
+--- a/chrome/browser/ui/views/toolbar/BUILD.gn
++++ b/chrome/browser/ui/views/toolbar/BUILD.gn
+@@ -167,6 +167,7 @@
+ }
+ 
+ jumbo_source_set("impl") {
++  jumbo_excluded_sources = [ "toolbar_ink_drop_util.cc" ]
+   sources = [
+     "ai_overlay_toolbar_button.cc",
+     "app_menu.cc",
+diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
+--- a/chrome/browser/BUILD.gn
++++ b/chrome/browser/BUILD.gn
+@@ -1007,6 +1007,10 @@
+ }
+ 
+ jumbo_source_set("core") {
++  jumbo_excluded_sources = [
++    "chrome_browser_main.cc",
++    "chrome_browser_main_posix.cc",
++  ]
+   sources = [
+     "about_flags.cc",
+     "after_startup_task_utils.cc",
+diff --git a/components/omnibox/browser/BUILD.gn b/components/omnibox/browser/BUILD.gn
+--- a/components/omnibox/browser/BUILD.gn
++++ b/components/omnibox/browser/BUILD.gn
+@@ -378,7 +378,9 @@
+     "zero_suggest_verbatim_match_provider.h",
+   ]
+   jumbo_excluded_sources = [
++    "autocomplete_match.cc",
+     "omnibox_metrics_provider.cc",
++    "zero_suggest_verbatim_match_provider.cc",
+   ]
+   sources += brave_components_omnibox_browser_sources
+ 
