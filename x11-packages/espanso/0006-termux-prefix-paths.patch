@@ -1,0 +1,67 @@
+Replaces hardcoded /usr/local/bin, /bin/bash and /bin/nano with @TERMUX_PREFIX@ paths.
+
+diff --git a/espanso/src/cli/edit.rs b/espanso/src/cli/edit.rs
+--- a/espanso/src/cli/edit.rs
++++ b/espanso/src/cli/edit.rs
+@@ -24,7 +24,7 @@ use super::{CliModule, CliModuleArgs};
+ 
+ #[cfg(target_os = "linux")]
+ fn default_editor() -> String {
+-    "/bin/nano".to_owned()
++    "@TERMUX_PREFIX@/bin/nano".to_owned()
+ }
+ #[cfg(target_os = "macos")]
+ fn default_editor() -> String {
+@@ -176,7 +176,7 @@ pub fn open_editor(file_path: &Path) -> bool {
+     } else {
+         // On Unix, spawn the editor using the shell so that it can
+         // accept parameters. See issue #245
+-        Command::new("/bin/bash")
++        Command::new("@TERMUX_PREFIX@/bin/bash")
+             .arg("-c")
+             .arg(format!("{} '{}'", editor, file_path.to_string_lossy()))
+             .spawn()
+diff --git a/espanso/src/path/linux.rs b/espanso/src/path/linux.rs
+--- a/espanso/src/path/linux.rs
++++ b/espanso/src/path/linux.rs
+@@ -23,11 +23,11 @@ use std::path::PathBuf;
+ use thiserror::Error;
+ 
+ pub fn is_espanso_in_path() -> bool {
+-    PathBuf::from("/usr/local/bin/espanso").is_file()
++    PathBuf::from("@TERMUX_PREFIX@/bin/espanso").is_file()
+ }
+ 
+ pub fn add_espanso_to_path(_: bool) -> Result<()> {
+-    let target_link_dir = PathBuf::from("/usr/local/bin");
++    let target_link_dir = PathBuf::from("@TERMUX_PREFIX@/bin");
+     let exec_path = get_binary_path()?;
+ 
+     if !target_link_dir.is_dir() {
+@@ -42,7 +42,7 @@ pub fn add_espanso_to_path(_: bool) -> Result<()> {
+     }
+ 
+     if let Err(error) = std::os::unix::fs::symlink(exec_path, target_link_path) {
+-        debug!("creating the symlink from executable to /usr/local/bin");
++        debug!("creating the symlink from executable to @TERMUX_PREFIX@/bin");
+         return Err(PathError::SymlinkError(error).into());
+     }
+ 
+@@ -50,7 +50,7 @@ pub fn add_espanso_to_path(_: bool) -> Result<()> {
+ }
+ 
+ pub fn remove_espanso_from_path(_: bool) -> Result<()> {
+-    let target_link_path = PathBuf::from("/usr/local/bin/espanso");
++    let target_link_path = PathBuf::from("@TERMUX_PREFIX@/bin/espanso");
+ 
+     if std::fs::symlink_metadata(&target_link_path).is_err() {
+         return Err(PathError::SymlinkNotFound.into());
+@@ -65,7 +65,7 @@ pub fn remove_espanso_from_path(_: bool) -> Result<()> {
+ 
+ #[derive(Error, Debug)]
+ pub enum PathError {
+-    #[error("/usr/local/bin directory doesn't exist")]
++    #[error("@TERMUX_PREFIX@/bin directory doesn't exist")]
+     UsrLocalBinDirDoesNotExist,
+ 
+     #[error("symlink error: `{0}`")]
