@@ -1,0 +1,18 @@
+--- a/edit.c
++++ b/edit.c
+@@ -481,6 +481,7 @@ x_tilde_glob(const char *str, int slen, char ***wordsp)
+ 	prefix_len = slen - 1;
+ 
+ 	XPinit(w, 32);
++#ifndef __ANDROID__
+ 	setpwent();
+ 	while ((pw = getpwent()) != NULL) {
+ 		if (strncmp(pw->pw_name, prefix, prefix_len) != 0)
+@@ -492,6 +493,7 @@ x_tilde_glob(const char *str, int slen, char ***wordsp)
+ 		XPput(w, word);
+ 	}
+ 	endpwent();
++#endif
+ 
+ 	nwords = XPsize(w);
+ 	if (nwords == 0) {
