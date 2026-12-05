@@ -2,9 +2,9 @@ TERMUX_PKG_HOMEPAGE=https://github.com/neutrinolabs/xrdp
 TERMUX_PKG_DESCRIPTION="An open source remote desktop protocol (RDP) server"
 TERMUX_PKG_LICENSE="Apache-2.0"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="0.10.6.1"
+TERMUX_PKG_VERSION="0.10.7"
 TERMUX_PKG_SRCURL=https://github.com/neutrinolabs/xrdp/releases/download/v${TERMUX_PKG_VERSION}/xrdp-${TERMUX_PKG_VERSION}.tar.gz
-TERMUX_PKG_SHA256=2f7beb5a3b2529c8d72dc0df9b8cdca31ab0e0c14d1e3421210f5e6ec0ab3b75
+TERMUX_PKG_SHA256=0db1c3a492f4533708202b20232521e8d5654738afe4656d63a4da70c75cc896
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_DEPENDS="libandroid-shmem, libcrypt, libx11, libxfixes, libxrandr, openssl, procps, tigervnc"
 TERMUX_PKG_BUILD_IN_SRC=true
@@ -33,6 +33,7 @@ etc/xrdp/km-00000415.ini
 etc/xrdp/km-00000416.ini
 etc/xrdp/km-00000419.ini
 etc/xrdp/km-0000041d.ini
+etc/xrdp/km-0000041f.ini
 etc/xrdp/km-00000807.ini
 etc/xrdp/km-00000809.ini
 etc/xrdp/km-0000080a.ini
@@ -58,6 +59,8 @@ etc/xrdp/key.pem
 "
 
 termux_step_pre_configure() {
+	# for strtok
+	CFLAGS+=" -Wno-deprecated-declarations"
 	LDFLAGS+=" -Wl,-rpath=${TERMUX_PREFIX}/lib/xrdp -Wl,--enable-new-dtags"
 	export LIBS="-landroid-shmem"
 }

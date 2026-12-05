@@ -1,0 +1,16 @@
+# error: call to undeclared library function 'aligned_alloc'
+
+--- a/common/os_calls.c
++++ b/common/os_calls.c
+@@ -4369,9 +4369,9 @@
+     // Round the size up to a whole number of pages
+     size = (size + (pagesize - 1)) / pagesize * pagesize;
+ 
+-#if __STDC_VERSION__ > 201212L
++#if !defined (__ANDROID__) && __STDC_VERSION__ > 201212L
+     res = aligned_alloc(pagesize, size);
+-#elif defined (HAVE_POSIX_MEMALIGN)
++#elif defined (__ANDROID__) && __ANDROID_API__ < 26 || defined (HAVE_POSIX_MEMALIGN)
+     int status = posix_memalign(&res, pagesize, size);
+     if (status != 0)
+     {
