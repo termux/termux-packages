@@ -1,0 +1,55 @@
+Use PRIu64 and PRIx64 for 64-bit values in kbase diagnostics.
+On 32-bit ARM, uint64_t is unsigned long long and does not match %lu
+or %lx.
+
+--- a/src/panfrost/lib/kmod/kbase_kmod.c
++++ b/src/panfrost/lib/kmod/kbase_kmod.c
+@@ -2713,7 +2713,9 @@
+       kbase_bo->nc_listed = true;
+       simple_mtx_unlock(&kbase_dev->nc_lock);
+    }
+-   mesa_log(MESA_LOG_DEBUG, MESA_LOG_TAG, "kbase_kmod_bo_alloc_dmabuf: succeeded for %d, bo_size=%lu, handle=%u", kbase_bo->dmabuf_fd, bo_size, handle);
++   mesa_log(MESA_LOG_DEBUG, MESA_LOG_TAG,
++            "kbase_kmod_bo_alloc_dmabuf: succeeded for %d, bo_size=%" PRIu64 ", handle=%u",
++            kbase_bo->dmabuf_fd, bo_size, handle);
+    mesa_log(MESA_LOG_DEBUG, MESA_LOG_TAG, "kbase: import flags=0x%llx -> va=0x%llx pages=%llu outflags=0x%llx",
+              (unsigned long long)import_flags,
+              (unsigned long long)req.out.gpu_va,
+--- a/src/panfrost/vulkan/csf/panvk_vX_gpu_queue.c
++++ b/src/panfrost/vulkan/csf/panvk_vX_gpu_queue.c
+@@ -789,5 +789,6 @@
+    if (dev->debug.decode_ctx && PANVK_DEBUG(DUMP)) {
+       pandecode_user_msg(dev->debug.decode_ctx,
+-         "\nSubqueue %d Ringbuffer Trampoline [job %lu, gpu_va: %lx, cpu=%p, Size %u bytes, to %lx]:\n",
++         "\nSubqueue %u Ringbuffer Trampoline [job %" PRIu64
++         ", gpu_va: %" PRIx64 ", cpu=%p, Size %u bytes, to %" PRIx64 "]:\n",
+          subqueue, subq->kbase.emitted_jobs, subq->kbase.ringbuf_dev + offset,
+          subq->kbase.ringbuf_cpu + offset, padded_size, stream_addr);
+@@ -1010,8 +1011,11 @@
+             //    "\nSubqueue %d Ringbuffer Trampoline [job %lu, gpu_va: %lx, cpu=%p, Size %u bytes, to %lx]:\n",
+             //    subqueue, subq->kbase.emitted_jobs, subq->kbase.ringbuf_dev + offset,
+             //    subq->kbase.ringbuf_cpu + offset, padded_size, stream_addr);
+-            mesa_logi("kbase: csf timeout on subqueue %d @ job %lu / %lu: insert %lu (gpu_va: %lx), extract %lu (gpu_va: %lx)"
+-               ", last_job_offset %u (gpu_va: %lx), last_last_job_offset %u (gpu_va: %lx)",
++            mesa_logi("kbase: csf timeout on subqueue %u @ job %" PRIu64
++               " / %" PRIu64 ": insert %" PRIu64 " (gpu_va: %" PRIx64
++               "), extract %" PRIu64 " (gpu_va: %" PRIx64
++               "), last_job_offset %u (gpu_va: %" PRIx64
++               "), last_last_job_offset %u (gpu_va: %" PRIx64 ")",
+                subqueue, cell->seqno, target_seqno, insert, subq->kbase.ringbuf_dev + insert,
+                extract, subq->kbase.ringbuf_dev + extract,
+                last_job_offset, subq->kbase.ringbuf_dev + last_job_offset,
+@@ -1051,8 +1055,11 @@
+             //    "\nSubqueue %d Ringbuffer Trampoline [job %lu, gpu_va: %lx, cpu=%p, Size %u bytes, to %lx]:\n",
+             //    subqueue, subq->kbase.emitted_jobs, subq->kbase.ringbuf_dev + offset,
+             //    subq->kbase.ringbuf_cpu + offset, padded_size, stream_addr);
+-            mesa_logi("kbase: csf error/potential timeout (error=%d) on subqueue %d @ job %lu / %lu: insert %lu (gpu_va: %lx), extract %lu (gpu_va: %lx)"
+-               ", last_job_offset %u (gpu_va: %lx), last_last_job_offset %u (gpu_va: %lx)",
++            mesa_logi("kbase: csf error/potential timeout (error=%d) on subqueue %u"
++               " @ job %" PRIu64 " / %" PRIu64 ": insert %" PRIu64
++               " (gpu_va: %" PRIx64 "), extract %" PRIu64 " (gpu_va: %" PRIx64
++               "), last_job_offset %u (gpu_va: %" PRIx64
++               "), last_last_job_offset %u (gpu_va: %" PRIx64 ")",
+                error_type, subqueue, cell->seqno, target_seqno, insert, subq->kbase.ringbuf_dev + insert,
+                extract, subq->kbase.ringbuf_dev + extract,
+                last_job_offset, subq->kbase.ringbuf_dev + last_job_offset,
