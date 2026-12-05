@@ -1,0 +1,19 @@
+The 'VK_KHR_portability_subset' extension and 'VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME'
+were dropped in vulkan-headers >= 1.4.370
+https://www.khronos.org/blog/from-portability-to-conformance-a-new-chapter-for-layered-vulkan-on-apple
+
+Guard its inclusion to avoid build errors related to this.
+diff --git a/libavutil/hwcontext_vulkan.c b/libavutil/hwcontext_vulkan.c
+index 023b112..6d0c885 100644
+--- a/libavutil/hwcontext_vulkan.c
++++ b/libavutil/hwcontext_vulkan.c
+@@ -760,7 +760,9 @@ static const VulkanOptExtension optional_instance_exts[] = {
+ 
+ static const VulkanOptExtension optional_device_exts[] = {
+     /* Misc or required by other extensions */
++#ifdef VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME
+     { VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME,               FF_VK_EXT_PORTABILITY_SUBSET     },
++#endif
+     { VK_KHR_PUSH_DESCRIPTOR_EXTENSION_NAME,                  FF_VK_EXT_PUSH_DESCRIPTOR        },
+     { VK_EXT_PHYSICAL_DEVICE_DRM_EXTENSION_NAME,              FF_VK_EXT_DEVICE_DRM             },
+     { VK_EXT_SHADER_ATOMIC_FLOAT_EXTENSION_NAME,              FF_VK_EXT_ATOMIC_FLOAT           },
