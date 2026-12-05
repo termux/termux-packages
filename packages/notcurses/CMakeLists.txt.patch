@@ -13,17 +13,17 @@ Found relative path while evaluating link directories of "notcurses-static": "li
  set(PKGCONFIG_DIR "${CMAKE_INSTALL_LIBDIR}/pkgconfig")
  elseif(APPLE)
  # surely there's a better way to do this? alas, seems necessary to pull the
-@@ -146,11 +146,11 @@
- # platform-specific logics
- if(WIN32)
-   set(LIBRT wsock32 ws2_32 secur32)
+@@ -155,11 +155,11 @@
+ elseif(${CMAKE_SYSTEM_NAME} STREQUAL "OpenBSD")
+   find_library(LIBM m REQUIRED)
+   set(LIBRT)
 -elseif(NOT APPLE)
 +elseif(NOT APPLE AND NOT ANDROID)
    find_library(LIBM m REQUIRED)
    find_library(LIBRT rt REQUIRED)
  endif()
 -if(NOT ${CMAKE_SYSTEM_NAME} STREQUAL "Linux")
-+if(NOT CMAKE_SYSTEM_NAME MATCHES "Linux|Android")
++if(NOT ${CMAKE_SYSTEM_NAME} STREQUAL "Linux|Android")
    include_directories(/usr/local/include)
    link_directories(/usr/local/lib)
    set(CMAKE_REQUIRED_INCLUDES /usr/local/include)
