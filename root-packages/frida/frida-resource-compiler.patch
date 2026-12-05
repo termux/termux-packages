@@ -1,7 +1,6 @@
-diff -ur ../frida-core.orig/src/meson.build ./subprojects/frida-core/src/meson.build
---- ../frida-core.orig/src/meson.build	2025-07-11 09:37:59.248502740 +0000
-+++ ./subprojects/frida-core/src/meson.build	2025-07-11 09:38:44.647504986 +0000
-@@ -38,7 +38,7 @@
+--- a/subprojects/frida-core/src/meson.build
++++ b/subprojects/frida-core/src/meson.build
+@@ -73,7 +73,7 @@ if have_local_backend
      host_os,
      host_arch,
      host_toolchain,
@@ -10,7 +9,7 @@ diff -ur ../frida-core.orig/src/meson.build ./subprojects/frida-core/src/meson.b
      '>>>', lipo, '<<<',
      meson.current_build_dir(),
      '@PRIVATE_DIR@',
-@@ -483,7 +483,7 @@
+@@ -544,7 +544,7 @@ if have_local_backend
          host_os,
          host_arch,
          host_toolchain,
@@ -19,9 +18,9 @@ diff -ur ../frida-core.orig/src/meson.build ./subprojects/frida-core/src/meson.b
          '>>>', lipo, '<<<',
          meson.current_build_dir(),
          '@PRIVATE_DIR@',
---- ../frida-core.orig/tools/meson.build	2025-07-11 09:34:31.349139847 +0000
-+++ ./subprojects/frida-core/tools/meson.build	2025-07-11 17:59:29.935571400 +0000
-@@ -10,20 +10,8 @@
+--- a/subprojects/frida-core/tools/meson.build
++++ b/subprojects/frida-core/tools/meson.build
+@@ -10,20 +10,8 @@ elif build_os_family != 'windows'
    extra_link_depends += [symscript]
  endif
  
@@ -43,9 +42,9 @@ diff -ur ../frida-core.orig/src/meson.build ./subprojects/frida-core/src/meson.b
    f'--toolchain=@host_toolchain@',
    f'--machine=@host_arch@'
  ]
---- ../frida-core.orig/src/embed-agent.py	2025-07-11 09:34:31.326023263 +0000
-+++ ./subprojects/frida-core/src/embed-agent.py	2025-07-12 10:40:28.052316897 +0000
-@@ -89,7 +89,7 @@
+--- a/subprojects/frida-core/src/embed-agent.py
++++ b/subprojects/frida-core/src/embed-agent.py
+@@ -89,7 +89,7 @@ def main(argv):
          sys.exit(1)
  
      subprocess.run([
@@ -54,3 +53,33 @@ diff -ur ../frida-core.orig/src/meson.build ./subprojects/frida-core/src/meson.b
          f"--toolchain={host_toolchain}",
          f"--machine={host_arch}",
          "--config-filename", resource_config,
+--- a/subprojects/frida-core/meson.build
++++ b/subprojects/frida-core/meson.build
+@@ -484,11 +484,6 @@ if not lzfse_dep.found()
+   lzfse_dep = dependency('lzfse', required: get_option('barebone_backend'), default_options: ['default_library=static'])
+ endif
+ 
+-native_glib_dep = dependency('glib-2.0', version: glib_version_req, native: true, default_options: glib_options)
+-native_gio_dep = dependency('gio-2.0', native: true)
+-native_gee_dep = dependency('gee-0.8', native: true, default_options: gee_options)
+-native_brotlienc_dep = dependency('libbrotlienc', native: true, default_options: ['default_library=static'])
+-
+ if host_os_family == 'windows'
+   gio_windows_dep = dependency('gio-windows-2.0')
+ else
+@@ -1073,15 +1068,6 @@ add_project_arguments('-I' + local_vapidir, language: 'c')
+ native_vala_flags = [
+   '--vapidir=' + local_vapidir,
+ ]
+-if native_gee_dep.type_name() not in ['internal', 'cmake']
+-  native_gee_prefix = native_gee_dep.get_variable('prefix', default_value: '')
+-  if native_gee_prefix != ''
+-    native_gee_vapidir = native_gee_prefix / 'share' / 'vala' / 'vapi'
+-    if fs.is_dir(native_gee_vapidir)
+-      native_vala_flags += '--vapidir=' + native_gee_vapidir
+-    endif
+-  endif
+-endif
+ add_project_arguments(native_vala_flags, language: 'vala', native: true)
+ add_project_arguments('-I' + local_vapidir, language: 'c', native: true)
+ 
