@@ -103,13 +103,13 @@ termux_step_pre_configure() {
 		*) termux_error_exit "Invalid arch: $TERMUX_ARCH";;
 	esac
 
-	local default_sysroot
-	if [[ "$TERMUX__PREFIX" == "$TERMUX__ROOTFS" ]]; then
-		default_sysroot=".."
-	else
-		default_sysroot="../.."
-	fi
+	# Relative path from `bin` to the rootfs.
+	local default_sysroot=".." component
+	for component in ${TERMUX__PREFIX_SUBDIR//\// }; do
+		default_sysroot+="/.."
+	done
 	TERMUX_PKG_EXTRA_CONFIGURE_ARGS+=" -DDEFAULT_SYSROOT=$default_sysroot"
+	TERMUX_PKG_EXTRA_CONFIGURE_ARGS+=" -DCLANG_PREFIX_SUBDIR=$TERMUX__PREFIX_SUBDIR"
 
 	local llvm_projects="clang;clang-tools-extra;compiler-rt;lld;lldb;mlir;openmp;polly"
 	TERMUX_PKG_EXTRA_CONFIGURE_ARGS+=" -DLLVM_ENABLE_PROJECTS=$llvm_projects"
