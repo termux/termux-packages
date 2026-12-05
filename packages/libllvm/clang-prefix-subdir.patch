@@ -1,0 +1,116 @@
+--- a/clang/CMakeLists.txt
++++ b/clang/CMakeLists.txt
+@@ -216,6 +216,8 @@ set(USE_DEPRECATED_GCC_INSTALL_PREFIX OFF CACHE BOOL "Temporary workaround befor
+ set(GCC_INSTALL_PREFIX "" CACHE PATH "Directory where gcc is installed." )
+ set(DEFAULT_SYSROOT "" CACHE STRING
+   "Default <path> to all compiler invocations for --sysroot=<path>." )
++set(CLANG_PREFIX_SUBDIR "usr" CACHE STRING
++  "Directory in the sysroot where clang searches for headers and libraries.")
+ if(GCC_INSTALL_PREFIX AND NOT USE_DEPRECATED_GCC_INSTALL_PREFIX)
+   message(FATAL_ERROR "GCC_INSTALL_PREFIX is deprecated and will be removed. Use "
+     "configuration files (https://clang.llvm.org/docs/UsersManual.html#configuration-files)"
+--- a/clang/include/clang/Config/config.h.cmake
++++ b/clang/include/clang/Config/config.h.cmake
+@@ -48,6 +48,9 @@
+ /* Default <path> to all compiler invocations for --sysroot=<path>. */
+ #define DEFAULT_SYSROOT "${DEFAULT_SYSROOT}"
+ 
++/* Directory in the sysroot where clang searches for headers and libraries. */
++#define CLANG_PREFIX_SUBDIR "${CLANG_PREFIX_SUBDIR}"
++
+ /* Directory where gcc is installed. */
+ #define GCC_INSTALL_PREFIX "${GCC_INSTALL_PREFIX}"
+ 
+--- a/clang/lib/Driver/ToolChains/Gnu.cpp
++++ b/clang/lib/Driver/ToolChains/Gnu.cpp
+@@ -3210,11 +3210,11 @@ Generic_GCC::addLibCxxIncludePaths(const llvm::opt::ArgList &DriverArgs,
+   // not be found at ../include/c++ but it likely to be found at
+   // one of the following two locations:
+   SmallString<128> UsrLocalIncludeDir(SysRoot);
+-  llvm::sys::path::append(UsrLocalIncludeDir, "usr", "local", "include");
++  llvm::sys::path::append(UsrLocalIncludeDir, CLANG_PREFIX_SUBDIR, "local", "include");
+   if (AddIncludePath(UsrLocalIncludeDir))
+     return;
+   SmallString<128> UsrIncludeDir(SysRoot);
+-  llvm::sys::path::append(UsrIncludeDir, "usr", "include");
++  llvm::sys::path::append(UsrIncludeDir, CLANG_PREFIX_SUBDIR, "include");
+   if (AddIncludePath(UsrIncludeDir))
+     return;
+ }
+--- a/clang/lib/Driver/ToolChains/Linux.cpp
++++ b/clang/lib/Driver/ToolChains/Linux.cpp
+@@ -336,18 +336,18 @@ Linux::Linux(const Driver &D, const llvm::Triple &Triple, const ArgList &Args)
+     // directory.
+     addPathIfExists(
+         D,
+-        concat(SysRoot, "/usr/lib", MultiarchTriple,
++        concat(SysRoot, "/" CLANG_PREFIX_SUBDIR "/lib", MultiarchTriple,
+                llvm::to_string(Triple.getEnvironmentVersion().getMajor())),
+         Paths);
+   }
+ 
+-  addPathIfExists(D, concat(SysRoot, "/usr/lib", MultiarchTriple), Paths);
++  addPathIfExists(D, concat(SysRoot, "/" CLANG_PREFIX_SUBDIR "/lib", MultiarchTriple), Paths);
+   if (!IsAndroid)
+-  addPathIfExists(D, concat(SysRoot, "/usr", OSLibDir), Paths);
++  addPathIfExists(D, concat(SysRoot, "/" CLANG_PREFIX_SUBDIR, OSLibDir), Paths);
+   if (IsRISCV) {
+     StringRef ABIName = tools::riscv::getRISCVABI(Args, Triple);
+     addPathIfExists(D, concat(SysRoot, "/", OSLibDir, ABIName), Paths);
+-    addPathIfExists(D, concat(SysRoot, "/usr", OSLibDir, ABIName), Paths);
++    addPathIfExists(D, concat(SysRoot, "/" CLANG_PREFIX_SUBDIR, OSLibDir, ABIName), Paths);
+   }
+ 
+   Generic_GCC::AddMultiarchPaths(D, SysRoot, OSLibDir, Paths);
+@@ -355,16 +355,16 @@ Linux::Linux(const Driver &D, const llvm::Triple &Triple, const ArgList &Args)
+   addPathIfExists(D, concat(SysRoot, "/lib"), Paths);
+   bool nativeBuild = MultiarchTriple == getMultiarchTriple(D, llvm::Triple(llvm::sys::getDefaultTargetTriple()), SysRoot);
+   if (nativeBuild || !IsAndroid)
+-    addPathIfExists(D, concat(SysRoot, "/usr/lib"), Paths);
++    addPathIfExists(D, concat(SysRoot, "/" CLANG_PREFIX_SUBDIR "/lib"), Paths);
+ 
+   if (IsAndroid) {
+-    addPathIfExists(D, concat(SysRoot, "/usr/", MultiarchTriple, "/lib"), Paths);
++    addPathIfExists(D, concat(SysRoot, "/" CLANG_PREFIX_SUBDIR "/", MultiarchTriple, "/lib"), Paths);
+     addPathIfExists(D, concat("/system/", OSLibDir), Paths);
+     if (Args.hasFlag(options::OPT_ftermux_rpath, options::OPT_fno_termux_rpath, true)) {
+       if (nativeBuild)
+-        ExtraOpts.push_back("-rpath=" + SysRoot + "/usr/lib");
++        ExtraOpts.push_back("-rpath=" + SysRoot + "/" CLANG_PREFIX_SUBDIR "/lib");
+       else
+-        ExtraOpts.push_back("-rpath=" + SysRoot + "/usr/" + MultiarchTriple + "/lib");
++        ExtraOpts.push_back("-rpath=" + SysRoot + "/" CLANG_PREFIX_SUBDIR "/" + MultiarchTriple + "/lib");
+     }
+   }
+ }
+@@ -660,7 +660,7 @@ void Linux::AddClangSystemIncludeArgs(const ArgList &DriverArgs,
+     return;
+ 
+   // LOCAL_INCLUDE_DIR
+-  addSystemInclude(DriverArgs, CC1Args, concat(SysRoot, "/usr/local/include"));
++  addSystemInclude(DriverArgs, CC1Args, concat(SysRoot, "/" CLANG_PREFIX_SUBDIR "/local/include"));
+   // TOOL_INCLUDE_DIR
+   AddMultilibIncludeArgs(DriverArgs, CC1Args);
+ 
+@@ -681,10 +681,10 @@ void Linux::AddClangSystemIncludeArgs(const ArgList &DriverArgs,
+   // /usr/include.
+   std::string MultiarchIncludeDir = getMultiarchTriple(D, getTriple(), SysRoot);
+   if (!MultiarchIncludeDir.empty() &&
+-      D.getVFS().exists(concat(SysRoot, "/usr/include", MultiarchIncludeDir)))
++      D.getVFS().exists(concat(SysRoot, "/" CLANG_PREFIX_SUBDIR "/include", MultiarchIncludeDir)))
+     addExternCSystemInclude(
+         DriverArgs, CC1Args,
+-        concat(SysRoot, "/usr/include", MultiarchIncludeDir));
++        concat(SysRoot, "/" CLANG_PREFIX_SUBDIR "/include", MultiarchIncludeDir));
+ 
+   if (getTriple().getOS() == llvm::Triple::RTEMS)
+     return;
+@@ -694,7 +694,7 @@ void Linux::AddClangSystemIncludeArgs(const ArgList &DriverArgs,
+   // add even when Clang is acting as-if it were a system compiler.
+   addExternCSystemInclude(DriverArgs, CC1Args, concat(SysRoot, "/include"));
+ 
+-  addExternCSystemInclude(DriverArgs, CC1Args, concat(SysRoot, "/usr/include"));
++  addExternCSystemInclude(DriverArgs, CC1Args, concat(SysRoot, "/" CLANG_PREFIX_SUBDIR "/include"));
+ 
+   if (!DriverArgs.hasArg(options::OPT_nobuiltininc) && getTriple().isMusl())
+     addSystemInclude(DriverArgs, CC1Args, ResourceDirInclude);
