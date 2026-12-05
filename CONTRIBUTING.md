@@ -98,10 +98,10 @@ met these conditions:
   Software which is either closed-source, contain binary-only components or
   is distributed under End User License Agreement is not accepted.
 
-- **Not installable through language-specific package managers**
+- **Preferably installed through language-specific package managers**
 
-  These packages should be installed through language-specific package managers,
-  e.g:
+  These packages should normally be installed through language-specific
+  package managers, e.g:
 
   - `cargo`
   - `cpan`
@@ -112,6 +112,11 @@ met these conditions:
 
   Packaging modules for Node.js, Perl, Ruby, is problematic, especially when it
   comes to cross-compiling native extensions.
+
+  Exceptions may be made case by case for important or popular packages where
+  a Termux package provides a clear benefit, such as simpler dependency setup
+  or avoiding excessive build time, memory use, or native compilation issues
+  on device.
 
 - **Not taking too much disk space**
 
