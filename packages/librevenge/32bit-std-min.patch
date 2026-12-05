@@ -1,0 +1,11 @@
+--- a/src/lib/RVNGZipStream.cpp
++++ b/src/lib/RVNGZipStream.cpp
+@@ -480,7 +480,7 @@ RVNGInputStream *RVNGZipStream::getSubstream(RVNGInputStream *input, const char
+ 				strm.total_out = 0;
+ 				break;
+ 			}
+-			data.resize((std::min)(data.size() + blockSize, std::size_t(entry.uncompressed_size)));
++			data.resize((std::min)(data.size() + std::size_t(blockSize), std::size_t(entry.uncompressed_size)));
+ 			assert(data.size() > std::size_t(nextOutIndex));
+ 			strm.avail_out = unsigned((std::min)(data.size() - std::size_t(nextOutIndex),
+ 			                                     std::size_t(entry.uncompressed_size - strm.total_out)));
