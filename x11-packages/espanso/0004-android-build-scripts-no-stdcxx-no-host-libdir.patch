@@ -1,0 +1,51 @@
+Removes the hardcoded -lstdc++ (bionic has no libstdc++, cc links c++_shared itself) and the host /usr/lib/x86_64-linux-gnu link search path.
+
+diff --git a/espanso-clipboard/build.rs b/espanso-clipboard/build.rs
+--- a/espanso-clipboard/build.rs
++++ b/espanso-clipboard/build.rs
+@@ -54,10 +54,8 @@ fn cc_config() {
+             .file("src/x11/native/native.cpp")
+             .compile("espansoclipboardx11");
+ 
+-        println!("cargo:rustc-link-search=native=/usr/lib/x86_64-linux-gnu/");
+         println!("cargo:rustc-link-lib=static=espansoclipboardx11");
+         println!("cargo:rustc-link-lib=dylib=xcb");
+-        println!("cargo:rustc-link-lib=dylib=stdc++");
+     } else {
+         // Nothing to compile on wayland
+     }
+diff --git a/espanso-detect/build.rs b/espanso-detect/build.rs
+--- a/espanso-detect/build.rs
++++ b/espanso-detect/build.rs
+@@ -58,7 +58,6 @@ fn cc_config() {
+         .file("src/evdev/native.cpp")
+         .compile("espansodetectevdev");
+ 
+-    println!("cargo:rustc-link-search=native=/usr/lib/x86_64-linux-gnu/");
+     println!("cargo:rustc-link-lib=static=espansodetectevdev");
+     println!("cargo:rustc-link-lib=dylib=xkbcommon");
+ }
+diff --git a/espanso-info/build.rs b/espanso-info/build.rs
+--- a/espanso-info/build.rs
++++ b/espanso-info/build.rs
+@@ -44,9 +44,7 @@ fn cc_config() {
+             .file("src/x11/native.cpp")
+             .compile("espansoinfo");
+ 
+-        println!("cargo:rustc-link-search=native=/usr/lib/x86_64-linux-gnu/");
+         println!("cargo:rustc-link-lib=static=espansoinfo");
+-        println!("cargo:rustc-link-lib=dylib=stdc++");
+         println!("cargo:rustc-link-lib=dylib=X11");
+     } else {
+         // Nothing to compile on wayland
+diff --git a/espanso-inject/build.rs b/espanso-inject/build.rs
+--- a/espanso-inject/build.rs
++++ b/espanso-inject/build.rs
+@@ -45,7 +45,6 @@ fn cc_config() {
+         .file("src/evdev/native.c")
+         .compile("espansoinjectev");
+ 
+-    println!("cargo:rustc-link-search=native=/usr/lib/x86_64-linux-gnu/");
+     println!("cargo:rustc-link-lib=static=espansoinjectev");
+     println!("cargo:rustc-link-lib=dylib=xkbcommon");
+ 
