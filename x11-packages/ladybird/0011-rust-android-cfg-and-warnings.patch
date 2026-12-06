@@ -1,0 +1,32 @@
+diff --git a/Libraries/LibWasm/Engine/src/runtime/interpreter.rs b/Libraries/LibWasm/Engine/src/runtime/interpreter.rs
+--- a/Libraries/LibWasm/Engine/src/runtime/interpreter.rs
++++ b/Libraries/LibWasm/Engine/src/runtime/interpreter.rs
+@@ -165,7 +165,7 @@
+     static mut PREVIOUS_SIGSEGV: libc::sigaction = unsafe { std::mem::zeroed() };
+     static mut PREVIOUS_SIGBUS: libc::sigaction = unsafe { std::mem::zeroed() };
+ 
+-    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
++    #[cfg(all(any(target_os = "linux", target_os = "android"), target_arch = "x86_64"))]
+     unsafe fn instruction_pointer(context: *mut libc::c_void) -> *mut usize {
+         unsafe {
+             let context = context.cast::<libc::ucontext_t>();
+@@ -173,7 +173,7 @@
+         }
+     }
+ 
+-    #[cfg(all(target_os = "linux", target_arch = "aarch64"))]
++    #[cfg(all(any(target_os = "linux", target_os = "android"), target_arch = "aarch64"))]
+     unsafe fn instruction_pointer(context: *mut libc::c_void) -> *mut usize {
+         unsafe {
+             let context = context.cast::<libc::ucontext_t>();
+diff --git a/Libraries/LibWasm/Engine/src/runtime/jit.rs b/Libraries/LibWasm/Engine/src/runtime/jit.rs
+--- a/Libraries/LibWasm/Engine/src/runtime/jit.rs
++++ b/Libraries/LibWasm/Engine/src/runtime/jit.rs
+@@ -686,6 +686,7 @@
+ 
+     /// The code the process's stores share.
+     pub struct Stubs {
++        #[allow(dead_code)]
+         pub trap_exit: u64,
+         pub entry: u64,
+         /// Where the entry trampoline's call of compiled code returns to.

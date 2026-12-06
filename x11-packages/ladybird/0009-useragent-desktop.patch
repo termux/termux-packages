@@ -1,0 +1,14 @@
+diff --git a/Libraries/LibWebCommon/Loader/UserAgent.h b/Libraries/LibWebCommon/Loader/UserAgent.h
+--- a/Libraries/LibWebCommon/Loader/UserAgent.h
++++ b/Libraries/LibWebCommon/Loader/UserAgent.h
+@@ -78,7 +78,9 @@
+ #elif defined(AK_OS_IOS)
+ #    define UA_PLATFORM_STRING "iPhone; CPU iPhone OS 27_2 like Mac OS X"
+ #elif defined(AK_OS_ANDROID)
+-#    define UA_PLATFORM_STRING "Linux; Android 10; K"
++// Termux runs a Linux desktop environment on Android; report a desktop platform
++// so sites serve desktop content rather than mobile.
++#    define UA_PLATFORM_STRING "X11; Linux aarch64"
+ #elif defined(AK_OS_WINDOWS)
+ #    define UA_PLATFORM_STRING "Windows NT 10.0; Win64; x64"
+ #else

@@ -1,0 +1,24 @@
+diff --git a/Libraries/LibGC/PrimitiveStorage.h b/Libraries/LibGC/PrimitiveStorage.h
+--- a/Libraries/LibGC/PrimitiveStorage.h
++++ b/Libraries/LibGC/PrimitiveStorage.h
+@@ -31,7 +31,7 @@
+         Yes,
+     };
+ 
+-    static constexpr size_t default_cage_size = 4ull * TiB;
++    static constexpr size_t default_cage_size = 4ull * GiB;
+     static_assert(is_power_of_two(default_cage_size));
+     static constexpr size_t cage_offset_mask = default_cage_size - 1;
+     // NB: JIT code accesses typed array elements at a masked offset plus a
+diff --git a/Libraries/LibJS/Rust/build.rs b/Libraries/LibJS/Rust/build.rs
+--- a/Libraries/LibJS/Rust/build.rs
++++ b/Libraries/LibJS/Rust/build.rs
+@@ -123,7 +123,7 @@
+     let configuration = layout_table::LayoutConfiguration {
+         heap_region_offset_mask: HEAP_REGION_SIZE - 1,
+         // Mirrors GC::PrimitiveStorage::default_cage_size.
+-        primitive_storage_cage_offset_mask: 4 * TIB - 1,
++        primitive_storage_cage_offset_mask: 4 * GIB - 1,
+         // Instrumented frames need more room before the stack is considered exhausted.
+         vm_stack_space_limit: if address_sanitizer { 96 * KIB } else { 32 * KIB },
+     };

@@ -1,0 +1,77 @@
+diff --git a/Libraries/LibWebView/Process.cpp b/Libraries/LibWebView/Process.cpp
+--- a/Libraries/LibWebView/Process.cpp
++++ b/Libraries/LibWebView/Process.cpp
+@@ -138,6 +138,8 @@
+     // libpulse reads these to find the audio server, and the Browser uses them to decide which server the audio
+     // clients may connect to.
+     static constexpr Array audio_names {
++        "PULSE_CLIENTCONFIG"sv,
++        "PULSE_COOKIE"sv,
+         "PULSE_RUNTIME_PATH"sv,
+         "PULSE_SERVER"sv,
+     };
+diff --git a/Services/AudioServer/main.cpp b/Services/AudioServer/main.cpp
+--- a/Services/AudioServer/main.cpp
++++ b/Services/AudioServer/main.cpp
+@@ -77,15 +77,26 @@
+ 
+ #if defined(AK_OS_LINUX)
+     // Without the sandbox there is no redirect to the broker, so libpulse finds the daemon the usual way.
++    // On Android, the PulseAudio socket is in the app's runtime and is not reachable through the broker.
++#    if !defined(AK_OS_ANDROID)
+     if (connect_broker_fd != -1 && !disable_sandbox) {
+         Sandbox::set_connect_broker_fd(connect_broker_fd);
+         // The broker connects this name to the audio daemon, so libpulse neither looks for one nor starts one.
+         TRY(Core::Environment::set("PULSE_SERVER"sv, AudioServer::brokered_audio_daemon_path, Core::Environment::Overwrite::Yes));
+     }
++#    else
++    (void)connect_broker_fd;
++#    endif
+ #endif
+ 
++    // On Android, the seccomp sandbox blocks direct PulseAudio connections.
++#if !defined(AK_OS_ANDROID)
+     if (!disable_sandbox)
+         TRY(AudioServer::apply_sandbox(mach_server_name));
++#else
++    (void)disable_sandbox;
++    (void)mach_server_name;
++#endif
+ 
+     if (is_headless) {
+         AudioServer::Tabs::the().set_audio_output(Audio::AudioOutput::Null);
+diff --git a/Libraries/LibAudio/ClientConnection.cpp b/Libraries/LibAudio/ClientConnection.cpp
+--- a/Libraries/LibAudio/ClientConnection.cpp
++++ b/Libraries/LibAudio/ClientConnection.cpp
+@@ -13,7 +13,14 @@
+ namespace Audio {
+ 
+ // The ring only has to cover the pump's cadence; the device's own buffer spends the rest of a stream's budget.
++#if defined(AK_OS_ANDROID)
++// On Termux the pump thread competes with software video decoding and
++// the virtual PulseAudio server adds scheduling jitter; a 30 ms ring
++// underruns audibly. Use a deeper ring on Android.
++static constexpr u32 MINIMUM_RING_LATENCY_MS = 250;
++#else
+ static constexpr u32 MINIMUM_RING_LATENCY_MS = 30;
++#endif
+ // The server captures in fragments of this length, so the pump need not look more often.
+ static constexpr AK::Duration CAPTURE_PUMP_PERIOD = AK::Duration::from_milliseconds(20);
+ 
+diff --git a/Services/AudioServer/Tabs.cpp b/Services/AudioServer/Tabs.cpp
+--- a/Services/AudioServer/Tabs.cpp
++++ b/Services/AudioServer/Tabs.cpp
+@@ -20,7 +20,13 @@
+ 
+ // The device never underruns, since the mix is silence where no client has frames, so its own buffer can stay well
+ // below the lookahead the clients keep in their rings.
++#if defined(AK_OS_ANDROID)
++// See MINIMUM_RING_LATENCY_MS in LibAudio: the virtual PulseAudio
++// server on Termux needs a deeper device buffer to avoid underruns.
++static constexpr u32 DEVICE_TARGET_LATENCY_MS = 250;
++#else
+ static constexpr u32 DEVICE_TARGET_LATENCY_MS = 40;
++#endif
+ 
+ Tabs& Tabs::the()
+ {

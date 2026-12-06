@@ -1,0 +1,57 @@
+diff --git a/Libraries/LibMedia/CMakeLists.txt b/Libraries/LibMedia/CMakeLists.txt
+--- a/Libraries/LibMedia/CMakeLists.txt
++++ b/Libraries/LibMedia/CMakeLists.txt
+@@ -115,7 +115,7 @@
+         FFmpeg/FFmpegVideoEncoder.cpp
+ )
+ 
+-if (LINUX AND NOT ANDROID)
++if ((LINUX AND NOT ANDROID) OR CMAKE_SYSTEM_NAME STREQUAL "Android")
+     # LibMediaCodecs loads the bundled FFmpeg, and every call goes through its functions.
+     ladybird_use_bundled_ffmpeg_headers(LibMedia)
+ elseif (NOT ANDROID)
+@@ -126,7 +126,7 @@
+     target_link_libraries(LibMedia PRIVATE ${FFMPEG_LIBRARIES})
+ endif()
+ 
+-if (LINUX)
++if (LINUX OR CMAKE_SYSTEM_NAME STREQUAL "Android")
+     target_sources(LibMedia PRIVATE
+         FFmpeg/SystemFFmpegDecoders.cpp
+     )
+diff --git a/Libraries/LibMediaCodecs/CMakeLists.txt b/Libraries/LibMediaCodecs/CMakeLists.txt
+--- a/Libraries/LibMediaCodecs/CMakeLists.txt
++++ b/Libraries/LibMediaCodecs/CMakeLists.txt
+@@ -38,7 +38,7 @@
+     VideoSurface.cpp
+ )
+ 
+-if (LINUX)
++if (LINUX OR CMAKE_SYSTEM_NAME STREQUAL "Android")
+     list(APPEND SOURCES FFmpeg/SystemFFmpeg.cpp)
+ endif()
+ 
+@@ -117,11 +117,13 @@
+ target_link_libraries(LibMediaCodecs PRIVATE LibCore LibGfx LibIPC LibPlatformFeatures LibThreading)
+ target_link_libraries(LibMediaCodecs PUBLIC LibAudio)
+ 
++# Termux/Android desktop build: keep ANDROID off.
++set(ANDROID OFF)
+ if (ANDROID)
+     target_include_directories(LibMediaCodecs PRIVATE ${FFMPEG_INCLUDE_DIRS})
+     target_link_directories(LibMediaCodecs PRIVATE ${FFMPEG_LIBRARY_DIRS})
+     target_link_libraries(LibMediaCodecs PRIVATE ${FFMPEG_LIBRARIES})
+-elseif (LINUX)
++elseif (LINUX OR CMAKE_SYSTEM_NAME STREQUAL "Android")
+     # A system FFmpeg may be loaded beside the bundled one, so the bundled one is loaded with RTLD_LOCAL rather than
+     # linked, which keeps its symbols from taking the place of the system one's.
+     ladybird_use_bundled_ffmpeg_headers(LibMediaCodecs)
+@@ -133,7 +135,7 @@
+     target_link_libraries(LibMediaCodecs PRIVATE PkgConfig::AVCODEC PkgConfig::AVUTIL PkgConfig::LIBSWRESAMPLE)
+ endif()
+ 
+-if (LINUX)
++if (LINUX OR CMAKE_SYSTEM_NAME STREQUAL "Android")
+     target_link_libraries(LibMediaCodecs PRIVATE ${CMAKE_DL_LIBS})
+ endif()
+ 

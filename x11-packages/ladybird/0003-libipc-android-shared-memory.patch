@@ -1,0 +1,170 @@
+diff --git a/Libraries/LibIPC/Rust/src/receive_queue.rs b/Libraries/LibIPC/Rust/src/receive_queue.rs
+--- a/Libraries/LibIPC/Rust/src/receive_queue.rs
++++ b/Libraries/LibIPC/Rust/src/receive_queue.rs
+@@ -14,7 +14,7 @@
+     Inline(Vec<u8>),
+     #[cfg(target_vendor = "apple")]
+     OutOfLine(crate::mach::VmRegion),
+-    #[cfg(target_os = "linux")]
++    #[cfg(any(target_os = "linux", target_os = "android"))]
+     Mapped(crate::shared_memory::MappedPayload),
+ }
+ 
+@@ -32,7 +32,7 @@
+             Self::Inline(bytes) => bytes,
+             #[cfg(target_vendor = "apple")]
+             Self::OutOfLine(region) => region.bytes(),
+-            #[cfg(target_os = "linux")]
++            #[cfg(any(target_os = "linux", target_os = "android"))]
+             Self::Mapped(mapping) => mapping.as_ref(),
+         }
+     }
+diff --git a/Libraries/LibIPC/Rust/src/shared_memory.rs b/Libraries/LibIPC/Rust/src/shared_memory.rs
+--- a/Libraries/LibIPC/Rust/src/shared_memory.rs
++++ b/Libraries/LibIPC/Rust/src/shared_memory.rs
+@@ -15,7 +15,7 @@
+ use std::os::fd::{FromRawFd, OwnedFd};
+ 
+ /// Creates a file that only its descriptors keep alive, to share memory through.
+-#[cfg(target_os = "linux")]
++#[cfg(any(target_os = "linux", target_os = "android"))]
+ pub fn create_anonymous_file() -> io::Result<OwnedFd> {
+     // NB: memfd_create() reads a NUL-terminated name and returns a new descriptor.
+     let fd = unsafe { libc::memfd_create(c"".as_ptr(), libc::MFD_CLOEXEC | libc::MFD_ALLOW_SEALING) };
+@@ -26,11 +26,11 @@
+     Ok(unsafe { OwnedFd::from_raw_fd(fd) })
+ }
+ 
+-#[cfg(target_os = "linux")]
++#[cfg(any(target_os = "linux", target_os = "android"))]
+ const SEALS_OF_A_PAYLOAD: libc::c_int = libc::F_SEAL_WRITE | libc::F_SEAL_SHRINK | libc::F_SEAL_GROW;
+ 
+ /// Keeps anything from changing the file from now on, so that a receiver may map it.
+-#[cfg(target_os = "linux")]
++#[cfg(any(target_os = "linux", target_os = "android"))]
+ pub(crate) fn seal(file: &std::fs::File) -> io::Result<()> {
+     use std::os::fd::AsRawFd;
+     // NB: F_ADD_SEALS only changes the seals of the owned file.
+@@ -48,20 +48,20 @@
+ }
+ 
+ /// A read-only mapping of the start of a sealed file, which the mapping keeps alive.
+-#[cfg(target_os = "linux")]
++#[cfg(any(target_os = "linux", target_os = "android"))]
+ pub struct MappedPayload {
+     address: std::ptr::NonNull<u8>,
+     size: usize,
+ }
+ 
+ // SAFETY: The mapping is read-only, and the file under it can't change.
+-#[cfg(target_os = "linux")]
++#[cfg(any(target_os = "linux", target_os = "android"))]
+ unsafe impl Send for MappedPayload {}
+ // SAFETY: As above.
+-#[cfg(target_os = "linux")]
++#[cfg(any(target_os = "linux", target_os = "android"))]
+ unsafe impl Sync for MappedPayload {}
+ 
+-#[cfg(target_os = "linux")]
++#[cfg(any(target_os = "linux", target_os = "android"))]
+ impl MappedPayload {
+     /// Maps the first `size` bytes of a file that its sender sealed, and refuses one that is unsealed or too small.
+     pub(crate) fn map(file: OwnedFd, size: usize) -> io::Result<Self> {
+@@ -128,7 +128,7 @@
+     }
+ }
+ 
+-#[cfg(target_os = "linux")]
++#[cfg(any(target_os = "linux", target_os = "android"))]
+ impl AsRef<[u8]> for MappedPayload {
+     fn as_ref(&self) -> &[u8] {
+         // SAFETY: The mapping has size readable bytes until this is dropped, and its file can't change or shrink.
+@@ -136,7 +136,7 @@
+     }
+ }
+ 
+-#[cfg(target_os = "linux")]
++#[cfg(any(target_os = "linux", target_os = "android"))]
+ impl Drop for MappedPayload {
+     fn drop(&mut self) {
+         // NB: This owns the mapping, which nothing reads afterwards.
+@@ -145,7 +145,7 @@
+ }
+ 
+ /// Creates a file that only its descriptors keep alive, to share memory through.
+-#[cfg(not(target_os = "linux"))]
++#[cfg(not(any(target_os = "linux", target_os = "android")))]
+ pub fn create_anonymous_file() -> io::Result<OwnedFd> {
+     use std::hash::{BuildHasher, RandomState};
+     use std::os::fd::AsRawFd;
+@@ -179,7 +179,7 @@
+ }
+ 
+ /// A payload file as a peer that does not seal it would send it.
+-#[cfg(all(test, target_os = "linux"))]
++#[cfg(all(test, any(target_os = "linux", target_os = "android")))]
+ pub(crate) fn create_unsealed_file_holding(bytes: &[u8]) -> std::fs::File {
+     use std::io::Write;
+     let mut file = std::fs::File::from(create_anonymous_file().unwrap());
+diff --git a/Libraries/LibIPC/Rust/src/socket.rs b/Libraries/LibIPC/Rust/src/socket.rs
+--- a/Libraries/LibIPC/Rust/src/socket.rs
++++ b/Libraries/LibIPC/Rust/src/socket.rs
+@@ -229,24 +229,24 @@
+     // NB: A shared memory object of the BSDs grows by truncation only, not by writing past its end.
+     file.set_len(bytes.len() as u64)?;
+     file.write_all(bytes)?;
+-    #[cfg(target_os = "linux")]
++    #[cfg(any(target_os = "linux", target_os = "android"))]
+     crate::shared_memory::seal(&file)?;
+     Ok(file)
+ }
+ 
+ /// The payload of a message in the file it came in, which on Linux the sender has sealed.
+ pub(crate) fn payload_from_file(fd: OwnedFd, size: usize) -> io::Result<PayloadBytes> {
+-    #[cfg(target_os = "linux")]
++    #[cfg(any(target_os = "linux", target_os = "android"))]
+     return Ok(PayloadBytes::Mapped(crate::shared_memory::MappedPayload::map(
+         fd, size,
+     )?));
+-    #[cfg(not(target_os = "linux"))]
++    #[cfg(not(any(target_os = "linux", target_os = "android")))]
+     return Ok(PayloadBytes::Inline(copy_payload_from_file(fd, size)?));
+ }
+ 
+ /// Copies bytes before decoding, using pread so a size change reports a short read. The sender can still write to an
+ /// unsealed file, so the copy is what gets decoded.
+-#[cfg(not(target_os = "linux"))]
++#[cfg(not(any(target_os = "linux", target_os = "android")))]
+ fn copy_payload_from_file(fd: OwnedFd, size: usize) -> io::Result<Vec<u8>> {
+     use std::os::unix::fs::FileExt;
+     let file = std::fs::File::from(fd);
+@@ -284,7 +284,7 @@
+     use std::io::Read;
+     use std::os::unix::net::UnixStream;
+ 
+-    #[cfg(target_os = "linux")]
++    #[cfg(any(target_os = "linux", target_os = "android"))]
+     #[test]
+     fn only_sealed_payload_files_are_mapped() {
+         let file = copy_payload_to_file(b"payload").unwrap();
+diff --git a/Libraries/LibIPC/Rust/src/transport_socket.rs b/Libraries/LibIPC/Rust/src/transport_socket.rs
+--- a/Libraries/LibIPC/Rust/src/transport_socket.rs
++++ b/Libraries/LibIPC/Rust/src/transport_socket.rs
+@@ -1738,7 +1738,7 @@
+         }
+     }
+ 
+-    #[cfg(target_os = "linux")]
++    #[cfg(any(target_os = "linux", target_os = "android"))]
+     #[test]
+     fn a_payload_file_the_peer_did_not_seal_ends_the_messages() {
+         let (transport, mut peer) = with_raw_peer();
+@@ -1761,7 +1761,7 @@
+             .collect();
+         a.post_message(bytes.clone(), Vec::new()).unwrap();
+         let message = b.receive().unwrap();
+-        #[cfg(target_os = "linux")]
++        #[cfg(any(target_os = "linux", target_os = "android"))]
+         assert!(matches!(message.bytes, PayloadBytes::Mapped(_)));
+         assert_eq!(message.bytes(), bytes);
+     }

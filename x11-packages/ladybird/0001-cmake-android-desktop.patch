@@ -1,0 +1,191 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -43,6 +43,8 @@
+ include(cmake_options)
+ include(compile_options)
+ include(check_for_dependencies)
++# Termux/Android desktop build: keep ANDROID off so Qt builds desktop executables.
++set(ANDROID OFF CACHE BOOL "" FORCE)
+ include(ladybird_helper_processes)
+ include(revision)
+ 
+diff --git a/Meta/CMake/check_for_dependencies.cmake b/Meta/CMake/check_for_dependencies.cmake
+--- a/Meta/CMake/check_for_dependencies.cmake
++++ b/Meta/CMake/check_for_dependencies.cmake
+@@ -25,7 +25,7 @@
+ find_path(WUFFS_INCLUDE_DIR NAMES wuffs/wuffs-v0.3.c REQUIRED)
+ 
+ # TODO: Figure out if we can do this the same way on all platforms
+-if (NOT ANDROID)
++if (NOT ANDROID OR CMAKE_SYSTEM_NAME STREQUAL "Android")
+     pkg_check_modules(AVCODEC REQUIRED IMPORTED_TARGET libavcodec-ladybird)
+     pkg_check_modules(AVUTIL REQUIRED IMPORTED_TARGET libavutil-ladybird)
+     pkg_check_modules(LIBSWRESAMPLE REQUIRED IMPORTED_TARGET libswresample-ladybird)
+@@ -35,12 +35,28 @@
+ 
+ # LibMediaCodecs loads these at runtime on Linux, rather than linking them, and the install rules ship them. CMake 3.25.0
+ # also sets LINUX for Android, which links FFmpeg.
+-if (LINUX AND NOT ANDROID)
++if ((LINUX AND NOT ANDROID) OR CMAKE_SYSTEM_NAME STREQUAL "Android")
+     foreach (library IN ITEMS AVCODEC LIBSWRESAMPLE)
+         # pkg-config leaves out the directory of a library in a default one, so the path it was resolved to is used.
+         set(LADYBIRD_BUNDLED_${library}_LIBRARY "${${library}_LINK_LIBRARIES}")
+         list(FILTER LADYBIRD_BUNDLED_${library}_LIBRARY INCLUDE REGEX "/lib${${library}_LIBRARIES}\\.so$")
+         if (NOT LADYBIRD_BUNDLED_${library}_LIBRARY)
++            # Fallback for pkg-config implementations that don't populate <prefix>_LINK_LIBRARIES.
++            foreach (libdir IN LISTS ${library}_LIBRARY_DIRS)
++                if (EXISTS "${libdir}/lib${${library}_LIBRARIES}.so")
++                    set(LADYBIRD_BUNDLED_${library}_LIBRARY "${libdir}/lib${${library}_LIBRARIES}.so")
++                    break()
++                endif()
++            endforeach()
++        endif()
++        if (NOT LADYBIRD_BUNDLED_${library}_LIBRARY)
++            # Last resort: check pkgcfg_lib_ variables.
++            set(_pkgcfg_lib_var "pkgcfg_lib_${library}_${${library}_LIBRARIES}")
++            if (DEFINED ${_pkgcfg_lib_var} AND EXISTS "${${_pkgcfg_lib_var}}")
++                set(LADYBIRD_BUNDLED_${library}_LIBRARY "${${_pkgcfg_lib_var}}")
++            endif()
++        endif()
++        if (NOT LADYBIRD_BUNDLED_${library}_LIBRARY)
+             message(FATAL_ERROR "The bundled lib${${library}_LIBRARIES} is not a shared library")
+         endif()
+         file(REAL_PATH "${LADYBIRD_BUNDLED_${library}_LIBRARY}" library_file)
+@@ -73,7 +89,7 @@
+     endforeach()
+ endfunction()
+ 
+-if (NOT APPLE AND NOT ANDROID AND NOT WIN32)
++if (NOT APPLE AND NOT WIN32)
+     find_package(Fontconfig REQUIRED)
+     set(HAS_FONTCONFIG ON CACHE BOOL "" FORCE)
+     add_cxx_compile_definitions(USE_FONTCONFIG=1)
+@@ -119,7 +135,7 @@
+ endif()
+ 
+ find_package(CURL REQUIRED)
+-find_package(ICU 78.3 EXACT REQUIRED COMPONENTS data i18n uc)
++find_package(ICU REQUIRED COMPONENTS data i18n uc)
+ find_package(OpenSSL REQUIRED)
+ find_package(SDL3 CONFIG REQUIRED)
+ find_package(simdjson CONFIG REQUIRED)
+@@ -190,7 +206,10 @@
+     set(HAS_DIRECTX OFF CACHE BOOL "" FORCE)
+ endif()
+ 
+-if (ENABLE_GUI_TARGETS AND NOT ANDROID)
++if (ENABLE_GUI_TARGETS)
++    # Termux/Android reports CMAKE_SYSTEM_NAME=Android, but we want a desktop Qt build.
++    set(ANDROID OFF CACHE BOOL "" FORCE)
++
+     set(LADYBIRD_QT_COMPONENTS Core Gui Widgets)
+     if (NOT APPLE)
+         list(APPEND LADYBIRD_QT_COMPONENTS Positioning)
+diff --git a/Meta/CMake/compile_options.cmake b/Meta/CMake/compile_options.cmake
+--- a/Meta/CMake/compile_options.cmake
++++ b/Meta/CMake/compile_options.cmake
+@@ -77,8 +77,13 @@
+     # FIXME: Remove this branch once -march=native is supported.
+ elseif (NOT CMAKE_CROSSCOMPILING)
+     # In all other cases, compile for the native architecture of the host system.
+-    add_cxx_compile_options(-march=native)
+-    set(RUSTC_TARGET_CPU_FLAGS -Ctarget-cpu=native)
++    if (CMAKE_SYSTEM_NAME STREQUAL "Android" OR ANDROID)
++        add_cxx_compile_options(-march=armv8-a)
++        set(RUSTC_TARGET_CPU_FLAGS -Ctarget-cpu=generic)
++    else()
++        add_cxx_compile_options(-march=native)
++        set(RUSTC_TARGET_CPU_FLAGS -Ctarget-cpu=native)
++    endif()
+ endif()
+ 
+ # Stack walks such as the crash handler's follow frame pointers. Apple platforms keep them by default, and Windows
+diff --git a/Meta/CMake/presets/CMakeAndroidPresets.json b/Meta/CMake/presets/CMakeAndroidPresets.json
+new file mode 100644
+--- /dev/null
++++ b/Meta/CMake/presets/CMakeAndroidPresets.json
+@@ -0,0 +1,6 @@
++{
++  "version": 6,
++  "include": [
++    "CMakeUnixPresets.json"
++  ]
++}
+diff --git a/Meta/CMake/use_linker.cmake b/Meta/CMake/use_linker.cmake
+--- a/Meta/CMake/use_linker.cmake
++++ b/Meta/CMake/use_linker.cmake
+@@ -27,15 +27,11 @@
+ if (LAGOM_USE_LINKER)
+     # FIXME: Move to only setting CMAKE_LINKER_TYPE once we drop support for CMake < 3.29
+     # NOTE: CMAKE_LINKER_TYPE doesn't work on BSDs on CMake < 4.2
+-    if (CMAKE_VERSION VERSION_GREATER_EQUAL 3.29 AND NOT BSD)
+-        string(TOUPPER ${LAGOM_USE_LINKER} linker_type)
+-        set(CMAKE_LINKER_TYPE ${linker_type})
+-    else()
+-        set(LINKER_FLAG "-fuse-ld=${LAGOM_USE_LINKER}")
+-        set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} ${LINKER_FLAG}")
+-        set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} ${LINKER_FLAG}")
+-        set(CMAKE_MODULE_LINKER_FLAGS "${CMAKE_MODULE_LINKER_FLAGS} ${LINKER_FLAG}")
+-    endif()
++    # Termux/Android: CMAKE_LINKER_TYPE can be unsupported; use -fuse-ld.
++    set(LINKER_FLAG "-fuse-ld=${LAGOM_USE_LINKER}")
++    set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} ${LINKER_FLAG}")
++    set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} ${LINKER_FLAG}")
++    set(CMAKE_MODULE_LINKER_FLAGS "${CMAKE_MODULE_LINKER_FLAGS} ${LINKER_FLAG}")
+ endif()
+ 
+ if (LAGOM_LINK_POOL_SIZE)
+diff --git a/Meta/Utils/host_platform.py b/Meta/Utils/host_platform.py
+--- a/Meta/Utils/host_platform.py
++++ b/Meta/Utils/host_platform.py
+@@ -29,7 +29,7 @@
+             self.host_system = HostSystem.Windows
+         elif self.system == "Darwin":
+             self.host_system = HostSystem.macOS
+-        elif self.system == "Linux":
++        elif self.system in ("Linux", "Android"):
+             self.host_system = HostSystem.Linux
+         elif self.system in ("FreeBSD", "OpenBSD", "NetBSD", "DragonFly"):
+             self.host_system = HostSystem.BSD
+diff --git a/UI/Qt/CMakeLists.txt b/UI/Qt/CMakeLists.txt
+--- a/UI/Qt/CMakeLists.txt
++++ b/UI/Qt/CMakeLists.txt
+@@ -1,8 +1,9 @@
++set(ANDROID OFF CACHE BOOL "" FORCE)
+ set(CMAKE_AUTOMOC ON)
+ set(CMAKE_AUTORCC ON)
+ set(CMAKE_AUTOUIC ON)
+ 
+-if (LINUX AND NOT ANDROID)
++if (LINUX OR CMAKE_SYSTEM_NAME STREQUAL "Android")
+     find_package(PkgConfig REQUIRED)
+     pkg_check_modules(GIO REQUIRED IMPORTED_TARGET gio-2.0 gio-unix-2.0)
+     # Without the Wayland client library, a tab dragged out of a window does not take a window along with it.
+@@ -81,7 +82,7 @@
+     WindowScreenObserver.cpp
+     WindowToolbar.cpp
+ )
+-if (NOT APPLE AND NOT WIN32 AND NOT ANDROID)
++if (NOT APPLE AND NOT WIN32)
+     target_sources(ladybird_impl PRIVATE
+         AccessibilityInterface.cpp
+     )
+@@ -96,7 +97,7 @@
+     target_compile_definitions(ladybird_impl PUBLIC LADYBIRD_QT_HAVE_POSITIONING=1)
+ endif()
+ 
+-if (LINUX AND NOT ANDROID)
++if (LINUX OR CMAKE_SYSTEM_NAME STREQUAL "Android")
+     target_sources(ladybird_impl PRIVATE DefaultBrowserLinux.cpp ExternalURLActivationToken.cpp ExternalURLHandler.cpp X11Window.cpp X11Window.h)
+     target_link_libraries(ladybird_impl PRIVATE LibThreading PkgConfig::GIO PkgConfig::XCB_ICCCM)
+     if (WAYLAND_CLIENT_FOUND)
+@@ -290,6 +291,8 @@
+     target_link_libraries(ladybird_impl PRIVATE dwmapi)
+ endif()
+ 
++set(ANDROID OFF)
++set(ANDROID OFF CACHE BOOL "" FORCE)
+ qt_add_executable(ladybird main.cpp ladybird.qrc)
+ target_link_libraries(ladybird PRIVATE ladybird_impl)
+ 

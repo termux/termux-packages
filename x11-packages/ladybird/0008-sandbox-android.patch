@@ -1,0 +1,446 @@
+diff --git a/Libraries/LibSandbox/Sandbox.cpp b/Libraries/LibSandbox/Sandbox.cpp
+--- a/Libraries/LibSandbox/Sandbox.cpp
++++ b/Libraries/LibSandbox/Sandbox.cpp
+@@ -5,6 +5,7 @@
+  */
+ 
+ #include <LibCore/Process.h>
++#include <LibSandbox/ConnectBroker.h>
+ #include <LibSandbox/Sandbox.h>
+ #include <stdlib.h>
+ #include <string.h>
+@@ -823,7 +824,7 @@
+ #endif
+ 
+ #if defined(AK_OS_LINUX)
+-static ErrorOr<size_t> count_threads()
++[[maybe_unused]] static ErrorOr<size_t> count_threads()
+ {
+     auto* directory = opendir("/proc/self/task");
+     if (!directory)
+@@ -845,7 +846,7 @@
+     return s_signals_stay_within_the_process_tree;
+ }
+ 
+-static ErrorOr<void> restrict_filesystem_with_landlock(ReadonlySpan<PathRule> paths, long landlock_abi)
++[[maybe_unused]] static ErrorOr<void> restrict_filesystem_with_landlock(ReadonlySpan<PathRule> paths, long landlock_abi)
+ {
+     // Before ABI 3, Landlock does not handle truncation, so a helper can truncate any file that it can open.
+     static bool s_warned_about_truncation = false;
+@@ -977,6 +978,10 @@
+ 
+ ErrorOr<void> restrict_filesystem(ReadonlySpan<PathRule> paths)
+ {
++#if defined(AK_OS_ANDROID)
++    (void)paths;
++    return {};
++#else
+     // Landlock confines only the calling thread and the threads that it starts later, and forking the broker is only
+     // safe with one thread. A thread that already runs would keep full access to the file system.
+     if (TRY(count_threads()) != 1)
+@@ -989,7 +994,12 @@
+         return restrict_filesystem_with_landlock(paths, landlock_abi);
+ 
+     return start_file_broker(paths);
++#endif
+ }
+ #endif
+ 
++#if defined(AK_OS_ANDROID) || !defined(AK_OS_LINUX)
++void set_connect_broker_fd(int) { }
++#endif
++
+ }
+diff --git a/Services/Compositor/CMakeLists.txt b/Services/Compositor/CMakeLists.txt
+--- a/Services/Compositor/CMakeLists.txt
++++ b/Services/Compositor/CMakeLists.txt
+@@ -50,6 +50,8 @@
+ 
+ if (LINUX)
+     target_sources(Compositor PRIVATE SandboxLinux.cpp)
++elseif (CMAKE_SYSTEM_NAME STREQUAL "Android")
++    target_sources(Compositor PRIVATE SandboxAndroid.cpp)
+ elseif (APPLE)
+     target_sources(Compositor PRIVATE SandboxMacOS.cpp)
+ endif()
+@@ -62,8 +64,9 @@
+ # OpenGL framework pulled in by Skia.
+ target_link_libraries(compositorservice PRIVATE LibCore LibGfx LibImageDecoderClient LibIPC LibMedia LibCompositing compositor_core ${ANGLE_TARGETS} skia)
+ 
+-if ((LINUX OR BSD) AND NOT BUILD_SHARED_LIBS)
++if ((LINUX OR BSD OR CMAKE_SYSTEM_NAME STREQUAL "Android") AND NOT BUILD_SHARED_LIBS)
+     target_link_options(compositorservice INTERFACE LINKER:--allow-multiple-definition)
++    target_link_options(compositorservice INTERFACE LINKER:--allow-shlib-undefined)
+ endif()
+ 
+ if (HAS_FONTCONFIG)
+diff --git a/Services/AudioServer/SandboxAndroid.cpp b/Services/AudioServer/SandboxAndroid.cpp
+new file mode 100644
+--- /dev/null
++++ b/Services/AudioServer/SandboxAndroid.cpp
+@@ -0,0 +1,19 @@
++/*
++ * Copyright (c) 2026-present, the Ladybird developers.
++ *
++ * SPDX-License-Identifier: BSD-2-Clause
++ */
++
++#include <AudioServer/Sandbox.h>
++
++namespace AudioServer {
++
++// FIXME: Sandbox the AudioServer on Android once Bionic offers confinement
++// usable from Termux processes (see the LibSandbox Android handling
++// in 0008-sandbox-android.patch).
++ErrorOr<void> apply_sandbox(StringView)
++{
++    return {};
++}
++
++}
+diff --git a/Services/CameraServer/SandboxAndroid.cpp b/Services/CameraServer/SandboxAndroid.cpp
+new file mode 100644
+--- /dev/null
++++ b/Services/CameraServer/SandboxAndroid.cpp
+@@ -0,0 +1,19 @@
++/*
++ * Copyright (c) 2026-present, the Ladybird developers.
++ *
++ * SPDX-License-Identifier: BSD-2-Clause
++ */
++
++#include <CameraServer/Sandbox.h>
++
++namespace CameraServer {
++
++// FIXME: Sandbox the CameraServer on Android once Bionic offers confinement
++// usable from Termux processes (see the LibSandbox Android handling
++// in 0008-sandbox-android.patch).
++ErrorOr<void> apply_sandbox(StringView)
++{
++    return {};
++}
++
++}
+diff --git a/Services/ImageDecoder/SandboxAndroid.cpp b/Services/ImageDecoder/SandboxAndroid.cpp
+new file mode 100644
+--- /dev/null
++++ b/Services/ImageDecoder/SandboxAndroid.cpp
+@@ -0,0 +1,19 @@
++/*
++ * Copyright (c) 2026-present, the Ladybird developers.
++ *
++ * SPDX-License-Identifier: BSD-2-Clause
++ */
++
++#include <ImageDecoder/Sandbox.h>
++
++namespace ImageDecoder {
++
++// FIXME: Sandbox the ImageDecoder on Android once Bionic offers confinement
++// usable from Termux processes (see the LibSandbox Android handling
++// in 0008-sandbox-android.patch).
++ErrorOr<void> apply_sandbox(StringView)
++{
++    return {};
++}
++
++}
+diff --git a/Services/MediaServer/SandboxAndroid.cpp b/Services/MediaServer/SandboxAndroid.cpp
+new file mode 100644
+--- /dev/null
++++ b/Services/MediaServer/SandboxAndroid.cpp
+@@ -0,0 +1,19 @@
++/*
++ * Copyright (c) 2026-present, the Ladybird developers.
++ *
++ * SPDX-License-Identifier: BSD-2-Clause
++ */
++
++#include <MediaServer/Sandbox.h>
++
++namespace MediaServer {
++
++// FIXME: Sandbox the MediaServer on Android once Bionic offers confinement
++// usable from Termux processes (see the LibSandbox Android handling
++// in 0008-sandbox-android.patch).
++ErrorOr<void> apply_sandbox(StringView)
++{
++    return {};
++}
++
++}
+diff --git a/Services/RequestServer/SandboxAndroid.cpp b/Services/RequestServer/SandboxAndroid.cpp
+new file mode 100644
+--- /dev/null
++++ b/Services/RequestServer/SandboxAndroid.cpp
+@@ -0,0 +1,19 @@
++/*
++ * Copyright (c) 2026-present, the Ladybird developers.
++ *
++ * SPDX-License-Identifier: BSD-2-Clause
++ */
++
++#include <RequestServer/Sandbox.h>
++
++namespace RequestServer {
++
++// FIXME: Sandbox the RequestServer on Android once Bionic offers confinement
++// usable from Termux processes (see the LibSandbox Android handling
++// in 0008-sandbox-android.patch).
++ErrorOr<void> apply_sandbox(StringView, Vector<ByteString> const&, Vector<ByteString> const&, Optional<StringView>)
++{
++    return {};
++}
++
++}
+diff --git a/Services/VideoDecoderServer/SandboxAndroid.cpp b/Services/VideoDecoderServer/SandboxAndroid.cpp
+new file mode 100644
+--- /dev/null
++++ b/Services/VideoDecoderServer/SandboxAndroid.cpp
+@@ -0,0 +1,24 @@
++/*
++ * Copyright (c) 2026-present, the Ladybird developers.
++ *
++ * SPDX-License-Identifier: BSD-2-Clause
++ */
++
++#include <VideoDecoderServer/Sandbox.h>
++
++namespace VideoDecoderServer {
++
++// FIXME: Sandbox the VideoDecoderServer on Android once Bionic offers confinement
++// usable from Termux processes (see the LibSandbox Android handling
++// in 0008-sandbox-android.patch).
++ErrorOr<void> restrict_filesystem(bool)
++{
++    return {};
++}
++
++ErrorOr<void> apply_sandbox(StringView)
++{
++    return {};
++}
++
++}
+diff --git a/Services/WebRTCClient/SandboxAndroid.cpp b/Services/WebRTCClient/SandboxAndroid.cpp
+new file mode 100644
+--- /dev/null
++++ b/Services/WebRTCClient/SandboxAndroid.cpp
+@@ -0,0 +1,19 @@
++/*
++ * Copyright (c) 2026-present, the Ladybird developers.
++ *
++ * SPDX-License-Identifier: BSD-2-Clause
++ */
++
++#include <WebRTCClient/Sandbox.h>
++
++namespace WebRTCClient {
++
++// FIXME: Sandbox the WebRTCClient on Android once Bionic offers confinement
++// usable from Termux processes (see the LibSandbox Android handling
++// in 0008-sandbox-android.patch).
++ErrorOr<void> apply_sandbox(StringView, NetworkAccess)
++{
++    return {};
++}
++
++}
+diff --git a/Services/AudioServer/CMakeLists.txt b/Services/AudioServer/CMakeLists.txt
+--- a/Services/AudioServer/CMakeLists.txt
++++ b/Services/AudioServer/CMakeLists.txt
+@@ -15,6 +15,8 @@
+ 
+ if (LINUX)
+     target_sources(AudioServer PRIVATE SandboxLinux.cpp)
++elseif (CMAKE_SYSTEM_NAME STREQUAL "Android")
++    target_sources(AudioServer PRIVATE SandboxAndroid.cpp)
+ elseif (APPLE)
+     target_sources(AudioServer PRIVATE SandboxMacOS.cpp)
+ endif()
+diff --git a/Services/CameraServer/CMakeLists.txt b/Services/CameraServer/CMakeLists.txt
+--- a/Services/CameraServer/CMakeLists.txt
++++ b/Services/CameraServer/CMakeLists.txt
+@@ -13,6 +13,8 @@
+ 
+ if (LINUX)
+     target_sources(CameraServer PRIVATE SandboxLinux.cpp)
++elseif (CMAKE_SYSTEM_NAME STREQUAL "Android")
++    target_sources(CameraServer PRIVATE SandboxAndroid.cpp)
+ elseif (APPLE)
+     target_sources(CameraServer PRIVATE SandboxMacOS.cpp)
+ endif()
+diff --git a/Services/ImageDecoder/CMakeLists.txt b/Services/ImageDecoder/CMakeLists.txt
+--- a/Services/ImageDecoder/CMakeLists.txt
++++ b/Services/ImageDecoder/CMakeLists.txt
+@@ -13,6 +13,8 @@
+ 
+ if (LINUX)
+     target_sources(ImageDecoder PRIVATE SandboxLinux.cpp)
++elseif (CMAKE_SYSTEM_NAME STREQUAL "Android")
++    target_sources(ImageDecoder PRIVATE SandboxAndroid.cpp)
+ elseif (APPLE)
+     target_sources(ImageDecoder PRIVATE SandboxMacOS.cpp)
+ endif()
+diff --git a/Services/MediaServer/CMakeLists.txt b/Services/MediaServer/CMakeLists.txt
+--- a/Services/MediaServer/CMakeLists.txt
++++ b/Services/MediaServer/CMakeLists.txt
+@@ -8,6 +8,8 @@
+ 
+ if (LINUX)
+     target_sources(MediaServer PRIVATE SandboxLinux.cpp)
++elseif (CMAKE_SYSTEM_NAME STREQUAL "Android")
++    target_sources(MediaServer PRIVATE SandboxAndroid.cpp)
+ elseif (APPLE)
+     target_sources(MediaServer PRIVATE SandboxMacOS.cpp)
+ endif()
+diff --git a/Services/RequestServer/CMakeLists.txt b/Services/RequestServer/CMakeLists.txt
+--- a/Services/RequestServer/CMakeLists.txt
++++ b/Services/RequestServer/CMakeLists.txt
+@@ -34,6 +34,8 @@
+ add_executable(RequestServer main.cpp)
+ if (LINUX)
+     target_sources(RequestServer PRIVATE CertificateBundleLinux.cpp SandboxLinux.cpp)
++elseif (CMAKE_SYSTEM_NAME STREQUAL "Android")
++    target_sources(RequestServer PRIVATE CertificateBundleAndroid.cpp SandboxAndroid.cpp)
+ elseif (APPLE)
+     target_sources(RequestServer PRIVATE SandboxMacOS.cpp)
+ endif()
+diff --git a/Services/VideoDecoderServer/CMakeLists.txt b/Services/VideoDecoderServer/CMakeLists.txt
+--- a/Services/VideoDecoderServer/CMakeLists.txt
++++ b/Services/VideoDecoderServer/CMakeLists.txt
+@@ -7,6 +7,8 @@
+ 
+ if (LINUX)
+     target_sources(VideoDecoderServer PRIVATE SandboxLinux.cpp)
++elseif (CMAKE_SYSTEM_NAME STREQUAL "Android")
++    target_sources(VideoDecoderServer PRIVATE SandboxAndroid.cpp)
+ elseif (APPLE)
+     target_sources(VideoDecoderServer PRIVATE SandboxMacOS.cpp)
+ endif()
+diff --git a/Services/WebRTCClient/CMakeLists.txt b/Services/WebRTCClient/CMakeLists.txt
+--- a/Services/WebRTCClient/CMakeLists.txt
++++ b/Services/WebRTCClient/CMakeLists.txt
+@@ -6,6 +6,8 @@
+ 
+ if (LINUX)
+     target_sources(WebRTCClient PRIVATE SandboxLinux.cpp)
++elseif (CMAKE_SYSTEM_NAME STREQUAL "Android")
++    target_sources(WebRTCClient PRIVATE SandboxAndroid.cpp)
+ elseif (APPLE)
+     target_sources(WebRTCClient PRIVATE SandboxMacOS.cpp)
+ endif()
+diff --git a/Services/Compositor/SandboxAndroid.cpp b/Services/Compositor/SandboxAndroid.cpp
+new file mode 100644
+--- /dev/null
++++ b/Services/Compositor/SandboxAndroid.cpp
+@@ -0,0 +1,24 @@
++/*
++ * Copyright (c) 2026-present, the Ladybird developers.
++ *
++ * SPDX-License-Identifier: BSD-2-Clause
++ */
++
++#include <Compositor/Sandbox.h>
++
++namespace Compositor {
++
++// FIXME: Sandbox the Compositor on Android once Bionic offers confinement
++// usable from Termux processes (see the LibSandbox Android handling
++// in 0008-sandbox-android.patch).
++ErrorOr<void> restrict_filesystem(StringView)
++{
++    return {};
++}
++
++ErrorOr<void> apply_sandbox(StringView, StringView, StringView)
++{
++    return {};
++}
++
++}
+diff --git a/Services/RequestServer/CertificateBundleAndroid.cpp b/Services/RequestServer/CertificateBundleAndroid.cpp
+new file mode 100644
+--- /dev/null
++++ b/Services/RequestServer/CertificateBundleAndroid.cpp
+@@ -0,0 +1,43 @@
++/*
++ * Copyright (c) 2026-present, the Ladybird developers.
++ *
++ * SPDX-License-Identifier: BSD-2-Clause
++ */
++
++#include <AK/LexicalPath.h>
++#include <LibCore/System.h>
++#include <RequestServer/CertificateBundle.h>
++#include <curl/curl.h>
++#include <string.h>
++#include <sys/stat.h>
++
++namespace RequestServer {
++
++static bool is_file(StringView path)
++{
++    auto metadata = Core::System::stat(path);
++    return !metadata.is_error() && S_ISREG(metadata.value().st_mode);
++}
++
++Optional<ByteString> find_system_certificate_bundle()
++{
++    Optional<StringView> built_in_bundle;
++    if (auto const* version_info = curl_version_info(CURLVERSION_NOW); version_info && version_info->cainfo)
++        built_in_bundle = StringView { version_info->cainfo, strlen(version_info->cainfo) };
++
++    // Without a built-in bundle, libcurl uses its certificate directory, or OpenSSL's default store.
++    if (!built_in_bundle.has_value() || is_file(*built_in_bundle))
++        return {};
++
++    // Termux: the CA bundle installed by the ca-certificates package,
++    // located relative to this executable ($PREFIX/etc/tls/cert.pem).
++    if (auto executable_path = Core::System::current_executable_path(); !executable_path.is_error()) {
++        auto prefix = LexicalPath::dirname(LexicalPath::dirname(executable_path.value()));
++        auto candidate = LexicalPath::join(prefix, "etc/tls/cert.pem"sv).string();
++        if (is_file(candidate))
++            return ByteString { candidate };
++    }
++    return {};
++}
++
++}
+diff --git a/Services/RendererSandboxAndroid.cpp b/Services/RendererSandboxAndroid.cpp
+new file mode 100644
+--- /dev/null
++++ b/Services/RendererSandboxAndroid.cpp
+@@ -0,0 +1,19 @@
++/*
++ * Copyright (c) 2026-present, the Ladybird developers.
++ *
++ * SPDX-License-Identifier: BSD-2-Clause
++ */
++
++#include <Services/RendererSandbox.h>
++
++namespace RendererSandbox {
++
++// FIXME: Sandbox the renderer on Android once Bionic offers confinement
++// usable from Termux processes (see the LibSandbox Android handling
++// in 0008-sandbox-android.patch).
++ErrorOr<void> apply_sandbox(StringView)
++{
++    return {};
++}
++
++}
+diff --git a/Services/WebContent/CMakeLists.txt b/Services/WebContent/CMakeLists.txt
+--- a/Services/WebContent/CMakeLists.txt
++++ b/Services/WebContent/CMakeLists.txt
+@@ -35,6 +35,8 @@
+ 
+ if (LINUX)
+     target_sources(WebContent PRIVATE ../RendererSandboxLinux.cpp)
++elseif (CMAKE_SYSTEM_NAME STREQUAL "Android")
++    target_sources(WebContent PRIVATE ../RendererSandboxAndroid.cpp)
+ elseif (APPLE)
+     target_sources(WebContent PRIVATE ../RendererSandboxMacOS.cpp)
+ elseif (WIN32)

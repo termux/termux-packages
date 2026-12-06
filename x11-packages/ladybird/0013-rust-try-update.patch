@@ -1,0 +1,138 @@
+diff --git a/AK/Rust/src/lib.rs b/AK/Rust/src/lib.rs
+--- a/AK/Rust/src/lib.rs
++++ b/AK/Rust/src/lib.rs
+@@ -994,7 +994,7 @@
+     let header = unsafe { &*std::ptr::with_exposed_provenance::<Utf16StringDataHeader>(raw) };
+     let result = header
+         .reference_count
+-        .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |count| {
++        .try_update(Ordering::Relaxed, Ordering::Relaxed, |count| {
+             (count != 0).then(|| count.checked_add(1)).flatten()
+         });
+     assert!(result.is_ok(), "invalid UTF-16 string reference count");
+diff --git a/AK/Rust/src/row_block.rs b/AK/Rust/src/row_block.rs
+--- a/AK/Rust/src/row_block.rs
++++ b/AK/Rust/src/row_block.rs
+@@ -90,7 +90,7 @@
+ /// A number that no block has had, or 0 when all the numbers are used.
+ fn new_block_number() -> u32 {
+     NEXT_BLOCK
+-        .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |number| number.checked_add(1))
++        .try_update(Ordering::Relaxed, Ordering::Relaxed, |number| number.checked_add(1))
+         .unwrap_or(0)
+ }
+ 
+diff --git a/Libraries/LibJS/Rust/src/parser/mod.rs b/Libraries/LibJS/Rust/src/parser/mod.rs
+--- a/Libraries/LibJS/Rust/src/parser/mod.rs
++++ b/Libraries/LibJS/Rust/src/parser/mod.rs
+@@ -100,7 +100,7 @@
+         // NB: The count stops at its largest value, for a compile job that holds the context for very many collections.
+         let idle_collections = source
+             .reparse_context_idle_collections
+-            .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |count| {
++            .try_update(Ordering::Relaxed, Ordering::Relaxed, |count| {
+                 Some(count.saturating_add(1))
+             })
+             .expect("the update always gives a value")
+diff --git a/Libraries/LibWeb/Rust/src/css/declaration_block.rs b/Libraries/LibWeb/Rust/src/css/declaration_block.rs
+--- a/Libraries/LibWeb/Rust/src/css/declaration_block.rs
++++ b/Libraries/LibWeb/Rust/src/css/declaration_block.rs
+@@ -1155,7 +1155,7 @@
+             *state = DeclarationBlockState::Mutable(Rc::new(RefCell::new(DeclarationBlockOwner {
+                 data: OwnerData::Shared(data.clone()),
+                 identity: NEXT_DECLARATION_BLOCK_IDENTITY
+-                    .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |value| value.checked_add(1))
++                    .try_update(Ordering::Relaxed, Ordering::Relaxed, |value| value.checked_add(1))
+                     .expect("declaration block identity overflow"),
+                 revision: 0,
+             })));
+diff --git a/Libraries/LibWeb/Rust/src/css/rule.rs b/Libraries/LibWeb/Rust/src/css/rule.rs
+--- a/Libraries/LibWeb/Rust/src/css/rule.rs
++++ b/Libraries/LibWeb/Rust/src/css/rule.rs
+@@ -894,7 +894,7 @@
+ 
+ fn reserve_rule_identities(count: u64) -> u64 {
+     NEXT_RULE_IDENTITY
+-        .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |value| value.checked_add(count))
++        .try_update(Ordering::Relaxed, Ordering::Relaxed, |value| value.checked_add(count))
+         .expect("rule identity overflow")
+ }
+ 
+diff --git a/Libraries/LibWeb/Rust/src/css/style/pipeline/records.rs b/Libraries/LibWeb/Rust/src/css/style/pipeline/records.rs
+--- a/Libraries/LibWeb/Rust/src/css/style/pipeline/records.rs
++++ b/Libraries/LibWeb/Rust/src/css/style/pipeline/records.rs
+@@ -86,7 +86,7 @@
+         use std::sync::atomic::Ordering::Relaxed;
+         let _ = self
+             .0
+-            .fetch_update(Relaxed, Relaxed, |header| Some((header & !mask) | bits));
++            .try_update(Relaxed, Relaxed, |header| Some((header & !mask) | bits));
+     }
+ 
+     fn set_holds_image_values(&self, holds_image_values: bool) {
+@@ -125,7 +125,7 @@
+         assert!(id.slot() <= InstalledRecordID::MAX_SLOT && id.generation() <= InstalledRecordID::MAX_GENERATION);
+         let identity = u64::from(id.slot()) << Self::SLOT_SHIFT | u64::from(id.generation()) << Self::GENERATION_SHIFT;
+         self.0
+-            .fetch_update(Relaxed, Relaxed, |header| {
++            .try_update(Relaxed, Relaxed, |header| {
+                 ((header >> Self::SLOT_SHIFT) & Self::SLOT_MASK == Self::NO_SLOT)
+                     .then_some((header & !Self::IDENTITY_MASK) | identity)
+             })
+diff --git a/Libraries/LibWeb/Rust/src/css/style_sheet.rs b/Libraries/LibWeb/Rust/src/css/style_sheet.rs
+--- a/Libraries/LibWeb/Rust/src/css/style_sheet.rs
++++ b/Libraries/LibWeb/Rust/src/css/style_sheet.rs
+@@ -406,7 +406,7 @@
+     pub(crate) fn new(rules: Rc<NativeRuleList>, media: MediaList) -> Rc<Self> {
+         Rc::new(Self {
+             identity: NEXT_SHEET_IDENTITY
+-                .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |value| value.checked_add(1))
++                .try_update(Ordering::Relaxed, Ordering::Relaxed, |value| value.checked_add(1))
+                 .expect("stylesheet identity overflow"),
+             rules,
+             media,
+diff --git a/Libraries/LibWeb/Rust/src/layout/in_flow_block_cache.rs b/Libraries/LibWeb/Rust/src/layout/in_flow_block_cache.rs
+--- a/Libraries/LibWeb/Rust/src/layout/in_flow_block_cache.rs
++++ b/Libraries/LibWeb/Rust/src/layout/in_flow_block_cache.rs
+@@ -518,7 +518,7 @@
+             Some((_, stamp)) => stamp,
+             None => {
+                 self.last_stamp
+-                    .fetch_update(
++                    .try_update(
+                         std::sync::atomic::Ordering::Relaxed,
+                         std::sync::atomic::Ordering::Relaxed,
+                         |last| last.checked_add(1),
+diff --git a/Libraries/LibWeb/Rust/src/layout/tree_plan/planner.rs b/Libraries/LibWeb/Rust/src/layout/tree_plan/planner.rs
+--- a/Libraries/LibWeb/Rust/src/layout/tree_plan/planner.rs
++++ b/Libraries/LibWeb/Rust/src/layout/tree_plan/planner.rs
+@@ -857,7 +857,7 @@
+ 
+     fn take_jobs(&self, count: usize) -> bool {
+         self.jobs_left
+-            .fetch_update(
++            .try_update(
+                 std::sync::atomic::Ordering::Relaxed,
+                 std::sync::atomic::Ordering::Relaxed,
+                 |left| left.checked_sub(count),
+@@ -867,7 +867,7 @@
+ 
+     fn take_job(&self) -> bool {
+         self.jobs_left
+-            .fetch_update(
++            .try_update(
+                 std::sync::atomic::Ordering::Relaxed,
+                 std::sync::atomic::Ordering::Relaxed,
+                 |left| left.checked_sub(1),
+diff --git a/Libraries/LibWeb/Rust/src/web_audio/audio_param_timeline.rs b/Libraries/LibWeb/Rust/src/web_audio/audio_param_timeline.rs
+--- a/Libraries/LibWeb/Rust/src/web_audio/audio_param_timeline.rs
++++ b/Libraries/LibWeb/Rust/src/web_audio/audio_param_timeline.rs
+@@ -157,7 +157,7 @@
+         let version = u64::from(generation) << 32;
+         let previous_value = self
+             .current_value
+-            .fetch_update(Ordering::SeqCst, Ordering::SeqCst, |value| {
++            .try_update(Ordering::SeqCst, Ordering::SeqCst, |value| {
+                 Some(version | u64::from(current_value.map_or(value as u32, f32::to_bits)))
+             })
+             .unwrap();

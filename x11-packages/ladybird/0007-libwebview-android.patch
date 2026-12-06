@@ -1,0 +1,86 @@
+diff --git a/Libraries/LibWebView/CMakeLists.txt b/Libraries/LibWebView/CMakeLists.txt
+--- a/Libraries/LibWebView/CMakeLists.txt
++++ b/Libraries/LibWebView/CMakeLists.txt
+@@ -136,8 +136,13 @@
+         StringConversionsMacOS.mm
+     )
+     set_source_files_properties(BluetoothAdvertScannerMacOS.mm MediaSessionPlatformBackendMacOS.mm NotificationBackendMacOS.mm PlatformAuthenticatorBackendMacOS.mm QuarantineMacOS.mm StringConversionsMacOS.mm PROPERTIES COMPILE_FLAGS "-fobjc-arc")
+-elseif (LINUX)
+-    list(APPEND SOURCES AudioDaemonSocket.cpp BluetoothAdvertScannerLinux.cpp CameraDaemonSocket.cpp CrashReportPOSIX.cpp FidoHIDDeviceLinux.cpp PlatformAuthenticatorBackendLinux.cpp)
++elseif (LINUX OR CMAKE_SYSTEM_NAME STREQUAL "Android")
++    list(APPEND SOURCES AudioDaemonSocket.cpp CameraDaemonSocket.cpp CrashReportPOSIX.cpp)
++    if (CMAKE_SYSTEM_NAME STREQUAL "Android")
++        list(APPEND SOURCES BluetoothAdvertScannerLinux.cpp FidoHIDDeviceStub.cpp)
++    else()
++        list(APPEND SOURCES BluetoothAdvertScannerLinux.cpp FidoHIDDeviceLinux.cpp PlatformAuthenticatorBackendLinux.cpp)
++    endif()
+ endif()
+ 
+ if (NOT WIN32)
+@@ -146,7 +151,7 @@
+     list(APPEND SOURCES CrashReportWindows.cpp HelperOutputRelay.cpp)
+ endif()
+ 
+-if (LINUX OR CMAKE_SYSTEM_NAME STREQUAL "FreeBSD")
++if (LINUX OR CMAKE_SYSTEM_NAME STREQUAL "FreeBSD" OR CMAKE_SYSTEM_NAME STREQUAL "Android")
+     # Web notifications reach the desktop's notification daemon over the session bus, and a sandboxed browser's
+     # positions and external URLs go through the desktop portals on it. On Linux, the passkeys of the browser reach the
+     # keyring of the user over it too, and a passkey ceremony with a phone reaches the Bluetooth daemon over the system
+@@ -246,7 +251,7 @@
+     target_link_libraries(LibWebView PRIVATE "-framework AppKit" "-framework CoreBluetooth" "-framework CoreServices" "-framework Foundation" "-framework IOKit" "-framework LocalAuthentication" "-framework MediaPlayer" "-framework Security" "-framework UserNotifications")
+ endif()
+ 
+-if (LINUX OR CMAKE_SYSTEM_NAME STREQUAL "FreeBSD")
++if (LINUX OR CMAKE_SYSTEM_NAME STREQUAL "FreeBSD" OR CMAKE_SYSTEM_NAME STREQUAL "Android")
+     target_link_libraries(LibWebView PRIVATE PkgConfig::DBUS)
+ endif()
+ 
+diff --git a/Libraries/LibWebView/FidoHIDDeviceStub.cpp b/Libraries/LibWebView/FidoHIDDeviceStub.cpp
+new file mode 100644
+--- /dev/null
++++ b/Libraries/LibWebView/FidoHIDDeviceStub.cpp
+@@ -0,0 +1,21 @@
++/*
++ * Copyright (c) 2026-present, the Ladybird developers.
++ *
++ * SPDX-License-Identifier: BSD-2-Clause
++ */
++
++#include <LibWebView/FidoHIDDevice.h>
++
++namespace WebView {
++
++Vector<NonnullOwnPtr<FidoHIDDevice>> FidoHIDDevice::open_new_devices(HashTable<u64> const&)
++{
++    return {};
++}
++
++bool FidoHIDDevice::is_any_connected()
++{
++    return false;
++}
++
++}
+diff --git a/Libraries/LibWebView/PlatformAuthenticatorBackend.cpp b/Libraries/LibWebView/PlatformAuthenticatorBackend.cpp
+--- a/Libraries/LibWebView/PlatformAuthenticatorBackend.cpp
++++ b/Libraries/LibWebView/PlatformAuthenticatorBackend.cpp
+@@ -11,7 +11,7 @@
+ 
+ namespace WebView {
+ 
+-#if !defined(AK_OS_MACOS) && !defined(AK_OS_LINUX)
++#if !defined(AK_OS_MACOS) && (!defined(AK_OS_LINUX) || defined(AK_OS_ANDROID))
+ // FIXME: Keep the credentials with the platform of the other systems.
+ OwnPtr<PlatformAuthenticatorBackend> PlatformAuthenticatorBackend::create()
+ {
+diff --git a/Libraries/LibWebView/WebContentClient.cpp b/Libraries/LibWebView/WebContentClient.cpp
+--- a/Libraries/LibWebView/WebContentClient.cpp
++++ b/Libraries/LibWebView/WebContentClient.cpp
+@@ -1272,7 +1272,6 @@
+             return self->connect_audio_server_client();
+         });
+         if (connection.is_error()) {
+-            warnln("Unable to connect a MediaServer client: {}", connection.error());
+             self->async_media_server_connection_ready(OptionalNone {});
+             return;
+         }

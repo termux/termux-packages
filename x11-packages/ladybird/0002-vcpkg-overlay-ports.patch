@@ -1,0 +1,1201 @@
+diff --git a/Meta/CMake/vcpkg/overlay-ports/curl/android-no-memset-explicit.patch b/Meta/CMake/vcpkg/overlay-ports/curl/android-no-memset-explicit.patch
+new file mode 100644
+--- /dev/null
++++ b/Meta/CMake/vcpkg/overlay-ports/curl/android-no-memset-explicit.patch
+@@ -0,0 +1,14 @@
++diff --git a/lib/curl_setup.h b/lib/curl_setup.h
++index 7b2e3d4..8a2f6b1 100644
++--- a/lib/curl_setup.h
+++++ b/lib/curl_setup.h
++@@ -1610,7 +1610,7 @@
++ #define curlx_memzero_low(buf, size)  SecureZeroMemory(buf, size)
++ #endif
++ #elif defined(HAVE_MEMSET_S)
++ #define curlx_memzero_low(buf, size)  (void)memset_s(buf, size, 0, size)
++-#elif defined(HAVE_MEMSET_EXPLICIT)
+++#elif defined(HAVE_MEMSET_EXPLICIT) && !defined(__ANDROID__)
++ #define curlx_memzero_low(buf, size)  (void)memset_explicit(buf, 0, size)
++ #elif defined(__CYGWIN__) || \
++   (defined(__NEWLIB__) && !defined(__CLIB2__)) || \
+diff --git a/Meta/CMake/vcpkg/overlay-ports/curl/portfile.cmake b/Meta/CMake/vcpkg/overlay-ports/curl/portfile.cmake
+--- a/Meta/CMake/vcpkg/overlay-ports/curl/portfile.cmake
++++ b/Meta/CMake/vcpkg/overlay-ports/curl/portfile.cmake
+@@ -4,8 +4,9 @@
+ #        tells its limit than strict servers like www.heise.de accept.
+ # FIXME: Drop poll-idle-connection-input.patch once curl is updated past 8.23.0: It backports curl/curl@ef6b17cf12d4, which
+ #        keeps an HTTP/1.1 connection with stray input pending from being reused.
+-# NB: This is vcpkg's own curl port with three more patches. To update curl, update the version in vcpkg.json here.
+-set(ladybird_curl_patches "${CMAKE_CURRENT_LIST_DIR}/wake-all-pending-transfers.patch" "${CMAKE_CURRENT_LIST_DIR}/poll-idle-connection-input.patch" "${CMAKE_CURRENT_LIST_DIR}/wait-for-http2-stream-limit.patch")
++# FIXME: android-no-memset-explicit.patch is a Termux/Android workaround; memset_explicit may be detected but undeclared.
++# NB: This is vcpkg's own curl port with four more patches. To update curl, update the version in vcpkg.json here.
++set(ladybird_curl_patches "${CMAKE_CURRENT_LIST_DIR}/wake-all-pending-transfers.patch" "${CMAKE_CURRENT_LIST_DIR}/poll-idle-connection-input.patch" "${CMAKE_CURRENT_LIST_DIR}/wait-for-http2-stream-limit.patch" "${CMAKE_CURRENT_LIST_DIR}/android-no-memset-explicit.patch")
+ set(CURRENT_PORT_DIR "${VCPKG_ROOT_DIR}/ports/curl")
+ 
+ macro(vcpkg_from_github)
+diff --git a/Meta/CMake/vcpkg/overlay-ports/ffmpeg/portfile.cmake b/Meta/CMake/vcpkg/overlay-ports/ffmpeg/portfile.cmake
+--- a/Meta/CMake/vcpkg/overlay-ports/ffmpeg/portfile.cmake
++++ b/Meta/CMake/vcpkg/overlay-ports/ffmpeg/portfile.cmake
+@@ -283,8 +283,10 @@
+ # Ladybird: build only the components LibMedia uses.
+ if("ladybird-components" IN_LIST FEATURES)
+     set(OPTIONS "${OPTIONS} --disable-everything --disable-network")
+-    set(OPTIONS "${OPTIONS} --enable-decoder=vp8,vp9,libdav1d,theora,vorbis,opus,flac,mp3float,pcm_u8,pcm_s16le,pcm_s24le,pcm_s32le,pcm_f32le,pcm_alaw,pcm_mulaw")
+-    set(OPTIONS "${OPTIONS} --enable-parser=vp8,vp9,av1,mpegaudio")
++    set(OPTIONS "${OPTIONS} --enable-decoder=vp8,vp9,h264,hevc,aac,libdav1d,theora,vorbis,opus,flac,mp3float,pcm_u8,pcm_s16le,pcm_s24le,pcm_s32le,pcm_f32le,pcm_alaw,pcm_mulaw")
++    set(OPTIONS "${OPTIONS} --enable-parser=vp8,vp9,h264,hevc,aac,av1,mpegaudio")
++    set(OPTIONS "${OPTIONS} --enable-demuxer=mov,matroska,flac,mp3,ogg,wav,aac")
++    set(OPTIONS "${OPTIONS} --enable-bsf=h264_mp4toannexb,hevc_mp4toannexb,aac_adtstoasc")
+     if("opus" IN_LIST FEATURES)
+         set(OPTIONS "${OPTIONS} --enable-encoder=libopus")
+     endif()
+diff --git a/Meta/CMake/vcpkg/overlay-ports/fontconfig/dllexport.diff b/Meta/CMake/vcpkg/overlay-ports/fontconfig/dllexport.diff
+new file mode 100644
+--- /dev/null
++++ b/Meta/CMake/vcpkg/overlay-ports/fontconfig/dllexport.diff
+@@ -0,0 +1,45 @@
++diff --git a/fontconfig/fontconfig.h.in b/fontconfig/fontconfig.h.in
++index e8944f9..a76230b 100644
++--- a/fontconfig/fontconfig.h.in
+++++ b/fontconfig/fontconfig.h.in
++@@ -39,7 +39,7 @@
++ #endif
++ 
++ #ifndef FcPublic
++-#  define FcPublic
+++#  define FcPublic @DEFAULT_FCPUBLIC@
++ #endif
++ 
++ typedef unsigned char  FcChar8;
++diff --git a/fontconfig/meson.build b/fontconfig/meson.build
++index 1ad1e58..1d9ac14 100644
++--- a/fontconfig/meson.build
+++++ b/fontconfig/meson.build
++@@ -1,5 +1,14 @@
++ fontconfig_h_conf = configuration_data()
++ fontconfig_h_conf.set('CACHE_VERSION', cacheversion)
+++default_FcPublic = ''
+++if get_option('default_library') != 'static'
+++    if host_machine.system() == 'windows'
+++        default_FcPublic = '__declspec(dllimport)'
+++    else
+++        default_FcPublic = '__attribute__((visibility("default")))'
+++    endif
+++endif
+++fontconfig_h_conf.set('DEFAULT_FCPUBLIC', default_FcPublic)
++ fontconfig_h = configure_file(output: 'fontconfig.h',
++                               input: 'fontconfig.h.in',
++                               configuration: fontconfig_h_conf)
++diff --git a/src/meson.build b/src/meson.build
++index bf5a781..c892a34 100644
++--- a/src/meson.build
+++++ b/src/meson.build
++@@ -1,7 +1,7 @@
++ 
++ win_export_args = []
++ # Define FcPublic appropriately for exports on windows
++-if host_machine.system() == 'windows'
+++if host_machine.system() == 'windows' and get_option('default_library') != 'static'
++   win_export_args += '-DFcPublic=__declspec(dllexport)'
++   win_export_args += '-DDLL_EXPORT'
++ endif
+diff --git a/Meta/CMake/vcpkg/overlay-ports/fontconfig/fix-wasm-shared-memory-atomics.patch b/Meta/CMake/vcpkg/overlay-ports/fontconfig/fix-wasm-shared-memory-atomics.patch
+new file mode 100644
+--- /dev/null
++++ b/Meta/CMake/vcpkg/overlay-ports/fontconfig/fix-wasm-shared-memory-atomics.patch
+@@ -0,0 +1,14 @@
++diff --git a/meson.build b/meson.build
++index 8e78700..95bae59 100644
++--- a/meson.build
+++++ b/meson.build
++@@ -112,6 +112,9 @@ check_alignofs = [
++ ]
++ 
++ add_project_arguments('-DHAVE_CONFIG_H', language: 'c')
+++if cc.get_id() == 'clang' and host_machine.cpu_family() == 'wasm'
+++    add_project_arguments('-matomics', '-mbulk-memory', language: 'c')
+++endif
++ 
++ c_args = []
++ 
+diff --git a/Meta/CMake/vcpkg/overlay-ports/fontconfig/libgetopt.patch b/Meta/CMake/vcpkg/overlay-ports/fontconfig/libgetopt.patch
+new file mode 100644
+--- /dev/null
++++ b/Meta/CMake/vcpkg/overlay-ports/fontconfig/libgetopt.patch
+@@ -0,0 +1,107 @@
++--- a/fc-cache/meson.build
+++++ b/fc-cache/meson.build
++@@ -1,6 +1,6 @@
++ fccache = executable('fc-cache', ['fc-cache.c', fcstdint_h, alias_headers, ft_alias_headers],
++   include_directories: [incbase, incsrc],
++-  dependencies: [libintl_dep],
+++  dependencies: [getopt_dep, libintl_dep],
++   link_with: [libfontconfig],
++   c_args: c_args,
++   install: true,
++--- a/fc-cat/meson.build
+++++ b/fc-cat/meson.build
++@@ -1,6 +1,6 @@
++ fccat = executable('fc-cat', ['fc-cat.c', fcstdint_h, alias_headers, ft_alias_headers],
++   include_directories: [incbase, incsrc],
++-  dependencies: [libintl_dep],
+++  dependencies: [getopt_dep, libintl_dep],
++   link_with: [libfontconfig],
++   c_args: c_args,
++   install: true,
++--- a/fc-conflist/meson.build
+++++ b/fc-conflist/meson.build
++@@ -1,6 +1,6 @@
++ fcconflist = executable('fc-conflist', ['fc-conflist.c', fcstdint_h, alias_headers, ft_alias_headers],
++   include_directories: [incbase, incsrc],
++-  dependencies: [libintl_dep],
+++  dependencies: [getopt_dep, libintl_dep],
++   link_with: [libfontconfig],
++   c_args: c_args,
++   install: true,
++--- a/fc-list/meson.build
+++++ b/fc-list/meson.build
++@@ -1,6 +1,6 @@
++ fclist = executable('fc-list', ['fc-list.c', fcstdint_h, alias_headers, ft_alias_headers],
++   include_directories: [incbase, incsrc],
++-  dependencies: [libintl_dep],
+++  dependencies: [getopt_dep, libintl_dep],
++   link_with: [libfontconfig],
++   c_args: c_args,
++   install: true,
++--- a/fc-match/meson.build
+++++ b/fc-match/meson.build
++@@ -1,6 +1,6 @@
++ fcmatch = executable('fc-match', ['fc-match.c', fcstdint_h, alias_headers, ft_alias_headers],
++   include_directories: [incbase, incsrc],
++-  dependencies: [libintl_dep],
+++  dependencies: [getopt_dep, libintl_dep],
++   link_with: [libfontconfig],
++   c_args: c_args,
++   install: true,
++--- a/fc-pattern/meson.build
+++++ b/fc-pattern/meson.build
++@@ -1,6 +1,6 @@
++ fcpattern = executable('fc-pattern', ['fc-pattern.c', fcstdint_h, alias_headers, ft_alias_headers],
++   include_directories: [incbase, incsrc],
++-  dependencies: [libintl_dep],
+++  dependencies: [getopt_dep, libintl_dep],
++   link_with: [libfontconfig],
++   c_args: c_args,
++   install: true,
++--- a/fc-query/meson.build
+++++ b/fc-query/meson.build
++@@ -1,6 +1,6 @@
++ fcquery = executable('fc-query', ['fc-query.c', fcstdint_h, alias_headers, ft_alias_headers],
++   include_directories: [incbase, incsrc],
++-  dependencies: [freetype_dep, libintl_dep],
+++  dependencies: [freetype_dep, getopt_dep, libintl_dep],
++   link_with: [libfontconfig],
++   c_args: c_args,
++   install: true,
++--- a/fc-scan/meson.build
+++++ b/fc-scan/meson.build
++@@ -1,6 +1,6 @@
++ fcscan = executable('fc-scan', ['fc-scan.c', fcstdint_h, alias_headers, ft_alias_headers],
++   include_directories: [incbase, incsrc],
++-  dependencies: [freetype_dep, libintl_dep],
+++  dependencies: [freetype_dep, getopt_dep, libintl_dep],
++   link_with: [libfontconfig],
++   c_args: c_args,
++   install: true,
++--- a/fc-validate/meson.build
+++++ b/fc-validate/meson.build
++@@ -1,6 +1,6 @@
++ fcvalidate = executable('fc-validate', ['fc-validate.c', fcstdint_h, alias_headers, ft_alias_headers],
++   include_directories: [incbase, incsrc],
++-  dependencies: [freetype_dep, libintl_dep],
+++  dependencies: [freetype_dep, getopt_dep, libintl_dep],
++   link_with: [libfontconfig],
++   c_args: c_args,
++   install: true,
++--- a/meson.build
+++++ b/meson.build
++@@ -319,6 +319,14 @@ if cc.links(files('meson-cc-tests/solaris-atomic-operations.c'), name: 'Solaris
++   conf.set('HAVE_SOLARIS_ATOMIC_OPS', 1)
++ endif
++ 
+++if host_machine.system() == 'windows'
+++  conf.set('HAVE_GETOPT', 1)
+++  conf.set('HAVE_GETOPT_LONG', 1)
+++  getopt_dep = cc.find_library('getopt', required: false)
+++else
+++  getopt_dep = dependency('', required: false)
+++endif
+++
++ 
++ prefix = get_option('prefix')
++ 
+diff --git a/Meta/CMake/vcpkg/overlay-ports/fontconfig/libintl.diff b/Meta/CMake/vcpkg/overlay-ports/fontconfig/libintl.diff
+new file mode 100644
+--- /dev/null
++++ b/Meta/CMake/vcpkg/overlay-ports/fontconfig/libintl.diff
+@@ -0,0 +1,21 @@
++diff --git a/meson.build b/meson.build
++index e742ea6..1d795d1 100644
++--- a/meson.build
+++++ b/meson.build
++@@ -200,10 +200,16 @@ gettext_args = [ '--msgid-bugs-address=@0@'.format(conf.get('PACKAGE_BUGREPORT')
++ 
++ # Check for libintl.h
++ opt_nls = get_option('nls')
+++libintl_dep = dependency('', required: false)
+++if opt_nls.allowed()
++ libintl_dep = dependency('intl', required: opt_nls, fallback: ['libintl', 'libintl_dep'])
+++endif
++ if libintl_dep.found()
++   conf.set('ENABLE_NLS', opt_nls.allowed().to_int())
++   deps += [libintl_dep]
+++  if host_machine.system() == 'darwin'
+++    deps += [dependency('CoreFoundation', method: 'extraframework')]
+++  endif
++ else
++   opt_nls = opt_nls.require(false)
++ endif
+diff --git a/Meta/CMake/vcpkg/overlay-ports/fontconfig/no-etc-symlinks.patch b/Meta/CMake/vcpkg/overlay-ports/fontconfig/no-etc-symlinks.patch
+new file mode 100644
+--- /dev/null
++++ b/Meta/CMake/vcpkg/overlay-ports/fontconfig/no-etc-symlinks.patch
+@@ -0,0 +1,19 @@
++--- a/conf.d/link_confs.py	2022-03-24 04:13:59.000982000 +0900
+++++ b/conf.d/link_confs.py	2022-03-24 04:14:46.271964000 +0900
++@@ -4,6 +4,7 @@
++ import sys
++ import argparse
++ import platform
+++import shutil
++ from pathlib import PurePath
++ 
++ if __name__=='__main__':
++@@ -32,7 +33,7 @@
++         except FileNotFoundError:
++             pass
++         try:
++-            os.symlink(os.path.relpath(src, start=args.confpath), dst)
+++            shutil.copyfile(src, dst)
++         except NotImplementedError:
++             # Not supported on this version of Windows
++             break
+diff --git a/Meta/CMake/vcpkg/overlay-ports/fontconfig/portfile.cmake b/Meta/CMake/vcpkg/overlay-ports/fontconfig/portfile.cmake
+new file mode 100644
+--- /dev/null
++++ b/Meta/CMake/vcpkg/overlay-ports/fontconfig/portfile.cmake
+@@ -0,0 +1,112 @@
++vcpkg_from_gitlab(
++    GITLAB_URL https://gitlab.freedesktop.org
++    OUT_SOURCE_PATH SOURCE_PATH
++    REPO fontconfig/fontconfig
++    REF ${VERSION}
++    SHA512 8e05cad63cd0c5ca15d1359e19a605912198fcc0ec6ecc11d5a0ef596d72e795cd8128e4d350716e63cbc01612c3807b1455b8153901333790316170c9ef8e75
++    HEAD_REF master
++    PATCHES
++        dllexport.diff
++        no-etc-symlinks.patch
++        libgetopt.patch
++        libintl.diff
++        fix-wasm-shared-memory-atomics.patch
++)
++
++set(options "")
++if("iconv" IN_LIST FEATURES)
++    list(APPEND options "-Diconv=enabled")
++else()
++    list(APPEND options "-Diconv=disabled")
++endif()
++if("nls" IN_LIST FEATURES)
++    list(APPEND options "-Dnls=enabled")
++else()
++    list(APPEND options "-Dnls=disabled")
++endif()
++if("tools" IN_LIST FEATURES)
++    list(APPEND options "-Dtools=enabled")
++else()
++    list(APPEND options "-Dtools=disabled")
++endif()
++
++vcpkg_configure_meson(
++    SOURCE_PATH "${SOURCE_PATH}"
++    OPTIONS
++        ${options}
++        -Ddoc=disabled
++        -Dcache-build=disabled
++        -Dxml-backend=expat
++        -Dtests=disabled
++    ADDITIONAL_BINARIES
++        "gperf = ['${CURRENT_HOST_INSTALLED_DIR}/tools/gperf/gperf${VCPKG_HOST_EXECUTABLE_SUFFIX}']"
++)
++
++# https://www.freedesktop.org/software/fontconfig/fontconfig-user.html
++# Adding OPTIONS for e.g. baseconfig-dir etc. won't work since meson will try to install into those dirs!
++# Since adding OPTIONS does not work use a replacement in the generated config.h instead
++set(replacement "")
++if(VCPKG_TARGET_IS_WINDOWS)
++    set(replacement "**invalid-fontconfig-dir-do-not-use**")
++endif()
++set(configfile "${CURRENT_BUILDTREES_DIR}/${TARGET_TRIPLET}-rel/meson-config.h")
++vcpkg_replace_string("${configfile}" "${CURRENT_PACKAGES_DIR}" "${replacement}")
++if(NOT VCPKG_BUILD_TYPE)
++    set(configfile "${CURRENT_BUILDTREES_DIR}/${TARGET_TRIPLET}-dbg/meson-config.h")
++    vcpkg_replace_string("${configfile}" "${CURRENT_PACKAGES_DIR}/debug" "${replacement}")
++endif()
++
++# Termux: point fontconfig at $PREFIX paths instead of /etc/fonts, /var/cache/fontconfig.
++if(VCPKG_TARGET_IS_ANDROID)
++    set(_fc_prefix "@TERMUX_PREFIX@")
++    foreach(_cfg "${CURRENT_BUILDTREES_DIR}/${TARGET_TRIPLET}-rel/meson-config.h" "${CURRENT_BUILDTREES_DIR}/${TARGET_TRIPLET}-dbg/meson-config.h")
++        if(EXISTS "${_cfg}")
++            vcpkg_replace_string("${_cfg}" "#define CONFIGDIR \"/etc/fonts/conf.d\"" "#define CONFIGDIR \"${_fc_prefix}/etc/fonts/conf.d\"")
++            vcpkg_replace_string("${_cfg}" "#define FC_CACHEDIR \"/var/cache/fontconfig\"" "#define FC_CACHEDIR \"${_fc_prefix}/var/cache/fontconfig\"")
++            vcpkg_replace_string("${_cfg}" "#define FONTCONFIG_PATH \"/etc/fonts\"" "#define FONTCONFIG_PATH \"${_fc_prefix}/etc/fonts\"")
++            vcpkg_replace_string("${_cfg}" "#define FC_DEFAULT_FONTS \"\\t<dir>/system/fonts/</dir>\\n\\t<dir>/product/fonts/</dir>\\n\"" "#define FC_DEFAULT_FONTS \"\\t<dir>${_fc_prefix}/share/fonts</dir>\\n\\t<dir>/system/fonts</dir>\\n\\t<dir>/product/fonts</dir>\\n\"")
++        endif()
++    endforeach()
++    unset(_fc_prefix)
++endif()
++
++vcpkg_install_meson(ADD_BIN_TO_PATH)
++
++vcpkg_copy_pdbs()
++#Fix missing libintl static dependency
++if("nls" IN_LIST FEATURES AND VCPKG_TARGET_IS_WINDOWS AND NOT VCPKG_TARGET_IS_MINGW)
++    if(NOT VCPKG_BUILD_TYPE)
++        vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/debug/lib/pkgconfig/fontconfig.pc" "-liconv" "-liconv -lintl" IGNORE_UNCHANGED)
++    endif()
++    vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/lib/pkgconfig/fontconfig.pc" "-liconv" "-liconv -lintl" IGNORE_UNCHANGED)
++endif()
++vcpkg_fixup_pkgconfig()
++
++# Fix paths in debug pc file.
++if(NOT VCPKG_BUILD_TYPE)
++    set(fontconfig_pc_debug "${CURRENT_PACKAGES_DIR}/debug/lib/pkgconfig/fontconfig.pc")
++    vcpkg_replace_string("${fontconfig_pc_debug}" "/etc" "/../etc" REGEX)
++    vcpkg_replace_string("${fontconfig_pc_debug}" "/var" "/../var" REGEX)
++endif()
++
++# Make path to cache in fonts.conf relative
++set(_file "${CURRENT_PACKAGES_DIR}/etc/fonts/fonts.conf")
++if(EXISTS "${_file}")
++    vcpkg_replace_string("${_file}" "${CURRENT_PACKAGES_DIR}/var/cache/fontconfig" "./../../var/cache/fontconfig" IGNORE_UNCHANGED)
++endif()
++
++file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/var"
++                    "${CURRENT_PACKAGES_DIR}/debug/share"
++                    "${CURRENT_PACKAGES_DIR}/debug/etc"
++                    "${CURRENT_PACKAGES_DIR}/var")
++
++if("tools" IN_LIST FEATURES)
++    vcpkg_copy_tools(
++        TOOL_NAMES fc-match fc-cat fc-list fc-pattern fc-query fc-scan fc-cache fc-validate fc-conflist
++        AUTO_CLEAN
++    )
++endif()
++
++configure_file("${CMAKE_CURRENT_LIST_DIR}/vcpkg-cmake-wrapper.cmake.in" "${CURRENT_PACKAGES_DIR}/share/${PORT}/vcpkg-cmake-wrapper.cmake" @ONLY)
++file(INSTALL "${CMAKE_CURRENT_LIST_DIR}/usage" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")
++vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/COPYING")
+diff --git a/Meta/CMake/vcpkg/overlay-ports/fontconfig/usage b/Meta/CMake/vcpkg/overlay-ports/fontconfig/usage
+new file mode 100644
+--- /dev/null
++++ b/Meta/CMake/vcpkg/overlay-ports/fontconfig/usage
+@@ -0,0 +1,9 @@
++fontconfig is compatible with built-in CMake targets:
++
++  find_package(Fontconfig REQUIRED) # since CMake 3.14
++  target_link_libraries(main PRIVATE Fontconfig::Fontconfig)
++
++fontconfig provides pkg-config modules:
++
++  # Font configuration and customization library
++  fontconfig
+diff --git a/Meta/CMake/vcpkg/overlay-ports/fontconfig/vcpkg-cmake-wrapper.cmake.in b/Meta/CMake/vcpkg/overlay-ports/fontconfig/vcpkg-cmake-wrapper.cmake.in
+new file mode 100644
+--- /dev/null
++++ b/Meta/CMake/vcpkg/overlay-ports/fontconfig/vcpkg-cmake-wrapper.cmake.in
+@@ -0,0 +1,44 @@
++_find_package(${ARGS})
++if("@VCPKG_LIBRARY_LINKAGE@" STREQUAL "static")
++    if(NOT TARGET Fontconfig::Fontconfig)
++        # Simplify wrapper for case of vendored FindFontconfig.cmake
++        add_library(Fontconfig::Fontconfig UNKNOWN IMPORTED)
++    endif()
++    include(SelectLibraryConfigurations)
++    find_library(Fontconfig_LIBRARY_DEBUG NAMES fontconfig fontconfigd NAMES_PER_DIR PATH_SUFFIXES lib PATHS "${_INSTALLED_DIR}/debug" NO_DEFAULT_PATH)
++    find_library(Fontconfig_LIBRARY_RELEASE NAMES fontconfig NAMES_PER_DIR PATH_SUFFIXES lib PATHS "${_VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}" NO_DEFAULT_PATH)
++    select_library_configurations(Fontconfig)
++    set_target_properties(Fontconfig::Fontconfig PROPERTIES
++        IMPORTED_CONFIGURATIONS "Release"
++        IMPORTED_LOCATION_RELEASE "${Fontconfig_LIBRARY_RELEASE}"
++    )
++    if(Fontconfig_LIBRARY_DEBUG)
++        set_property(TARGET Fontconfig::Fontconfig APPEND PROPERTY IMPORTED_CONFIGURATIONS "Debug")
++        set_target_properties(Fontconfig::Fontconfig PROPERTIES IMPORTED_LOCATION_DEBUG "${Fontconfig_LIBRARY_DEBUG}")
++    endif()
++    find_package(Freetype)
++    if(Freetype_FOUND)
++        list(APPEND Fontconfig_LIBRARIES "${FREETYPE_LIBRARIES}")
++        if(TARGET Freetype::Freetype)
++            set_property(TARGET Fontconfig::Fontconfig APPEND PROPERTY INTERFACE_LINK_LIBRARIES "\$<LINK_ONLY:Freetype::Freetype>")
++        else()
++            # TODO link FREETYPE_LIBRARIES transformed for $<CONFIG:...>.
++        endif()
++    endif()
++    find_package(EXPAT)
++    if(EXPAT_FOUND)
++        list(APPEND Fontconfig_LIBRARIES "${EXPAT_LIBRARIES}")
++        if(TARGET EXPAT::EXPAT)
++            set_property(TARGET Fontconfig::Fontconfig APPEND PROPERTY INTERFACE_LINK_LIBRARIES "\$<LINK_ONLY:EXPAT::EXPAT>")
++        else()
++            # TODO link EXPAT_LIBRARIES transformed for $<CONFIG:...>.
++        endif()
++    endif()
++    if(NOT WIN32)
++        find_package(Iconv)
++        if(Iconv_FOUND)
++            list(APPEND Fontconfig_LIBRARIES "${Iconv_LIBRARIES}")
++            set_property(TARGET Fontconfig::Fontconfig APPEND PROPERTY INTERFACE_LINK_LIBRARIES "\$<LINK_ONLY:Iconv::Iconv>")
++        endif()
++    endif()
++endif()
+diff --git a/Meta/CMake/vcpkg/overlay-ports/fontconfig/vcpkg.json b/Meta/CMake/vcpkg/overlay-ports/fontconfig/vcpkg.json
+new file mode 100644
+--- /dev/null
++++ b/Meta/CMake/vcpkg/overlay-ports/fontconfig/vcpkg.json
+@@ -0,0 +1,68 @@
++{
++  "name": "fontconfig",
++  "version": "2.17.1",
++  "port-version": 2,
++  "description": "Library for configuring and customizing font access.",
++  "homepage": "https://www.freedesktop.org/wiki/Software/fontconfig",
++  "license": "MIT",
++  "supports": "!uwp",
++  "dependencies": [
++    "dirent",
++    "expat",
++    {
++      "name": "freetype",
++      "default-features": false
++    },
++    {
++      "name": "gperf",
++      "host": true
++    },
++    {
++      "name": "libuuid",
++      "platform": "!osx & !windows"
++    },
++    {
++      "name": "pthread",
++      "platform": "!emscripten & !windows"
++    },
++    {
++      "name": "vcpkg-tool-meson",
++      "host": true
++    }
++  ],
++  "default-features": [
++    {
++      "name": "iconv",
++      "platform": "!windows"
++    }
++  ],
++  "features": {
++    "iconv": {
++      "description": "Iconv support",
++      "dependencies": [
++        "libiconv"
++      ]
++    },
++    "nls": {
++      "description": "Native languages support",
++      "dependencies": [
++        {
++          "name": "gettext",
++          "host": true,
++          "default-features": false,
++          "features": [
++            "tools"
++          ]
++        },
++        "gettext-libintl"
++      ]
++    },
++    "tools": {
++      "description": "Build tools",
++      "supports": "!emscripten",
++      "dependencies": [
++        "getopt"
++      ]
++    }
++  }
++}
+diff --git a/Meta/CMake/vcpkg/overlay-ports/icu/portfile.cmake b/Meta/CMake/vcpkg/overlay-ports/icu/portfile.cmake
+--- a/Meta/CMake/vcpkg/overlay-ports/icu/portfile.cmake
++++ b/Meta/CMake/vcpkg/overlay-ports/icu/portfile.cmake
+@@ -1,161 +1,59 @@
+-vcpkg_download_distfile(
+-    ARCHIVE
+-    URLS "https://github.com/unicode-org/icu/releases/download/release-${VERSION}/icu4c-${VERSION}-sources.tgz"
+-    FILENAME "icu4c-${VERSION}-sources.tgz"
+-    SHA512 04A49455E1489030C520A4BFD2664FA2171E7938D08F2ACDBBCB1FDA976639FD8B1F0704F2EEC89BA59A7B6D118CEAAB6EC5A096E40D9085A0895D91CE225245
+-)
+-
+-vcpkg_extract_source_archive(SOURCE_PATH
+-    ARCHIVE "${ARCHIVE}"
+-    PATCHES
+-        disable-static-prefix.patch # https://gitlab.kitware.com/cmake/cmake/-/issues/16617; also mingw.
+-        fix_bsd_and_solaris.patch
+-        fix_parallel_build_on_windows.patch
+-        fix-python-path-with-spaces.patch
+-        fix-using-install-sh.diff
+-        mh-darwin.patch
+-        mh-mingw.patch
+-        mh-msys-msvc.patch
+-        subdirs.patch
+-        vcpkg-cross-data.patch
+-        remove-unused-data.patch # Ladybird: leave the charset converters and StringPrep profiles out of the data.
+-)
+-
+-vcpkg_find_acquire_program(PYTHON3)
+-set(ENV{PYTHON} "${PYTHON3}")
+-
+-vcpkg_list(SET CONFIGURE_OPTIONS)
+-vcpkg_list(SET BUILD_OPTIONS)
+-
+-if(VCPKG_TARGET_IS_EMSCRIPTEN)
+-    vcpkg_list(APPEND CONFIGURE_OPTIONS --disable-extras icu_cv_host_frag=mh-linux)
+-    vcpkg_list(APPEND BUILD_OPTIONS "\"PKGDATA_OPTS=--without-assembly -O ../data/icupkg.inc\"")
+-elseif(VCPKG_TARGET_IS_UWP)
+-    vcpkg_list(APPEND CONFIGURE_OPTIONS --disable-extras ac_cv_func_tzset=no ac_cv_func__tzset=no)
+-    string(APPEND VCPKG_C_FLAGS " -DU_PLATFORM_HAS_WINUWP_API=1")
+-    string(APPEND VCPKG_CXX_FLAGS " -DU_PLATFORM_HAS_WINUWP_API=1")
+-    vcpkg_list(APPEND BUILD_OPTIONS "\"PKGDATA_OPTS=--windows-uwp-build -O ../data/icupkg.inc\"")
+-elseif(VCPKG_TARGET_IS_OSX AND VCPKG_LIBRARY_LINKAGE STREQUAL "dynamic")
+-    vcpkg_list(APPEND CONFIGURE_OPTIONS --enable-rpath)
+-    if(DEFINED CMAKE_INSTALL_NAME_DIR)
+-        vcpkg_list(APPEND BUILD_OPTIONS "ID_PREFIX=${CMAKE_INSTALL_NAME_DIR}")
+-    endif()
+-endif()
++# Termux/Android: use system ICU instead of building from source.
++# System libicu 79.x is installed in $PREFIX.
+ 
+-if(VCPKG_TARGET_IS_WINDOWS AND NOT VCPKG_TARGET_IS_MINGW)
+-    list(APPEND CONFIGURE_OPTIONS ac_cv_lib_m_floor=no)
++if(VCPKG_TARGET_IS_WINDOWS)
++    message(FATAL_ERROR "System ICU overlay not supported on Windows")
+ endif()
+ 
+-if("tools" IN_LIST FEATURES)
+-  list(APPEND CONFIGURE_OPTIONS --enable-tools)
+-else()
+-  list(APPEND CONFIGURE_OPTIONS --disable-tools)
+-endif()
+-if(CMAKE_HOST_WIN32 AND VCPKG_TARGET_IS_MINGW AND NOT HOST_TRIPLET MATCHES "mingw")
+-    # Assuming no cross compiling because the host (windows) pkgdata tool doesn't
+-    # use the '/' path separator when creating compiler commands for mingw bash.
+-elseif(VCPKG_CROSSCOMPILING)
+-    set(TOOL_PATH "${CURRENT_HOST_INSTALLED_DIR}/tools/${PORT}")
+-    # convert to unix path
+-    string(REGEX REPLACE "^([a-zA-Z]):/" "/\\1/" _VCPKG_TOOL_PATH "${TOOL_PATH}")
+-    list(APPEND CONFIGURE_OPTIONS "--with-cross-build=${_VCPKG_TOOL_PATH}")
+-endif()
+-
+-vcpkg_make_configure(
+-    SOURCE_PATH "${SOURCE_PATH}/source"
+-    # AUTORECONF # needs Autoconf version 2.72
+-    OPTIONS
+-        ${CONFIGURE_OPTIONS}
+-        --disable-samples
+-        --disable-tests
+-        --disable-layoutex
+-    OPTIONS_RELEASE
+-        --disable-debug
+-        --enable-release
+-    OPTIONS_DEBUG
+-        --enable-debug
+-        --disable-release
+-)
+-vcpkg_make_install(OPTIONS ${BUILD_OPTIONS})
+-
+-file(REMOVE_RECURSE
+-    "${CURRENT_PACKAGES_DIR}/share"
+-    "${CURRENT_PACKAGES_DIR}/debug/share"
+-    "${CURRENT_PACKAGES_DIR}/lib/icu"
+-    "${CURRENT_PACKAGES_DIR}/debug/lib/icu"
+-    "${CURRENT_PACKAGES_DIR}/debug/lib/icud")
+-
+-file(GLOB TEST_LIBS
+-    "${CURRENT_PACKAGES_DIR}/lib/*test*"
+-    "${CURRENT_PACKAGES_DIR}/debug/lib/*test*")
+-if(TEST_LIBS)
+-    file(REMOVE ${TEST_LIBS})
+-endif()
+-
+-if(VCPKG_LIBRARY_LINKAGE STREQUAL "static")
+-    # force U_STATIC_IMPLEMENTATION macro
+-    foreach(HEADER utypes.h utf_old.h platform.h)
+-        vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/include/unicode/${HEADER}" "defined(U_STATIC_IMPLEMENTATION)" "1")
+-    endforeach()
++set(_icu_prefix "$ENV{PREFIX}")
++if(NOT _icu_prefix)
++    set(_icu_prefix "@TERMUX_PREFIX@")
+ endif()
+ 
+-# Install executables from /tools/icu/sbin to /tools/icu/bin on unix (/bin because icu require this for cross compiling)
+-if(VCPKG_TARGET_IS_LINUX OR VCPKG_TARGET_IS_OSX AND "tools" IN_LIST FEATURES)
+-    vcpkg_copy_tools(
+-        TOOL_NAMES icupkg gennorm2 gencmn genccode gensprep
+-        SEARCH_DIR "${CURRENT_PACKAGES_DIR}/tools/icu/sbin"
+-        DESTINATION "${CURRENT_PACKAGES_DIR}/tools/${PORT}/bin"
+-    )
+-endif()
+-
+-file(REMOVE_RECURSE
+-    "${CURRENT_PACKAGES_DIR}/tools/icu/sbin"
+-    "${CURRENT_PACKAGES_DIR}/tools/icu/debug")
+-
+-# To cross compile, we need some files at specific positions. So lets copy them
+-file(GLOB CROSS_COMPILE_DEFS "${CURRENT_BUILDTREES_DIR}/${TARGET_TRIPLET}-rel/config/icucross.*")
+-file(INSTALL ${CROSS_COMPILE_DEFS} DESTINATION "${CURRENT_PACKAGES_DIR}/tools/${PORT}/config")
++# Headers
++file(GLOB _icu_headers "${_icu_prefix}/include/unicode/*.h")
++file(INSTALL ${_icu_headers} DESTINATION "${CURRENT_PACKAGES_DIR}/include/unicode")
+ 
+-if(VCPKG_TARGET_IS_WINDOWS)
+-    string(REGEX MATCH "^[0-9]*" ICU_VERSION_MAJOR "${VERSION}")
+-    file(GLOB RELEASE_DLLS "${CURRENT_PACKAGES_DIR}/lib/*icu*${ICU_VERSION_MAJOR}.dll")
+-    file(COPY ${RELEASE_DLLS} DESTINATION "${CURRENT_PACKAGES_DIR}/tools/${PORT}/bin")
+-
+-    # copy dlls
+-    file(GLOB RELEASE_DLLS "${CURRENT_PACKAGES_DIR}/lib/*icu*${ICU_VERSION_MAJOR}.dll")
+-    file(COPY ${RELEASE_DLLS} DESTINATION "${CURRENT_PACKAGES_DIR}/bin")
+-    if(NOT VCPKG_BUILD_TYPE)
+-        file(GLOB DEBUG_DLLS "${CURRENT_PACKAGES_DIR}/debug/lib/*icu*${ICU_VERSION_MAJOR}.dll")
+-        file(COPY ${DEBUG_DLLS} DESTINATION "${CURRENT_PACKAGES_DIR}/debug/bin")
+-    endif()
++# Libraries
++file(GLOB _icu_libs "${_icu_prefix}/lib/libicu*.so*")
++file(INSTALL ${_icu_libs} DESTINATION "${CURRENT_PACKAGES_DIR}/lib")
++if(NOT VCPKG_BUILD_TYPE)
++    file(INSTALL ${_icu_libs} DESTINATION "${CURRENT_PACKAGES_DIR}/debug/lib")
++endif()
+ 
+-    # remove any remaining dlls in /lib
+-    file(GLOB DUMMY_DLLS "${CURRENT_PACKAGES_DIR}/lib/*.dll" "${CURRENT_PACKAGES_DIR}/debug/lib/*.dll")
+-    if(DUMMY_DLLS)
+-        file(REMOVE ${DUMMY_DLLS})
++# pkg-config
++file(GLOB _icu_pc "${_icu_prefix}/lib/pkgconfig/icu-*.pc")
++if(_icu_pc)
++    file(INSTALL ${_icu_pc} DESTINATION "${CURRENT_PACKAGES_DIR}/lib/pkgconfig")
++    if(NOT VCPKG_BUILD_TYPE)
++        file(INSTALL ${_icu_pc} DESTINATION "${CURRENT_PACKAGES_DIR}/debug/lib/pkgconfig")
+     endif()
++endif()
+ 
+-    vcpkg_copy_pdbs()
++# Tools
++if("tools" IN_LIST FEATURES)
++    foreach(_tool icupkg gennorm2 gencmn genccode gensprep icuinfo icu-config pkgdata makeconv uconv genrb derb)
++        if(EXISTS "${_icu_prefix}/bin/${_tool}")
++            file(INSTALL "${_icu_prefix}/bin/${_tool}" DESTINATION "${CURRENT_PACKAGES_DIR}/tools/${PORT}/bin"
++                 FILE_PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE GROUP_READ GROUP_EXECUTE WORLD_READ WORLD_EXECUTE)
++        endif()
++    endforeach()
++    # Cross-compile data vcpkg expects
++    file(MAKE_DIRECTORY "${CURRENT_PACKAGES_DIR}/tools/${PORT}/config")
+ endif()
+ 
+-vcpkg_fixup_pkgconfig()
+-set(cxx_link_libraries "")
+-if(VCPKG_LIBRARY_LINKAGE STREQUAL "static")
+-    block(PROPAGATE cxx_link_libraries)
+-        vcpkg_cmake_get_vars(cmake_vars_file)
+-        include("${cmake_vars_file}")
+-        list(REMOVE_ITEM VCPKG_DETECTED_CMAKE_CXX_IMPLICIT_LINK_LIBRARIES ${VCPKG_DETECTED_CMAKE_C_IMPLICIT_LINK_LIBRARIES})
+-        list(TRANSFORM VCPKG_DETECTED_CMAKE_CXX_IMPLICIT_LINK_LIBRARIES REPLACE "^([^/]+)\$" "-l\\1")
+-        string(JOIN " " cxx_link_libraries ${VCPKG_DETECTED_CMAKE_CXX_IMPLICIT_LINK_LIBRARIES})
+-    endblock()
+-    vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/lib/pkgconfig/icu-uc.pc" "baselibs = " "baselibs = ${cxx_link_libraries} ")
+-    if(NOT VCPKG_BUILD_TYPE)
+-        vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/debug/lib/pkgconfig/icu-uc.pc" "baselibs = " "baselibs = ${cxx_link_libraries} ")
+-    endif()
++# License
++if(EXISTS "${_icu_prefix}/share/doc/icu/copyright")
++    file(INSTALL "${_icu_prefix}/share/doc/icu/copyright" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}" RENAME copyright)
++elseif(EXISTS "${_icu_prefix}/share/licenses/libicu/LICENSE")
++    file(INSTALL "${_icu_prefix}/share/licenses/libicu/LICENSE" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}" RENAME copyright)
++else()
++    file(WRITE "${CURRENT_PACKAGES_DIR}/share/${PORT}/copyright" "ICU - see https://icu.unicode.org/\n")
+ endif()
+ 
+-vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/tools/icu/bin/icu-config" "${CURRENT_INSTALLED_DIR}" "`dirname $0`/../../../" IGNORE_UNCHANGED)
+-vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/tools/icu/bin/icu-config" "${CURRENT_HOST_INSTALLED_DIR}" "`dirname $0`/../../../../${_HOST_TRIPLET}/" IGNORE_UNCHANGED)
++# vcpkg cmake wrapper (keep existing)
++if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/vcpkg-cmake-wrapper.cmake")
++    file(INSTALL "${CMAKE_CURRENT_LIST_DIR}/vcpkg-cmake-wrapper.cmake" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")
++endif()
+ 
+-configure_file("${CMAKE_CURRENT_LIST_DIR}/vcpkg-cmake-wrapper.cmake" "${CURRENT_PACKAGES_DIR}/share/${PORT}/vcpkg-cmake-wrapper.cmake" @ONLY)
+-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE")
++file(MAKE_DIRECTORY "${CURRENT_PACKAGES_DIR}/share/${PORT}")
+diff --git a/Meta/CMake/vcpkg/overlay-ports/libedit/android-nbby.patch b/Meta/CMake/vcpkg/overlay-ports/libedit/android-nbby.patch
+new file mode 100644
+--- /dev/null
++++ b/Meta/CMake/vcpkg/overlay-ports/libedit/android-nbby.patch
+@@ -0,0 +1,14 @@
++diff --git a/src/vis.c b/src/vis.c
++index 0000000..0000000 100644
++--- a/src/vis.c
+++++ b/src/vis.c
++@@ -71,6 +71,9 @@
++ #include <assert.h>
++ #include <errno.h>
++ #include <stdlib.h>
+++#ifndef NBBY
+++#define NBBY 8
+++#endif
++ #include <vis.h>
++ #include <wchar.h>
++ #include <wctype.h>
+diff --git a/Meta/CMake/vcpkg/overlay-ports/libedit/android-no-pwent.patch b/Meta/CMake/vcpkg/overlay-ports/libedit/android-no-pwent.patch
+new file mode 100644
+--- /dev/null
++++ b/Meta/CMake/vcpkg/overlay-ports/libedit/android-no-pwent.patch
+@@ -0,0 +1,25 @@
++diff --git a/src/readline.c b/src/readline.c
++index 0000000..0000000 100644
++--- a/src/readline.c
+++++ b/src/readline.c
++@@ -1886,6 +1886,7 @@
++ char *
++ username_completion_function(const char *text, int state)
++ {
+++#if defined(HAVE_GETPWENT) && defined(HAVE_SETPWENT) && defined(HAVE_ENDPWENT)
++ 	struct passwd *pass = NULL;
++ 
++ 	if (text[0] == '\0')
++@@ -1908,6 +1909,11 @@
++ 		return NULL;
++ 	}
++ 	return strdup(pass->pw_name);
+++#else
+++	(void)text;
+++	(void)state;
+++	return NULL;
+++#endif
++ }
++ 
++ 
++
+diff --git a/Meta/CMake/vcpkg/overlay-ports/libedit/android-wchar.patch b/Meta/CMake/vcpkg/overlay-ports/libedit/android-wchar.patch
+new file mode 100644
+--- /dev/null
++++ b/Meta/CMake/vcpkg/overlay-ports/libedit/android-wchar.patch
+@@ -0,0 +1,14 @@
++diff --git a/src/chartype.h b/src/chartype.h
++index 7b6e6d2..f2a9c1d 100644
++--- a/src/chartype.h
+++++ b/src/chartype.h
++@@ -44,7 +44,8 @@
++ 	!(defined(__APPLE__) && defined(__MACH__)) && \
++ 	!defined(__OpenBSD__) && \
++ 	!defined(__FreeBSD__) && \
++-	!defined(__DragonFly__)
+++	!defined(__DragonFly__) && \
+++	!defined(__ANDROID__)
++ #ifndef __STDC_ISO_10646__
++ /* In many places it is assumed that the first 127 code points are ASCII
++  * compatible, so ensure wchar_t indeed does ISO 10646 and not some other
+diff --git a/Meta/CMake/vcpkg/overlay-ports/libedit/portfile.cmake b/Meta/CMake/vcpkg/overlay-ports/libedit/portfile.cmake
+new file mode 100644
+--- /dev/null
++++ b/Meta/CMake/vcpkg/overlay-ports/libedit/portfile.cmake
+@@ -0,0 +1,41 @@
++message(
++"libedit currently requires the following programs from the system package manager:
++    autoconf autoheader aclocal automake libtoolize
++On Debian and Ubuntu derivatives:
++    sudo apt install autoconf libtool
++On recent Red Hat and Fedora derivatives:
++    sudo dnf install autoconf libtool
++On Arch Linux and derivatives:
++    sudo pacman -S autoconf automake libtool
++On Alpine:
++    apk add autoconf automake libtool"
++)
++
++string(REPLACE "-" "" REF_SHORT_VERSION_DATE ${VERSION})
++vcpkg_download_distfile(ARCHIVE
++    URLS "https://thrysoee.dk/editline/libedit-${REF_SHORT_VERSION_DATE}-3.1.tar.gz"
++    FILENAME "libedit-${REF_SHORT_VERSION_DATE}-3.1.tar.gz"
++    SHA512 b11d64947f9484bb2320b0fbcfdc94466993af1dfa0d853853b73c222e95d6c1e78d88d0c305929b95bf7a85009129475c9fef0ac8595b43d75543d85052a4ff
++)
++
++vcpkg_extract_source_archive(
++    SOURCE_PATH
++    ARCHIVE "${ARCHIVE}"
++    PATCHES
++        android-wchar.patch
++        android-no-pwent.patch
++        android-nbby.patch
++)
++
++vcpkg_make_configure(
++    SOURCE_PATH "${SOURCE_PATH}"
++    AUTORECONF
++)
++vcpkg_make_install()
++
++vcpkg_fixup_pkgconfig()
++
++file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
++file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/share")
++
++vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/COPYING")
+diff --git a/Meta/CMake/vcpkg/overlay-ports/libedit/vcpkg.json b/Meta/CMake/vcpkg/overlay-ports/libedit/vcpkg.json
+new file mode 100644
+--- /dev/null
++++ b/Meta/CMake/vcpkg/overlay-ports/libedit/vcpkg.json
+@@ -0,0 +1,15 @@
++{
++  "name": "libedit",
++  "version-date": "2024-08-08",
++  "port-version": 1,
++  "description": "A command line editor library that provides generic line editing, history, and tokenization functions, similar to those found in GNU Readline.",
++  "homepage": "https://thrysoee.dk/editline/",
++  "license": "BSD-4-Clause-UC",
++  "supports": "(!windows | mingw) & !android",
++  "dependencies": [
++    {
++      "name": "vcpkg-make",
++      "host": true
++    }
++  ]
++}
+diff --git a/Meta/CMake/vcpkg/overlay-ports/sdl3/android-no-sym.patch b/Meta/CMake/vcpkg/overlay-ports/sdl3/android-no-sym.patch
+new file mode 100644
+--- /dev/null
++++ b/Meta/CMake/vcpkg/overlay-ports/sdl3/android-no-sym.patch
+@@ -0,0 +1,59 @@
++diff --git a/src/dynapi/SDL_dynapi.sym b/src/dynapi/SDL_dynapi.sym
++index 0000000..0000000 100644
++--- a/src/dynapi/SDL_dynapi.sym
+++++ b/src/dynapi/SDL_dynapi.sym
++@@ -1,6 +1,5 @@
++ SDL3_0.0.0 {
++   global:
++-    JNI_OnLoad;
++     SDL_DYNAPI_entry;
++     SDL_AcquireCameraFrame;
++     SDL_AcquireGPUCommandBuffer;
++@@ -204,13 +203,6 @@
++     SDL_GamepadHasSensor;
++     SDL_GamepadSensorEnabled;
++     SDL_GenerateMipmapsForGPUTexture;
++-    SDL_GetAndroidActivity;
++-    SDL_GetAndroidCachePath;
++-    SDL_GetAndroidExternalStoragePath;
++-    SDL_GetAndroidExternalStorageState;
++-    SDL_GetAndroidInternalStoragePath;
++-    SDL_GetAndroidJNIEnv;
++-    SDL_GetAndroidSDKVersion;
++     SDL_GetAppMetadataProperty;
++     SDL_GetAssertionHandler;
++     SDL_GetAssertionReport;
++@@ -594,8 +586,6 @@
++     SDL_InitHapticRumble;
++     SDL_InitSubSystem;
++     SDL_InsertGPUDebugLabel;
++-    SDL_IsChromebook;
++-    SDL_IsDeXMode;
++     SDL_IsGamepad;
++     SDL_IsJoystickHaptic;
++     SDL_IsJoystickVirtual;
++@@ -751,7 +741,6 @@
++     SDL_RenderTextureTiled;
++     SDL_RenderViewportSet;
++     SDL_ReportAssertion;
++-    SDL_RequestAndroidPermission;
++     SDL_ResetAssertionReport;
++     SDL_ResetHint;
++     SDL_ResetHints;
++@@ -773,8 +762,6 @@
++     SDL_ScreenKeyboardShown;
++     SDL_ScreenSaverEnabled;
++     SDL_SeekIO;
++-    SDL_SendAndroidBackButton;
++-    SDL_SendAndroidMessage;
++     SDL_SendGamepadEffect;
++     SDL_SendJoystickEffect;
++     SDL_SendJoystickVirtualSensorData;
++@@ -899,7 +886,6 @@
++     SDL_SetiOSEventPump;
++     SDL_ShouldInit;
++     SDL_ShouldQuit;
++-    SDL_ShowAndroidToast;
++     SDL_ShowCursor;
++     SDL_ShowMessageBox;
++     SDL_ShowOpenFileDialog;
+diff --git a/Meta/CMake/vcpkg/overlay-ports/sdl3/fix-freebsd.patch b/Meta/CMake/vcpkg/overlay-ports/sdl3/fix-freebsd.patch
+new file mode 100644
+--- /dev/null
++++ b/Meta/CMake/vcpkg/overlay-ports/sdl3/fix-freebsd.patch
+@@ -0,0 +1,13 @@
++diff --git a/CMakeLists.txt b/CMakeLists.txt
++index 9e19336..ff6424b 100644
++--- a/CMakeLists.txt
+++++ b/CMakeLists.txt
++@@ -4038,7 +4038,7 @@ else()
++ endif()
++ set(SDL_INSTALL_CMAKEDIR_ROOT "${SDL_INSTALL_CMAKEDIR_ROOT_DEFAULT}" CACHE STRING "Root folder where to install SDL3Config.cmake related files (SDL3 subfolder for MSVC projects)")
++
++-if(FREEBSD)
+++if(0)
++   # FreeBSD uses ${PREFIX}/libdata/pkgconfig
++   set(SDL_PKGCONFIG_INSTALLDIR "libdata/pkgconfig")
++ else()
+diff --git a/Meta/CMake/vcpkg/overlay-ports/sdl3/portfile.cmake b/Meta/CMake/vcpkg/overlay-ports/sdl3/portfile.cmake
+new file mode 100644
+--- /dev/null
++++ b/Meta/CMake/vcpkg/overlay-ports/sdl3/portfile.cmake
+@@ -0,0 +1,131 @@
++vcpkg_from_github(
++    OUT_SOURCE_PATH SOURCE_PATH
++    REPO libsdl-org/SDL
++    REF "release-${VERSION}"
++    SHA512 8b2c4596f51a2e49e0b54629f440b17952562ec0d403e7852b0148487c89a0f2a28cfe0e700a6bb3278b0191d3eff30b5e0cddc2498783180c16806d4b943173
++    HEAD_REF main
++    PATCHES
++        fix-freebsd.patch
++        android-no-sym.patch
++)
++
++string(COMPARE EQUAL "${VCPKG_LIBRARY_LINKAGE}" "static" SDL_STATIC)
++string(COMPARE EQUAL "${VCPKG_LIBRARY_LINKAGE}" "dynamic" SDL_SHARED)
++string(COMPARE EQUAL "${VCPKG_CRT_LINKAGE}" "static" FORCE_STATIC_VCRT)
++
++vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
++    FEATURES
++        alsa     SDL_ALSA
++        dbus     SDL_DBUS
++        ibus     SDL_IBUS
++        vulkan   SDL_VULKAN
++        wayland  SDL_WAYLAND
++        x11      SDL_X11
++        libusb   SDL_HIDAPI_LIBUSB
++)
++
++if (VCPKG_TARGET_IS_EMSCRIPTEN)
++    vcpkg_check_features(OUT_FEATURE_OPTIONS EMSCRIPTEN_FEATURE_OPTIONS
++        FEATURES
++            emscripten-pthreads     SDL_PTHREADS
++    )
++    vcpkg_list(APPEND FEATURE_OPTIONS "${EMSCRIPTEN_FEATURE_OPTIONS}")
++endif()
++
++if ("macos-keyboard-grab" IN_LIST FEATURES)
++    # SDL only disables the system shortcuts in SDL_SetWindowKeyboardGrab() on
++    # macOS if SDL_MAC_NO_SANDBOX is defined
++    string(APPEND VCPKG_C_FLAGS " -DSDL_MAC_NO_SANDBOX")
++    string(APPEND VCPKG_CXX_FLAGS " -DSDL_MAC_NO_SANDBOX")
++endif()
++
++if ("x11" IN_LIST FEATURES)
++    message(WARNING "You will need to install Xorg dependencies to use feature x11:\nsudo apt install libx11-dev libxft-dev libxext-dev\n")
++endif()
++if ("wayland" IN_LIST FEATURES)
++    message(WARNING "You will need to install Wayland dependencies to use feature wayland:\nsudo apt install libwayland-dev libxkbcommon-dev libegl1-mesa-dev\n")
++endif()
++if ("ibus" IN_LIST FEATURES)
++    message(WARNING "You will need to install ibus dependencies to use feature ibus:\nsudo apt install libibus-1.0-dev\n")
++endif()
++
++if ("libusb" IN_LIST FEATURES)
++    if(VCPKG_LIBRARY_LINKAGE STREQUAL "dynamic")
++        vcpkg_list(APPEND FEATURE_OPTIONS "-DSDL_HIDAPI_LIBUSB_SHARED=ON")
++    else()
++        vcpkg_list(APPEND FEATURE_OPTIONS "-DSDL_HIDAPI_LIBUSB_SHARED=OFF")
++    endif()
++endif()
++
++# option for not need to show windows
++list(APPEND FEATURE_OPTIONS -DSDL_UNIX_CONSOLE_BUILD=ON)
++if (VCPKG_TARGET_IS_LINUX AND NOT "x11" IN_LIST FEATURES AND NOT "wayland" IN_LIST FEATURES)
++    message(WARNING "The selected features don't allow sdl3 to create windows, which is usually unintentional. You can get windowing support by installing the x11 and/or wayland features.")
++endif()
++
++# Termux/Android: building as linux triplet but compiler defines __ANDROID__.
++string(APPEND VCPKG_C_FLAGS " -U__ANDROID__")
++string(APPEND VCPKG_CXX_FLAGS " -U__ANDROID__")
++
++vcpkg_cmake_configure(
++    SOURCE_PATH "${SOURCE_PATH}"
++    OPTIONS
++        ${FEATURE_OPTIONS}
++        -DSDL_STATIC=${SDL_STATIC}
++        -DSDL_SHARED=${SDL_SHARED}
++        -DSDL_FORCE_STATIC_VCRT=${FORCE_STATIC_VCRT}
++        -DSDL_LIBC=ON
++        -DSDL_HIDAPI=OFF
++        # Prevent host-installed Unix libraries from silently changing SDL's capabilities.
++        -DSDL_FRIBIDI=OFF
++        -DSDL_JACK=OFF
++        -DSDL_KMSDRM=OFF
++        -DSDL_LIBTHAI=OFF
++        -DSDL_LIBUDEV=OFF
++        -DSDL_LIBURING=OFF
++        -DSDL_PIPEWIRE=OFF
++        -DSDL_PULSEAUDIO=OFF
++        -DSDL_ROCKCHIP=OFF
++        -DSDL_RPI=OFF
++        -DSDL_SNDIO=OFF
++        -DSDL_WAYLAND_LIBDECOR=OFF
++        -DSDL_TEST_LIBRARY=OFF
++        -DSDL_TESTS=OFF
++        -DSDL_X11_XCURSOR=OFF
++        -DSDL_X11_XDBE=OFF
++        -DSDL_X11_XFIXES=OFF
++        -DSDL_X11_XINPUT=OFF
++        -DSDL_X11_XRANDR=OFF
++        -DSDL_X11_XSHAPE=OFF
++        -DSDL_X11_XSCRNSAVER=OFF
++        -DSDL_X11_XSYNC=OFF
++        -DSDL_X11_XTEST=OFF
++        -DSDL_INSTALL_CMAKEDIR_ROOT=share/${PORT}
++        # Specifying the revision skips the need to use git to determine a version
++        -DSDL_REVISION=vcpkg
++    MAYBE_UNUSED_VARIABLES
++        SDL_FORCE_STATIC_VCRT
++)
++
++vcpkg_cmake_install()
++vcpkg_cmake_config_fixup()
++
++file(REMOVE_RECURSE
++    "${CURRENT_PACKAGES_DIR}/debug/include"
++    "${CURRENT_PACKAGES_DIR}/debug/share"
++)
++
++vcpkg_copy_pdbs()
++vcpkg_fixup_pkgconfig()
++
++file(INSTALL "${CMAKE_CURRENT_LIST_DIR}/usage" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")
++vcpkg_install_copyright(
++    FILE_LIST
++        "${SOURCE_PATH}/LICENSE.txt"
++        "${SOURCE_PATH}/src/hidapi/LICENSE-bsd.txt"
++        "${SOURCE_PATH}/src/video/stb_image.h"
++        "${SOURCE_PATH}/src/video/yuv2rgb/LICENSE"
++        "${SOURCE_PATH}/include/SDL3/SDL_opengles2_gl2.h"
++        "${SOURCE_PATH}/include/SDL3/SDL_opengles2_gl2platform.h"
++    COMMENT "SDL_opengles2_gl2platform.h is licensed under Apache-2.0; see https://www.apache.org/licenses/LICENSE-2.0."
++)
+diff --git a/Meta/CMake/vcpkg/overlay-ports/sdl3/usage b/Meta/CMake/vcpkg/overlay-ports/sdl3/usage
+new file mode 100644
+--- /dev/null
++++ b/Meta/CMake/vcpkg/overlay-ports/sdl3/usage
+@@ -0,0 +1,4 @@
++sdl3 provides CMake targets:
++
++  find_package(SDL3 CONFIG REQUIRED)
++  target_link_libraries(main PRIVATE SDL3::SDL3)
+diff --git a/Meta/CMake/vcpkg/overlay-ports/sdl3/vcpkg.json b/Meta/CMake/vcpkg/overlay-ports/sdl3/vcpkg.json
+new file mode 100644
+--- /dev/null
++++ b/Meta/CMake/vcpkg/overlay-ports/sdl3/vcpkg.json
+@@ -0,0 +1,91 @@
++{
++  "name": "sdl3",
++  "version": "3.4.20",
++  "description": "Simple DirectMedia Layer is a cross-platform development library designed to provide low level access to audio, keyboard, mouse, joystick, and graphics hardware via OpenGL and Direct3D.",
++  "homepage": "https://www.libsdl.org",
++  "license": "Zlib AND MIT AND Apache-2.0 AND BSD-3-Clause",
++  "supports": "!uwp",
++  "dependencies": [
++    {
++      "name": "vcpkg-cmake",
++      "host": true
++    },
++    {
++      "name": "vcpkg-cmake-config",
++      "host": true
++    }
++  ],
++  "default-features": [
++    {
++      "name": "ibus",
++      "platform": "linux"
++    },
++    {
++      "name": "wayland",
++      "platform": "linux"
++    },
++    {
++      "name": "x11",
++      "platform": "linux"
++    }
++  ],
++  "features": {
++    "alsa": {
++      "description": "Support for alsa audio",
++      "dependencies": [
++        {
++          "name": "alsa",
++          "platform": "linux"
++        }
++      ]
++    },
++    "dbus": {
++      "description": "Build with D-Bus support",
++      "dependencies": [
++        {
++          "name": "dbus",
++          "default-features": false,
++          "platform": "linux"
++        }
++      ]
++    },
++    "emscripten-pthreads": {
++      "description": "Build Emscripten pthreads support",
++      "supports": "emscripten"
++    },
++    "ibus": {
++      "description": "Build with ibus IME support",
++      "supports": "linux",
++      "dependencies": [
++        {
++          "name": "sdl3",
++          "default-features": false,
++          "features": [
++            "dbus"
++          ]
++        }
++      ]
++    },
++    "libusb": {
++      "description": "Use libusb for joystick support",
++      "dependencies": [
++        "libusb"
++      ]
++    },
++    "macos-keyboard-grab": {
++      "description": "Let SDL_SetWindowKeyboardGrab() capture system keyboard shortcuts on macOS (uses private API, so it is not suitable for sandboxed apps)",
++      "supports": "osx"
++    },
++    "vulkan": {
++      "description": "Vulkan functionality for SDL"
++    },
++    "wayland": {
++      "description": "Build with Wayland support",
++      "supports": "linux"
++    },
++    "x11": {
++      "description": "Build with X11 support",
++      "supports": "!windows"
++    }
++  }
++}
