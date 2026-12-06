@@ -1,0 +1,119 @@
+Load libcamera2ndk.so with dlopen instead of linking against it: it depends on
+libandroid_runtime.so, which cannot be loaded on some devices and would make
+every ffmpeg run fail even when the camera is not used.
+
+--- a/configure
++++ b/configure
+@@ -6998,7 +6998,7 @@ check_lib psapi    "windows.h psapi.h"    GetProcessMemoryInfo -lpsapi
+ 
+ check_lib android android/native_window.h ANativeWindow_acquire -landroid
+ check_lib mediandk "stdint.h media/NdkMediaFormat.h" AMediaFormat_new -lmediandk
+-check_lib camera2ndk "stdbool.h stdint.h camera/NdkCameraManager.h" ACameraManager_create -lcamera2ndk
++check_cc camera2ndk "stdbool.h stdint.h camera/NdkCameraManager.h" "ACameraManager_create();"
+ 
+ enabled appkit       && check_apple_framework AppKit
+ enabled audiotoolbox && check_apple_framework AudioToolbox
+--- a/libavdevice/android_camera.c
++++ b/libavdevice/android_camera.c
+@@ -20,6 +20,7 @@
+  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
+  */
+ 
++#include <dlfcn.h>
+ #include <errno.h>
+ #include <pthread.h>
+ #include <stdatomic.h>
+@@ -46,6 +47,82 @@
+ #include "libavutil/threadmessage.h"
+ #include "libavutil/time.h"
+ 
++#define CAMERA2NDK_FUNCS(X) \
++    X(ACameraCaptureSession_close) \
++    X(ACameraCaptureSession_setRepeatingRequest) \
++    X(ACameraCaptureSession_stopRepeating) \
++    X(ACameraDevice_close) \
++    X(ACameraDevice_createCaptureRequest) \
++    X(ACameraDevice_createCaptureSession) \
++    X(ACameraDevice_getId) \
++    X(ACameraManager_create) \
++    X(ACameraManager_delete) \
++    X(ACameraManager_deleteCameraIdList) \
++    X(ACameraManager_getCameraCharacteristics) \
++    X(ACameraManager_getCameraIdList) \
++    X(ACameraManager_openCamera) \
++    X(ACameraMetadata_free) \
++    X(ACameraMetadata_getConstEntry) \
++    X(ACameraOutputTarget_create) \
++    X(ACameraOutputTarget_free) \
++    X(ACaptureRequest_addTarget) \
++    X(ACaptureRequest_free) \
++    X(ACaptureRequest_removeTarget) \
++    X(ACaptureRequest_setEntry_i32) \
++    X(ACaptureSessionOutputContainer_add) \
++    X(ACaptureSessionOutputContainer_create) \
++    X(ACaptureSessionOutputContainer_free) \
++    X(ACaptureSessionOutputContainer_remove) \
++    X(ACaptureSessionOutput_create) \
++    X(ACaptureSessionOutput_free)
++
++#define DECLARE_CAMERA2NDK_FUNC(f) static __typeof__(&f) p_##f;
++CAMERA2NDK_FUNCS(DECLARE_CAMERA2NDK_FUNC)
++
++static int load_camera2ndk(void *log_ctx)
++{
++    void *lib = dlopen("libcamera2ndk.so", RTLD_NOW);
++    if (!lib) {
++        av_log(log_ctx, AV_LOG_ERROR, "Failed to load libcamera2ndk.so: %s.\n", dlerror());
++        return AVERROR(ENOSYS);
++    }
++#define LOAD_CAMERA2NDK_FUNC(f) \
++    if (!(p_##f = dlsym(lib, #f))) { \
++        av_log(log_ctx, AV_LOG_ERROR, "Failed to find %s in libcamera2ndk.so.\n", #f); \
++        return AVERROR(ENOSYS); \
++    }
++    CAMERA2NDK_FUNCS(LOAD_CAMERA2NDK_FUNC)
++    return 0;
++}
++
++#define ACameraCaptureSession_close p_ACameraCaptureSession_close
++#define ACameraCaptureSession_setRepeatingRequest p_ACameraCaptureSession_setRepeatingRequest
++#define ACameraCaptureSession_stopRepeating p_ACameraCaptureSession_stopRepeating
++#define ACameraDevice_close p_ACameraDevice_close
++#define ACameraDevice_createCaptureRequest p_ACameraDevice_createCaptureRequest
++#define ACameraDevice_createCaptureSession p_ACameraDevice_createCaptureSession
++#define ACameraDevice_getId p_ACameraDevice_getId
++#define ACameraManager_create p_ACameraManager_create
++#define ACameraManager_delete p_ACameraManager_delete
++#define ACameraManager_deleteCameraIdList p_ACameraManager_deleteCameraIdList
++#define ACameraManager_getCameraCharacteristics p_ACameraManager_getCameraCharacteristics
++#define ACameraManager_getCameraIdList p_ACameraManager_getCameraIdList
++#define ACameraManager_openCamera p_ACameraManager_openCamera
++#define ACameraMetadata_free p_ACameraMetadata_free
++#define ACameraMetadata_getConstEntry p_ACameraMetadata_getConstEntry
++#define ACameraOutputTarget_create p_ACameraOutputTarget_create
++#define ACameraOutputTarget_free p_ACameraOutputTarget_free
++#define ACaptureRequest_addTarget p_ACaptureRequest_addTarget
++#define ACaptureRequest_free p_ACaptureRequest_free
++#define ACaptureRequest_removeTarget p_ACaptureRequest_removeTarget
++#define ACaptureRequest_setEntry_i32 p_ACaptureRequest_setEntry_i32
++#define ACaptureSessionOutputContainer_add p_ACaptureSessionOutputContainer_add
++#define ACaptureSessionOutputContainer_create p_ACaptureSessionOutputContainer_create
++#define ACaptureSessionOutputContainer_free p_ACaptureSessionOutputContainer_free
++#define ACaptureSessionOutputContainer_remove p_ACaptureSessionOutputContainer_remove
++#define ACaptureSessionOutput_create p_ACaptureSessionOutput_create
++#define ACaptureSessionOutput_free p_ACaptureSessionOutput_free
++
+ /* This image format is available on all Android devices
+  * supporting the Camera2 API */
+ #define IMAGE_FORMAT_ANDROID AIMAGE_FORMAT_YUV_420_888
+@@ -787,6 +864,10 @@ static int android_camera_read_header(AVFormatContext *avctx)
+         goto error;
+     }
+ 
++    ret = load_camera2ndk(avctx);
++    if (ret < 0)
++        goto error;
++
+     ctx->camera_mgr = ACameraManager_create();
+     if (!ctx->camera_mgr) {
+         av_log(avctx, AV_LOG_ERROR, "Failed to create Android camera manager.\n");
