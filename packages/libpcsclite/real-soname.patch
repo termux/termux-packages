@@ -1,0 +1,14 @@
+Meson does not version shared libraries on Android, so the real library is
+libpcsclite_real.so and the redirect library cannot find libpcsclite_real.so.1.
+
+--- a/src/libredirect.c
++++ b/src/libredirect.c
+@@ -127,7 +127,7 @@ static void log_line(const char *fmt, ...)
+ 
+ static void load_lib(void)
+ {
+-#define LIBPCSC "libpcsclite_real.so.1"
++#define LIBPCSC "libpcsclite_real.so"
+ 
+ 	const char *lib;
+ 

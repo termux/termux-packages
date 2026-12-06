@@ -18,6 +18,17 @@ TERMUX_PKG_EXTRA_CONFIGURE_ARGS="
 -Dlibudev=false
 "
 
+termux_step_post_get_source() {
+	# Do not forget to bump revision of reverse dependencies and rebuild them
+	# after SOVERSION is changed.
+	local _SOVERSION="1,1,0"
+
+	local v=$(sed -En 's/^\s*soversion : ([0-9]+),$/\1/p' meson.build | paste -sd,)
+	if [ "${v}" != "${_SOVERSION}" ]; then
+		termux_error_exit "SOVERSION guard check failed."
+	fi
+}
+
 termux_step_create_debscripts() {
 	# "pcscd fails to start if this folder does not exist"
 	echo "#!$TERMUX_PREFIX/bin/sh" > postinst
