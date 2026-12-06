@@ -1,5 +1,6 @@
-+++ ./src/gldit/cairo-dock-packages.c
-@@ -203,11 +203,11 @@
+--- a/src/gldit/cairo-dock-packages.c
++++ b/src/gldit/cairo-dock-packages.c
+@@ -296,11 +296,11 @@ gboolean cairo_dock_download_file (const gchar *cURL, const gchar *cLocalPath)
  gchar *cairo_dock_download_file_in_tmp (const gchar *cURL)
  {
  	int fds = 0;
@@ -13,7 +14,7 @@
  		g_free (cTmpFilePath);
  		return NULL;
  	}
-@@ -263,7 +263,7 @@
+@@ -356,7 +356,7 @@ static void _dl_file (gpointer *pSharedMemory)
  			pSharedMemory[1] = NULL;
  		}
  	}
@@ -22,9 +23,9 @@
  	{
  		pSharedMemory[4] = cairo_dock_download_file_in_tmp (pSharedMemory[0]);
  	}
-
-+++ ./tests/TestCustomLauncher.py
-@@ -7,7 +7,7 @@
+--- a/tests/TestCustomLauncher.py
++++ b/tests/TestCustomLauncher.py
+@@ -7,7 +7,7 @@ from CairoDock import CairoDock
  # Test Custom Launcher
  class TestCustomLauncher(Test):
  	def __init__(self, dock):
@@ -33,7 +34,7 @@
  		Test.__init__(self, "Test custom launcher", dock)
  	
  	def run(self):
-@@ -22,7 +22,7 @@
+@@ -22,7 +22,7 @@ class TestCustomLauncher(Test):
  		
  		# reload
  		set_param (conf_file, "Desktop Entry", "Name", "Test launcher")
@@ -42,7 +43,7 @@
  		self.d.Reload('config-file='+conf_file)
  		
  		# left-click on it
-@@ -30,7 +30,7 @@
+@@ -30,7 +30,7 @@ class TestCustomLauncher(Test):
  		key("2")  # 'position' starts from 0, but numbers on the icons start from 1
  		
  		try:
