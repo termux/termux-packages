@@ -2,9 +2,9 @@ TERMUX_PKG_HOMEPAGE=https://algernon.roboticoverlords.org/
 TERMUX_PKG_DESCRIPTION="Small self-contained web server with Lua, Markdown, QUIC, Redis and PostgreSQL support"
 TERMUX_PKG_LICENSE="BSD 3-Clause"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="1.18.1"
+TERMUX_PKG_VERSION="1.19.0"
 TERMUX_PKG_SRCURL="https://github.com/xyproto/algernon/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=50e45432100774d2d039760dcea692c31ec327cde42650a1b50a59c890f8ed25
+TERMUX_PKG_SHA256=5af060334aff950ee15589ad17fd2521d962efdee8308806cc9f8d9af20188c7
 TERMUX_PKG_AUTO_UPDATE=true
 
 termux_step_make() {
