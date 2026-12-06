@@ -1,0 +1,18 @@
+Uses notify's PollWatcher on Android because notify 4 provides inotify only for target_os linux, so config reload would silently do nothing.
+
+diff --git a/espanso/src/cli/daemon/watcher.rs b/espanso/src/cli/daemon/watcher.rs
+--- a/espanso/src/cli/daemon/watcher.rs
++++ b/espanso/src/cli/daemon/watcher.rs
+@@ -19,7 +19,11 @@
+ 
+ use std::{path::Path, time::Duration};
+ 
+-use notify::{DebouncedEvent, RecommendedWatcher, RecursiveMode, Watcher};
++use notify::{DebouncedEvent, RecursiveMode, Watcher};
++#[cfg(target_os = "android")]
++use notify::PollWatcher as RecommendedWatcher;
++#[cfg(not(target_os = "android"))]
++use notify::RecommendedWatcher;
+ 
+ use anyhow::Result;
+ use crossbeam::{channel::Sender, select};

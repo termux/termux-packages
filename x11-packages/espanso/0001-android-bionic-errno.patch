@@ -1,0 +1,33 @@
+Uses bionic's __errno() instead of glibc's __errno_location() when reading errno in the evdev code.
+
+diff --git a/espanso-detect/src/evdev/device.rs b/espanso-detect/src/evdev/device.rs
+--- a/espanso-detect/src/evdev/device.rs
++++ b/espanso-detect/src/evdev/device.rs
+@@ -98,7 +98,7 @@ impl Device {
+     }
+ 
+     pub fn read(&self) -> Result<Vec<RawInputEvent>> {
+-        let errno_ptr = unsafe { libc::__errno_location() };
++        let errno_ptr = unsafe { super::__errno_location() };
+         let mut len: ssize_t;
+         let mut evs: [input_event; 16] = unsafe { std::mem::zeroed() };
+         let mut events = Vec::new();
+diff --git a/espanso-detect/src/evdev/mod.rs b/espanso-detect/src/evdev/mod.rs
+--- a/espanso-detect/src/evdev/mod.rs
++++ b/espanso-detect/src/evdev/mod.rs
+@@ -36,10 +36,11 @@ use context::Context;
+ use device::{get_devices, Device};
+ use keymap::Keymap;
+ use lazycell::LazyCell;
+-use libc::{
+-    __errno_location, close, epoll_ctl, epoll_event, epoll_wait, EINTR, EPOLLIN, EPOLL_CTL_ADD,
+-    EPOLL_CTL_DEL,
+-};
++#[cfg(target_os = "android")]
++use libc::__errno as __errno_location;
++#[cfg(not(target_os = "android"))]
++use libc::__errno_location;
++use libc::{close, epoll_ctl, epoll_event, epoll_wait, EINTR, EPOLLIN, EPOLL_CTL_ADD, EPOLL_CTL_DEL};
+ use log::{debug, error, info, trace, warn};
+ use thiserror::Error;
+ 
