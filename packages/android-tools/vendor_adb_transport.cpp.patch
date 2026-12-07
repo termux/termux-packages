@@ -1,0 +1,20 @@
+--- a/vendor/adb/transport.cpp
++++ b/vendor/adb/transport.cpp
+@@ -42,7 +42,7 @@
+ #include <android-base/stringprintf.h>
+ #include <android-base/strings.h>
+ #include <android-base/thread_annotations.h>
+-#if defined(__ANDROID__) && !defined(__ANDROID_RECOVERY__)
++#if defined(__ANDROID__) && !defined(__ANDROID_RECOVERY__) && !ADB_HOST
+ #include <com_android_adbd_flags.h>
+ #endif
+ #include <diagnose_usb.h>
+@@ -1290,7 +1290,7 @@ const FeatureSet& supported_features() {
+         };
+         // clang-format on
+ 
+-#if defined(__ANDROID__) && !defined(__ANDROID_RECOVERY__)
++#if defined(__ANDROID__) && !defined(__ANDROID_RECOVERY__) && !ADB_HOST
+         if (com_android_adbd_flags_support_auto_setup_adb_over_wifi()) {
+             if (__builtin_available(android 38, *)) {
+                 result.push_back(kFeatureAutoSetupAdbOverWifi);

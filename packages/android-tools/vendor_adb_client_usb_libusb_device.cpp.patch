@@ -1,6 +1,6 @@
 --- a/vendor/adb/client/usb_libusb_device.cpp
 +++ b/vendor/adb/client/usb_libusb_device.cpp
-@@ -57,8 +57,8 @@
+@@ -58,8 +58,8 @@ static bool endpoint_is_output(uint8_t endpoint) {
      return (endpoint & LIBUSB_ENDPOINT_DIR_MASK) == LIBUSB_ENDPOINT_OUT;
  }
  
@@ -11,21 +11,21 @@
      libusb_ref_device(device);
      Init();
  }
-@@ -454,13 +454,12 @@
+@@ -446,13 +446,12 @@ void LibUsbDevice::RetrieveSpeeds() {
  bool LibUsbDevice::OpenDeviceHandle() {
      if (device_handle_) {
-         VLOG(USB) << "device already open";
+         DLOG(USB) << "device already open";
 -        return true;
 -    }
 -
 -    int rc = libusb_open(device_, &device_handle_);
 -    if (rc != 0) {
--        VLOG(USB) << "Unable to open device: " << GetSerial() << " :" << libusb_strerror(static_cast<libusb_error>(rc));
+-        DLOG(USB) << "Unable to open device: " << GetSerial() << " :" << libusb_strerror(static_cast<libusb_error>(rc));
 -        return false;
 +    } else {
 +        int rc = libusb_open(device_, &device_handle_);
 +        if (rc != 0) {
-+            VLOG(USB) << "Unable to open device: " << GetSerial() << " :" << libusb_strerror(static_cast<libusb_error>(rc));
++            DLOG(USB) << "Unable to open device: " << GetSerial() << " :" << libusb_strerror(static_cast<libusb_error>(rc));
 +            return false;
 +        }
      }

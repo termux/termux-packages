@@ -1,7 +1,8 @@
-+++ ./vendor/core/fastboot/fastboot.cpp
-@@ -1547,6 +1547,14 @@
+--- a/vendor/core/fastboot/fastboot.cpp
++++ b/vendor/core/fastboot/fastboot.cpp
+@@ -1586,6 +1586,14 @@ bool is_userspace_fastboot(IFastBootDriver* fb) {
  
- void reboot_to_userspace_fastboot() {
+ void reboot_to_userspace_fastboot(IFastBootDriver* fb) {
      fb->RebootTo("fastboot");
 +#ifdef __ANDROID__
 +    // XXX: can't reconnect the device by ourselves in Termux-usb
@@ -12,5 +13,5 @@
 +#endif
 +
      if (fb->WaitForDisconnect() != fastboot::SUCCESS) {
-         die("Error waiting for USB disconnect.");
+         fprintf(stderr, "Warning: Error waiting for USB disconnect.\n");
      }
