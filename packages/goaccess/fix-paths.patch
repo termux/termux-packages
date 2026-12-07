@@ -1,7 +1,6 @@
-diff -uNr goaccess-1.4.1/config/goaccess.conf goaccess-1.4.1.mod/config/goaccess.conf
---- goaccess-1.4.1/config/goaccess.conf	2020-09-24 17:57:46.000000000 +0300
-+++ goaccess-1.4.1.mod/config/goaccess.conf	2020-11-10 21:02:00.115410052 +0200
-@@ -314,11 +314,11 @@
+--- a/config/goaccess.conf
++++ b/config/goaccess.conf
+@@ -361,11 +361,11 @@ with-mouse false
  
  # Path to read named pipe (FIFO).
  #
@@ -13,9 +12,9 @@ diff -uNr goaccess-1.4.1/config/goaccess.conf goaccess-1.4.1.mod/config/goaccess
 -#fifo-out /tmp/wspipeout.fifo
 +#fifo-out @TERMUX_PREFIX@/tmp/wspipeout.fifo
  
- ######################################
- # File Options
-@@ -708,8 +708,8 @@
+ 
+ ## WebSocket Authentication
+@@ -838,8 +838,8 @@ static-file .zst
  ######################################
  
  # Path where the persisted database files are stored on disk.
@@ -26,10 +25,9 @@ diff -uNr goaccess-1.4.1/config/goaccess.conf goaccess-1.4.1.mod/config/goaccess
  
  # Persist parsed data into disk.
  #persist true
-diff -uNr goaccess-1.4.1/goaccess.1 goaccess-1.4.1.mod/goaccess.1
---- goaccess-1.4.1/goaccess.1	2020-11-08 04:58:38.000000000 +0200
-+++ goaccess-1.4.1.mod/goaccess.1	2020-11-10 21:03:05.247736960 +0200
-@@ -452,7 +452,7 @@
+--- a/goaccess.1
++++ b/goaccess.1
+@@ -988,7 +988,7 @@ Log unknown browsers and OSs to the specified file.
  .TP
  \fB\-\-no-global-config
  Do not load the global configuration file. This directory should normally be
@@ -38,7 +36,7 @@ diff -uNr goaccess-1.4.1/goaccess.1 goaccess-1.4.1.mod/goaccess.1
  .I --sysconfdir=/dir.
  See --dcf option for finding the default configuration file.
  .SS
-@@ -710,7 +710,7 @@
+@@ -1398,7 +1398,7 @@ and examples below.
  .TP
  \fB\-\-db-path=<dir>
  Path where the on-disk database files are stored. The default value is the
@@ -47,11 +45,10 @@ diff -uNr goaccess-1.4.1/goaccess.1 goaccess-1.4.1.mod/goaccess.1
  directory.
  
  .SH CUSTOM LOG/DATE FORMAT
-diff -uNr goaccess-1.4.1/src/goaccess.c goaccess-1.4.1.mod/src/goaccess.c
---- goaccess-1.4.1/src/goaccess.c	2020-11-08 05:27:09.000000000 +0200
-+++ goaccess-1.4.1.mod/src/goaccess.c	2020-11-10 21:02:06.035439655 +0200
-@@ -1365,7 +1365,7 @@
-   char *path = NULL;
+--- a/src/goaccess.c
++++ b/src/goaccess.c
+@@ -1920,7 +1920,7 @@ generate_fifo_name (void) {
+   size_t len;
  
    if ((tmp = getenv ("TMPDIR")) == NULL)
 -    tmp = "/tmp";
@@ -59,22 +56,20 @@ diff -uNr goaccess-1.4.1/src/goaccess.c goaccess-1.4.1.mod/src/goaccess.c
  
    memset (fname, 0, sizeof (fname));
    genstr (fname, RAND_FN - 1);
-diff -uNr goaccess-1.4.1/src/gstorage.h goaccess-1.4.1.mod/src/gstorage.h
---- goaccess-1.4.1/src/gstorage.h	2020-11-08 04:25:14.000000000 +0200
-+++ goaccess-1.4.1.mod/src/gstorage.h	2020-11-10 21:02:17.427496682 +0200
-@@ -35,7 +35,7 @@
+--- a/src/gstorage.h
++++ b/src/gstorage.h
+@@ -33,7 +33,7 @@
  #include "commons.h"
  #include "parser.h"
  
 -#define DB_PATH "/tmp"
 +#define DB_PATH "@TERMUX_PREFIX@/tmp"
  
- #define GAMTRC_TOTAL 8
- /* Enumerated App Metrics */
-diff -uNr goaccess-1.4.1/src/options.c goaccess-1.4.1.mod/src/options.c
---- goaccess-1.4.1/src/options.c	2020-11-08 04:25:14.000000000 +0200
-+++ goaccess-1.4.1.mod/src/options.c	2020-11-10 21:02:11.731468158 +0200
-@@ -277,7 +277,7 @@
+ /* Separator used to encode TLS hierarchy paths in storage. */
+ #define TLS_HIERARCHY_SEPARATOR '/'
+--- a/src/options.c
++++ b/src/options.c
+@@ -322,7 +322,7 @@ cmd_help (void)
    "  --date-spec=<date|hr|min>       - Date specificity. Possible values: `date`\n"
    "                                    (default), `hr` or `min`.\n"
    "  --db-path=<path>                - Persist data to disk on exit to the given\n"
@@ -83,7 +78,7 @@ diff -uNr goaccess-1.4.1/src/options.c goaccess-1.4.1.mod/src/options.c
    "  --double-decode                 - Decode double-encoded values.\n"
    "  --enable-panel=<PANEL>          - Enable parsing/displaying the given panel.\n"
    "  --fname-as-vhost=<regex>        - Use log filename(s) as virtual host(s).\n"
-@@ -301,12 +301,12 @@
+@@ -346,12 +346,12 @@ cmd_help (void)
    "  --no-strict-status              - Disable HTTP status code validation.\n"
    "  --num-tests=<number>            - Number of lines to test. >= 0 (10 default)\n"
    "  --persist                       - Persist data to disk on exit to the given\n"
