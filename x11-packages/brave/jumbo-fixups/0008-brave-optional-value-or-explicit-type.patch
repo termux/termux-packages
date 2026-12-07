@@ -1,0 +1,69 @@
+Avoid std::optional::value_or({}) in brave's code.
+The libc++ of the sysroot does not give value_or()'s template parameter a default argument, so an
+empty braced-init-list cannot be deduced and fails with "no matching member function for call to
+'value_or'" (e.g. brave/components/brave_wallet/common/hex_utils.cc). Pass an explicitly typed
+empty value instead.
+
+diff --git a/brave/components/brave_wallet/common/hex_utils.cc b/brave/components/brave_wallet/common/hex_utils.cc
+--- a/brave/components/brave_wallet/common/hex_utils.cc
++++ b/brave/components/brave_wallet/common/hex_utils.cc
+@@ -226,7 +226,7 @@
+     return false;
+   }
+ 
+-  input = base::RemovePrefix(input, "0x").value_or({});
++  input = base::RemovePrefix(input, "0x").value_or(std::string_view());
+   if (input.empty()) {
+     return false;
+   }
+diff --git a/brave/components/ai_chat/core/browser/ai_chat_service.cc b/brave/components/ai_chat/core/browser/ai_chat_service.cc
+--- a/brave/components/ai_chat/core/browser/ai_chat_service.cc
++++ b/brave/components/ai_chat/core/browser/ai_chat_service.cc
+@@ -1238,7 +1238,8 @@
+   if (ai_chat_db_ && !conversation->temporary) {
+     ai_chat_db_.AsyncCall(base::IgnoreResult(&AIChatDatabase::AddConversation))
+         .WithArgs(conversation->Clone(),
+-                  std::move(maybe_associated_content).value_or({}),
++                  std::move(maybe_associated_content)
++                      .value_or(std::vector<std::string>()),
+                   entry->Clone());
+     // Notify the sync bridge of the new conversation and its first entry as
+     // separate sync records.
+diff --git a/brave/components/brave_ads/core/internal/legacy_migration/client/legacy_client_migration.cc b/brave/components/brave_ads/core/internal/legacy_migration/client/legacy_client_migration.cc
+--- a/brave/components/brave_ads/core/internal/legacy_migration/client/legacy_client_migration.cc
++++ b/brave/components/brave_ads/core/internal/legacy_migration/client/legacy_client_migration.cc
+@@ -86,10 +86,12 @@
+   BLOG(1, "Migrating client state from " << kClientJsonFilename);
+ 
+   const PurchaseIntentSignalHistoryMap purchase_intent_signal_history =
+-      json::reader::ParsePurchaseIntentSignalHistory(*json).value_or({});
++      json::reader::ParsePurchaseIntentSignalHistory(*json).value_or(
++          PurchaseIntentSignalHistoryMap());
+ 
+   const TextClassificationProbabilityList text_classification_probabilities =
+-      json::reader::ParseTextClassificationProbabilities(*json).value_or({});
++      json::reader::ParseTextClassificationProbabilities(*json).value_or(
++          TextClassificationProbabilityList());
+ 
+   const auto barrier_callback = base::BarrierCallback<bool>(
+       /*num_callbacks=*/1 + text_classification_probabilities.size(),
+diff --git a/brave/components/brave_ads/core/internal/legacy_migration/confirmations/legacy_confirmation_migration.cc b/brave/components/brave_ads/core/internal/legacy_migration/confirmations/legacy_confirmation_migration.cc
+--- a/brave/components/brave_ads/core/internal/legacy_migration/confirmations/legacy_confirmation_migration.cc
++++ b/brave/components/brave_ads/core/internal/legacy_migration/confirmations/legacy_confirmation_migration.cc
+@@ -88,13 +88,14 @@
+   }
+ 
+   const ConfirmationTokenList confirmation_tokens =
+-      json::reader::ParseConfirmationTokens(*json, *wallet).value_or({});
++      json::reader::ParseConfirmationTokens(*json, *wallet).value_or(
++          ConfirmationTokenList());
+   database::table::ConfirmationTokens confirmation_tokens_database_table;
+   confirmation_tokens_database_table.Save(confirmation_tokens,
+                                           barrier_callback);
+ 
+   const PaymentTokenList payment_tokens =
+-      json::reader::ParsePaymentTokens(*json).value_or({});
++      json::reader::ParsePaymentTokens(*json).value_or(PaymentTokenList());
+   database::table::PaymentTokens payment_tokens_database_table;
+   payment_tokens_database_table.Save(payment_tokens, barrier_callback);
+ }

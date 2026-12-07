@@ -1,0 +1,33 @@
+Let merge_for_jumbo.py also use brave's overrides of generated sources.
+brave overrides some generated .cc files as well, e.g. chromium_src/third_party/blink/renderer/
+bindings/modules/v8/v8_storage_estimate.cc, which is applied to gen/third_party/blink/renderer/
+bindings/modules/v8/v8_storage_estimate.cc. Generated sources live in the out dir, outside of
+//, so the lookup of 0003-brave-merge-for-jumbo.patch skipped them and the jumbo file included
+the original, which does not match brave's v8_storage_estimate.h
+("out-of-line definition of 'Create' does not match any declaration in 'blink::StorageEstimate'").
+Map gen/<path> to //brave/chromium_src/<path> like redirect-cc.sh does.
+
+diff --git a/build/config/merge_for_jumbo.py b/build/config/merge_for_jumbo.py
+--- a/build/config/merge_for_jumbo.py
++++ b/build/config/merge_for_jumbo.py
+@@ -25,10 +25,16 @@
+ BRAVE_CHROMIUM_SRC = os.path.join(SRC_ROOT, 'brave', 'chromium_src')
+ 
+ def brave_chromium_src_override(filename):
+-  rel = os.path.relpath(os.path.normpath(os.path.join(os.getcwd(), filename)),
+-                        SRC_ROOT)
+-  if rel.startswith('..'):
+-    return filename
++  full = os.path.normpath(os.path.join(os.getcwd(), filename))
++  gen_dir = os.path.join(os.getcwd(), 'gen')
++  if full.startswith(gen_dir + os.sep):
++    # Generated file, e.g. gen/third_party/blink/.../v8_storage_estimate.cc, which
++    # brave overrides with //brave/chromium_src/third_party/blink/.../<same name>.
++    rel = os.path.relpath(full, gen_dir)
++  else:
++    rel = os.path.relpath(full, SRC_ROOT)
++    if rel.startswith('..'):
++      return filename
+   override = os.path.join(BRAVE_CHROMIUM_SRC, rel)
+   if os.path.isfile(override):
+     return os.path.relpath(override, os.getcwd())
