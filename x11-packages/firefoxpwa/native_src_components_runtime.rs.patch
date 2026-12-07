@@ -1,22 +1,16 @@
 --- a/native/src/components/runtime.rs
 +++ b/native/src/components/runtime.rs
-@@ -13,7 +13,14 @@
+@@ -13,6 +13,9 @@ use tempfile::{NamedTempFile, TempDir};
  use crate::components::site::Site;
  use crate::directories::ProjectDirs;
  
--pub const FFOX_PATHS: [&str; 2] = ["/usr/lib/firefox/", "/usr/lib/firefox-esr/"];
-+pub const FFOX_PATHS: [&str; 2] = {
-+    cfg_if! {
-+    if #[cfg(platform_termux)] {
-+        ["@TERMUX_PREFIX@/lib/firefox/", "@TERMUX_PREFIX@/lib/firefox-esr/"]
-+    } else {
-+    ["/usr/lib/firefox/", "/usr/lib/firefox-esr/"]
-+    }}
-+};
++#[cfg(platform_termux)]
++pub const FFOX_PATHS: [&str; 2] = ["@TERMUX_PREFIX@/lib/firefox/", "@TERMUX_PREFIX@/lib/firefox-esr/"];
++#[cfg(not(platform_termux))]
+ pub const FFOX_PATHS: [&str; 3] =
+     ["/usr/lib/firefox/", "/usr/lib64/firefox/", "/usr/lib/firefox-esr/"];
  pub const FFOX_BINS: [&str; 2] = ["firefox", "firefox-esr"];
- 
- // Returns the first system Firefox directory that exists,
-@@ -37,7 +44,7 @@
+@@ -38,7 +41,7 @@ pub fn ffox_launcher() -> PathBuf {
  }
  
  cfg_if! {
@@ -25,7 +19,7 @@
          use std::fs::{set_permissions, DirEntry};
          use std::os::unix::fs::PermissionsExt;
  
-@@ -207,7 +214,7 @@
+@@ -208,7 +211,7 @@ impl Runtime {
              cfg_if! {
                  if #[cfg(platform_windows)] {
                      directory.join("firefox.exe")
@@ -34,7 +28,7 @@
                      directory.join("firefox")
                  } else if #[cfg(platform_macos)] {
                      directory.join("Firefox.app/Contents/MacOS/firefox")
-@@ -219,7 +226,7 @@
+@@ -220,7 +223,7 @@ impl Runtime {
  
          let config = {
              cfg_if! {
@@ -43,7 +37,7 @@
                      directory.join("application.ini")
                  } else if #[cfg(platform_macos)] {
                      directory.join("Firefox.app/Contents/Resources/application.ini")
-@@ -262,7 +269,7 @@
+@@ -263,7 +266,7 @@ impl Runtime {
          const COPY_ERROR: &str = "Failed to copy the runtime";
          const CLEANUP_ERROR: &str = "Failed to clean up the runtime";
  
@@ -52,7 +46,7 @@
          {
              use crate::storage::Storage;
  
-@@ -315,7 +322,7 @@
+@@ -316,7 +319,7 @@ impl Runtime {
  
                  source.push("core");
  
@@ -61,7 +55,7 @@
                  use std::fs::File;
                  use xz2::read::XzDecoder;
                  use tar::Archive;
-@@ -361,7 +368,7 @@
+@@ -362,7 +365,7 @@ impl Runtime {
          Ok(())
      }
  
@@ -70,20 +64,7 @@
      pub fn link(&self) -> Result<()> {
          use std::fs::{copy, create_dir_all};
          use std::os::unix::fs::symlink;
-@@ -377,6 +384,12 @@
- 
-         info!("Linking the runtime");
- 
-+        // Prevents 'No such file or directory (os error 2)' during 'firefoxpwa runtime install --link'
-+        // by creating the '~/.local/share/firefoxpwa/runtime/' directory.
-+        if !Path::new(&self.directory).exists() {
-+            create_dir_all(&self.directory)?;
-+        }
-+
-         if Path::new(ffox()).exists() {
-             for entry in read_dir(ffox())?.flatten() {
-                 let entry = entry.path();
-@@ -444,7 +457,7 @@
+@@ -449,7 +452,7 @@ impl Runtime {
          copy(&source, &target, &options).context("Failed to patch the runtime")?;
  
          cfg_if! {
