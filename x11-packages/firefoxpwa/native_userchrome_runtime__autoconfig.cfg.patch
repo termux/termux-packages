@@ -1,0 +1,11 @@
+--- a/native/userchrome/runtime/_autoconfig.cfg
++++ b/native/userchrome/runtime/_autoconfig.cfg
+@@ -10,4 +10,7 @@ Components.manager.QueryInterface(Ci.nsIComponentRegistrar).autoRegister(cmanife
+ try { ChromeUtils.importESModule('resource://pwa/boot.sys.mjs'); } catch (error) { Cu.reportError(error); }
+ 
+ // Import the optional user boot files
+-try { ChromeUtils.importESModule('resource://user/boot.sys.mjs'); } catch (_) {}
++const userBoot = Services.dirsvc.get('UChrm', Ci.nsIFile);
++userBoot.append('user');
++userBoot.append('boot.sys.mjs');
++if (userBoot.exists()) try { ChromeUtils.importESModule('resource://user/boot.sys.mjs'); } catch (_) {}

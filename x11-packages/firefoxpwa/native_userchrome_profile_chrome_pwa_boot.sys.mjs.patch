@@ -1,0 +1,11 @@
+--- a/native/userchrome/profile/chrome/pwa/boot.sys.mjs
++++ b/native/userchrome/profile/chrome/pwa/boot.sys.mjs
+@@ -171,7 +171,7 @@ Services.prefs.getDefaultBranch(null).setBoolPref('browser.startup.windowsLaunch
+ 
+ // Disable built-in support for custom icons
+ Services.prefs.getDefaultBranch(null).setBoolPref('browser.shell.customIcon.enabled', false);
+-try {
++if (AppConstants.platform === 'win') try {
+   const { CustomIconManager } = ChromeUtils.importESModule('moz-src:///browser/components/shell/CustomIconManager.sys.mjs');
+   Object.defineProperty(CustomIconManager, 'supported', { get: () => false });
+   CustomIconManager.ensureAppliedOrRevert = async () => null;
