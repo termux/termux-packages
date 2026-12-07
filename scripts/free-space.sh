@@ -11,6 +11,9 @@ if [ "${CI-false}" != "true" ]; then
 	echo "ERROR: not running on CI, not deleting system files to free space!"
 	exit 1
 else
+	sudo dpkg-divert --local --rename --add /usr/sbin/update-initramfs
+	sudo ln -s /bin/true /usr/sbin/update-initramfs
+
 	# shellcheck disable=SC2046
 	df -h .
 	sudo apt purge -yq --allow-remove-essential $(
