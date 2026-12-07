@@ -1,9 +1,9 @@
 --- a/vendor/adb/client/transport_usb.cpp
 +++ b/vendor/adb/client/transport_usb.cpp
-@@ -181,6 +181,11 @@
- #if defined(__APPLE__)
-     enable = true;
- #endif
+@@ -179,6 +179,11 @@ bool is_adb_interface(int usb_class, int usb_subclass, int usb_protocol) {
+ 
+ bool is_libusb_enabled() {
+     bool enable = false;
 +#ifdef __ANDROID__
 +    if (getenv("TERMUX_USB_FD") != nullptr) {
 +        enable = true;

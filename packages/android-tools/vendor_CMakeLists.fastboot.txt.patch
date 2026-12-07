@@ -1,5 +1,6 @@
-+++ ./vendor/CMakeLists.fastboot.txt
-@@ -5,7 +5,7 @@
+--- a/vendor/CMakeLists.fastboot.txt
++++ b/vendor/CMakeLists.fastboot.txt
+@@ -5,7 +5,7 @@ add_library(libzip STATIC
  	libziparchive/zip_error.cpp
  	libziparchive/zip_writer.cc)
  
@@ -8,7 +9,7 @@
  target_include_directories(libzip PUBLIC
  	libziparchive/include
  	libziparchive/incfs_support/include
-@@ -30,6 +30,8 @@
+@@ -31,6 +31,8 @@ target_include_directories(libutil PUBLIC
  	core/include
  	logging/liblog/include
  	core/libutils/include
@@ -17,12 +18,12 @@
  	libbase/include)
  
  add_library(libext4 STATIC
-@@ -54,7 +56,41 @@
- 	selinux/libselinux/src/setrans_client.c
+@@ -56,7 +58,41 @@ add_library(libselinux STATIC
  	selinux/libselinux/src/sha1.c
  	selinux/libselinux/src/label_file.c
--	selinux/libselinux/src/regex.c)
-+	selinux/libselinux/src/regex.c
+ 	selinux/libselinux/src/regex.c
+-	selinux/libselinux/src/selinux_internal.c)
++	selinux/libselinux/src/selinux_internal.c
 +	selinux/libselinux/src/android/android_seapp.c
 +	selinux/libselinux/src/android/android.c
 +	selinux/libselinux/src/avc.c
@@ -58,10 +59,10 @@
 +	selinux/libselinux/src/stringrep.c
 +	core/libpackagelistparser/packagelistparser.cpp)
  
- if(HAVE_STRLCPY)
- 	target_compile_definitions(libselinux PRIVATE HAVE_STRLCPY)
-@@ -68,6 +104,13 @@
- target_include_directories(libselinux PUBLIC
+ if(HAVE_REALLOCARRAY)
+ 	target_compile_definitions(libselinux PRIVATE HAVE_REALLOCARRAY)
+@@ -75,6 +111,13 @@ target_include_directories(libselinux PUBLIC
+ 	core/libcutils/include
  	selinux/libselinux/include selinux/libsepol/include)
  
 +target_include_directories(libselinux PRIVATE
@@ -74,7 +75,7 @@
  add_library(libsepol
  	selinux/libsepol/src/assertion.c
  	selinux/libsepol/src/avrule_block.c
-@@ -86,6 +129,7 @@
+@@ -93,6 +136,7 @@ add_library(libsepol
  	selinux/libsepol/src/policydb.c
  	selinux/libsepol/src/policydb_convert.c
  	selinux/libsepol/src/policydb_public.c
@@ -82,16 +83,16 @@
  	selinux/libsepol/src/services.c
  	selinux/libsepol/src/sidtab.c
  	selinux/libsepol/src/symtab.c
-@@ -127,7 +171,7 @@
+@@ -135,7 +179,7 @@ endif()
  add_executable(fastboot ${fastboot_SOURCES})
  target_include_directories(fastboot PRIVATE
  	libbase/include core/include core/adb core/libsparse/include
 -	extras/ext4_utils/include extras/f2fs_utils
 +	extras/ext4_utils/include extras/f2fs_utils libusb
  	core/libziparchive/include mkbootimg/include/bootimg
- 	core/fs_mgr/liblp/include core/fs_mgr/libstorage_literals avb)
+ 	fs_mgr/liblp/include fs_mgr/libstorage_literals avb)
  target_compile_definitions(fastboot PRIVATE
-@@ -136,7 +180,7 @@
+@@ -144,7 +188,7 @@ target_compile_definitions(fastboot PRIVATE
  target_link_libraries(fastboot
  	libsparse libzip libcutils liblog liblp libutil
  	libbase libext4 libselinux libsepol libdiagnoseusb crypto

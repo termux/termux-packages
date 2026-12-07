@@ -1,6 +1,6 @@
 --- a/vendor/core/fastboot/usb_linux.cpp
 +++ b/vendor/core/fastboot/usb_linux.cpp
-@@ -48,6 +48,9 @@
+@@ -49,6 +49,9 @@
  #include <chrono>
  #include <memory>
  #include <thread>
@@ -10,7 +10,7 @@
  
  #include "usb.h"
  #include "util.h"
-@@ -99,11 +102,29 @@
+@@ -103,11 +106,29 @@ using android::base::Error;
  struct usb_handle
  {
      char fname[64];
@@ -40,17 +40,17 @@
  class LinuxUsbTransport : public UsbTransport {
    public:
      explicit LinuxUsbTransport(std::unique_ptr<usb_handle> handle, uint32_t ms_timeout = 0)
-@@ -115,6 +136,9 @@
-     int Close() override;
-     int Reset() override;
-     int WaitForDisconnect() override;
+@@ -119,6 +140,9 @@ class LinuxUsbTransport : public UsbTransport {
+     void Close() override;
+     void Reset() override;
+     Result<void> WaitForDisconnect() override;
 +#ifdef __ANDROID__
 +    bool NotReusable() override;
 +#endif
  
    private:
      std::unique_ptr<usb_handle> handle_;
-@@ -190,8 +214,19 @@
+@@ -194,8 +218,19 @@ static int read_sysfs_number(const char *sysfs_name, const char *sysfs_node)
  
      return value;
  }
@@ -70,7 +70,7 @@
                               char *ptr, int len, int writable,
                               ifc_match_func callback,
                               int *ept_in_id, int *ept_out_id, int *ifc_id,
-@@ -201,6 +236,9 @@
+@@ -205,6 +240,9 @@ static int filter_usb_device(char* sysfs_name,
      struct usb_config_descriptor *cfg;
      struct usb_interface_descriptor *ifc;
      struct usb_endpoint_descriptor *ept;
@@ -80,7 +80,7 @@
      struct usb_ifc_info info;
  
      int in, out;
-@@ -212,9 +250,19 @@
+@@ -216,9 +254,19 @@ static int filter_usb_device(char* sysfs_name,
      len -= dev->bLength;
      ptr += dev->bLength;
  
@@ -103,7 +103,7 @@
  
      // Find the active configuration
      do {
-@@ -249,6 +297,12 @@
+@@ -253,6 +301,12 @@ static int filter_usb_device(char* sysfs_name,
      info.dev_protocol = dev->bDeviceProtocol;
      info.writable = writable;
  
@@ -116,7 +116,7 @@
      snprintf(info.device_path, sizeof(info.device_path), "usb:%s", sysfs_name);
  
      /* Read device serial number (if there is one).
-@@ -259,6 +313,15 @@
+@@ -263,6 +317,15 @@ static int filter_usb_device(char* sysfs_name,
       */
      info.serial_number[0] = '\0';
      if (dev->iSerialNumber) {
@@ -132,7 +132,7 @@
          int chars_read = read_sysfs_string(sysfs_name, "serial", info.serial_number,
                                             sizeof(info.serial_number) - 1);
  
-@@ -266,6 +329,9 @@
+@@ -270,6 +333,9 @@ static int filter_usb_device(char* sysfs_name,
              // strip trailing newline
              info.serial_number[chars_read - 1] = '\0';
          }
@@ -142,7 +142,7 @@
      }
  
      while (len > 0) {
-@@ -325,6 +391,16 @@
+@@ -329,6 +395,16 @@ static int filter_usb_device(char* sysfs_name,
          info.has_bulk_in = (in != -1);
          info.has_bulk_out = (out != -1);
  
@@ -159,7 +159,7 @@
          std::string interface;
          auto path = android::base::StringPrintf("/sys/bus/usb/devices/%s/%s:1.%d/interface",
                                                  sysfs_name, sysfs_name, ifc->bInterfaceNumber);
-@@ -334,6 +410,9 @@
+@@ -338,6 +414,9 @@ static int filter_usb_device(char* sysfs_name,
              }
              snprintf(info.interface, sizeof(info.interface), "%s", interface.c_str());
          }
@@ -169,7 +169,7 @@
  
          if(callback(&info) == 0) {
              *ept_in_id = in;
-@@ -374,20 +453,57 @@
+@@ -378,20 +457,57 @@ static std::unique_ptr<usb_handle> find_usb_device(const char* base, ifc_match_f
      char desc[1024];
      int n, in, out, ifc, cfg, alt_ifc;
  
@@ -228,7 +228,7 @@
              if ((fd = open(devname, O_RDWR)) < 0) {
                  // Check if we have read-only access, so we can give a helpful
                  // diagnostic like "adb devices" does.
-@@ -396,13 +512,27 @@
+@@ -400,13 +516,27 @@ static std::unique_ptr<usb_handle> find_usb_device(const char* base, ifc_match_f
                      continue;
                  }
              }
@@ -256,7 +256,7 @@
                  usb->ep_in = in;
                  usb->ep_out = out;
                  usb->desc = fd;
-@@ -413,7 +543,12 @@
+@@ -417,7 +547,12 @@ static std::unique_ptr<usb_handle> find_usb_device(const char* base, ifc_match_f
                      usb.reset();
                      continue;
                  }
@@ -269,7 +269,7 @@
                      // Someone changed configuration before we claimed the interface
                      close(fd);
                      usb.reset();
-@@ -437,7 +572,11 @@
+@@ -441,7 +576,11 @@ static std::unique_ptr<usb_handle> find_usb_device(const char* base, ifc_match_f
                  close(fd);
              }
          }
@@ -281,19 +281,19 @@
  
      return usb;
  }
-@@ -624,8 +763,19 @@
- {
-   double deadline = now() + WAIT_FOR_DISCONNECT_TIMEOUT;
-   while (now() < deadline) {
+@@ -623,8 +762,19 @@ std::unique_ptr<UsbTransport> usb_open(ifc_match_func callback, uint32_t timeout
+ Result<void> LinuxUsbTransport::WaitForDisconnect() {
+     double deadline = now() + WAIT_FOR_DISCONNECT_TIMEOUT;
+     while (now() < deadline) {
 +#ifdef __ANDROID__
-+    if (handle_->is_termux_usb)
-+      { if (ref_deleted(handle_->desc)) return 0; }
-+    else
++        if (handle_->is_termux_usb)
++            { if (ref_deleted(handle_->desc)) return {}; }
++        else
 +#endif
-     if (access(handle_->fname, F_OK)) return 0;
-     std::this_thread::sleep_for(50ms);
-   }
-   return -1;
+         if (access(handle_->fname, F_OK)) return {};
+         std::this_thread::sleep_for(50ms);
+     }
+     return Error() << "timeout";
  }
 +
 +#ifdef __ANDROID__

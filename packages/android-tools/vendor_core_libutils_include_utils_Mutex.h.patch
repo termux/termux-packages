@@ -1,0 +1,12 @@
+--- a/vendor/core/libutils/include/utils/Mutex.h
++++ b/vendor/core/libutils/include/utils/Mutex.h
+@@ -185,7 +185,9 @@ inline Mutex::Mutex(Protocol protocol, int type, __attribute__((unused)) const c
+         }
+         if (protocol == Protocol::PRIO_INHERIT) {
+             // Ignore return value; Priority Inheritance is set on a best-effort basis.
++#if !defined(__ANDROID__) || __ANDROID_API__ >= 28
+             pthread_mutexattr_setprotocol(&attr, PTHREAD_PRIO_INHERIT);
++#endif
+         }
+         pthread_mutex_init(&mMutex, &attr);
+         pthread_mutexattr_destroy(&attr);

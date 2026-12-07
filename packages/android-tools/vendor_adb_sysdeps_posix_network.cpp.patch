@@ -13,7 +13,7 @@ https://github.com/termux/termux-packages/issues/7946
  #include <string>
  #include <string.h>
  
-@@ -74,7 +78,11 @@
+@@ -74,7 +78,11 @@ static int _network_loopback_client(bool ipv6, int port, int type, std::string*
  
      addr = (ipv6 ? loopback_addr6 : loopback_addr4)(&addr_storage, &addrlen, port);
  
@@ -38,9 +38,9 @@ https://github.com/termux/termux-packages/issues/7946
  #include "sockets_utils.h"
  
  // Connect to the given host and port.
-@@ -57,7 +61,11 @@
+@@ -58,7 +62,11 @@ int socket_network_client_timeout(const char* host, int port, int type, int time
          int s = socket(addr->ai_family, type, addr->ai_protocol);
-         if (s == -1 || toggle_O_NONBLOCK(s) == -1) break;
+         if (s == -1 || toggle_O_CLOEXEC(s) == -1 || toggle_O_NONBLOCK(s) == -1) break;
  
 +#ifdef __ANDROID__
 +        int rc = syscall(__NR_connect, s, addr->ai_addr, addr->ai_addrlen);
