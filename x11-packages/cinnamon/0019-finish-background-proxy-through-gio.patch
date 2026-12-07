@@ -1,0 +1,67 @@
+diff --git a/js/ui/backgroundManager.js b/js/ui/backgroundManager.js
+index b54868f..f672f46 100644
+--- a/js/ui/backgroundManager.js
++++ b/js/ui/backgroundManager.js
+@@ -1,6 +1,5 @@
+ // -*- mode: js2; indent-tabs-mode: nil; js2-basic-offset: 4 -*-
+ 
+-const Cinnamon = imports.gi.Cinnamon;
+ const CinnamonBg = imports.gi.CinnamonBg;
+ const Gio = imports.gi.Gio;
+ const GLib = imports.gi.GLib;
+@@ -70,9 +69,9 @@ var BackgroundManager = class {
+ 
+     _startDaemon() {
+         if (this._daemonProxy) {
+-            this._daemonProxy.call_start(null, (proxy, res) => {
++            this._daemonProxy.call('Start', null, Gio.DBusCallFlags.NONE, -1, null, (proxy, res) => {
+                 try {
+-                    proxy.call_start_finish(res);
++                    proxy.call_finish(res);
+                 } catch (e) {
+                     global.logWarning('BackgroundManager: could not restart cinnamon-background-daemon: ' + e.message);
+                 }
+@@ -80,26 +79,26 @@ var BackgroundManager = class {
+             return;
+         }
+ 
+-        Cinnamon.BackgroundProxy.new_for_bus(Gio.BusType.SESSION, Gio.DBusProxyFlags.NONE,
+-            DAEMON_NAME, DAEMON_PATH, null,
++        Gio.DBusProxy.new_for_bus(Gio.BusType.SESSION, Gio.DBusProxyFlags.NONE, null,
++            DAEMON_NAME, DAEMON_PATH, DAEMON_NAME, null,
+             (src, res) => {
+                 try {
+-                    this._daemonProxy = Cinnamon.BackgroundProxy.new_for_bus_finish(res);
++                    this._daemonProxy = Gio.DBusProxy.new_for_bus_finish(res);
+                 } catch (e) {
+                     global.logWarning('BackgroundManager: background daemon proxy failed: ' + e.message);
+                     return;
+                 }
+ 
+                 const checkState = () => {
+-                    if (this._daemonProxy.state === DAEMON_STATE_READY)
++                    if (this._daemonProxy.get_cached_property('State')?.get_uint32() === DAEMON_STATE_READY)
+                         this._markDaemonReady();
+                 };
+-                this._daemonProxy.connect('notify::state', checkState);
++                this._daemonProxy.connect('g-properties-changed', () => {
++                    checkState();
++                    this.emit("changed");
++                });
+                 checkState();   // it may already be READY by the time we connect
+ 
+-                this._daemonProxy.connect('notify::rendered-layout',
+-                                          () => this.emit("changed"));
+-
+                 this.emit("changed");
+             });
+     }
+@@ -249,7 +248,7 @@ var BackgroundManager = class {
+ 
+     // (mode, [(connector, display-name, picture-uri, slideshow)]).
+     getBackgroundSummary() {
+-        let variant = this._daemonProxy ? this._daemonProxy.rendered_layout : null;
++        let variant = this._daemonProxy?.get_cached_property('RenderedLayout');
+         let [mode, layout] = variant ? variant.deepUnpack() : ["", []];
+ 
+         if (layout.length == 0)
