@@ -1,0 +1,22 @@
+Treat a path component that cannot be stat()'d (EACCES) as a directory, so that nodes behind it stay reachable: SELinux denies getattr on /dev/dri on some devices while its device nodes can be opened.
+
+--- a/src/path/canon.c
++++ b/src/path/canon.c
+@@ -154,12 +154,14 @@ static inline int substitute_binding_stat(Tracee *tracee, Finality finality, boo
+ 		if (status == 0)
+ 			access.lstat = &statl;
+ 
+-		/* /linkerconfig directory is present and accessible on Android,
+-		 * but cannot be stat()'d, use hardcoded stat if access was denied
++		/* Some directories, like /linkerconfig and /dev/dri, are present
++		 * and accessible on Android but cannot be stat()'d, use hardcoded
++		 * stat if access was denied
+ 		 *
+ 		 * https://github.com/termux/proot/issues/254
+ 		 */
+-		if (status < 0 && errno == EACCES && strcmp(host_path, "/linkerconfig") == 0) {
++		if (status < 0 && errno == EACCES
++		    && (!IS_FINAL(finality) || strcmp(host_path, "/linkerconfig") == 0)) {
+ 			status = 0;
+ 			statl.st_mode = S_IFDIR;
+ 		}
