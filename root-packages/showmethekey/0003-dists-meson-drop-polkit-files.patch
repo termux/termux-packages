@@ -1,0 +1,22 @@
+# Do not install the polkit action and rules files, polkit does not exist in Termux.
+
+--- a/dists/meson.build
++++ b/dists/meson.build
+@@ -18,17 +18,6 @@
+   'one.alynx.showmethekey.metainfo.xml',
+   install_dir: datadir / 'metainfo'
+ )
+-install_data(
+-  'one.alynx.showmethekey.rules',
+-  install_dir: datadir / 'polkit-1' / 'rules.d'
+-)
+-configure_file(
+-  input: 'one.alynx.showmethekey.policy.in',
+-  output: 'one.alynx.showmethekey.policy',
+-  configuration: conf_data,
+-  install: true,
+-  install_dir: datadir / 'polkit-1' / 'actions'
+-)
+ configure_file(
+   input: 'one.alynx.showmethekey.desktop.in',
+   output: 'one.alynx.showmethekey.desktop',

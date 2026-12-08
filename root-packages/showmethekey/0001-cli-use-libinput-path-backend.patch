@@ -1,0 +1,112 @@
+# Use libinput path backend instead of libudev: Android has no udev, so
+# open /dev/input/event* devices directly. Also drops the udev cleanup calls.
+
+--- a/showmethekey-cli/main.c
++++ b/showmethekey-cli/main.c
+@@ -6,12 +6,12 @@
+ #include <errno.h>
+ 
+ #include <poll.h>
++#include <dirent.h>
+ #include <fcntl.h>
+ #include <unistd.h>
+ #include <getopt.h>
+ #include <pthread.h>
+ 
+-#include <libudev.h>
+ #include <libinput.h>
+ #include <libevdev/libevdev.h>
+ 
+@@ -28,7 +28,6 @@
+ };
+ 
+ struct input_handler_data {
+-	struct udev *udev;
+ 	struct libinput *libinput;
+ };
+ 
+@@ -40,7 +39,6 @@
+ 	while (fgets(line, MAX_BUFFER_LENGTH, stdin) != NULL) {
+ 		if (strcmp(line, "stop\n") == 0) {
+ 			libinput_unref(input_handler_data->libinput);
+-			udev_unref(input_handler_data->udev);
+ 			exit(EXIT_SUCCESS);
+ 		}
+ 	}
+@@ -172,6 +170,31 @@
+ 	return result;
+ }
+ 
++static int add_input_devices(struct libinput *libinput)
++{
++	int added = 0;
++	DIR *dir = opendir("/dev/input");
++	if (dir == NULL) {
++		fprintf(stderr,
++			"Failed to open /dev/input because of %s.\n",
++			strerror(errno));
++		return 0;
++	}
++
++	struct dirent *entry;
++	while ((entry = readdir(dir)) != NULL) {
++		if (strncmp(entry->d_name, "event", 5) != 0)
++			continue;
++		char path[MAX_BUFFER_LENGTH];
++		snprintf(path, sizeof(path), "/dev/input/%s", entry->d_name);
++		if (libinput_path_add_device(libinput, path) != NULL)
++			added++;
++	}
++	closedir(dir);
++
++	return added;
++}
++
+ static int run_mainloop(struct libinput *libinput)
+ {
+ 	struct pollfd fd;
+@@ -239,24 +262,16 @@
+ 		}
+ 	}
+ 
+-	struct udev *udev = udev_new();
+-	if (udev == NULL) {
+-		fprintf(stderr, "Failed to initialize udev.\n");
+-		return UDEV_FAILED;
+-	}
+-
+ 	struct libinput *libinput =
+-		libinput_udev_create_context(&interface, NULL, udev);
++		libinput_path_create_context(&interface, NULL);
+ 	if (!libinput) {
+-		fprintf(stderr, "Failed to initialize libinput from udev.\n");
++		fprintf(stderr, "Failed to initialize libinput.\n");
+ 		return LIBINPUT_FAILED;
+ 	}
+ 
+-	// TODO: Support custom seat.
+-	if (libinput_udev_assign_seat(libinput, "seat0") != 0) {
+-		fprintf(stderr, "Failed to set seat.\n");
++	if (add_input_devices(libinput) == 0) {
++		fprintf(stderr, "Failed to add any input device.\n");
+ 		libinput_unref(libinput);
+-		udev_unref(udev);
+ 		return SEAT_FAILED;
+ 	}
+ 
+@@ -265,14 +280,13 @@
+ 	// so we use another thread to see if it gets "stop\n" from stdin,
+ 	// it will exit by itself.
+ 	pthread_t input_handler;
+-	struct input_handler_data input_handler_data = { udev, libinput };
++	struct input_handler_data input_handler_data = { libinput };
+ 	pthread_create(&input_handler, NULL, handle_input, &input_handler_data);
+ 
+ 	if (run_mainloop(libinput) < 0)
+ 		return PERMISSION_FAILED;
+ 
+ 	libinput_unref(libinput);
+-	udev_unref(udev);
+ 
+ 	return NO_ERROR;
+ }

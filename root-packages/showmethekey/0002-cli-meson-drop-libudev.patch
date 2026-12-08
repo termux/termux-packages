@@ -1,0 +1,16 @@
+# Stop linking showmethekey-cli against libudev since the source no longer uses it.
+
+--- a/showmethekey-cli/meson.build
++++ b/showmethekey-cli/meson.build
+@@ -5,10 +5,9 @@
+ cli_dependencies = []
+ cli_include_directories = []
+ libevdev = dependency('libevdev', required: true)
+-libudev = dependency('libudev', required: true)
+ libinput = dependency('libinput', required: true)
+ threads = dependency('threads', required: true)
+-cli_dependencies += [libevdev, libudev, libinput, threads]
++cli_dependencies += [libevdev, libinput, threads]
+ # For config.h.
+ cli_include_directories += include_directories('../')
+ 
