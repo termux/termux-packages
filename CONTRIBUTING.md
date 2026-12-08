@@ -130,6 +130,18 @@ met these conditions:
   Please avoid submitting packages which duplicate functionality of already
   present ones.
 
+  Serving a similar purpose does not by itself make a package a duplicate.
+  For example, `vim`, `neovim` and `neovim-nightly` overlap, but all of them
+  are packaged. A package with a similar purpose may be accepted if it offers
+  a meaningful difference from the existing ones, such as:
+
+  - a different implementation
+  - features which the existing packages do not provide
+  - a different user experience, e.g. a graphical alternative to a CLI tool
+
+  Describe the difference in your pull request. Maintainers decide whether it
+  justifies the cost of maintaining and hosting another package.
+
   The more useless packages in repositories, the less overall packaging and
   service quality - _remembering that our resources are limited?_
 
