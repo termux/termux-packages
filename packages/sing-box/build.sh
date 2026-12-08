@@ -3,6 +3,7 @@ TERMUX_PKG_DESCRIPTION="The universal proxy platform"
 TERMUX_PKG_LICENSE="GPL-3.0"
 TERMUX_PKG_MAINTAINER="kay9925@outlook.com"
 TERMUX_PKG_VERSION="1.14.8"
+TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL="https://github.com/SagerNet/sing-box/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
 TERMUX_PKG_SHA256=253d963ad2a3faca734a0fdb83eaa4fcb56b904617f2da40a52a1b05123a03b2
 TERMUX_PKG_BUILD_IN_SRC=true
@@ -11,8 +12,12 @@ TERMUX_PKG_AUTO_UPDATE=true
 termux_step_make() {
 	termux_setup_golang
 
-	local tags="with_gvisor,with_quic,with_wireguard,with_utls,with_clash_api"
+	# The tags and linker flags sing-box maintains for downstream packagers
+	# (docs/installation/build-from-source.md). DEFAULT_BUILD_TAGS would add
+	# with_naive_outbound, which needs a prebuilt Cronet library.
+	local tags="$(< release/DEFAULT_BUILD_TAGS_OTHERS)"
 	local ldflags="\
+	$(< release/LDFLAGS) \
 	-w -s \
 	-X 'github.com/sagernet/sing-box/constant.Version=${TERMUX_PKG_VERSION}' \
 	"
