@@ -3,6 +3,7 @@ TERMUX_PKG_DESCRIPTION="dev tools, env vars, task runner"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_VERSION="2026.12.5"
+TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL="https://github.com/jdx/mise/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
 TERMUX_PKG_SHA256=366ec328d2563f50db3d9eb894319bef5b3fd07d4723539db4d468c7a0be052a
 TERMUX_PKG_DEPENDS="bzip2, openssl"
@@ -105,4 +106,7 @@ termux_step_make_install() {
 		-t "${TERMUX_PREFIX}/share/bash-completion/completions"
 	install -vDm644 "completions/${TERMUX_PKG_NAME}.fish" \
 		-t "${TERMUX_PREFIX}/share/fish/vendor_completions.d"
+	mkdir -p "$TERMUX_PREFIX/lib"
+	echo 'message = "To update mise, run:\n\n  pkg install mise\n"' \
+		> "$TERMUX_PREFIX/lib/mise-self-update-instructions.toml"
 }
