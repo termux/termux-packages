@@ -21,6 +21,7 @@ TERMUX_PKG_EXTRA_CONFIGURE_ARGS="
 gl_cv_host_operating_system=Android
 ac_cv_func_getpass=yes
 --disable-xattr
+--disable-libcap
 --with-packager=Termux
 --enable-no-install-program=pinky,df,users,who
 --enable-install-program=kill
