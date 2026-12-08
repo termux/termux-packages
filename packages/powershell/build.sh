@@ -2,12 +2,12 @@ TERMUX_PKG_HOMEPAGE=https://learn.microsoft.com/en-us/powershell/
 TERMUX_PKG_DESCRIPTION="Cross-platform automation and configuration tool/framework"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="7.6.11"
+TERMUX_PKG_VERSION="7.7.1"
 TERMUX_PKG_SRCURL=git+https://github.com/PowerShell/PowerShell
 TERMUX_PKG_GIT_BRANCH="v${TERMUX_PKG_VERSION}"
-TERMUX_PKG_DEPENDS="dotnet-host, dotnet-runtime-10.0, libc++, libpsl-native, openssl, zlib"
-TERMUX_PKG_BUILD_DEPENDS="dotnet-sdk-10.0, dotnet-targeting-pack-10.0"
-TERMUX_DOTNET_VERSION=10.0
+TERMUX_PKG_DEPENDS="dotnet-host, dotnet-runtime-11.0, libc++, libpsl-native, openssl, zlib"
+TERMUX_PKG_BUILD_DEPENDS="dotnet-sdk-11.0, dotnet-targeting-pack-11.0"
+TERMUX_DOTNET_VERSION=11.0
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_EXCLUDED_ARCHES="arm, i686"
 TERMUX_PKG_AUTO_UPDATE=true
@@ -19,7 +19,7 @@ termux_pkg_auto_update() {
 		echo "WARN: Unable to get latest refs tags from upstream. Try again later." >&2
 		return
 	fi
-	local latest_version=$(echo "${latest_refs_tags}" | grep -E '^7\.6\.' | grep -v preview | grep -v rc | sort -V | tail -n1)
+	local latest_version=$(echo "${latest_refs_tags}" | grep -E '^7\.7\.' | grep -v preview | grep -v rc | sort -V | tail -n1)
 
 	termux_pkg_upgrade_version "${latest_version}"
 }
