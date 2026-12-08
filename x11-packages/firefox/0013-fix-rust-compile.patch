@@ -12,8 +12,8 @@
 --- a/toolkit/library/rust/shared/Cargo.toml
 +++ b/toolkit/library/rust/shared/Cargo.toml
 @@ -135,10 +135,10 @@ gecko-trace = { path = "../../../components/gecko-trace" }
- 
  sitecategories = { path = "../../../components/sitecategories" }
+ gkrust-uniffi-components = { path = "../../../components/uniffi-bindgen-gecko-js/components/", features = ["xpcom", "mozbuild"] }
  
 -[target.'cfg(any(target_os = "android", target_os = "macos", target_os = "ios", all(target_os = "windows", not(target_arch = "aarch64"))))'.dependencies]
 +[target.'cfg(any(target_os = "macos", target_os = "ios", all(target_os = "windows", not(target_arch = "aarch64"))))'.dependencies]
@@ -21,12 +21,12 @@
  
 -[target.'cfg(not(target_os = "android"))'.dependencies]
 +[target.'cfg(target_os = "android")'.dependencies]
- gkrust-uniffi-components = { path = "../../../components/uniffi-bindgen-gecko-js/components/", features = ["xpcom", "mozbuild"] }
  remotecerts = {  path = "../../../../security/manager/ssl/remotecerts" }
  uniffi-bindgen-gecko-js-test-fixtures = { path = "../../../components/uniffi-bindgen-gecko-js/test-fixtures/", optional = true }
+ viaduct = "0.1"
 --- a/toolkit/library/rust/shared/lib.rs
 +++ b/toolkit/library/rust/shared/lib.rs
-@@ -102,25 +102,20 @@ extern crate qwac_trust_anchors;
+@@ -101,24 +101,20 @@ extern crate qwac_trust_anchors;
  extern crate trust_anchors;
  
  #[cfg(any(
@@ -40,7 +40,6 @@
 -#[cfg(not(target_os = "android"))]
  extern crate remotecerts;
  
--#[cfg(not(target_os = "android"))]
  extern crate gkrust_uniffi_components;
  
 -#[cfg(all(feature = "uniffi_fixtures", not(target_os = "android")))]
@@ -53,7 +52,7 @@
  extern crate viaduct_necko;
  
  extern crate gecko_logger;
-@@ -188,7 +183,6 @@ pub extern "C" fn GkRust_Init() {
+@@ -186,7 +182,6 @@ pub extern "C" fn GkRust_Init() {
      let _ = GeckoLogger::init();
      // Initialize tracing.
      gecko_tracing::initialize_tracing();
@@ -61,3 +60,25 @@
      if let Err(e) = viaduct_necko::init_necko_backend() {
          log::warn!("Failed to initialize viaduct-necko backend: {:?}", e);
      }
+--- a/toolkit/components/uniffi-bindgen-gecko-js/components/Cargo.toml
++++ b/toolkit/components/uniffi-bindgen-gecko-js/components/Cargo.toml
+@@ -22,7 +22,7 @@ fxcontainers = "0.1"
+ 
+ mozilla-central-workspace-hack = { version = "0.1", features = ["gkrust-uniffi-components"], optional = true }
+ 
+-[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
++[target.'cfg(not(target_os = "ios"))'.dependencies]
+ ads-client = "0.1"
+ autofill = { version = "0.1", features = ["keydb"] }
+ context_id = "0.1"
+--- a/toolkit/components/uniffi-bindgen-gecko-js/components/lib.rs
++++ b/toolkit/components/uniffi-bindgen-gecko-js/components/lib.rs
+@@ -6,7 +6,7 @@ mod reexport_appservices_uniffi_scaffolding {
+     fxcontainers::uniffi_reexport_scaffolding!();
+ }
+ 
+-#[cfg(not(any(target_os = "android", target_os = "ios")))]
++#[cfg(not(target_os = "ios"))]
+ mod reexport_desktop_appservices_uniffi_scaffolding {
+     ads_client::uniffi_reexport_scaffolding!();
+     autofill::uniffi_reexport_scaffolding!();
