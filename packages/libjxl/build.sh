@@ -1,8 +1,9 @@
-TERMUX_PKG_HOMEPAGE=https://jpegxl.info/
+TERMUX_PKG_HOMEPAGE="https://jpegxl.info/"
 TERMUX_PKG_DESCRIPTION="JPEG XL image format reference implementation"
 TERMUX_PKG_LICENSE="BSD 3-Clause"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_VERSION="0.13.0"
+TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL="https://github.com/libjxl/libjxl/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
 TERMUX_PKG_SHA256=24d18c9af2d1f5a17730b3f8d3f70a5c16e5ac303f5d9d5fe9dc00cf7ca82af2
 TERMUX_PKG_AUTO_UPDATE=true
@@ -37,4 +38,30 @@ termux_step_post_get_source() {
 	fi
 
 	./deps.sh
+}
+
+termux_step_pre_configure() {
+	# SOVERSION suffix is needed for SONAME of shared libs to avoid conflict
+	# with system ones (in /system/lib64 or /system/lib):
+	TERMUX_PKG_EXTRA_CONFIGURE_ARGS+=" -DCMAKE_SYSTEM_NAME=Linux"
+}
+
+termux_step_post_massage() {
+	# Do not forget to bump revision of reverse dependencies and rebuild them
+	# after SOVERSION is changed.
+	local _SOVERSION_GUARD_FILES=(
+		"lib/libjxl.so.0.13"
+		"lib/libjxl_cms.so.0.13"
+		"lib/libjxl_threads.so.0.13"
+	)
+	local f
+	for f in "${_SOVERSION_GUARD_FILES[@]}"; do
+		if [ ! -e "${f}" ]; then
+			termux_error_exit "SOVERSION guard check failed: ${f} not found."
+		fi
+		local base="${f%.0.13}"
+		if ! readelf -d "${base}" | grep -q "(SONAME).*\[$(basename "${f}")\]"; then
+			termux_error_exit "SONAME for ${base} is not properly set."
+		fi
+	done
 }
