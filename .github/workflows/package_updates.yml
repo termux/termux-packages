@@ -25,6 +25,10 @@ on:
 
 permissions: {} # none
 
+concurrency:
+  group: ${{ case(github.event_name == 'pull_request', format('{0}-pr-{1}', github.workflow, github.event.pull_request.number), github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   update-packages-dry-run:
     permissions:
@@ -94,11 +98,26 @@ jobs:
 
   update-packages:
     permissions:
+      actions: write
       issues: write
       contents: write
     if: github.event_name != 'pull_request' && github.event_name != 'push' && github.repository == 'termux/termux-packages'
     runs-on: ubuntu-26.04
     steps:
+      - name: Cancel if another update-packages run is already active
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          CURRENT_RUN_ID: ${{ github.run_id }}
+          CURRENT_RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          active_run=$(gh api "repos/${REPO}/actions/workflows/package_updates.yml/runs?status=in_progress&per_page=100" \
+            --jq "[.workflow_runs[] | select((.event == \"schedule\" or .event == \"workflow_dispatch\") and .run_number < ${CURRENT_RUN_NUMBER})][0].id // empty")
+          if [ -n "$active_run" ]; then
+            echo "Another update-packages run (${active_run}) is already in progress; cancelling this newer run (${CURRENT_RUN_ID})."
+            gh api -X POST "repos/${REPO}/actions/runs/${CURRENT_RUN_ID}/cancel"
+            exit 1
+          fi
       - name: Clone repository
         uses: actions/checkout@v7
         with:
