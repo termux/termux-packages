@@ -3,8 +3,8 @@ TERMUX_PKG_DESCRIPTION="Reusable library for GPU-accelerated video/image renderi
 TERMUX_PKG_LICENSE="LGPL-2.1"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_VERSION="7.387.0"
-TERMUX_PKG_SRCURL="https://code.videolan.org/videolan/libplacebo/-/archive/v${TERMUX_PKG_VERSION}/libplacebo-v${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=3bf5d72786682c194387c33d563872f6bfe202a9816f9dde6535a31a9b2e0d74
+TERMUX_PKG_SRCURL=https://github.com/haasn/libplacebo/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz
+TERMUX_PKG_SHA256=f9e62d3774a9c4cfd198ec3abaa88294aaade2e31c04d5ab02bcf4abc98b1df5
 TERMUX_PKG_DEPENDS="littlecms, glslang, python, vulkan-icd"
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_UPDATE_VERSION_REGEXP='(?<=^v)\d+\.\d+\.\d+$'
