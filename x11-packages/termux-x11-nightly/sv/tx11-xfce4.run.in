@@ -1,5 +1,19 @@
 #!@TERMUX_PREFIX@/bin/sh
 
+self=@TERMUX_PREFIX@/var/service/tx11-xfce4
+other=@TERMUX_PREFIX@/var/service/tx11
+
+exec 9> @TERMUX_PREFIX@/var/run/tx11.lock
+flock 9
+# Both enabled: the one enabled last wins.
+if [ ! -e $self/down ] && [ ! -e $other/down ] && [ $self -ot $other ]; then
+	touch $self/down
+	exec sv down $self
+fi
+[ -e $self/down ] || touch $other/down
+sv -w 5 down $other >/dev/null 2>&1
+exec 9>&-
+
 # Create a file for DISPLAY number. Users can do something like
 # export DISPLAY=":$(cat $PREFIX/var/run/tx11-xfce4.display)"
 # to use it.
