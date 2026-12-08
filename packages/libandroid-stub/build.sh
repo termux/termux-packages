@@ -1,9 +1,9 @@
-TERMUX_PKG_HOMEPAGE=https://android.googlesource.com/platform/frameworks/base/+/main/native/android
+TERMUX_PKG_HOMEPAGE="https://android.googlesource.com/platform/frameworks/base/+/main/native/android"
 TERMUX_PKG_DESCRIPTION="Stub libandroid.so for non-Android certified environment"
 TERMUX_PKG_LICENSE="NCSA"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_GENERATE_REPOLOGY_METADATA=false
-TERMUX_PKG_REVISION=3
+TERMUX_PKG_REVISION=4
 # Version should be equal to TERMUX_NDK_{VERSION_NUM,REVISION} in
 # scripts/properties.sh
 TERMUX_PKG_VERSION=30
@@ -30,7 +30,7 @@ termux_step_make() {
 		"${common_flags[@]}"
 
 	local stub
-	for stub in android mediandk OpenSLES binder_ndk; do
+	for stub in android mediandk OpenSLES binder_ndk camera2ndk; do
 		"${CC}" -shared -fPIC \
 			-o "${TERMUX_PREFIX}/lib/lib${stub}.so" \
 			"${TERMUX_PKG_BUILDER_DIR}/lib${stub}-wrapper.c" \
