@@ -14,12 +14,9 @@ TERMUX_PKG_SHA256=(
 	4e45a675ee4719a98038a64f0f2095bd82146bb7342466f42d2407f5d3e701f7
 	4e137046ef350ca847bff145824ed2ffe9948a05c39a6e269b80c69eb13fc636
 )
+TERMUX_PKG_REVISION=1
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_BUILD_IN_SRC=true
-TERMUX_PKG_CONFLICTS="alist"
-TERMUX_PKG_REPLACES="alist"
-TERMUX_PKG_PROVIDES="alist"
-TERMUX_PKG_UPDATE_TAG_TYPE="latest-release-tag"
 
 termux_pkg_auto_update() {
 	local latest_tag
@@ -121,8 +118,6 @@ termux_step_make() {
 termux_step_make_install() {
 	install -Dm700 ./"${TERMUX_PKG_NAME}" "${TERMUX_PREFIX}"/bin
 
-	# Provide a symlink from openliat to alist
-	ln -sfr "$TERMUX_PREFIX"/bin/openlist "$TERMUX_PREFIX"/bin/alist
 	mkdir -p "${TERMUX_PREFIX}/share/zsh/site-functions"
 	mkdir -p "${TERMUX_PREFIX}/share/fish/vendor_completions.d"
 	mkdir -p "${TERMUX_PREFIX}/share/bash-completion/completions"
@@ -133,17 +128,4 @@ termux_step_make_install() {
 	go run . completion  zsh > "${TERMUX_PREFIX}/share/zsh/site-functions/_${TERMUX_PKG_NAME}"
 	go run . completion bash > "${TERMUX_PREFIX}/share/bash-completion/completions/${TERMUX_PKG_NAME}"
 	go run . completion fish > "${TERMUX_PREFIX}/share/fish/vendor_completions.d/${TERMUX_PKG_NAME}.fish"
-}
-
-termux_step_create_debscripts() {
-	cat <<- EOF > ./postinst
-		#!${TERMUX_PREFIX}/bin/sh
-		echo
-		echo "********"
-		echo "Starting from version 4.0, Alist has been replaced by OpenList. To ensure"
-		echo "compatibility, a symbolic link from openlist to alist currently exists."
-		echo "It may be removed in the future. Please migrate to OpenList accordingly."
-		echo "********"
-		echo
-	EOF
 }
