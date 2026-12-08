@@ -1,3 +1,4 @@
+System.IO.Compression.Native needs libz.so.1
 System.Security.Cryptography.Native needs libssl.so and libcrypto.so, both of which are provided by Termux
 System.Net.Security.Native needs libgssapi_krb5.so.2
 Mono CoreCLR needs to be able to find libraries in "$TERMUX_PREFIX/lib"
@@ -13,6 +14,15 @@ index 23b8d15bf..05e513546 100644
  
  if(ENABLE_LLVM OR ENABLE_LLVM_RUNTIME OR HOST_BROWSER)
    enable_language(CXX)
+diff --git a/src/runtime/src/native/libs/System.IO.Compression.Native/CMakeLists.txt b/src/runtime/src/native/libs/System.IO.Compression.Native/CMakeLists.txt
+--- a/src/runtime/src/native/libs/System.IO.Compression.Native/CMakeLists.txt
++++ b/src/runtime/src/native/libs/System.IO.Compression.Native/CMakeLists.txt
+@@ -1,4 +1,5 @@
+ project(System.IO.Compression.Native C)
++add_link_options("-Wl,-rpath,@TERMUX_PREFIX@/lib")
+ 
+ include(${CMAKE_CURRENT_LIST_DIR}/extra_libs.cmake)
+ 
 diff --git a/src/runtime/src/native/libs/System.Net.Security.Native/CMakeLists.txt b/src/runtime/src/native/libs/System.Net.Security.Native/CMakeLists.txt
 index 4a19c74da..0af603cb4 100644
 --- a/src/runtime/src/native/libs/System.Net.Security.Native/CMakeLists.txt
