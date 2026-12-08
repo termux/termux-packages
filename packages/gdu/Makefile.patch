@@ -1,9 +1,9 @@
 --- a/Makefile
 +++ b/Makefile
-@@ -7,7 +7,7 @@
- DATE := $(shell date +'%Y-%m-%d')
- GOFLAGS ?= -buildmode=pie -trimpath -mod=readonly -modcacherw -pgo=default.pgo
- GOFLAGS_STATIC ?= -trimpath -mod=readonly -modcacherw -pgo=default.pgo
+@@ -15,7 +15,7 @@
+ GOFLAGS_STATIC ?= -trimpath -mod=readonly -modcacherw $(PGO)
+ # every release binary: PGO, and no paths of the build machine in it
+ GOFLAGS_RELEASE ?= -trimpath -mod=readonly -modcacherw $(PGO)
 -LDFLAGS := -s -w -extldflags '-static' \
 +LDFLAGS := -s -w -extldflags '$(LDFLAGS)' \
  	-X '$(PACKAGE)/build.Version=$(VERSION)' \
