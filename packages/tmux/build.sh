@@ -2,9 +2,9 @@ TERMUX_PKG_HOMEPAGE=https://tmux.github.io/
 TERMUX_PKG_DESCRIPTION="Terminal multiplexer"
 TERMUX_PKG_LICENSE="ISC"
 TERMUX_PKG_MAINTAINER="Joshua Kahn <tom@termux.dev>"
-TERMUX_PKG_VERSION="3.8"
+TERMUX_PKG_VERSION="3.8a"
 TERMUX_PKG_SRCURL="https://github.com/tmux/tmux/archive/refs/tags/${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=f873f9379c9cf30d3d66b642a955118c4fbb0019d046d13e6012340811e5dcb7
+TERMUX_PKG_SHA256=89f808374732b8459d2adc03256c7020a8130c168c69d4fa22a57ce63442f8ad
 TERMUX_PKG_AUTO_UPDATE=true
 # Link against libandroid-support for wcwidth(), see https://github.com/termux/termux-packages/issues/224
 TERMUX_PKG_DEPENDS="ncurses, libevent, libandroid-support, libandroid-glob, utf8proc"
