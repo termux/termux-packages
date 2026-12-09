@@ -2,9 +2,8 @@ TERMUX_PKG_HOMEPAGE=https://grafana.com/
 TERMUX_PKG_DESCRIPTION="The open-source platform for monitoring and observability"
 TERMUX_PKG_LICENSE="AGPL-3.0-only"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="1:13.3.2"
+TERMUX_PKG_VERSION="1:13.4.0"
 TERMUX_PKG_SRCURL=git+https://github.com/grafana/grafana
-TERMUX_PKG_BUILD_DEPENDS="yarn"
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_EXTRA_MAKE_ARGS="SPEC_TARGET= MERGED_SPEC_TARGET="
 TERMUX_PKG_AUTO_UPDATE=false
@@ -19,19 +18,9 @@ termux_step_post_get_source() {
 termux_step_pre_configure() {
 	termux_setup_nodejs
 
-	export YARN_ENABLE_HARDENED_MODE=0
-
-	local bin="$TERMUX_PKG_BUILDDIR/_bin"
-	mkdir -p "$bin"
-
-	local yarn="$bin/yarn"
-	cat > "$yarn" <<-EOF
-		#!$(command -v sh)
-		exec sh $TERMUX_PREFIX/bin/yarn "\$@"
-		EOF
-	chmod 0755 "$yarn"
-
-	export PATH="$bin:$PATH"
+	local pnpm_dir="$TERMUX_PKG_TMPDIR/pnpm"
+	npm install --prefix "$pnpm_dir" "$(node -p 'require("./package.json").packageManager')"
+	export PATH="$pnpm_dir/node_modules/.bin:$PATH"
 
 	NODE_OPTIONS+=" --max-old-space-size=6000"
 	NODE_OPTIONS+=" --openssl-legacy-provider"
@@ -40,8 +29,6 @@ termux_step_pre_configure() {
 termux_step_make() {
 	make "$TERMUX_PKG_EXTRA_MAKE_ARGS" build-go
 	make "$TERMUX_PKG_EXTRA_MAKE_ARGS" deps-js
-	# get rid of unnecessary things during build to not run out of storage
-	rm -rf .yarn/cache node_modules/@storybook
 	make "$TERMUX_PKG_EXTRA_MAKE_ARGS" build-js
 }
 
