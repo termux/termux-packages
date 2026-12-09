@@ -4,7 +4,7 @@ TERMUX_PKG_LICENSE="LGPL-3.0-or-later, MPL-2.0, custom"
 TERMUX_PKG_LICENSE_FILE="COPYING, COPYING.MPL, COPYING.Unicode"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_VERSION="0.6.8"
-TERMUX_PKG_SRCURL=https://gitlab.com/tagoh/liblangtag/-/releases/${TERMUX_PKG_VERSION}/downloads/liblangtag-${TERMUX_PKG_VERSION}.tar.gz
+TERMUX_PKG_SRCURL="https://gitlab.com/tagoh/liblangtag/-/releases/${TERMUX_PKG_VERSION}/downloads/liblangtag-${TERMUX_PKG_VERSION}.tar.gz"
 TERMUX_PKG_SHA256=f98d15a2039a523e6ad7796bba0fb003f214db57cc4ad2e12e2f8ab12d309694
 TERMUX_PKG_DEPENDS="libxml2"
 # --disable-introspection avoids LangTag-0.6: cannot execute binary file: Exec format error
