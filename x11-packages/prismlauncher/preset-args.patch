@@ -1,0 +1,34 @@
+diff --git a/launcher/Application.cpp b/launcher/Application.cpp
+index eb41735e2..1c965bb64 100644
+--- a/launcher/Application.cpp
++++ b/launcher/Application.cpp
+@@ -760,8 +760,8 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
+         m_settings->registerSetting("JavaVendor", "");
+         m_settings->registerSetting("LastHostname", "");
+         m_settings->registerSetting("PinnedJavaPaths", "{}");
+-        m_settings->registerSetting("JvmArgs", "");
+-        m_settings->registerSetting("IgnoreJavaCompatibility", false);
++        m_settings->registerSetting("JvmArgs", "-Djna.boot.library.path=@TERMUX_PREFIX@/lib/jna -Djava.library.path=@TERMUX_PREFIX@/lib/lwjgl3/<VERSION>:@TERMUX_PREFIX@/lib -Dorg.lwjgl.librarypath=@TERMUX_PREFIX@/lib/lwjgl3/<VERSION>:@TERMUX_PREFIX@/lib -Dorg.lwjgl.system.allocator=system -Djna.library.path=@TERMUX_PREFIX@/lib/jna");
++        m_settings->registerSetting("IgnoreJavaCompatibility", true);
+         m_settings->registerSetting("IgnoreJavaWizard", false);
+         auto defaultEnableAutoJava = m_settings->get("JavaPath").toString().isEmpty();
+         m_settings->registerSetting("AutomaticJavaSwitch", defaultEnableAutoJava);
+@@ -772,12 +772,12 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
+         m_settings->registerSetting("OnlineFixes", false);
+ 
+         // Native library workarounds
+-        m_settings->registerSetting("UseNativeOpenAL", false);
+-        m_settings->registerSetting("CustomOpenALPath", "");
+-        m_settings->registerSetting("UseNativeGLFW", false);
+-        m_settings->registerSetting("CustomGLFWPath", "");
+-        m_settings->registerSetting("UseNativeSDL", false);
+-        m_settings->registerSetting("CustomSDLPath", "");
++        m_settings->registerSetting("UseNativeOpenAL", true);
++        m_settings->registerSetting("CustomOpenALPath", "@TERMUX_PREFIX@/lib/libopenal.so");
++        m_settings->registerSetting("UseNativeGLFW", true);
++        m_settings->registerSetting("CustomGLFWPath", "@TERMUX_PREFIX@/lib/libglfw.so");
++        m_settings->registerSetting("UseNativeSDL", true);
++        m_settings->registerSetting("CustomSDLPath", "@TERMUX_PREFIX@/lib/libSDL3.so");
+ 
+         // Performance related options
+         m_settings->registerSetting("EnableFeralGamemode", false);
