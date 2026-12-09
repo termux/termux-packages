@@ -3,6 +3,7 @@ TERMUX_PKG_DESCRIPTION="High-quality C and C++ QR Code generator library"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_VERSION=1.8.0
+TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL=(
 	"https://github.com/EasyCoding/qrcodegen-cmake/archive/refs/tags/v${TERMUX_PKG_VERSION}-cmake5.tar.gz"
 	"https://github.com/nayuki/QR-Code-generator/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
