@@ -29,22 +29,13 @@
 @@ -555,7 +556,7 @@ function patchWin32DependenciesTask(destinationFolderName: string) {
  }
  
- function prepareCopilotRipgrepShimTask(platform: string, arch: string, destinationFolderName: string) {
--	const outputDir = path.join(path.dirname(root), destinationFolderName);
-+	const outputDir = path.join(buildRoot, destinationFolderName);
- 
- 	return async () => {
- 		// On Windows with win32VersionedUpdate, app resources live under a
-@@ -572,7 +573,7 @@ function prepareCopilotRipgrepShimTask(platform: string, arch: string, destinati
- }
- 
  function generateNodeCompileCacheTask(platform: string, destinationFolderName: string) {
 -	const outputDirectory = path.join(path.dirname(root), destinationFolderName);
 +	const outputDirectory = path.join(buildRoot, destinationFolderName);
  
  	return () => generateNodeCompileCache(
  		platform,
-@@ -582,8 +583,6 @@ function generateNodeCompileCacheTask(platform: string, destinationFolderName: s
+@@ -565,8 +566,6 @@ function generateNodeCompileCacheTask(platform: string, destinationFolderName: s
  	);
  }
  
