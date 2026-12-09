@@ -6,7 +6,7 @@ TERMUX_PKG_VERSION=2.6
 TERMUX_PKG_REVISION=1
 # Releases are not tagged.
 _COMMIT=6f6bb1353fc84f4cc37138baa99f586750028a01
-TERMUX_PKG_SRCURL=git+https://git.ffmpeg.org/rtmpdump
+TERMUX_PKG_SRCURL="git+https://git.ffmpeg.org/rtmpdump"
 TERMUX_PKG_SHA256=b63a31cdc1f3f83558c0819a78ceee60f15ac6c32638af48d150d20f4531ce07
 TERMUX_PKG_GIT_BRANCH=master
 TERMUX_PKG_AUTO_UPDATE=false

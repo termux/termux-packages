@@ -5,7 +5,7 @@ TERMUX_PKG_MAINTAINER="@termux"
 _COMMIT_DATE=2025.02.23
 _COMMIT=f09a19cebdaf04bddcd3101e9783207cb5cf3e13
 _COMMIT_POSISION=24923
-TERMUX_PKG_SRCURL=git+https://chromium.googlesource.com/angle/angle
+TERMUX_PKG_SRCURL="git+https://chromium.googlesource.com/angle/angle"
 TERMUX_PKG_VERSION="2.1.$_COMMIT_POSISION-${_COMMIT:0:8}"
 TERMUX_PKG_REVISION=2
 

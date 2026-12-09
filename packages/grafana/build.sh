@@ -3,7 +3,7 @@ TERMUX_PKG_DESCRIPTION="The open-source platform for monitoring and observabilit
 TERMUX_PKG_LICENSE="AGPL-3.0-only"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_VERSION="1:13.4.0"
-TERMUX_PKG_SRCURL=git+https://github.com/grafana/grafana
+TERMUX_PKG_SRCURL="git+https://github.com/grafana/grafana"
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_EXTRA_MAKE_ARGS="SPEC_TARGET= MERGED_SPEC_TARGET="
 TERMUX_PKG_AUTO_UPDATE=false
