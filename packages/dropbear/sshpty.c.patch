@@ -1,4 +1,5 @@
-+++ ./src/sshpty.c
+--- a/src/sshpty.c
++++ b/src/sshpty.c
 @@ -21,6 +21,7 @@
  #include "dbutil.h"
  #include "errno.h"
@@ -7,7 +8,7 @@
  
  /* Pty allocated with _getpty gets broken if we do I_PUSH:es to it. */
  #if defined(HAVE__GETPTY) || defined(HAVE_OPENPTY)
-@@ -247,6 +248,7 @@
+@@ -247,6 +248,7 @@ pty_allocate(int *ptyfd, int *ttyfd, char *namebuf, int namebuflen)
  void
  pty_release(const char *tty_name)
  {
@@ -15,7 +16,7 @@
  	if (chown(tty_name, (uid_t) 0, (gid_t) 0) < 0
  			&& (errno != ENOENT)) {
  		dropbear_log(LOG_ERR,
-@@ -257,6 +259,7 @@
+@@ -257,6 +259,7 @@ pty_release(const char *tty_name)
  		dropbear_log(LOG_ERR,
  			"chmod %.100s 0666 failed: %.100s", tty_name, strerror(errno));
  	}
@@ -23,7 +24,7 @@
  }
  
  /* Makes the tty the processes controlling tty and sets it to sane modes. */
-@@ -355,6 +358,7 @@
+@@ -355,6 +358,7 @@ pty_change_window_size(int ptyfd, int row, int col,
  void
  pty_setowner(struct passwd *pw, const char *tty_name)
  {
@@ -31,7 +32,7 @@
  	struct group *grp;
  	gid_t gid;
  	mode_t mode;
-@@ -411,4 +415,5 @@
+@@ -411,4 +415,5 @@ pty_setowner(struct passwd *pw, const char *tty_name)
  			}
  		}
  	}
