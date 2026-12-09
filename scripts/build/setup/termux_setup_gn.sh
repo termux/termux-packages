@@ -1,6 +1,6 @@
 termux_setup_gn() {
 	termux_setup_ninja
-	local GN_COMMIT=e44942b445d9376451f7d519965dae036efde5bc
+	local GN_COMMIT=938087829fcbcc8fd87835ee301dd522c7637685
 	local GN_TARFILE=$TERMUX_COMMON_CACHEDIR/gn_$GN_COMMIT.tar.gz
 	local GN_SOURCE=https://gn.googlesource.com/gn/+archive/$GN_COMMIT.tar.gz
 
@@ -35,11 +35,11 @@ termux_setup_gn() {
 				cat <<-EOF >./out/last_commit_position.h
 					#ifndef OUT_LAST_COMMIT_POSITION_H_
 					#define OUT_LAST_COMMIT_POSITION_H_
-					#define LAST_COMMIT_POSITION_NUM 2405
-					#define LAST_COMMIT_POSITION "2405 ${GN_COMMIT:0:12}"
+					#define LAST_COMMIT_POSITION_NUM 2603
+					#define LAST_COMMIT_POSITION "2603 ${GN_COMMIT:0:12}"
 					#endif  // OUT_LAST_COMMIT_POSITION_H_
 				EOF
-				ninja -C out/
+				ninja -C out/ gn
 			)
 			cd $LAST_PWD
 			mv "$GN_FOLDER".tmp "$GN_FOLDER"
