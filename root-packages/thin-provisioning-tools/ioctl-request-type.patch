@@ -1,0 +1,14 @@
+--- a/src/ioctl.rs
++++ b/src/ioctl.rs
+@@ -5,9 +5,9 @@ mod tests;
+ 
+ //------------------------------------------
+ 
+-#[cfg(target_env = "musl")]
++#[cfg(any(target_env = "musl", target_os = "android"))]
+ pub type RequestType = libc::c_int;
+-#[cfg(not(target_env = "musl"))]
++#[cfg(not(any(target_env = "musl", target_os = "android")))]
+ pub type RequestType = libc::c_ulong;
+ 
+ #[cfg(any(
