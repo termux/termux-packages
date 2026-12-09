@@ -2,9 +2,9 @@ TERMUX_PKG_HOMEPAGE=https://github.com/facebook/pyrefly.git
 TERMUX_PKG_DESCRIPTION="A fast type checker and language server for Python"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="@AhmadNaruto"
-TERMUX_PKG_VERSION="1.5.2"
+TERMUX_PKG_VERSION="1.5.3"
 TERMUX_PKG_SRCURL="https://github.com/facebook/pyrefly/archive/refs/tags/${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=dd8af0498eff90ae93b50dcb39dd8bf563fcb5b82a0104d84f12a98b19fd5f6b
+TERMUX_PKG_SHA256=57687cdca896e12a40bf0044c44b60f7d0b6459f65bb6b979dca7dc41674b2e8
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_AUTO_UPDATE=true
 
