@@ -3,12 +3,12 @@ TERMUX_PKG_DESCRIPTION="A custom launcher for Minecraft that allows you to easil
 TERMUX_PKG_LICENSE="GPL-3.0"
 TERMUX_PKG_MAINTAINER="@CosmyBeyondStars"
 TERMUX_PKG_VERSION="12.0.0"
-TERMUX_PKG_REVISION=1
+TERMUX_PKG_REVISION=2
 TERMUX_PKG_GIT_BRANCH="${TERMUX_PKG_VERSION}"
 # Has submodules. Must be cloned from Git.
 TERMUX_PKG_SRCURL="git+https://github.com/PrismLauncher/PrismLauncher"
 TERMUX_PKG_AUTO_UPDATE=true
-TERMUX_PKG_DEPENDS="cmark, glfw, libarchive, libqrencode, openal-soft, qt6-qtbase-gtk-platformtheme, qt6-qtimageformats, qt6-qtnetworkauth, qt6-qtsvg, zlib"
+TERMUX_PKG_DEPENDS="cmark, glfw, libarchive, libqrencode, openal-soft, qt6-qtbase-gtk-platformtheme, qt6-qtimageformats, qt6-qtnetworkauth, qt6-qtsvg, sdl3, zlib"
 TERMUX_PKG_RECOMMENDS="lwjgl3-3.4.3, openjdk-25 | openjdk-21 | openjdk-17"
 TERMUX_PKG_SUGGESTS="lwjgl2, lwjgl3-3.2.1, lwjgl3-3.2.2, lwjgl3-3.3.1, lwjgl3-3.3.2, lwjgl3-3.3.3, lwjgl3-3.3.6, lwjgl3-3.4.1, lwjgl3-3.4.2, prismlauncher-lwjgl-metadata"
 # LWJGL is needed as a build dependency in order to generate metadata.
