@@ -3,8 +3,8 @@ TERMUX_PKG_DESCRIPTION="Meta-build system that generates build files for Ninja"
 TERMUX_PKG_LICENSE="BSD 3-Clause"
 TERMUX_PKG_MAINTAINER="Yaksh Bariya <thunder-coding@termux.dev>"
 TERMUX_PKG_SRCURL="git+https://gn.googlesource.com/gn"
-_COMMIT=e44942b445d9376451f7d519965dae036efde5bc
-_COMMIT_DATE=2026.05.21
+_COMMIT=938087829fcbcc8fd87835ee301dd522c7637685
+_COMMIT_DATE=2026.10.22
 TERMUX_PKG_VERSION=${_COMMIT_DATE//./}
 TERMUX_PKG_GIT_BRANCH=main
 TERMUX_PKG_DEPENDS="libc++"
@@ -30,7 +30,7 @@ termux_step_configure() {
 
 termux_step_make() {
 	termux_setup_ninja
-	ninja -C out/
+	ninja -C out/ gn
 }
 
 termux_step_make_install() {
