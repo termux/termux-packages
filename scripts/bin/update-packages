@@ -160,10 +160,11 @@ _update() {
 
 declare -A _LATEST_TAGS=()
 declare -A _FAILED_UPDATES=()
-declare -A _ALREADY_SEEN=() # Array of successful updates or packages and their old/new version.
-declare -A _SUMMARY=(       # Updater codepath, package and dependency counts for the summary.
-    [dependencies]=0        # Initialize [dependencies] and
-    [total]=0               # [total] to 0 so they have values even if all packages are cache hits.
+declare -A _FAILED_BUILDS=()  # Packages pushed by the bot whose build failed: "<commit> <run id> <failed jobs>".
+declare -A _ALREADY_SEEN=()   # Array of successful updates or packages and their old/new version.
+declare -A _SUMMARY=(         # Updater codepath, package and dependency counts for the summary.
+    [dependencies]=0          # Initialize [dependencies] and
+    [total]=0                 # [total] to 0 so they have values even if all packages are cache hits.
 )
 
 # _fetch_and_cache_tags fetches all possible tags using termux_pkg_auto_update, but using Ninja build system.
@@ -394,6 +395,147 @@ _gh_check_issue_exists() {
 	return 1
 }
 
+_gh_create_new_issue() {
+	local pkg_name="$1"
+	local max_body_length=65536 # Max length of the body for one request.
+	local issue_number
+	local body
+	local link
+	local assignee=""
+	[[ "${GITHUB_ACTOR:-termuxbot2}" != "termuxbot2" ]] && assignee="--assignee $GITHUB_ACTOR"
+
+	if [[ "${CREATE_ISSUE}" != "true" ]]; then
+		echo "INFO: CREATE_ISSUE set to '${CREATE_ISSUE}'. Not creating new issue."
+		return 1
+	fi
+	if _gh_check_issue_exists "${pkg_name}"; then
+		echo "INFO: An existing update issue for '${pkg_name}' hasn't been resolved yet."
+		return
+	fi
+
+	# Extract origin URL, commit hash and builder directory and put everything together
+	link="$(git config --get remote.origin.url | sed -E 's|\.git$||; s|git@([^:]+):(.+)|https://\1/\2|')/blob/$(git rev-parse HEAD)/$(echo */"$1")"
+
+	if [[ -n "${_FAILED_BUILDS["${pkg_name}"]:-}" ]]; then
+		local build_commit build_run build_jobs
+		read -r build_commit build_run build_jobs <<< "${_FAILED_BUILDS["${pkg_name}"]}"
+		body="$(
+			cat <<-EOF
+				Hi, I'm Termux 🤖.
+
+				I'm here to help you update your Termux packages.
+
+				I've updated the [${pkg_name}](${link}) package in [${build_commit::10}](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/commit/${build_commit}), but it failed to build: ${build_jobs}.
+
+				<hr>
+				<i>
+				Failed run: <a href="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${build_run}">${build_run}</a><br><br>
+				<b>Note:</b> Automatic updates will be disabled until this issue is resolved.<br>
+				</i>
+			EOF
+		)"
+	else
+		body="$(
+			cat <<-EOF
+				Hi, I'm Termux 🤖.
+
+				I'm here to help you update your Termux packages.
+
+				I've tried to update the [${pkg_name}](${link}) package, but it failed.
+
+				Here's the output of the update script:
+				<details>
+					<summary>Show log</summary>
+					<pre lang="console">${_FAILED_UPDATES["${pkg_name}"]}</pre>
+				</details>
+
+				<hr>
+				<i>
+				Above error occurred when I last tried to update at $(date -u +"%Y-%m-%d %H:%M:%S UTC").<br>
+				Run ID: <a href="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}">${GITHUB_RUN_ID}</a><br><br>
+				<b>Note:</b> Automatic updates will be disabled until this issue is resolved.<br>
+				</i>
+			EOF
+		)"
+	fi
+	# shellcheck disable=SC2086
+	issue_number=$(
+		gh issue create \
+			--title "Auto update failing for ${pkg_name}" \
+			--body "${body:0:${max_body_length}}" \
+			--label "auto update failing" --label "bot" \
+			$assignee |
+			grep -oE "[0-9]+" # Last component of the URL returned is the issue number.
+	)
+	if [ -z "${issue_number}" ]; then
+		echo "ERROR: Failed to create issue."
+		return 1
+	fi
+
+	echo "INFO: Created issue ${issue_number} for ${pkg_name}."
+	_CACHED_ISSUES["$issue_number"]="'Auto update failing for ${pkg_name}'"
+
+	if [[ -n "${body:${max_body_length}}" ]]; then
+		# The body was too long, so we need to append the rest.
+		while true; do
+			body="${body:${max_body_length}}"
+			if [[ -z "${body}" ]]; then
+				break
+			fi
+			sleep 5 # Otherwise we might get rate limited.
+			gh issue edit "$issue_number" \
+				--body-file - <<<"$(
+					gh issue view "$issue_number" \
+						--json body \
+						--jq '.body'
+				)${body:0:${max_body_length}}" >/dev/null
+			# NOTE: we use --body-file instead of --body to avoid shell error 'argument list too long'.
+		done
+	fi
+}
+
+# Open issues for packages pushed by termuxbot2 to master during the last day whose "Packages" run failed.
+_report_failed_builds() {
+	local since run_id sha title package failed_jobs recent_bodies
+	since=$(date -u -d '24 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+	recent_bodies=$(
+		gh issue list \
+			--limit 100000 \
+			--label "auto update failing" --label "bot" \
+			--state all \
+			--search "created:>=${since%%T*} type:issue" \
+			--json body --jq '.[].body'
+	) || return
+
+	while read -r run_id sha title; do
+		if [[ ! "$title" =~ ^[a-z]+\([a-z0-9-]+/([^\)]+)\) ]]; then
+			continue
+		fi
+		package="${BASH_REMATCH[1]}"
+		if _gh_check_issue_exists "$package" >/dev/null; then
+			continue
+		fi
+		if grep -qF "$sha" <<< "$recent_bodies"; then
+			echo "INFO: An issue for the failed build of '${package}' in ${sha::10} already exists."
+			continue
+		fi
+		failed_jobs=$(
+			gh api --paginate "repos/${GITHUB_REPOSITORY}/actions/runs/${run_id}/jobs" \
+				--jq '.jobs[] | select(.conclusion == "failure" and (.name | startswith("build"))) | .name' |
+				paste -sd, - | sed 's/,/, /g'
+		)
+		if [[ -z "$failed_jobs" ]]; then
+			continue
+		fi
+		_FAILED_BUILDS["$package"]="${sha} ${run_id} ${failed_jobs}"
+		_gh_create_new_issue "$package"
+	done < <(
+		gh api --paginate -X GET "repos/${GITHUB_REPOSITORY}/actions/workflows/packages.yml/runs" \
+			-f branch=master -f event=push -f status=failure -f "created=>=${since}" \
+			--jq '.workflow_runs[] | select(.actor.login == "termuxbot2") | "\(.id) \(.head_sha) \(.display_title)"'
+	)
+}
+
 _run_update() {
 	local pkg_dir="$1" pkg_name
 	pkg_name="$(basename "${pkg_dir}")"
@@ -558,6 +700,9 @@ if [[ -n "$GITHUB_TOKEN" ]] && command -v gh &> /dev/null; then
 	printf "Cached %s existing issues - took %s\n" \
 		"${#_CACHED_ISSUES[*]}" \
 		"$(ms_to_human_readable "$(date +%10s%3N)" "$_start_time")"
+	if [[ "${GITHUB_ACTIONS:-}" == "true" && "${CREATE_ISSUE}" == "true" ]]; then
+		_report_failed_builds
+	fi
 fi
 _start_time="$(date +%10s%3N)"
 
@@ -658,84 +803,6 @@ unset IPC_FIFO IPC_FIFO_FD _unix_millis _start_time _pkg update_codepath codepat
 
 ################################################FAILURE HANDLING#################################################
 
-_gh_create_new_issue() {
-	local pkg_name="$1"
-	local max_body_length=65536 # Max length of the body for one request.
-	local issue_number
-	local body
-	local link
-	local assignee=""
-	[[ "${GITHUB_ACTOR:-termuxbot2}" != "termuxbot2" ]] && assignee="--assignee $GITHUB_ACTOR"
-
-	if [[ "${CREATE_ISSUE}" != "true" ]]; then
-		echo "INFO: CREATE_ISSUE set to '${CREATE_ISSUE}'. Not creating new issue."
-		return 1
-	fi
-	if _gh_check_issue_exists "${pkg_name}"; then
-		echo "INFO: An existing update issue for '${pkg_name}' hasn't been resolved yet."
-		return
-	fi
-
-	# Extract origin URL, commit hash and builder directory and put everything together
-	link="$(git config --get remote.origin.url | sed -E 's|\.git$||; s|git@([^:]+):(.+)|https://\1/\2|')/blob/$(git rev-parse HEAD)/$(echo */"$1")"
-
-	body="$(
-		cat <<-EOF
-			Hi, I'm Termux 🤖.
-
-			I'm here to help you update your Termux packages.
-
-			I've tried to update the [${pkg_name}](${link}) package, but it failed.
-
-			Here's the output of the update script:
-			<details>
-				<summary>Show log</summary>
-				<pre lang="console">${_FAILED_UPDATES["${pkg_name}"]}</pre>
-			</details>
-
-			<hr>
-			<i>
-			Above error occurred when I last tried to update at $(date -u +"%Y-%m-%d %H:%M:%S UTC").<br>
-			Run ID: <a href="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}">${GITHUB_RUN_ID}</a><br><br>
-			<b>Note:</b> Automatic updates will be disabled until this issue is resolved.<br>
-			</i>
-		EOF
-	)"
-	# shellcheck disable=SC2086
-	issue_number=$(
-		gh issue create \
-			--title "Auto update failing for ${pkg_name}" \
-			--body "${body:0:${max_body_length}}" \
-			--label "auto update failing" --label "bot" \
-			$assignee |
-			grep -oE "[0-9]+" # Last component of the URL returned is the issue number.
-	)
-	if [ -z "${issue_number}" ]; then
-		echo "ERROR: Failed to create issue."
-		return 1
-	fi
-
-	echo "INFO: Created issue ${issue_number} for ${pkg_name}."
-
-	if [[ -n "${body:${max_body_length}}" ]]; then
-		# The body was too long, so we need to append the rest.
-		while true; do
-			body="${body:${max_body_length}}"
-			if [[ -z "${body}" ]]; then
-				break
-			fi
-			sleep 5 # Otherwise we might get rate limited.
-			gh issue edit "$issue_number" \
-				--body-file - <<<"$(
-					gh issue view "$issue_number" \
-						--json body \
-						--jq '.body'
-				)${body:0:${max_body_length}}" >/dev/null
-			# NOTE: we use --body-file instead of --body to avoid shell error 'argument list too long'.
-		done
-	fi
-}
-
 _handle_failure() {
 	echo # Newline.
 	if [[ "${GITHUB_ACTIONS:-}" == "true" ]]; then
@@ -753,6 +820,10 @@ _handle_failure() {
 		exit 1
 	fi
 }
+
+if [[ "${GITHUB_ACTIONS:-}" == "true" && "${CREATE_ISSUE}" == "true" && -n "${GITHUB_TOKEN:-}" ]]; then
+	_report_failed_builds
+fi
 
 if [[ ${#_FAILED_UPDATES[@]} -gt 0 ]]; then
 	_handle_failure
