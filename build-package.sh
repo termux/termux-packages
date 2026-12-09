@@ -291,10 +291,6 @@ source "$TERMUX_SCRIPTDIR/scripts/build/termux_step_host_build.sh"
 # shellcheck source=scripts/build/toolchain/termux_setup_toolchain_30.sh
 source "$TERMUX_SCRIPTDIR/scripts/build/toolchain/termux_setup_toolchain_30.sh"
 
-# Setup a standalone Android NDK 23c toolchain. Called from termux_step_setup_toolchain.
-# shellcheck source=scripts/build/toolchain/termux_setup_toolchain_23c.sh
-source "$TERMUX_SCRIPTDIR/scripts/build/toolchain/termux_setup_toolchain_23c.sh"
-
 # Setup a standalone Glibc GNU toolchain. Called from termux_step_setup_toolchain.
 # shellcheck source=scripts/build/toolchain/termux_setup_toolchain_gnu.sh
 source "$TERMUX_SCRIPTDIR/scripts/build/toolchain/termux_setup_toolchain_gnu.sh"
