@@ -2,7 +2,7 @@ TERMUX_PKG_HOMEPAGE=https://github.com/grame-cncm/faust
 TERMUX_PKG_DESCRIPTION="A functional programming language for signal processing and sound synthesis"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_VERSION="2.95.5"
-TERMUX_PKG_SRCURL=https://github.com/grame-cncm/faust/releases/download/${TERMUX_PKG_VERSION}/faust-${TERMUX_PKG_VERSION}.tar.gz
+TERMUX_PKG_SRCURL="https://github.com/grame-cncm/faust/releases/download/${TERMUX_PKG_VERSION}/faust-${TERMUX_PKG_VERSION}.tar.gz"
 TERMUX_PKG_SHA256=0ae56172af8b44199b7cecf4ac96fc613a6ead69b8e244bd524464e5e4a1b98e
 TERMUX_PKG_AUTO_UPDATE=true
 # Faust is licensed under LGPL 2.1

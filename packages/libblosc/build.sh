@@ -11,7 +11,7 @@ LICENSES/ZLIB-NG.txt
 LICENSES/ZLIB.txt"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_VERSION="1.21.7"
-TERMUX_PKG_SRCURL=https://github.com/Blosc/c-blosc/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz
+TERMUX_PKG_SRCURL="https://github.com/Blosc/c-blosc/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
 TERMUX_PKG_SHA256=3c81252accfeeabd236fa219a8bf564c4feed9feb7a3291c227b03a00adb976f
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_DEPENDS="liblz4, libsnappy, zlib, zstd"
