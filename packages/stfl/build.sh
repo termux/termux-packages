@@ -8,7 +8,7 @@ TERMUX_PKG_REVISION=8
 # https://github.com/newsboat/stfl
 # Awaiting newsboat switching away from stfl, after which this package can be dropped:
 # https://github.com/newsboat/newsboat/issues/232
-TERMUX_PKG_SRCURL=https://github.com/newsboat/stfl/archive/bbb2404580e845df2556560112c8aefa27494d66.zip
+TERMUX_PKG_SRCURL="https://github.com/newsboat/stfl/archive/bbb2404580e845df2556560112c8aefa27494d66.zip"
 TERMUX_PKG_SHA256=96c24d97fb07eb57b54fed0e2d1716c4420e9c6544b9d77b8da1d65e70f17398
 TERMUX_PKG_DEPENDS="libandroid-support, libiconv, ncurses"
 TERMUX_PKG_AUTO_UPDATE=false

@@ -3,6 +3,6 @@ TERMUX_PKG_DESCRIPTION="Tunnel IPv4 data through a DNS server"
 TERMUX_PKG_LICENSE="ISC"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_VERSION=0.9.1
-TERMUX_PKG_SRCURL=https://code.kryo.se/iodine/iodine-$TERMUX_PKG_VERSION.tar.gz
+TERMUX_PKG_SRCURL="https://code.kryo.se/iodine/iodine-$TERMUX_PKG_VERSION.tar.gz"
 TERMUX_PKG_SHA256=023b334e0c699ed2f96c01224aaf1dff64b557ca4dcadc7662b147eaa6403a56
 TERMUX_PKG_DEPENDS="zlib"

@@ -3,7 +3,7 @@ TERMUX_PKG_DESCRIPTION="FUSE (Filesystem in Userspace) is an interface for users
 TERMUX_PKG_LICENSE="LGPL-2.1, GPL-2.0"
 TERMUX_PKG_MAINTAINER="Henrik Grimler @Grimler91"
 TERMUX_PKG_VERSION=3.18.3
-TERMUX_PKG_SRCURL=https://github.com/libfuse/libfuse/archive/refs/tags/fuse-${TERMUX_PKG_VERSION}.tar.gz
+TERMUX_PKG_SRCURL="https://github.com/libfuse/libfuse/archive/refs/tags/fuse-${TERMUX_PKG_VERSION}.tar.gz"
 TERMUX_PKG_SHA256=a26f46edc8db4e2cbf1b46d36d3e18ea208871671e56434d9ceb8f7887a690d2
 TERMUX_PKG_DEPENDS="libandroid-spawn"
 

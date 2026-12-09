@@ -3,7 +3,7 @@ TERMUX_PKG_DESCRIPTION="The C++ API for GTK"
 TERMUX_PKG_LICENSE="LGPL-2.1"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_VERSION="3.24.11"
-TERMUX_PKG_SRCURL=https://download.gnome.org/sources/gtkmm/${TERMUX_PKG_VERSION%.*}/gtkmm-${TERMUX_PKG_VERSION}.tar.xz
+TERMUX_PKG_SRCURL="https://download.gnome.org/sources/gtkmm/${TERMUX_PKG_VERSION%.*}/gtkmm-${TERMUX_PKG_VERSION}.tar.xz"
 TERMUX_PKG_SHA256=19e383c82d5dd89db275e00b82864e90414d4c3fb3d100b2f996bcc2338a4cc7
 # Prevent updating to incompatible 4.x.x versions
 TERMUX_PKG_AUTO_UPDATE=false
