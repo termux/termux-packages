@@ -1,0 +1,49 @@
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -39,7 +39,6 @@ ratatui = { version = "0.30", default-features = false, features = [
+   "termion",
+ ], optional = true }
+ termion = { version = "4.0", optional = true }
+-udev = "0.9"
+ 
+ [dev-dependencies]
+ duct = "1.1"
+--- a/src/thin/migrate/devices.rs
++++ b/src/thin/migrate/devices.rs
+@@ -4,7 +4,6 @@ use nom::IResult;
+ use std::collections::*;
+ use std::os::unix::fs::{FileTypeExt, MetadataExt};
+ use std::path::PathBuf;
+-use udev::Enumerator;
+ 
+ use std::fs::File;
+ 
+@@ -256,18 +255,16 @@ impl DmScanner {
+ 
+     /// Convert a device nr to a path.
+     pub fn dev_to_path(&self, dev: &DeviceNr) -> Result<Option<PathBuf>> {
+-        let mut enumerator = Enumerator::new()?;
+-        let device_path = enumerator
+-            .scan_devices()?
+-            .filter_map(|device| {
+-                device
+-                    .devnum()
+-                    .map(|rdev| (device, split_device_number(rdev)))
+-            })
+-            .find(|&(_, (found_major, found_minor))| {
+-                found_major == dev.major && found_minor == dev.minor
+-            })
+-            .and_then(|(device, _)| device.devnode().map(PathBuf::from));
++        let uevent = std::fs::read_to_string(format!(
++            "/sys/dev/block/{}:{}/uevent",
++            dev.major, dev.minor
++        ));
++        let device_path = uevent.ok().and_then(|uevent| {
++            uevent
++                .lines()
++                .find_map(|line| line.strip_prefix("DEVNAME="))
++                .map(|name| PathBuf::from("/dev").join(name))
++        });
+ 
+         Ok(device_path)
+     }

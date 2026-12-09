@@ -1,0 +1,56 @@
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -104,9 +104,6 @@ version = "3.7.0"
+ version = "1.0.0"
+ features = ["v4"]
+ 
+-[build-dependencies.devicemapper-sys]
+-version = "0.3.0"
+-
+ [build-dependencies.semver]
+ version = "1.0.0"
+ 
+--- a/build.rs
++++ b/build.rs
+@@ -4,16 +4,11 @@
+ 
+ use semver::Version;
+ 
+-use devicemapper_sys::{DM_VERSION_MAJOR, DM_VERSION_MINOR, DM_VERSION_PATCHLEVEL};
+-
+ // List of DM ioctl interface versions that introduce new ioctl commands
+ static DM_VERSIONS: &[&str] = &["4.1.0", "4.2.0", "4.6.0", "4.37.0", "4.41.0"];
+ 
+ fn main() {
+-    let version = Version::parse(&format!(
+-        "{DM_VERSION_MAJOR}.{DM_VERSION_MINOR}.{DM_VERSION_PATCHLEVEL}"
+-    ))
+-    .expect("simple version string is not parseable");
++    let version = Version::new(4, 48, 0);
+ 
+     for ver_string in DM_VERSIONS.iter() {
+         let version_cfg = format!(
+--- a/src/core/device.rs
++++ b/src/core/device.rs
+@@ -121,8 +121,8 @@ impl Device {
+ pub fn devnode_to_devno(path: &Path) -> DmResult<Option<dev_t>> {
+     match stat::stat(path) {
+         Ok(metadata) => Ok(
+-            if metadata.st_mode & SFlag::S_IFMT.bits() == SFlag::S_IFBLK.bits() {
+-                Some(metadata.st_rdev)
++            if metadata.st_mode as u32 & SFlag::S_IFMT.bits() as u32 == SFlag::S_IFBLK.bits() as u32 {
++                Some(metadata.st_rdev as dev_t)
+             } else {
+                 None
+             },
+--- a/src/core/dm.rs
++++ b/src/core/dm.rs
+@@ -298,7 +298,7 @@ impl DM {
+                     None
+                 };
+
+-                devs.push((DmNameBuf::new(dm_name)?, device.dev.into(), event_nr));
++                devs.push((DmNameBuf::new(dm_name)?, Device::from(device.dev as nix::libc::dev_t), event_nr));
+
+                 if device.next == 0 {
+                     break;

@@ -1,0 +1,23 @@
+--- a/sem.h
++++ b/sem.h
+@@ -1,9 +1 @@
+ #include <sys/sem.h>
+-
+-union semun {
+-    int   val;               /* Value for SETVAL */
+-    struct semid_ds *buf;    /* Buffer for IPC_STAT, IPC_SET */
+-    unsigned short  *array;  /* Array for GETALL, SETALL */
+-    struct seminfo  *__buf;  /* Buffer for IPC_INFO
+-                                (Linux-specific) */
+-};
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -3,4 +3,7 @@
+ #![allow(clippy::all)]
+ 
+ include!(concat!(env!("OUT_DIR"), "/dm-bindings.rs"));
+-include!(concat!(env!("OUT_DIR"), "/sem-bindings.rs"));
++mod sem_bindings {
++    include!(concat!(env!("OUT_DIR"), "/sem-bindings.rs"));
++}
++pub use sem_bindings::*;
