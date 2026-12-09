@@ -1,0 +1,13 @@
+Delete the repo artifacts directory synchronously so that the usage report scan does not race with the removal.
+
+--- a/repo-projects/Directory.Build.targets
++++ b/repo-projects/Directory.Build.targets
+@@ -849,7 +849,7 @@
+     -->
+     <PropertyGroup>
+       <RepoCleanCommand Condition="'$(BuildOS)' == 'windows'">powershell -NoProfile -Command "Start-Process cmd -ArgumentList '/c','rmdir /s /q \&quot;$(RepoArtifactsDir.TrimEnd('\'))\&quot;' -WindowStyle Hidden"</RepoCleanCommand>
+-      <RepoCleanCommand Condition="'$(BuildOS)' != 'windows'">nohup rm -rf "$(RepoArtifactsDir)" &gt; /dev/null 2&gt;&amp;1 &lt;/dev/null &amp;</RepoCleanCommand>
++      <RepoCleanCommand Condition="'$(BuildOS)' != 'windows'">rm -rf "$(RepoArtifactsDir)"</RepoCleanCommand>
+     </PropertyGroup>
+ 
+     <Exec Command="$(RepoCleanCommand)" IgnoreExitCode="true" IgnoreStandardErrorWarningFormat="true" />
