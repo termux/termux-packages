@@ -1,5 +1,6 @@
-+++ ./src/svr-auth.c
-@@ -95,6 +95,9 @@
+--- a/src/svr-auth.c
++++ b/src/svr-auth.c
+@@ -95,6 +95,9 @@ void recv_msg_userauth_request() {
  	}
  
  	username = buf_getstring(ses.payload, &userlen);
@@ -9,7 +10,7 @@
  	servicename = buf_getstring(ses.payload, &servicelen);
  	methodname = buf_getstring(ses.payload, &methodlen);
  
-@@ -245,11 +248,6 @@
+@@ -245,11 +248,6 @@ static int checkusername(const char *username, unsigned int userlen) {
  		/* first request */
  		fill_passwd(username);
  		ses.authstate.username = m_strdup(username);
@@ -21,7 +22,7 @@
  	}
  
  	/* avoids cluttering logs with repeated failure messages from
-@@ -309,9 +307,10 @@
+@@ -309,9 +307,10 @@ static int checkusername(const char *username, unsigned int userlen) {
  	usershell = ses.authstate.pw_shell;
  	if (usershell[0] == '\0') {
  		/* empty shell in /etc/passwd means /bin/sh according to passwd(5) */
@@ -33,7 +34,7 @@
  	/* check the shell is valid. If /etc/shells doesn't exist, getusershell()
  	 * should return some standard shells like "/bin/sh" and "/bin/csh" (this
  	 * is platform-specific) */
-@@ -324,7 +323,6 @@
+@@ -324,7 +323,6 @@ static int checkusername(const char *username, unsigned int userlen) {
  		}
  	}
  	/* no matching shell */

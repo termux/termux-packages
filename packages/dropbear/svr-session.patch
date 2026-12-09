@@ -1,4 +1,5 @@
-+++ ./src/svr-session.c
+--- a/src/svr-session.c
++++ b/src/svr-session.c
 @@ -41,6 +41,7 @@
  #include "runopts.h"
  #include "crypto_desc.h"
@@ -7,7 +8,7 @@
  
  static void svr_remoteclosed(void);
  static void svr_algos_initialise(void);
-@@ -312,7 +313,14 @@
+@@ -252,7 +253,14 @@ void svr_dropbear_exit(int exitcode, const char* format, va_list param) {
  
  /* priority is priority as with syslog() */
  void svr_dropbear_log(int priority, const char* format, va_list param) {
@@ -23,7 +24,7 @@
  	char printbuf[1024];
  	char datestr[20];
  	time_t timesec;
-@@ -345,6 +353,7 @@
+@@ -285,6 +293,7 @@ void svr_dropbear_log(int priority, const char* format, va_list param) {
  		}
  		fprintf(stderr, "[%d] %s %s\n", getpid(), datestr, printbuf);
  	}
