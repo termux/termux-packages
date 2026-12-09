@@ -3,13 +3,13 @@ TERMUX_PKG_DESCRIPTION="An open-source implementation of the OpenGL specificatio
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_LICENSE_FILE="docs/license.rst"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="26.3.1"
+TERMUX_PKG_VERSION="26.3.2"
 TERMUX_PKG_SRCURL=(
 	https://archive.mesa3d.org/mesa-${TERMUX_PKG_VERSION}.tar.xz
 	https://gitlab.freedesktop.org/virgl/venus-protocol/-/archive/v1.1.3/venus-protocol-v1.1.3.tar.gz
 )
 TERMUX_PKG_SHA256=(
-	4e4e438eac7b840a9383988cbb7c08dad8041da544b9319fc26d319fa7348961
+	a517285df253e605b5f5cb3ed600c2b2d44540e32ce46aa118d244bec89b103d
 	c5a362ca28e0a35042db1baeadaf9183500b216841e49d72714b80bae50b4445
 )
 TERMUX_PKG_AUTO_UPDATE=true
