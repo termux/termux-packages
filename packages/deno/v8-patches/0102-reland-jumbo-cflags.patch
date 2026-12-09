@@ -7,11 +7,9 @@ Subject: [PATCH] Treat `macro redefined` as error in jumbo build
  build/config/compiler/BUILD.gn | 6 ++++++
  1 file changed, 6 insertions(+)
 
-diff --git a/build/config/compiler/BUILD.gn b/build/config/compiler/BUILD.gn
-index c9a67656..01eb5811 100644
 --- a/build/config/compiler/BUILD.gn
 +++ b/build/config/compiler/BUILD.gn
-@@ -2285,6 +2285,12 @@ config("default_warnings") {
+@@ -2112,6 +2112,12 @@ config("default_warnings") {
      ldflags += [ "-Wl,-no_warn_duplicate_libraries" ]
    }
  
@@ -21,6 +19,6 @@ index c9a67656..01eb5811 100644
 +    "-Werror=macro-redefined",
 +  ]
 +
-   configs = [ ":default_clippy_lints" ]
- }
- 
+   if (enable_rust_clippy) {
+     configs = [ ":default_clippy_lints" ]
+   }
