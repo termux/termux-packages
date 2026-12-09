@@ -1,10 +1,25 @@
 --- a/src/contrib/conn_pool.c
 +++ b/src/contrib/conn_pool.c
-@@ -59,10 +59,26 @@
+@@ -64,10 +64,42 @@ static conn_pool_fd_t get_old(conn_pool_t *pool,
  	return fd;
  }
  
 +#ifdef __ANDROID__
++#define PTHREAD_CANCEL_ENABLE 0
++#define PTHREAD_CANCEL_DISABLE 1
++
++static int pthread_setcancelstate(int state, int *oldstate)
++{
++	sigset_t set, old;
++	sigemptyset(&set);
++	sigaddset(&set, SIGUSR2);
++	pthread_sigmask(state == PTHREAD_CANCEL_DISABLE ? SIG_BLOCK : SIG_UNBLOCK, &set, &old);
++	if (oldstate != NULL) {
++		*oldstate = sigismember(&old, SIGUSR2) ? PTHREAD_CANCEL_DISABLE : PTHREAD_CANCEL_ENABLE;
++	}
++	return 0;
++}
++
 +static void thread_signal_handler(int signum)
 +{
 +	pthread_exit(0);
@@ -22,12 +37,13 @@
 +	actions.sa_flags = 0;
 +	actions.sa_handler = thread_signal_handler;
 +	sigaction(SIGUSR2, &actions, NULL);
++	pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL);
 +#endif
 +
  	while (true) {
  		knot_time_t now = knot_time(), next = 0;
  		knot_timediff_t timeout = conn_pool_timeout(pool, 0);
-@@ -128,7 +144,11 @@
+@@ -138,7 +170,11 @@ void conn_pool_purge(conn_pool_t *pool)
  void conn_pool_deinit(conn_pool_t *pool)
  {
  	if (pool != NULL) {
@@ -41,7 +57,7 @@
  		pthread_mutex_destroy(&pool->mutex);
 --- a/src/knot/common/stats.c
 +++ b/src/knot/common/stats.c
-@@ -463,8 +463,24 @@
+@@ -463,8 +463,24 @@ static void dumper_cleanup(_unused_ void *data)
  	rcu_unregister_thread();
  }
  
@@ -66,7 +82,7 @@
  	rcu_register_thread();
  	pthread_cleanup_push(dumper_cleanup, NULL);
  
-@@ -508,7 +524,11 @@
+@@ -508,7 +524,11 @@ void stats_reconfigure(conf_t *conf, server_t *server)
  		}
  	// Stop current dumping.
  	} else if (stats.active_dumper) {
@@ -78,7 +94,7 @@
  		pthread_join(stats.dumper, NULL);
  		stats.active_dumper = false;
  	}
-@@ -517,7 +537,11 @@
+@@ -517,7 +537,11 @@ void stats_reconfigure(conf_t *conf, server_t *server)
  void stats_deinit(void)
  {
  	if (stats.active_dumper) {
