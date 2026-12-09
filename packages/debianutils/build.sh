@@ -3,7 +3,7 @@ TERMUX_PKG_DESCRIPTION="Small utilities which are used primarily by the installa
 TERMUX_PKG_LICENSE="GPL-2.0"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_VERSION="5.24"
-TERMUX_PKG_SRCURL=https://deb.debian.org/debian/pool/main/d/debianutils/debianutils_${TERMUX_PKG_VERSION}.tar.xz
+TERMUX_PKG_SRCURL="https://deb.debian.org/debian/pool/main/d/debianutils/debianutils_${TERMUX_PKG_VERSION}.tar.xz"
 TERMUX_PKG_SHA256=bf79c301ad48e82ddb09d8c0770f6d44294ee9529ae5e54164072f7bf5c57016
 TERMUX_PKG_AUTO_UPDATE=true
 
