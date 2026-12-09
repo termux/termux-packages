@@ -3,15 +3,19 @@ TERMUX_PKG_DESCRIPTION="Python for the Java Platform"
 TERMUX_PKG_LICENSE="custom"
 TERMUX_PKG_LICENSE_FILE="LICENSE.txt"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="2.7.5b1"
-TERMUX_PKG_SRCURL="https://github.com/jython/jython/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=7dd9231acc520b60909a90b660fb5cfa6ebcefcc47c72f6ef5fe46257645d9a5
+TERMUX_PKG_VERSION="2.7.5b1+really2.7.5"
+TERMUX_PKG_SRCURL="https://github.com/jython/jython/archive/refs/tags/v${TERMUX_PKG_VERSION#*really}.tar.gz"
+TERMUX_PKG_REPOLOGY_METADATA_VERSION="${TERMUX_PKG_VERSION#*really}"
+TERMUX_PKG_SHA256=fca93f436d871bca775223ca859965c80a1211632b1e1e22ea14026b7f38533b
 TERMUX_PKG_AUTO_UPDATE=true
-TERMUX_PKG_UPDATE_TAG_TYPE="newest-tag"
+TERMUX_PKG_UPDATE_VERSION_REGEXP='^v\d+\.\d+\.\d+$'
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_DEPENDS="openjdk-21"
 TERMUX_PKG_BUILD_DEPENDS="ant"
 TERMUX_PKG_PLATFORM_INDEPENDENT=true
+# The build is not reproducible: jar entries and $py.class files carry build
+# timestamps. The contents are otherwise identical on every architecture.
+TERMUX_PKG_SKIP_PLATFORM_INDEPENDENT_CHECK=true
 TERMUX_PKG_RM_AFTER_INSTALL="
 opt/jython/bin/jython_regrtest.bat
 opt/jython/bin/jython.exe
