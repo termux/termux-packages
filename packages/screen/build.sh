@@ -3,7 +3,7 @@ TERMUX_PKG_DESCRIPTION="Terminal multiplexer with VT100/ANSI terminal emulation"
 TERMUX_PKG_LICENSE="GPL-3.0"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_VERSION="5.0.3"
-TERMUX_PKG_SRCURL=https://mirrors.kernel.org/gnu/screen/screen-${TERMUX_PKG_VERSION}.tar.gz
+TERMUX_PKG_SRCURL="https://mirrors.kernel.org/gnu/screen/screen-${TERMUX_PKG_VERSION}.tar.gz"
 TERMUX_PKG_SHA256=941c98ffecdca4bff4bbd1cd6f08fbd18967353affc46521040a999dafbd39a2
 # libandroid-support is necessary as screen uses `wcwidth`, see #22688
 TERMUX_PKG_DEPENDS="libandroid-support, ncurses, termux-auth"

@@ -4,7 +4,7 @@ TERMUX_PKG_LICENSE="LGPL-2.1"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_VERSION="1.14.6"
 # https://download.gnome.org/sources/gspell/${TERMUX_PKG_VERSION%.*}/gspell-${TERMUX_PKG_VERSION}.tar.xz
-TERMUX_PKG_SRCURL=https://gitlab.gnome.org/GNOME/gspell/-/archive/${TERMUX_PKG_VERSION}/gspell-${TERMUX_PKG_VERSION}.tar.gz
+TERMUX_PKG_SRCURL="https://gitlab.gnome.org/GNOME/gspell/-/archive/${TERMUX_PKG_VERSION}/gspell-${TERMUX_PKG_VERSION}.tar.gz"
 TERMUX_PKG_SHA256=41860d7e566dc5daff68912db45bd49a3b373e32a5588a148b712b42baa6a6cc
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_DEPENDS="enchant, glib, gtk3, libicu, pango"

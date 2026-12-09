@@ -5,7 +5,7 @@ TERMUX_PKG_LICENSE_FILE="LICENSE, LICENSE.spdx"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_VERSION="0.18.1"
 # Use source tarball from release assets to get VERSION file for proper version number
-TERMUX_PKG_SRCURL=https://github.com/WasmEdge/WasmEdge/releases/download/${TERMUX_PKG_VERSION}/WasmEdge-${TERMUX_PKG_VERSION}-src.tar.gz
+TERMUX_PKG_SRCURL="https://github.com/WasmEdge/WasmEdge/releases/download/${TERMUX_PKG_VERSION}/WasmEdge-${TERMUX_PKG_VERSION}-src.tar.gz"
 TERMUX_PKG_SHA256=589031c828628fbae8576e9d6ef497ac9888bca964dacacaa79ad9c82f9538bc
 TERMUX_PKG_DEPENDS="fmt, libc++, libspdlog"
 TERMUX_PKG_AUTO_UPDATE=true

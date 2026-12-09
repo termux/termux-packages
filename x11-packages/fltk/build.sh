@@ -5,7 +5,7 @@ TERMUX_PKG_LICENSE_FILE="COPYING"
 TERMUX_PKG_MAINTAINER="@termux"
 # Revbump reverse dependencies after updating
 TERMUX_PKG_VERSION="1.4.5"
-TERMUX_PKG_SRCURL=https://github.com/fltk/fltk/releases/download/release-${TERMUX_PKG_VERSION}/fltk-${TERMUX_PKG_VERSION}-source.tar.gz
+TERMUX_PKG_SRCURL="https://github.com/fltk/fltk/releases/download/release-${TERMUX_PKG_VERSION}/fltk-${TERMUX_PKG_VERSION}-source.tar.gz"
 TERMUX_PKG_SHA256=eede1fb2b8e9c2e581e77082e15252145855c79aad30070ee3b24aabe2f926f1
 TERMUX_PKG_AUTO_UPDATE=false
 TERMUX_PKG_DEPENDS="glib, glu, libc++, libcairo, libjpeg-turbo, libpng, libwayland, libx11, libxcursor, libxfixes, libxinerama, libxkbcommon, libxrender, opengl, pango, zlib"
