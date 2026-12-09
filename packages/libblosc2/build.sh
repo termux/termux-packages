@@ -9,7 +9,7 @@ LICENSES/ZLIB.txt
 LICENSES/ZSTD.txt"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_VERSION="3.9.1"
-TERMUX_PKG_SRCURL=https://github.com/Blosc/c-blosc2/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz
+TERMUX_PKG_SRCURL="https://github.com/Blosc/c-blosc2/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
 TERMUX_PKG_SHA256=2c3c668d8d44d1e057bdc87491102babe9009996c71036870a6be9479c415430
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_DEPENDS="liblz4, zlib, zstd"
