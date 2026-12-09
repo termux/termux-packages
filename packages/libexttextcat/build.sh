@@ -3,7 +3,7 @@ TERMUX_PKG_DESCRIPTION="N-Gram-Based Text Categorization library primarily inten
 TERMUX_PKG_LICENSE="BSD"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_VERSION="3.4.9"
-TERMUX_PKG_SRCURL=https://dev-www.libreoffice.org/src/libexttextcat-${TERMUX_PKG_VERSION}.tar.xz
+TERMUX_PKG_SRCURL="https://dev-www.libreoffice.org/src/libexttextcat-${TERMUX_PKG_VERSION}.tar.xz"
 TERMUX_PKG_SHA256=71e9a3cc6c4a270efd61d76281664341e1fb0412b591f1939516413a992d1e87
 TERMUX_PKG_AUTO_UPDATE=true
 

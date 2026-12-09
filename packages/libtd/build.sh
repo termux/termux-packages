@@ -5,7 +5,7 @@ TERMUX_PKG_MAINTAINER="@termux"
 # Upstream does not seem to do tagged releases since 1.8.0
 TERMUX_PKG_VERSION="1.8.71"
 _COMMIT_HASH=23383aef218a3123f02b744bfa91bde21056a814
-TERMUX_PKG_SRCURL=https://github.com/tdlib/td/archive/${_COMMIT_HASH}.tar.gz
+TERMUX_PKG_SRCURL="https://github.com/tdlib/td/archive/${_COMMIT_HASH}.tar.gz"
 TERMUX_PKG_SHA256=322517e8b7ab6b7035a998f52890d6f13c7a06909b879e30484cf806140929cc
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_UPDATE_TAG_TYPE="newest-tag"

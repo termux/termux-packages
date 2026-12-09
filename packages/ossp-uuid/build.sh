@@ -5,7 +5,7 @@ TERMUX_PKG_LICENSE_FILE="README, LICENSES/0BSD.txt"
 TERMUX_PKG_MAINTAINER="@termux"
 # Revbump revdeps after updating
 TERMUX_PKG_VERSION=1.6.6
-TERMUX_PKG_SRCURL=https://git.sr.ht/~nabijaczleweli/ossp-uuid/archive/UUID_${TERMUX_PKG_VERSION//./_}.tar.gz
+TERMUX_PKG_SRCURL="https://git.sr.ht/~nabijaczleweli/ossp-uuid/archive/UUID_${TERMUX_PKG_VERSION//./_}.tar.gz"
 TERMUX_PKG_SHA256=f807d37d2bf8c668275ac300d7b22f273339edc67887b411f0f55a824fbe8f08
 TERMUX_PKG_DEPENDS="libmd"
 TERMUX_PKG_AUTO_UPDATE=true
