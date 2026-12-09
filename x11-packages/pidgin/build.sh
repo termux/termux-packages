@@ -5,7 +5,7 @@ TERMUX_PKG_MAINTAINER="@termux"
 # please sync version and patches with packages/finch
 TERMUX_PKG_VERSION="2.14.14"
 TERMUX_PKG_REVISION=4
-TERMUX_PKG_SRCURL=https://downloads.sourceforge.net/pidgin/pidgin-${TERMUX_PKG_VERSION}.tar.bz2
+TERMUX_PKG_SRCURL="https://downloads.sourceforge.net/pidgin/pidgin-${TERMUX_PKG_VERSION}.tar.bz2"
 TERMUX_PKG_SHA256=0ffc9994def10260f98a55cd132deefa8dc4a9835451cc0e982747bd458e2356
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_DEPENDS="ca-certificates, atk, dbus, dbus-glib, fontconfig, freetype, gdk-pixbuf, glib, gst-plugins-base, gstreamer, gtk2, harfbuzz, libcairo, libgnt, libgnutls, libice, libidn, libsasl, libsm, libx11, libxcomposite, libxcursor, libxdamage, libxext, libxfixes, libxinerama, libxml2, libxrandr, libxrender, libxss, ncurses, pango, tcl, tk"

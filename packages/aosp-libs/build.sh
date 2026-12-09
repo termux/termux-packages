@@ -15,7 +15,7 @@ external/iputils/NOTICE
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_VERSION="9.0.0-r76"
 TERMUX_PKG_REVISION=5
-TERMUX_PKG_SRCURL=git+https://android.googlesource.com/platform/manifest
+TERMUX_PKG_SRCURL="git+https://android.googlesource.com/platform/manifest"
 TERMUX_PKG_SHA256=SKIP_CHECKSUM
 TERMUX_PKG_AUTO_UPDATE=false
 TERMUX_PKG_BUILD_IN_SRC=true

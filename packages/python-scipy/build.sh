@@ -4,7 +4,7 @@ TERMUX_PKG_LICENSE="BSD 3-Clause"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_VERSION="1.18.1"
 TERMUX_PKG_REVISION=1
-TERMUX_PKG_SRCURL=git+https://github.com/scipy/scipy
+TERMUX_PKG_SRCURL="git+https://github.com/scipy/scipy"
 TERMUX_PKG_DEPENDS="libandroid-complex-math, libc++, libopenblas, python, python-numpy, python-pip"
 TERMUX_PKG_BUILD_DEPENDS="python-numpy-static, pybind11"
 TERMUX_PKG_PYTHON_COMMON_BUILD_DEPS="wheel, 'Cython>=3.2.0', meson-python, build"

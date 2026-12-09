@@ -3,7 +3,7 @@ TERMUX_PKG_DESCRIPTION="A fast inference engine for Transformer models"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_VERSION="4.9.2"
-TERMUX_PKG_SRCURL=git+https://github.com/OpenNMT/CTranslate2
+TERMUX_PKG_SRCURL="git+https://github.com/OpenNMT/CTranslate2"
 TERMUX_PKG_DEPENDS="libandroid-posix-semaphore, libopenblas, libc++, python"
 TERMUX_PKG_BUILD_DEPENDS="half, nlohmann-json"
 TERMUX_PKG_PYTHON_COMMON_BUILD_DEPS="build, 'pybind11==2.13.6'"

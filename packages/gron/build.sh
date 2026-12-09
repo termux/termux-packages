@@ -4,7 +4,7 @@ TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_VERSION=0.7.1
 TERMUX_PKG_REVISION=5
-TERMUX_PKG_SRCURL=git+https://github.com/tomnomnom/gron
+TERMUX_PKG_SRCURL="git+https://github.com/tomnomnom/gron"
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_AUTO_UPDATE=true
 
