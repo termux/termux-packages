@@ -2,12 +2,12 @@ TERMUX_PKG_HOMEPAGE=https://maven.apache.org/
 TERMUX_PKG_DESCRIPTION="A Java software project management and comprehension tool"
 TERMUX_PKG_LICENSE="Apache-2.0"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="3.10.2"
+TERMUX_PKG_VERSION="3.10.3"
 _JLINE_VERSION=4.4.5
 TERMUX_PKG_SRCURL=(https://dlcdn.apache.org/maven/maven-3/${TERMUX_PKG_VERSION}/binaries/apache-maven-${TERMUX_PKG_VERSION}-bin.tar.gz
                    https://github.com/jline/jline3/archive/refs/tags/${_JLINE_VERSION}.tar.gz)
 TERMUX_PKG_SHA256=(
-	8ba13121794243e604dbca50439f6ae649ce602675a167129556fd502947b249
+	b1700e1b386c37af31b844749c33b478b7074646af6bd7f399eede47538176a1
 	6576c19db0c5d3a5b5e20daf7c4412dff5ff9ff1fcb788361840c618b09b2b31
 )
 TERMUX_PKG_AUTO_UPDATE=true
