@@ -1,6 +1,6 @@
 --- a/ui/gtk/gtk_compat.cc
 +++ b/ui/gtk/gtk_compat.cc
-@@ -62,22 +62,38 @@
+@@ -74,27 +74,47 @@ auto DlSym(void* library, const char* name) {
  }
  
  void* GetLibGio() {
@@ -10,6 +10,15 @@
    static void* libgio = DlOpen("libgio-2.0.so.0");
 +#endif
    return libgio;
+ }
+ 
+ void* GetLibGdkPixbuf() {
++#ifdef __TERMUX__
++  static void* libgdk_pixbuf = DlOpen("libgdk_pixbuf-2.0.so");
++#else
+   static void* libgdk_pixbuf = DlOpen("libgdk_pixbuf-2.0.so.0");
++#endif
+   return libgdk_pixbuf;
  }
  
  void* GetLibGdk3() {
@@ -37,17 +46,5 @@
    static void* libgtk4 = DlOpen("libgtk-4.so.1", check);
 +#endif
    return libgtk4;
- }
- 
-@@ -124,7 +140,11 @@
- }  // namespace
- 
- void* GetLibGdkPixbuf() {
-+#ifdef __TERMUX__
-+  static void* libgdk_pixbuf = DlOpen("libgdk_pixbuf-2.0.so");
-+#else
-   static void* libgdk_pixbuf = DlOpen("libgdk_pixbuf-2.0.so.0");
-+#endif
-   return libgdk_pixbuf;
  }
  
