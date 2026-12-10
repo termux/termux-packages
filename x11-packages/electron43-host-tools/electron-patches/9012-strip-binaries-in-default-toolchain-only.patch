@@ -1,0 +1,11 @@
+--- a/electron/BUILD.gn
++++ b/electron/BUILD.gn
+@@ -2068,7 +2068,7 @@ group("release_build") {
+   }
+ }
+ 
+-if (is_linux && is_official_build) {
++if (is_linux && is_official_build && current_toolchain == default_toolchain) {
+   strip_binary("strip_electron_binary") {
+     binary_input = "$root_out_dir/$electron_project_name"
+     symbol_output = "$root_out_dir/debug/$electron_project_name.debug"
