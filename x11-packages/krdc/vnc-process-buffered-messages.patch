@@ -1,0 +1,15 @@
+Backport of https://invent.kde.org/network/krdc/-/commit/e2450f9e: the VNC session
+can stall before the first frame when libvncclient has buffered input.
+
+--- a/vnc/vncclientthread.cpp
++++ b/vnc/vncclientthread.cpp
+@@ -562,7 +562,8 @@ void VncClientThread::run()
+         m_failureSet = false;
+     }
+     while (!isInterruptionRequested()) {
+-        const int i = WaitForMessage(cl, 500);
++        // WaitForMessage only checks the socket, which may be idle while libvncclient has buffered input.
++        const int i = cl->buffered > 0 ? 1 : WaitForMessage(cl, 500);
+         if (isInterruptionRequested() || i < 0) {
+             break;
+         }
