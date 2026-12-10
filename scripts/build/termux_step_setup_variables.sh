@@ -173,6 +173,7 @@ termux_step_setup_variables() {
 	TERMUX_PKG_SERVICE_SCRIPT=() # Fill with entries like: ("daemon name" 'script to execute'). Script is echoed with -e so can contain \n for multiple lines
 	TERMUX_PKG_GROUPS="" # https://wiki.archlinux.org/title/Pacman#Installing_package_groups
 	TERMUX_PKG_ON_DEVICE_BUILD_NOT_SUPPORTED=false # if the package does not support compilation on a device, then this package should not be compiled on devices
+	TERMUX_CARGO_AUDITABLE=true # run "cargo auditable" as cargo by default
 	TERMUX_PKG_SETUP_PYTHON=false # setting python to compile a package
 	TERMUX_PYTHON_VERSION="$( # get the latest version of python
 		if [[ "${TERMUX_PACKAGE_LIBRARY}" == "bionic" ]]; then
