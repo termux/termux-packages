@@ -1,0 +1,245 @@
+--- a/components/history/core/browser/journeys/journey_data_type_controller.cc
++++ b/components/history/core/browser/journeys/journey_data_type_controller.cc
+@@ -11,6 +11,8 @@
+ #include "components/sync/service/sync_service.h"
+ #include "components/sync/service/sync_user_settings.h"
+ 
++#define GetDelegateFromHistoryService GetDelegateFromHistoryService_journey_data_type_controller
++
+ namespace history {
+ 
+ namespace {
+@@ -55,3 +57,5 @@
+ }
+ 
+ }  // namespace history
++
++#undef GetDelegateFromHistoryService
+--- a/components/one_time_tokens/core/browser/gmail_otp_service_impl.cc
++++ b/components/one_time_tokens/core/browser/gmail_otp_service_impl.cc
+@@ -22,6 +22,9 @@
+ #include "components/one_time_tokens/core/browser/one_time_token_log_sink.h"
+ #include "services/metrics/public/cpp/ukm_source_id.h"
+ 
++#define RecordSenderDomainMatchRejectionReason RecordSenderDomainMatchRejectionReason_gmail_otp_service_impl
++#define RecordSenderDomainMatchAcceptedMatchType RecordSenderDomainMatchAcceptedMatchType_gmail_otp_service_impl
++
+ namespace one_time_tokens {
+ 
+ namespace {
+@@ -333,3 +336,6 @@ void GmailOtpServiceImpl::OnSubscriberDomainMatchChecked(
+ }
+ 
+ }  // namespace one_time_tokens
++
++#undef RecordSenderDomainMatchRejectionReason
++#undef RecordSenderDomainMatchAcceptedMatchType
+--- a/components/autofill/core/browser/integrators/one_time_tokens/sms_otp_source.cc
++++ b/components/autofill/core/browser/integrators/one_time_tokens/sms_otp_source.cc
+@@ -20,6 +20,8 @@
+ #include "components/one_time_tokens/core/browser/sms_otp_service.h"
+ #include "url/origin.h"
+ 
++#define IsTokenExpired IsTokenExpired_sms_otp_source
++
+ namespace autofill {
+ namespace {
+ 
+@@ -184,3 +186,5 @@
+ }
+ 
+ }  // namespace autofill
++
++#undef IsTokenExpired
+--- a/components/password_manager/core/browser/remote_actor/remote_actor_credential_permission_client.cc
++++ b/components/password_manager/core/browser/remote_actor/remote_actor_credential_permission_client.cc
+@@ -28,6 +28,8 @@
+ #include "url/gurl.h"
+ #include "url/origin.h"
+ 
++#define GetEndpointUrlBase GetEndpointUrlBase_remote_actor_credential_permission_client
++
+ namespace password_manager {
+ 
+ namespace {
+@@ -220,3 +222,5 @@
+ }
+ 
+ }  // namespace password_manager
++
++#undef GetEndpointUrlBase
+--- a/chrome/browser/actor/tools/navigate_tool_request.cc
++++ b/chrome/browser/actor/tools/navigate_tool_request.cc
+@@ -23,6 +23,8 @@
+ #include "components/sessions/core/session_id.h"
+ #include "content/public/browser/web_contents.h"
+ 
++#define GetActiveWindowId GetActiveWindowId_navigate_tool_request
++
+ namespace actor {
+ 
+ namespace {
+@@ -124,3 +126,5 @@
+ }
+ 
+ }  // namespace actor
++
++#undef GetActiveWindowId
+--- a/chrome/browser/actor/tools/site_based_search_tool_request.cc
++++ b/chrome/browser/actor/tools/site_based_search_tool_request.cc
+@@ -34,6 +34,8 @@
+ #include "content/public/browser/web_contents.h"
+ #include "url/gurl.h"
+ 
++#define kQueryParamDescription kQueryParamDescription_site_based_search_tool_request
++
+ namespace actor {
+ 
+ namespace {
+@@ -176,3 +178,5 @@
+ }
+ 
+ }  // namespace actor
++
++#undef kQueryParamDescription
+--- a/chrome/browser/actor/tools/load_and_extract_content_tool.cc
++++ b/chrome/browser/actor/tools/load_and_extract_content_tool.cc
+@@ -49,6 +49,8 @@
+ 
+ using TabObservation = ::optimization_guide::proto::TabObservation;
+ 
++#define OnValidatedAllUrls OnValidatedAllUrls_load_and_extract_content_tool
++
+ namespace actor {
+ 
+ namespace {
+@@ -696,3 +698,5 @@
+ }
+ 
+ }  // namespace actor
++
++#undef OnValidatedAllUrls
+--- a/chrome/browser/ui/views/context_hub/save_to_memory_bank_bubble_view.cc
++++ b/chrome/browser/ui/views/context_hub/save_to_memory_bank_bubble_view.cc
+@@ -23,6 +23,9 @@
+ #include "ui/views/widget/widget.h"
+ #include "url/gurl.h"
+ 
++#define kPopupWidth kPopupWidth_save_to_memory_bank_bubble_view
++#define kPopupHeight kPopupHeight_save_to_memory_bank_bubble_view
++
+ namespace {
+ constexpr int kPopupWidth = 320;
+ constexpr int kPopupHeight = 510;
+@@ -70,3 +73,6 @@
+   web_view_tracker_.SetView(web_view.get());
+   SetContentsView(std::move(web_view));
+ }
++
++#undef kPopupWidth
++#undef kPopupHeight
+--- a/chrome/browser/ui/views/toolbar/ai_overlay_toolbar_button.cc
++++ b/chrome/browser/ui/views/toolbar/ai_overlay_toolbar_button.cc
+@@ -16,6 +16,7 @@
+ #include "components/vector_icons/vector_icons.h"
+ #include "ui/actions/actions.h"
+ #include "ui/base/l10n/l10n_util.h"
++#include "ui/base/class_properties.h"
+ #include "ui/base/metadata/metadata_header_macros.h"
+ #include "ui/base/metadata/metadata_impl_macros.h"
+ #include "ui/base/models/image_model.h"
+--- a/chrome/browser/ui/views/toolbar/overflow_menu.cc
++++ b/chrome/browser/ui/views/toolbar/overflow_menu.cc
+@@ -25,6 +25,7 @@
+ #include "components/vector_icons/vector_icons.h"
+ #include "third_party/abseil-cpp/absl/functional/overload.h"
+ #include "ui/actions/actions.h"
++#include "ui/base/class_properties.h"
+ #include "ui/base/l10n/l10n_util.h"
+ #include "ui/base/mojom/menu_source_type.mojom.h"
+ #include "ui/base/ui_base_features.h"
+--- a/third_party/skia/src/core/SkAnalyticEdge.cpp
++++ b/third_party/skia/src/core/SkAnalyticEdge.cpp
+@@ -18,6 +18,11 @@
+ #include <cstddef>
+ #include <iterator>
+ 
++#define SkFDot6ToFixedDiv2 SkFDot6ToFixedDiv2_SkAnalyticEdge
++#define cheap_distance cheap_distance_SkAnalyticEdge
++#define SkFDot6UpShift SkFDot6UpShift_SkAnalyticEdge
++#define cubic_delta_from_line cubic_delta_from_line_SkAnalyticEdge
++
+ static constexpr int kInverseTableSize = 1024; // SK_FDot6One * 16
+ 
+ static inline SkFixed quick_inverse(SkFDot6 x) {
+@@ -715,3 +720,8 @@
+     fCurveCount = SkToS8(count);
+     return success;
+ }
++
++#undef SkFDot6ToFixedDiv2
++#undef cheap_distance
++#undef SkFDot6UpShift
++#undef cubic_delta_from_line
+--- a/chrome/browser/extensions/api/developer_private/developer_private_functions.cc
++++ b/chrome/browser/extensions/api/developer_private/developer_private_functions.cc
+@@ -2567,7 +2567,7 @@ void DeveloperPrivateLoadDirectoryFunction::SnapshotFileCallback(
+     base::File::Error result,
+     const base::File::Info& file_info,
+     const base::FilePath& src_path,
+-    storage::ScopedFile temp_file) {
++    ::storage::ScopedFile temp_file) {
+   if (result != base::File::FILE_OK) {
+     error_ = "Error in copying files from sync filesystem.";
+     success_ = false;
+@@ -2584,7 +2584,7 @@ void DeveloperPrivateLoadDirectoryFunction::SnapshotFileCallback(
+ void DeveloperPrivateLoadDirectoryFunction::CopyFile(
+     const base::FilePath& src_path,
+     const base::FilePath& target_path,
+-    storage::ScopedFile temp_file) {
++    ::storage::ScopedFile temp_file) {
+   if (!base::CreateDirectory(target_path.DirName())) {
+     error_ = "Error in copying files from sync filesystem.";
+     success_ = false;
+--- a/chrome/browser/extensions/browser_extension_window_controller.cc
++++ b/chrome/browser/extensions/browser_extension_window_controller.cc
+@@ -179,7 +179,7 @@ content::WebContents* BrowserExtensionWindowController::GetWebContentsAt(
+     int i) const {
+   // On Android a tab slot can be null when the native tab was destroyed while
+   // still referenced by the Java tab model (crbug.com/578128713).
+-  tabs::TabInterface* tab = tab_list_->GetTab(i);
++  ::tabs::TabInterface* tab = tab_list_->GetTab(i);
+   return tab ? tab->GetContents() : nullptr;
+ }
+ 
+@@ -255,7 +255,7 @@ base::ListValue BrowserExtensionWindowController::CreateTabList(
+   const int tab_count = tab_list_->GetTabCount();
+ 
+   for (int i = 0; i < tab_count; ++i) {
+-    tabs::TabInterface* tab = tab_list_->GetTab(i);
++    ::tabs::TabInterface* tab = tab_list_->GetTab(i);
+     // See GetWebContentsAt() for why the tab can be null.
+     if (!tab) {
+       continue;
+--- a/chrome/browser/glic/suggestions/glic_cue_tab_state.cc
++++ b/chrome/browser/glic/suggestions/glic_cue_tab_state.cc
+@@ -133,7 +133,7 @@ void GlicCueTabState::UpdateCategoryClassifierObservation() {
+   }
+   const bool should_observe =
+       base::FeatureList::IsEnabled(
+-          contextual_cueing::kContextualCueingV2MultiSource) &&
++          ::contextual_cueing::kContextualCueingV2MultiSource) &&
+       IsHistorySyncEnabled();
+   if (should_observe == is_observing_category_classifier_) {
+     return;
+--- a/chrome/browser/ui/passwords/remote_actor_selection_dialog_controller.cc
++++ b/chrome/browser/ui/passwords/remote_actor_selection_dialog_controller.cc
+@@ -156,7 +156,7 @@ void RemoteActorSelectionDialogController::OnSubtitleLinkClicked() {
+   }
+   content::OpenURLParams params(
+       GetLearnMoreUrl(), content::Referrer(),
+-      ui::mojom::WindowOpenDisposition::kNewForegroundTab,
++      ::ui::mojom::WindowOpenDisposition::kNewForegroundTab,
+       ::ui::PAGE_TRANSITION_LINK,
+       /*is_renderer_initiated=*/false);
+   web_contents_->OpenURL(params, /*navigation_handle_callback=*/{});

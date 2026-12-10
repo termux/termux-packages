@@ -1,8 +1,8 @@
 --- a/headless/lib/headless_content_main_delegate.cc
 +++ b/headless/lib/headless_content_main_delegate.cc
-@@ -176,6 +176,11 @@
-   if (!command_line->HasSwitch(::switches::kHeadless))
-     command_line->AppendSwitch(::switches::kHeadless);
+@@ -257,6 +257,11 @@ std::optional<int> HeadlessContentMainDelegate::BasicStartupComplete() {
+     command_line->AppendSwitchASCII(::switches::kHeadless, "old");
+   }
  
 +#ifdef __TERMUX__
 +  // Always pass no sandbox on Termux.

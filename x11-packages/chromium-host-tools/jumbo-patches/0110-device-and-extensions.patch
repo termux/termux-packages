@@ -72,8 +72,6 @@ Enable jumbo build for the following component(s)/source_set(s):
  .../renderer/extension_url_loader_throttle.cc      |  4 ++++
  56 files changed, 249 insertions(+), 41 deletions(-)
 
-diff --git a/device/bluetooth/BUILD.gn b/device/bluetooth/BUILD.gn
-index 3504d7197b..6d3c3c2045 100644
 --- a/device/bluetooth/BUILD.gn
 +++ b/device/bluetooth/BUILD.gn
 @@ -4,6 +4,7 @@
@@ -119,15 +117,15 @@ index 3504d7197b..6d3c3c2045 100644
    sources = [
      "bluetooth_adapter.cc",
      "bluetooth_adapter.h",
-@@ -172,6 +177,7 @@ component("bluetooth") {
-     "string_util_icu.cc",
-     "string_util_icu.h",
+@@ -170,6 +175,7 @@ component("bluetooth") {
+     "bluetooth_socket_thread.cc",
+     "bluetooth_socket_thread.h",
    ]
 +  jumbo_excluded_sources = []
  
    defines = [ "DEVICE_BLUETOOTH_IMPLEMENTATION" ]
  
-@@ -583,6 +589,10 @@ component("bluetooth") {
+@@ -581,6 +587,10 @@ component("bluetooth") {
          "floss/floss_version.h",
          "floss/test_helpers.h",
        ]
@@ -138,11 +136,9 @@ index 3504d7197b..6d3c3c2045 100644
        if (is_linux) {
          sources += [
            "dbus/dbus_bluez_manager_wrapper_linux.cc",
-diff --git a/device/bluetooth/bluez/bluetooth_remote_gatt_characteristic_bluez.cc b/device/bluetooth/bluez/bluetooth_remote_gatt_characteristic_bluez.cc
-index a46c7ee2c6..f3ec47a4fd 100644
 --- a/device/bluetooth/bluez/bluetooth_remote_gatt_characteristic_bluez.cc
 +++ b/device/bluetooth/bluez/bluetooth_remote_gatt_characteristic_bluez.cc
-@@ -30,7 +30,7 @@
+@@ -29,7 +29,7 @@
  
  namespace bluez {
  
@@ -151,7 +147,7 @@ index a46c7ee2c6..f3ec47a4fd 100644
  
  // Stream operator for logging span<uint8_t>.
  std::ostream& operator<<(std::ostream& out, base::span<const uint8_t> bytes) {
-@@ -178,6 +178,7 @@ void BluetoothRemoteGattCharacteristicBlueZ::WriteRemoteCharacteristic(
+@@ -177,6 +177,7 @@ void BluetoothRemoteGattCharacteristicBlueZ::WriteRemoteCharacteristic(
      WriteType write_type,
      base::OnceClosure callback,
      ErrorCallback error_callback) {
@@ -159,7 +155,7 @@ index a46c7ee2c6..f3ec47a4fd 100644
    DVLOG(1) << "Sending GATT characteristic write request to characteristic: "
             << GetIdentifier() << ", UUID: " << GetUUID().canonical_value()
             << ", with value: " << value << ", with response: "
-@@ -207,6 +208,7 @@ void BluetoothRemoteGattCharacteristicBlueZ::
+@@ -206,6 +207,7 @@ void BluetoothRemoteGattCharacteristicBlueZ::
      DeprecatedWriteRemoteCharacteristic(base::span<const uint8_t> value,
                                          base::OnceClosure callback,
                                          ErrorCallback error_callback) {
@@ -167,8 +163,6 @@ index a46c7ee2c6..f3ec47a4fd 100644
    DVLOG(1) << "Sending GATT characteristic write request to characteristic: "
             << GetIdentifier() << ", UUID: " << GetUUID().canonical_value()
             << ", with value: " << value << ".";
-diff --git a/device/bluetooth/bluez/bluetooth_remote_gatt_descriptor_bluez.cc b/device/bluetooth/bluez/bluetooth_remote_gatt_descriptor_bluez.cc
-index 8e298f176e..3459a923bd 100644
 --- a/device/bluetooth/bluez/bluetooth_remote_gatt_descriptor_bluez.cc
 +++ b/device/bluetooth/bluez/bluetooth_remote_gatt_descriptor_bluez.cc
 @@ -23,7 +23,7 @@
@@ -188,8 +182,6 @@ index 8e298f176e..3459a923bd 100644
    DVLOG(1) << "Sending GATT characteristic descriptor write request to "
             << "characteristic: " << GetIdentifier()
             << ", UUID: " << GetUUID().canonical_value()
-diff --git a/device/bluetooth/dbus/bluetooth_admin_policy_client.cc b/device/bluetooth/dbus/bluetooth_admin_policy_client.cc
-index 87ef9e01c6..0bdeaa5528 100644
 --- a/device/bluetooth/dbus/bluetooth_admin_policy_client.cc
 +++ b/device/bluetooth/dbus/bluetooth_admin_policy_client.cc
 @@ -15,6 +15,9 @@
@@ -209,8 +201,6 @@ index 87ef9e01c6..0bdeaa5528 100644
 +
 +#undef kNoResponseError
 +#undef kUnknownAdminPolicyError
-diff --git a/device/bluetooth/dbus/bluetooth_advertisement_monitor_manager_client.cc b/device/bluetooth/dbus/bluetooth_advertisement_monitor_manager_client.cc
-index 719026cc4a..6933c08ced 100644
 --- a/device/bluetooth/dbus/bluetooth_advertisement_monitor_manager_client.cc
 +++ b/device/bluetooth/dbus/bluetooth_advertisement_monitor_manager_client.cc
 @@ -17,6 +17,9 @@
@@ -230,8 +220,6 @@ index 719026cc4a..6933c08ced 100644
 +
 +#undef kNoResponseError
 +#undef kFailedError
-diff --git a/device/bluetooth/dbus/bluetooth_gatt_characteristic_service_provider_impl.cc b/device/bluetooth/dbus/bluetooth_gatt_characteristic_service_provider_impl.cc
-index ba5ed562c9..51c6f7d107 100644
 --- a/device/bluetooth/dbus/bluetooth_gatt_characteristic_service_provider_impl.cc
 +++ b/device/bluetooth/dbus/bluetooth_gatt_characteristic_service_provider_impl.cc
 @@ -17,6 +17,10 @@
@@ -253,8 +241,6 @@ index ba5ed562c9..51c6f7d107 100644
 +#undef kErrorInvalidArgs
 +#undef kErrorPropertyReadOnly
 +#undef kErrorFailed
-diff --git a/device/bluetooth/dbus/bluetooth_gatt_descriptor_service_provider_impl.cc b/device/bluetooth/dbus/bluetooth_gatt_descriptor_service_provider_impl.cc
-index f56fb41778..4062e26010 100644
 --- a/device/bluetooth/dbus/bluetooth_gatt_descriptor_service_provider_impl.cc
 +++ b/device/bluetooth/dbus/bluetooth_gatt_descriptor_service_provider_impl.cc
 @@ -16,6 +16,10 @@
@@ -276,8 +262,6 @@ index f56fb41778..4062e26010 100644
 +#undef kErrorInvalidArgs
 +#undef kErrorPropertyReadOnly
 +#undef kErrorFailed
-diff --git a/device/bluetooth/dbus/bluetooth_gatt_service_service_provider_impl.cc b/device/bluetooth/dbus/bluetooth_gatt_service_service_provider_impl.cc
-index c390d83057..7a7f3b3b54 100644
 --- a/device/bluetooth/dbus/bluetooth_gatt_service_service_provider_impl.cc
 +++ b/device/bluetooth/dbus/bluetooth_gatt_service_service_provider_impl.cc
 @@ -8,6 +8,9 @@
@@ -297,8 +281,6 @@ index c390d83057..7a7f3b3b54 100644
 +
 +#undef kErrorInvalidArgs
 +#undef kErrorPropertyReadOnly
-diff --git a/device/bluetooth/dbus/bluetooth_le_advertisement_service_provider.cc b/device/bluetooth/dbus/bluetooth_le_advertisement_service_provider.cc
-index 26fefad8ac..34b69fcab2 100644
 --- a/device/bluetooth/dbus/bluetooth_le_advertisement_service_provider.cc
 +++ b/device/bluetooth/dbus/bluetooth_le_advertisement_service_provider.cc
 @@ -19,6 +19,8 @@
@@ -316,8 +298,6 @@ index 26fefad8ac..34b69fcab2 100644
  }  // namespace bluez
 +
 +#undef kErrorInvalidArgs
-diff --git a/device/bluetooth/dbus/fake_bluetooth_adapter_client.cc b/device/bluetooth/dbus/fake_bluetooth_adapter_client.cc
-index 3341a25a41..da39c5f310 100644
 --- a/device/bluetooth/dbus/fake_bluetooth_adapter_client.cc
 +++ b/device/bluetooth/dbus/fake_bluetooth_adapter_client.cc
 @@ -21,6 +21,8 @@
@@ -335,11 +315,9 @@ index 3341a25a41..da39c5f310 100644
  }  // namespace bluez
 +
 +#undef kSimulationIntervalMs
-diff --git a/device/bluetooth/dbus/fake_bluetooth_device_client.cc b/device/bluetooth/dbus/fake_bluetooth_device_client.cc
-index b6c0ee5143..dd0fe5f30b 100644
 --- a/device/bluetooth/dbus/fake_bluetooth_device_client.cc
 +++ b/device/bluetooth/dbus/fake_bluetooth_device_client.cc
-@@ -41,6 +41,8 @@
+@@ -40,6 +40,8 @@
  #include "device/bluetooth/dbus/fake_bluetooth_profile_service_provider.h"
  #include "third_party/cros_system_api/dbus/service_constants.h"
  
@@ -348,14 +326,12 @@ index b6c0ee5143..dd0fe5f30b 100644
  namespace bluez {
  
  namespace {
-@@ -2002,3 +2004,5 @@ void FakeBluetoothDeviceClient::AddPrepareWriteRequest(
+@@ -2001,3 +2003,5 @@ void FakeBluetoothDeviceClient::AddPrepareWriteRequest(
  }
  
  }  // namespace bluez
 +
 +#undef kSimulationIntervalMs
-diff --git a/device/bluetooth/dbus/fake_bluetooth_gatt_characteristic_service_provider.cc b/device/bluetooth/dbus/fake_bluetooth_gatt_characteristic_service_provider.cc
-index 30a502584b..f8290bb533 100644
 --- a/device/bluetooth/dbus/fake_bluetooth_gatt_characteristic_service_provider.cc
 +++ b/device/bluetooth/dbus/fake_bluetooth_gatt_characteristic_service_provider.cc
 @@ -20,7 +20,7 @@
@@ -403,8 +379,6 @@ index 30a502584b..f8290bb533 100644
      DVLOG(1) << "GATT characteristic not notifiable.";
      return false;
    }
-diff --git a/device/bluetooth/dbus/fake_bluetooth_gatt_descriptor_service_provider.cc b/device/bluetooth/dbus/fake_bluetooth_gatt_descriptor_service_provider.cc
-index b078f43b4a..ba8e1309c4 100644
 --- a/device/bluetooth/dbus/fake_bluetooth_gatt_descriptor_service_provider.cc
 +++ b/device/bluetooth/dbus/fake_bluetooth_gatt_descriptor_service_provider.cc
 @@ -18,7 +18,7 @@
@@ -434,8 +408,6 @@ index b078f43b4a..ba8e1309c4 100644
      DVLOG(1) << "GATT descriptor not writeable.";
      std::move(error_callback).Run();
      return;
-diff --git a/device/bluetooth/floss/floss_adapter_client.cc b/device/bluetooth/floss/floss_adapter_client.cc
-index 8d6318fd2a..648313cec5 100644
 --- a/device/bluetooth/floss/floss_adapter_client.cc
 +++ b/device/bluetooth/floss/floss_adapter_client.cc
 @@ -17,6 +17,8 @@
@@ -453,12 +425,10 @@ index 8d6318fd2a..648313cec5 100644
  }  // namespace floss
 +
 +#undef HandleExported
-diff --git a/device/bluetooth/floss/floss_socket_manager.cc b/device/bluetooth/floss/floss_socket_manager.cc
-index 80318fe14f..2923cb1020 100644
 --- a/device/bluetooth/floss/floss_socket_manager.cc
 +++ b/device/bluetooth/floss/floss_socket_manager.cc
 @@ -6,6 +6,8 @@
- #include "base/containers/contains.h"
+ #include "base/no_destructor.h"
  #include "base/types/expected.h"
  
 +#define HandleExported HandleExported_FSM
@@ -472,11 +442,9 @@ index 80318fe14f..2923cb1020 100644
  }  // namespace floss
 +
 +#undef HandleExported
-diff --git a/device/bluetooth/server_socket.cc b/device/bluetooth/server_socket.cc
-index 8e6302786f..9ecd2850a8 100644
 --- a/device/bluetooth/server_socket.cc
 +++ b/device/bluetooth/server_socket.cc
-@@ -17,6 +17,8 @@
+@@ -19,6 +19,8 @@
  #include "mojo/public/cpp/bindings/self_owned_receiver.h"
  #include "net/base/io_buffer.h"
  
@@ -485,17 +453,15 @@ index 8e6302786f..9ecd2850a8 100644
  namespace bluetooth {
  namespace {
  // TODO(b/269348144) - BluetoothSocket is constructed in UI thread and must also
-@@ -106,3 +108,5 @@ void ServerSocket::OnAcceptError(AcceptCallback callback,
+@@ -108,3 +110,5 @@ void ServerSocket::OnAcceptError(AcceptCallback callback,
  }
  
  }  // namespace bluetooth
 +
 +#undef HoldReferenceUntilDisconnected
-diff --git a/device/bluetooth/socket.cc b/device/bluetooth/socket.cc
-index 21cf46c0eb..a19efcd8d4 100644
 --- a/device/bluetooth/socket.cc
 +++ b/device/bluetooth/socket.cc
-@@ -20,6 +20,8 @@
+@@ -18,6 +18,8 @@
  #include "mojo/public/cpp/system/data_pipe.h"
  #include "net/base/io_buffer.h"
  
@@ -510,8 +476,6 @@ index 21cf46c0eb..a19efcd8d4 100644
  }  // namespace bluetooth
 +
 +#undef HoldReferenceUntilDisconnected
-diff --git a/device/fido/BUILD.gn b/device/fido/BUILD.gn
-index 56e36e9355..341e8020b6 100644
 --- a/device/fido/BUILD.gn
 +++ b/device/fido/BUILD.gn
 @@ -3,9 +3,10 @@
@@ -526,12 +490,10 @@ index 56e36e9355..341e8020b6 100644
    # These source files represent the minimal subset of files used for passkey
    # related authentication functions, with a limited amount of dependencies,
    # making it possible to build these on any platform, including iOS.
-diff --git a/device/fido/enclave/enclave_authenticator.cc b/device/fido/enclave/enclave_authenticator.cc
-index fed6a52eae..545ee29486 100644
 --- a/device/fido/enclave/enclave_authenticator.cc
 +++ b/device/fido/enclave/enclave_authenticator.cc
-@@ -31,6 +31,9 @@
- #include "device/fido/public_key_credential_descriptor.h"
+@@ -30,6 +30,9 @@
+ #include "device/fido/public/public_key_credential_descriptor.h"
  #include "services/data_decoder/public/cpp/data_decoder.h"
  
 +#define kLargeBlobKey     kLargeBlobKey_EnclaveAuthenticator
@@ -540,18 +502,16 @@ index fed6a52eae..545ee29486 100644
  namespace device::enclave {
  
  namespace {
-@@ -687,3 +690,6 @@ base::WeakPtr<FidoAuthenticator> EnclaveAuthenticator::GetWeakPtr() {
+@@ -695,3 +698,6 @@ base::WeakPtr<FidoAuthenticator> EnclaveAuthenticator::GetWeakPtr() {
  }
  
  }  // namespace device::enclave
 +
 +#undef kLargeBlobKey
 +#undef kLargeBlobSizeKey
-diff --git a/device/fido/get_assertion_request_handler.cc b/device/fido/get_assertion_request_handler.cc
-index 2d31a4f425..c06fe27f0e 100644
 --- a/device/fido/get_assertion_request_handler.cc
 +++ b/device/fido/get_assertion_request_handler.cc
-@@ -49,6 +49,8 @@
+@@ -48,6 +48,8 @@
  #include "device/fido/cros/authenticator.h"
  #endif
  
@@ -560,17 +520,15 @@ index 2d31a4f425..c06fe27f0e 100644
  namespace device {
  
  namespace {
-@@ -765,3 +767,5 @@ void GetAssertionRequestHandler::DispatchRequestWithToken(
+@@ -749,3 +751,5 @@ void GetAssertionRequestHandler::DispatchRequestWithToken(
  }
  
  }  // namespace device
 +
 +#undef AtLeastUVPreferred
-diff --git a/device/fido/make_credential_request_handler.cc b/device/fido/make_credential_request_handler.cc
-index e847fe023b..ce469550ea 100644
 --- a/device/fido/make_credential_request_handler.cc
 +++ b/device/fido/make_credential_request_handler.cc
-@@ -39,6 +39,8 @@
+@@ -40,6 +40,8 @@
  #include "device/fido/cros/authenticator.h"
  #endif
  
@@ -579,14 +537,12 @@ index e847fe023b..ce469550ea 100644
  namespace device {
  
  using PINUVDisposition = FidoAuthenticator::PINUVDisposition;
-@@ -1069,3 +1071,5 @@ void MakeCredentialRequestHandler::SpecializeRequestForAuthenticator(
+@@ -1124,3 +1126,5 @@ void MakeCredentialRequestHandler::SpecializeRequestForAuthenticator(
  }
  
  }  // namespace device
 +
 +#undef AtLeastUVPreferred
-diff --git a/device/gamepad/BUILD.gn b/device/gamepad/BUILD.gn
-index 9d1528abf6..060d4b5596 100644
 --- a/device/gamepad/BUILD.gn
 +++ b/device/gamepad/BUILD.gn
 @@ -3,6 +3,7 @@
@@ -606,8 +562,6 @@ index 9d1528abf6..060d4b5596 100644
    output_name = "device_gamepad"
  
    sources = [
-diff --git a/device/gamepad/dualshock4_controller.cc b/device/gamepad/dualshock4_controller.cc
-index 1196712633..17ce5f8bb9 100644
 --- a/device/gamepad/dualshock4_controller.cc
 +++ b/device/gamepad/dualshock4_controller.cc
 @@ -16,6 +16,9 @@
@@ -627,11 +581,9 @@ index 1196712633..17ce5f8bb9 100644
 +
 +#undef kRumbleMagnitudeMax
 +#undef ControllerData
-diff --git a/device/gamepad/nintendo_controller.cc b/device/gamepad/nintendo_controller.cc
-index cebfe333b8..0978a396f5 100644
 --- a/device/gamepad/nintendo_controller.cc
 +++ b/device/gamepad/nintendo_controller.cc
-@@ -15,6 +15,8 @@
+@@ -16,6 +16,8 @@
  #include "device/gamepad/gamepad_data_fetcher.h"
  #include "device/gamepad/gamepad_id_list.h"
  
@@ -640,14 +592,12 @@ index cebfe333b8..0978a396f5 100644
  namespace device {
  namespace {
  // Device IDs for the Switch Charging Grip, also used for composite devices.
-@@ -1804,3 +1806,5 @@ base::WeakPtr<AbstractHapticGamepad> NintendoController::GetWeakPtr() {
+@@ -1920,3 +1922,5 @@ base::WeakPtr<AbstractHapticGamepad> NintendoController::GetWeakPtr() {
  }
  
  }  // namespace device
 +
 +#undef ControllerData
-diff --git a/device/gamepad/xbox_hid_controller.cc b/device/gamepad/xbox_hid_controller.cc
-index fc688b587f..ffdf8a82bb 100644
 --- a/device/gamepad/xbox_hid_controller.cc
 +++ b/device/gamepad/xbox_hid_controller.cc
 @@ -7,6 +7,8 @@
@@ -665,8 +615,6 @@ index fc688b587f..ffdf8a82bb 100644
  }  // namespace device
 +
 +#undef kRumbleMagnitudeMax
-diff --git a/extensions/BUILD.gn b/extensions/BUILD.gn
-index 18e75b6da2..4a96501954 100644
 --- a/extensions/BUILD.gn
 +++ b/extensions/BUILD.gn
 @@ -1,6 +1,7 @@
@@ -677,7 +625,7 @@ index 18e75b6da2..4a96501954 100644
  import("//components/guest_view/buildflags/buildflags.gni")
  import("//extensions/buildflags/buildflags.gni")
  import("//testing/test.gni")
-@@ -79,7 +80,7 @@ grit("extensions_renderer_resources") {
+@@ -78,7 +79,7 @@ grit("extensions_browser_resources") {
    ]
  }
  
@@ -686,8 +634,6 @@ index 18e75b6da2..4a96501954 100644
    testonly = true
    sources = [
      "browser/api/declarative/test_rules_registry.cc",
-diff --git a/extensions/browser/BUILD.gn b/extensions/browser/BUILD.gn
-index cbd17bcd83..c9e3d9839d 100644
 --- a/extensions/browser/BUILD.gn
 +++ b/extensions/browser/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -698,7 +644,7 @@ index cbd17bcd83..c9e3d9839d 100644
  import("//components/guest_view/buildflags/buildflags.gni")
  import("//components/safe_browsing/buildflags.gni")
  import("//extensions/buildflags/buildflags.gni")
-@@ -87,7 +88,7 @@ source_set("core_keyed_service_factories") {
+@@ -91,7 +92,7 @@ source_set("core_keyed_service_factories") {
  # nodes" and could be easily toggled on-and-off through dependencies for
  # different platforms).
  # See also https://crbug.com/883570.
@@ -707,11 +653,9 @@ index cbd17bcd83..c9e3d9839d 100644
    visibility = [ "./*" ]
  
    sources = [
-diff --git a/extensions/browser/api/declarative/rules_registry_service.cc b/extensions/browser/api/declarative/rules_registry_service.cc
-index df5dc12fb9..95aa60c678 100644
 --- a/extensions/browser/api/declarative/rules_registry_service.cc
 +++ b/extensions/browser/api/declarative/rules_registry_service.cc
-@@ -26,6 +26,8 @@
+@@ -30,6 +30,8 @@
  #include "extensions/common/features/feature.h"
  #include "extensions/common/features/feature_provider.h"
  
@@ -720,17 +664,15 @@ index df5dc12fb9..95aa60c678 100644
  namespace extensions {
  
  RulesRegistryService::RulesRegistryService(content::BrowserContext* context)
-@@ -251,3 +253,5 @@ void RulesRegistryService::OnExtensionUninstalled(
+@@ -292,3 +294,5 @@ void RulesRegistryService::OnExtensionUninstalled(
  }
  
  }  // namespace extensions
 +
 +#undef g_factory
-diff --git a/extensions/browser/api/declarative_webrequest/webrequest_condition.cc b/extensions/browser/api/declarative_webrequest/webrequest_condition.cc
-index 676a3a6166..baa24d545a 100644
 --- a/extensions/browser/api/declarative_webrequest/webrequest_condition.cc
 +++ b/extensions/browser/api/declarative_webrequest/webrequest_condition.cc
-@@ -18,8 +18,6 @@ using url_matcher::URLMatcherConditionFactory;
+@@ -17,8 +17,6 @@ using url_matcher::URLMatcherConditionFactory;
  using url_matcher::URLMatcherConditionSet;
  using url_matcher::URLMatcherFactory;
  
@@ -739,7 +681,7 @@ index 676a3a6166..baa24d545a 100644
  namespace {
  static base::MatcherStringPattern::ID g_next_id = 0;
  
-@@ -38,8 +36,6 @@ const char kConditionCannotBeFulfilled[] = "A condition can never be "
+@@ -37,8 +35,6 @@ const char kConditionCannotBeFulfilled[] = "A condition can never be "
  
  namespace extensions {
  
@@ -748,7 +690,7 @@ index 676a3a6166..baa24d545a 100644
  //
  // WebRequestData
  //
-@@ -121,6 +117,7 @@ std::unique_ptr<WebRequestCondition> WebRequestCondition::Create(
+@@ -119,6 +115,7 @@ std::unique_ptr<WebRequestCondition> WebRequestCondition::Create(
      URLMatcherConditionFactory* url_matcher_condition_factory,
      const base::Value& condition,
      std::string* error) {
@@ -756,11 +698,9 @@ index 676a3a6166..baa24d545a 100644
    const base::DictValue* condition_dict = condition.GetIfDict();
    if (!condition_dict) {
      *error = kExpectedDictionary;
-diff --git a/extensions/browser/api/declarative_webrequest/webrequest_condition_attribute.cc b/extensions/browser/api/declarative_webrequest/webrequest_condition_attribute.cc
-index 891c42b88b..0db2a28055 100644
 --- a/extensions/browser/api/declarative_webrequest/webrequest_condition_attribute.cc
 +++ b/extensions/browser/api/declarative_webrequest/webrequest_condition_attribute.cc
-@@ -35,7 +35,8 @@ using base::CaseInsensitiveCompareASCII;
+@@ -34,7 +34,8 @@ using base::CaseInsensitiveCompareASCII;
  using base::Value;
  
  namespace helpers = extension_web_request_api_helpers;
@@ -770,14 +710,12 @@ index 891c42b88b..0db2a28055 100644
  
  namespace extensions {
  
-@@ -790,3 +791,5 @@ bool WebRequestConditionAttributeStages::Equals(
+@@ -789,3 +790,5 @@ bool WebRequestConditionAttributeStages::Equals(
  }
  
  }  // namespace extensions
 +
 +#undef keys
-diff --git a/extensions/browser/api/hid/hid_connection_resource.cc b/extensions/browser/api/hid/hid_connection_resource.cc
-index 3105a0d20c..c323b6b748 100644
 --- a/extensions/browser/api/hid/hid_connection_resource.cc
 +++ b/extensions/browser/api/hid/hid_connection_resource.cc
 @@ -10,6 +10,8 @@
@@ -788,18 +726,16 @@ index 3105a0d20c..c323b6b748 100644
 +
  namespace extensions {
  
- static base::LazyInstance<BrowserContextKeyedAPIFactory<
-@@ -36,3 +38,5 @@ bool HidConnectionResource::IsPersistent() const {
+ template <>
+@@ -47,3 +49,5 @@ bool HidConnectionResource::IsPersistent() const {
  }
  
  }  // namespace extensions
 +
 +#undef g_factory
-diff --git a/extensions/browser/api/hid/hid_device_manager.cc b/extensions/browser/api/hid/hid_device_manager.cc
-index d6b85308cb..a218811518 100644
 --- a/extensions/browser/api/hid/hid_device_manager.cc
 +++ b/extensions/browser/api/hid/hid_device_manager.cc
-@@ -39,6 +39,9 @@
+@@ -40,6 +40,9 @@
  
  namespace hid = extensions::api::hid;
  
@@ -809,15 +745,13 @@ index d6b85308cb..a218811518 100644
  namespace extensions {
  
  namespace {
-@@ -437,3 +440,6 @@ void HidDeviceManager::DispatchEvent(
+@@ -441,3 +444,6 @@ void HidDeviceManager::DispatchEvent(
  }
  
  }  // namespace extensions
 +
 +#undef GetHidManagerBinderOverride
 +#undef WillDispatchDeviceEvent
-diff --git a/extensions/browser/api/usb/usb_device_manager.cc b/extensions/browser/api/usb/usb_device_manager.cc
-index 6849d0ebf5..bafb975057 100644
 --- a/extensions/browser/api/usb/usb_device_manager.cc
 +++ b/extensions/browser/api/usb/usb_device_manager.cc
 @@ -31,6 +31,9 @@ namespace usb = extensions::api::usb;
@@ -830,15 +764,13 @@ index 6849d0ebf5..bafb975057 100644
  namespace extensions {
  
  namespace {
-@@ -403,3 +406,6 @@ void BrowserContextKeyedAPIFactory<
+@@ -407,3 +410,6 @@ void BrowserContextKeyedAPIFactory<
  }
  
  }  // namespace extensions
 +
 +#undef GetHidManagerBinderOverride
 +#undef WillDispatchDeviceEvent
-diff --git a/extensions/browser/api/usb/usb_device_resource.cc b/extensions/browser/api/usb/usb_device_resource.cc
-index 22b273b1a1..ba85ff21e1 100644
 --- a/extensions/browser/api/usb/usb_device_resource.cc
 +++ b/extensions/browser/api/usb/usb_device_resource.cc
 @@ -15,6 +15,8 @@
@@ -849,18 +781,16 @@ index 22b273b1a1..ba85ff21e1 100644
 +
  namespace extensions {
  
- static base::LazyInstance<BrowserContextKeyedAPIFactory<
-@@ -48,3 +50,5 @@ void UsbDeviceResource::OnConnectionError() {
+ template <>
+@@ -59,3 +61,5 @@ void UsbDeviceResource::OnConnectionError() {
  }
  
  }  // namespace extensions
 +
 +#undef g_factory
-diff --git a/extensions/browser/api/web_request/extension_web_request_event_router.cc b/extensions/browser/api/web_request/extension_web_request_event_router.cc
-index 625019070d..a6181d82d4 100644
 --- a/extensions/browser/api/web_request/extension_web_request_event_router.cc
 +++ b/extensions/browser/api/web_request/extension_web_request_event_router.cc
-@@ -72,7 +72,8 @@ namespace {
+@@ -84,7 +84,8 @@ namespace {
  namespace activity_log = web_request_activity_log_constants;
  namespace declarative_keys = declarative_webrequest_constants;
  namespace helpers = extension_web_request_api_helpers;
@@ -870,14 +800,12 @@ index 625019070d..a6181d82d4 100644
  namespace web_request = api::web_request;
  
  // Describes the action taken by the Web Request API for a given stage of a web
-@@ -2707,3 +2708,5 @@ void WebRequestEventRouter::ClearSignaled(
+@@ -3530,3 +3531,5 @@ void WebRequestEventRouter::ClearSignaled(
  }
  
  }  // namespace extensions
 +
 +#undef keys
-diff --git a/extensions/browser/api/web_request/upload_data_presenter.cc b/extensions/browser/api/web_request/upload_data_presenter.cc
-index df9f252b7e..606e7f342c 100644
 --- a/extensions/browser/api/web_request/upload_data_presenter.cc
 +++ b/extensions/browser/api/web_request/upload_data_presenter.cc
 @@ -19,7 +19,8 @@
@@ -890,17 +818,15 @@ index df9f252b7e..606e7f342c 100644
  
  namespace {
  
-@@ -149,3 +150,5 @@ void ParsedDataPresenter::Abort() {
+@@ -148,3 +149,5 @@ void ParsedDataPresenter::Abort() {
  }
  
  }  // namespace extensions
 +
 +#undef keys
-diff --git a/extensions/browser/api/web_request/web_request_api.cc b/extensions/browser/api/web_request/web_request_api.cc
-index ad7fe167db..bd0744c2e9 100644
 --- a/extensions/browser/api/web_request/web_request_api.cc
 +++ b/extensions/browser/api/web_request/web_request_api.cc
-@@ -84,10 +84,14 @@ using extension_web_request_api_helpers::ExtraInfoSpec;
+@@ -93,10 +93,14 @@ using extension_web_request_api_helpers::ExtraInfoSpec;
  using extensions::mojom::APIPermissionID;
  
  namespace helpers = extension_web_request_api_helpers;
@@ -916,7 +842,7 @@ index ad7fe167db..bd0744c2e9 100644
  namespace extensions {
  
  namespace web_request = api::web_request;
-@@ -1166,3 +1170,7 @@ WebRequestHandlerBehaviorChangedFunction::Run() {
+@@ -1681,3 +1685,7 @@ WebRequestHandlerBehaviorChangedFunction::Run() {
  }
  
  }  // namespace extensions
@@ -924,8 +850,6 @@ index ad7fe167db..bd0744c2e9 100644
 +#undef keys
 +#undef WebRequestEventListenerFlag
 +#undef g_factory
-diff --git a/extensions/browser/api/web_request/web_request_api_helpers.cc b/extensions/browser/api/web_request/web_request_api_helpers.cc
-index 262048f73d..cf68c564eb 100644
 --- a/extensions/browser/api/web_request/web_request_api_helpers.cc
 +++ b/extensions/browser/api/web_request/web_request_api_helpers.cc
 @@ -61,7 +61,6 @@ using base::Time;
@@ -936,7 +860,7 @@ index 262048f73d..cf68c564eb 100644
  namespace web_request = extensions::api::web_request;
  using DNRRequestAction = extensions::declarative_net_request::RequestAction;
  
-@@ -1801,6 +1800,7 @@ void ClearCacheOnNavigation() {
+@@ -1813,6 +1812,7 @@ void ClearCacheOnNavigation() {
  // dictionary.
  base::DictValue CreateHeaderDictionary(const std::string& name,
                                         const std::string& value) {
@@ -944,11 +868,9 @@ index 262048f73d..cf68c564eb 100644
    base::DictValue header;
    header.Set(keys::kHeaderNameKey, name);
    if (base::IsStringUTF8(value)) {
-diff --git a/extensions/browser/api/web_request/web_request_event_details.cc b/extensions/browser/api/web_request/web_request_event_details.cc
-index 2746d57fc2..ac97175110 100644
 --- a/extensions/browser/api/web_request/web_request_event_details.cc
 +++ b/extensions/browser/api/web_request/web_request_event_details.cc
-@@ -34,7 +34,8 @@ static_assert(BUILDFLAG(ENABLE_EXTENSIONS_CORE));
+@@ -41,7 +41,8 @@ static_assert(BUILDFLAG(ENABLE_EXTENSIONS_CORE));
  using extension_web_request_api_helpers::ExtraInfoSpec;
  
  namespace helpers = extension_web_request_api_helpers;
@@ -958,17 +880,15 @@ index 2746d57fc2..ac97175110 100644
  
  namespace extensions {
  namespace {
-@@ -205,3 +206,5 @@ base::Value::Dict WebRequestEventDetails::GetAndClearDict() {
+@@ -309,3 +310,5 @@ base::DictValue WebRequestEventDetails::GetAndClearDict() {
  }
  
  }  // namespace extensions
 +
 +#undef keys
-diff --git a/extensions/browser/api/web_request/web_request_info.cc b/extensions/browser/api/web_request/web_request_info.cc
-index 9142401889..3f870514a4 100644
 --- a/extensions/browser/api/web_request/web_request_info.cc
 +++ b/extensions/browser/api/web_request/web_request_info.cc
-@@ -42,8 +42,6 @@
+@@ -46,8 +46,6 @@
  
  static_assert(BUILDFLAG(ENABLE_EXTENSIONS_CORE));
  
@@ -977,7 +897,7 @@ index 9142401889..3f870514a4 100644
  namespace extensions {
  
  namespace {
-@@ -130,6 +128,7 @@ std::optional<base::Value::Dict> CreateRequestBodyData(
+@@ -134,6 +132,7 @@ std::optional<base::DictValue> CreateRequestBodyData(
      const std::string& method,
      const net::HttpRequestHeaders& request_headers,
      const std::vector<std::unique_ptr<UploadDataSource>>& data_sources) {
@@ -985,11 +905,9 @@ index 9142401889..3f870514a4 100644
    if (method != "POST" && method != "PUT") {
      return std::nullopt;
    }
-diff --git a/extensions/browser/api/web_request/web_request_proxying_url_loader_factory.cc b/extensions/browser/api/web_request/web_request_proxying_url_loader_factory.cc
-index 11867009b7..6564f92131 100644
 --- a/extensions/browser/api/web_request/web_request_proxying_url_loader_factory.cc
 +++ b/extensions/browser/api/web_request/web_request_proxying_url_loader_factory.cc
-@@ -73,6 +73,8 @@
+@@ -75,6 +75,8 @@
  
  static_assert(BUILDFLAG(ENABLE_EXTENSIONS_CORE));
  
@@ -998,14 +916,12 @@ index 11867009b7..6564f92131 100644
  namespace extensions {
  namespace {
  
-@@ -1726,3 +1728,5 @@ void WebRequestProxyingURLLoaderFactory::EnsureAssociatedFactoryBuilt() {
+@@ -1865,3 +1867,5 @@ void WebRequestProxyingURLLoaderFactory::EnsureAssociatedFactoryBuilt() {
  }
  
  }  // namespace extensions
 +
 +#undef ShutdownNotifierFactory
-diff --git a/extensions/browser/api/web_request/web_request_proxying_websocket.cc b/extensions/browser/api/web_request/web_request_proxying_websocket.cc
-index ee783e1828..d56d597f92 100644
 --- a/extensions/browser/api/web_request/web_request_proxying_websocket.cc
 +++ b/extensions/browser/api/web_request/web_request_proxying_websocket.cc
 @@ -22,6 +22,8 @@
@@ -1017,17 +933,15 @@ index ee783e1828..d56d597f92 100644
  namespace extensions {
  namespace {
  
-@@ -569,3 +571,5 @@ void WebRequestProxyingWebSocket::EnsureAssociatedFactoryBuilt() {
+@@ -603,3 +605,5 @@ void WebRequestProxyingWebSocket::EnsureAssociatedFactoryBuilt() {
  }
  
  }  // namespace extensions
 +
 +#undef ShutdownNotifierFactory
-diff --git a/extensions/browser/guest_view/app_view/app_view_guest.cc b/extensions/browser/guest_view/app_view/app_view_guest.cc
-index af80323215..68c8e72d0a 100644
 --- a/extensions/browser/guest_view/app_view/app_view_guest.cc
 +++ b/extensions/browser/guest_view/app_view/app_view_guest.cc
-@@ -219,7 +219,7 @@ void AppViewGuest::CreateInnerPage(
+@@ -226,7 +226,7 @@ void AppViewGuest::CreateInnerPage(
      scoped_refptr<content::SiteInstance> site_instance,
      const base::DictValue& create_params,
      GuestPageCreatedCallback callback) {
@@ -1036,7 +950,7 @@ index af80323215..68c8e72d0a 100644
    if (!app_id) {
      RejectGuestCreation(std::move(owned_this), std::move(callback));
      return;
-@@ -230,7 +230,7 @@
+@@ -237,7 +237,7 @@ void AppViewGuest::CreateInnerPage(
      return;
    }
  
@@ -1045,7 +959,7 @@ index af80323215..68c8e72d0a 100644
    if (!data) {
      RejectGuestCreation(std::move(owned_this), std::move(callback));
      return;
-@@ -291,7 +291,7 @@ void AppViewGuest::MaybeRecreateGuestContents(
+@@ -298,7 +298,7 @@ void AppViewGuest::MaybeRecreateGuestContents(
  }
  
  const char* AppViewGuest::GetAPINamespace() const {
@@ -1054,8 +968,8 @@ index af80323215..68c8e72d0a 100644
  }
  
  int AppViewGuest::GetTaskPrefix() const {
-@@ -359,9 +359,9 @@ void AppViewGuest::LaunchAppAndFireEvent(
-                                      std::move(callback))));
+@@ -369,9 +369,9 @@ void AppViewGuest::LaunchAppAndFireEvent(
+   CHECK(inserted);
  
    base::DictValue embed_request;
 -  embed_request.Set(appview::kGuestInstanceID, guest_instance_id());
@@ -1067,11 +981,9 @@ index af80323215..68c8e72d0a 100644
    AppRuntimeEventRouter::DispatchOnEmbedRequestedEvent(
        browser_context(), std::move(embed_request), extension);
  }
-diff --git a/extensions/browser/message_tracker.cc b/extensions/browser/message_tracker.cc
-index 0bba776af6..a8a6f355ba 100644
 --- a/extensions/browser/message_tracker.cc
 +++ b/extensions/browser/message_tracker.cc
-@@ -20,6 +20,8 @@
+@@ -19,6 +19,8 @@
  #include "extensions/browser/extensions_browser_client.h"
  #include "extensions/common/mojom/message_port.mojom-shared.h"
  
@@ -1080,17 +992,15 @@ index 0bba776af6..a8a6f355ba 100644
  namespace extensions {
  
  namespace {
-@@ -190,3 +192,5 @@ void MessageTracker::OnMessageTimeoutElapsed(
+@@ -189,3 +191,5 @@ void MessageTracker::OnMessageTimeoutElapsed(
  }
  
  }  // namespace extensions
 +
 +#undef g_test_observer
-diff --git a/extensions/browser/script_injection_tracker.cc b/extensions/browser/script_injection_tracker.cc
-index 8331e06da9..6f1728e6d9 100644
 --- a/extensions/browser/script_injection_tracker.cc
 +++ b/extensions/browser/script_injection_tracker.cc
-@@ -45,6 +45,8 @@
+@@ -48,6 +48,8 @@
  
  using perfetto::protos::pbzero::ChromeTrackEvent;
  
@@ -1099,17 +1009,15 @@ index 8331e06da9..6f1728e6d9 100644
  namespace extensions {
  
  namespace {
-@@ -1015,3 +1017,5 @@ ScopedScriptInjectionTrackerFailureCrashKeys::
+@@ -1209,3 +1211,5 @@ ScopedScriptInjectionTrackerFailureCrashKeys::
  
  }  // namespace debug
  }  // namespace extensions
 +
 +#undef BoolToCrashKeyValue
-diff --git a/extensions/browser/service_worker/service_worker_task_queue.cc b/extensions/browser/service_worker/service_worker_task_queue.cc
-index be7abd0dfc..71107ad6e2 100644
 --- a/extensions/browser/service_worker/service_worker_task_queue.cc
 +++ b/extensions/browser/service_worker/service_worker_task_queue.cc
-@@ -55,6 +55,9 @@
+@@ -56,6 +56,9 @@
  
  using content::BrowserContext;
  
@@ -1119,18 +1027,16 @@ index be7abd0dfc..71107ad6e2 100644
  namespace extensions {
  
  namespace {
-@@ -1271,3 +1274,6 @@ void ServiceWorkerTaskQueue::ActivateIncognitoSplitModeExtensions(
+@@ -1526,3 +1529,6 @@ void ServiceWorkerTaskQueue::ActivateIncognitoSplitModeExtensions(
  }
  
  }  // namespace extensions
 +
 +#undef g_test_observer
 +#undef g_allow_multiple_workers_per_extension
-diff --git a/extensions/browser/service_worker/worker_id_set.cc b/extensions/browser/service_worker/worker_id_set.cc
-index 37f8079c0f..17d77505b0 100644
 --- a/extensions/browser/service_worker/worker_id_set.cc
 +++ b/extensions/browser/service_worker/worker_id_set.cc
-@@ -20,6 +20,9 @@
+@@ -21,6 +21,9 @@
  #include "extensions/common/extension_id.h"
  #include "third_party/blink/public/mojom/service_worker/service_worker_registration.mojom.h"
  
@@ -1140,15 +1046,13 @@ index 37f8079c0f..17d77505b0 100644
  namespace extensions {
  
  namespace {
-@@ -194,3 +197,6 @@ WorkerIdSet::AllowMultipleWorkersPerExtensionForTesting() {
+@@ -199,3 +202,6 @@ WorkerIdSet::AllowMultipleWorkersPerExtensionForTesting() {
  }
  
  }  // namespace extensions
 +
 +#undef g_allow_multiple_workers_per_extension
 +#undef BoolToCrashKeyValue
-diff --git a/extensions/common/BUILD.gn b/extensions/common/BUILD.gn
-index 8ceaffc975..450845ba32 100644
 --- a/extensions/common/BUILD.gn
 +++ b/extensions/common/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -1159,7 +1063,7 @@ index 8ceaffc975..450845ba32 100644
  import("//build/nocompile.gni")
  import("//components/guest_view/buildflags/buildflags.gni")
  import("//extensions/buildflags/buildflags.gni")
-@@ -250,7 +251,7 @@ mojom("mojom") {
+@@ -274,7 +275,7 @@ mojom("mojom") {
  # This must be a static library because extensions common depends on
  # GetTrustedICAPublicKey in extensions/browser which isn't always linked
  # in. TODO(brettw): This reverse dependency should be fixed.
@@ -1168,7 +1072,7 @@ index 8ceaffc975..450845ba32 100644
    sources = [
      "alias.h",
      "api/bluetooth/bluetooth_manifest_data.cc",
-@@ -547,6 +548,11 @@ static_library("common") {
+@@ -594,6 +595,11 @@ static_library("common") {
    # from mojom/permission_set_mojom_traits.cc.
    allow_circular_includes_from = [ ":mojom" ]
  
@@ -1179,12 +1083,10 @@ index 8ceaffc975..450845ba32 100644
 +
    deps = [
      "//base",
-     "//build:android_buildflags",
-diff --git a/extensions/common/api/extension_action/action_info.cc b/extensions/common/api/extension_action/action_info.cc
-index 3956794554..a83c464da5 100644
+     "//base:i18n",
 --- a/extensions/common/api/extension_action/action_info.cc
 +++ b/extensions/common/api/extension_action/action_info.cc
-@@ -45,10 +45,12 @@ ActionInfoData::ActionInfoData(std::unique_ptr<ActionInfo> info)
+@@ -51,10 +51,12 @@ ActionInfoData::ActionInfoData(std::unique_ptr<ActionInfo> info)
  
  ActionInfoData::~ActionInfoData() = default;
  
@@ -1198,17 +1100,15 @@ index 3956794554..a83c464da5 100644
  // Returns the icon variants parsed from the `extension` manifest.
  // Populates `error` if there are no icon variants.
  ExtensionIconVariants GetIconVariants(const Extension& extension,
-@@ -288,3 +290,5 @@ const char* ActionInfo::GetManifestKeyForActionType(ActionInfo::Type type) {
+@@ -292,3 +294,5 @@ const char* ActionInfo::GetManifestKeyForActionType(ActionInfo::Type type) {
  }
  
  }  // namespace extensions
 +
 +#undef Feature
-diff --git a/extensions/common/manifest_handlers/icon_variants_handler.cc b/extensions/common/manifest_handlers/icon_variants_handler.cc
-index 903cb111f4..aae1db5cd5 100644
 --- a/extensions/common/manifest_handlers/icon_variants_handler.cc
 +++ b/extensions/common/manifest_handlers/icon_variants_handler.cc
-@@ -38,7 +38,9 @@ IconVariantsHandler::~IconVariantsHandler() = default;
+@@ -43,7 +43,9 @@ IconVariantsHandler::~IconVariantsHandler() = default;
  using extensions::api::icon_variants::ManifestKeys;
  using extensions::diagnostics::icon_variants::Id;
  using extensions::diagnostics::icon_variants::Severity;
@@ -1219,17 +1119,15 @@ index 903cb111f4..aae1db5cd5 100644
  
  namespace {
  void AddInstallWarning(Extension& extension, const std::string& warning) {
-@@ -210,3 +212,5 @@ base::span<const char* const> IconVariantsHandler::Keys() const {
+@@ -242,3 +244,5 @@ base::span<const char* const> IconVariantsHandler::Keys() const {
  }
  
  }  // namespace extensions
 +
 +#undef Feature
-diff --git a/extensions/common/manifest_handlers/icons_handler.cc b/extensions/common/manifest_handlers/icons_handler.cc
-index 209334921b..eedd550225 100644
 --- a/extensions/common/manifest_handlers/icons_handler.cc
 +++ b/extensions/common/manifest_handlers/icons_handler.cc
-@@ -26,6 +26,8 @@
+@@ -25,6 +25,8 @@
  
  static_assert(BUILDFLAG(ENABLE_EXTENSIONS_CORE));
  
@@ -1238,14 +1136,12 @@ index 209334921b..eedd550225 100644
  namespace extensions {
  
  namespace keys = manifest_keys;
-@@ -112,3 +114,5 @@ base::span<const char* const> IconsHandler::Keys() const {
+@@ -113,3 +115,5 @@ base::span<const char* const> IconsHandler::Keys() const {
  }
  
  }  // namespace extensions
 +
 +#undef g_empty_icon_set
-diff --git a/extensions/common/manifest_handlers/requirements_info.cc b/extensions/common/manifest_handlers/requirements_info.cc
-index 5325c1e24d..307242a56b 100644
 --- a/extensions/common/manifest_handlers/requirements_info.cc
 +++ b/extensions/common/manifest_handlers/requirements_info.cc
 @@ -17,7 +17,8 @@ namespace extensions {
@@ -1256,20 +1152,18 @@ index 5325c1e24d..307242a56b 100644
 +using ManifestKeys_RequirementsInfo = api::requirements::ManifestKeys;
 +#define ManifestKeys ManifestKeys_RequirementsInfo
  
- RequirementsInfo::RequirementsInfo() = default;
- RequirementsInfo::~RequirementsInfo() = default;
+ // static
+ const char* RequirementsInfo::kManifestDataKey = ManifestKeys::kRequirements;
 @@ -86,3 +87,5 @@ bool RequirementsHandler::Parse(Extension* extension, std::u16string* error) {
  }
  
  }  // namespace extensions
 +
 +#undef ManifestKeys
-diff --git a/extensions/common/manifest_handlers/shared_module_info.cc b/extensions/common/manifest_handlers/shared_module_info.cc
-index 91231ee29a..98362a843e 100644
 --- a/extensions/common/manifest_handlers/shared_module_info.cc
 +++ b/extensions/common/manifest_handlers/shared_module_info.cc
-@@ -37,7 +37,8 @@ namespace {
- const char kSharedModule[] = "shared_module";
+@@ -35,7 +35,8 @@ namespace {
+ 
  const char kAllowlist[] = "allowlist";
  
 -using ManifestKeys = api::shared_module::ManifestKeys;
@@ -1284,8 +1178,6 @@ index 91231ee29a..98362a843e 100644
  }  // namespace extensions
 +
 +#undef ManifestKeys
-diff --git a/extensions/renderer/BUILD.gn b/extensions/renderer/BUILD.gn
-index 5dce52a17e..46aecd9be8 100644
 --- a/extensions/renderer/BUILD.gn
 +++ b/extensions/renderer/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -1305,7 +1197,7 @@ index 5dce52a17e..46aecd9be8 100644
    sources = [
      "activity_log_converter_strategy.cc",
      "activity_log_converter_strategy.h",
-@@ -318,7 +319,7 @@ source_set("renderer") {
+@@ -323,7 +324,7 @@ source_set("renderer") {
    }
  }
  
@@ -1314,8 +1206,6 @@ index 5dce52a17e..46aecd9be8 100644
    # Sources that are shared between chrome-based renderer unit tests and
    # top-level extensions renderer unit tests.
    testonly = true
-diff --git a/extensions/renderer/extension_localization_throttle.cc b/extensions/renderer/extension_localization_throttle.cc
-index 5aa569e30c..3266a36566 100644
 --- a/extensions/renderer/extension_localization_throttle.cc
 +++ b/extensions/renderer/extension_localization_throttle.cc
 @@ -30,6 +30,8 @@
@@ -1327,14 +1217,12 @@ index 5aa569e30c..3266a36566 100644
  namespace extensions {
  
  namespace {
-@@ -325,3 +327,5 @@ void ExtensionLocalizationThrottle::DeferredCancelWithError(int error_code) {
+@@ -323,3 +325,5 @@ void ExtensionLocalizationThrottle::DeferredCancelWithError(int error_code) {
  }
  
  }  // namespace extensions
 +
 +#undef kCancelReason
-diff --git a/extensions/renderer/extension_url_loader_throttle.cc b/extensions/renderer/extension_url_loader_throttle.cc
-index fa5a6c1c2f..5c0681f071 100644
 --- a/extensions/renderer/extension_url_loader_throttle.cc
 +++ b/extensions/renderer/extension_url_loader_throttle.cc
 @@ -10,6 +10,8 @@
@@ -1346,7 +1234,7 @@ index fa5a6c1c2f..5c0681f071 100644
  namespace extensions {
  
  namespace {
-@@ -63,3 +65,5 @@ void ExtensionURLLoaderThrottle::WillProcessResponse(
+@@ -61,3 +63,5 @@ void ExtensionURLLoaderThrottle::WillProcessResponse(
  void ExtensionURLLoaderThrottle::DetachFromCurrentSequence() {}
  
  }  // namespace extensions
@@ -1354,7 +1242,7 @@ index fa5a6c1c2f..5c0681f071 100644
 +#undef kCancelReason
 --- a/chrome/browser/extensions/api/developer_private/developer_private_functions.cc
 +++ b/chrome/browser/extensions/api/developer_private/developer_private_functions.cc
-@@ -2297,10 +2297,10 @@
+@@ -2398,10 +2398,10 @@ ExtensionFunction::ResponseAction DeveloperPrivateLoadDirectoryFunction::Run() {
  
    // Directory url is non empty only for syncfilesystem.
    if (!directory_url_str.empty()) {
@@ -1367,7 +1255,7 @@ index fa5a6c1c2f..5c0681f071 100644
        return RespondNow(Error("DirectoryEntry of unsupported filesystem."));
      }
      return LoadByFileSystemAPI(directory_url);
-@@ -2318,19 +2318,19 @@
+@@ -2419,19 +2419,19 @@ ExtensionFunction::ResponseAction DeveloperPrivateLoadDirectoryFunction::Run() {
    // points to a non-native local directory.
    std::string filesystem_id;
    bool cracked =
@@ -1393,7 +1281,7 @@ index fa5a6c1c2f..5c0681f071 100644
      return LoadByFileSystemAPI(directory_url);
    }
  
-@@ -2340,7 +2340,7 @@
+@@ -2441,7 +2441,7 @@ ExtensionFunction::ResponseAction DeveloperPrivateLoadDirectoryFunction::Run() {
  
  ExtensionFunction::ResponseAction
  DeveloperPrivateLoadDirectoryFunction::LoadByFileSystemAPI(
@@ -1402,7 +1290,7 @@ index fa5a6c1c2f..5c0681f071 100644
    std::string directory_url_str = directory_url.ToGURL().spec();
  
    size_t pos = 0;
-@@ -2396,7 +2396,7 @@
+@@ -2497,7 +2497,7 @@ void DeveloperPrivateLoadDirectoryFunction::ReadDirectoryByFileSystemAPI(
      const base::FilePath& project_path,
      const base::FilePath& destination_path) {
    GURL project_url = GURL(project_base_url_ + destination_path.AsUTF8Unsafe());
@@ -1411,7 +1299,7 @@ index fa5a6c1c2f..5c0681f071 100644
        context_->CrackURLInFirstPartyContext(project_url);
  
    context_->operation_runner()->ReadDirectory(
-@@ -2409,7 +2409,7 @@
+@@ -2510,7 +2510,7 @@ void DeveloperPrivateLoadDirectoryFunction::ReadDirectoryByFileSystemAPICb(
      const base::FilePath& project_path,
      const base::FilePath& destination_path,
      base::File::Error status,
@@ -1420,7 +1308,7 @@ index fa5a6c1c2f..5c0681f071 100644
      bool has_more) {
    if (status != base::File::FILE_OK) {
      DLOG(ERROR) << "Error in copying files from sync filesystem.";
-@@ -2434,7 +2434,7 @@
+@@ -2535,7 +2535,7 @@ void DeveloperPrivateLoadDirectoryFunction::ReadDirectoryByFileSystemAPICb(
  
      GURL project_url = GURL(project_base_url_ +
                              destination_path.Append(file.name).AsUTF8Unsafe());
@@ -1429,20 +1317,9 @@ index fa5a6c1c2f..5c0681f071 100644
          context_->CrackURLInFirstPartyContext(project_url);
  
      base::FilePath target_path = project_path;
-@@ -2466,7 +2466,7 @@
-     base::File::Error result,
-     const base::File::Info& file_info,
-     const base::FilePath& src_path,
--    scoped_refptr<storage::ShareableFileReference> file_ref) {
-+    scoped_refptr<::storage::ShareableFileReference> file_ref) {
-   if (result != base::File::FILE_OK) {
-     error_ = "Error in copying files from sync filesystem.";
-     success_ = false;
-diff --git a/device/gamepad/udev_gamepad_linux.cc b/device/gamepad/udev_gamepad_linux.cc
-index a7578effcd..ba2135ed71 100644
 --- a/device/gamepad/udev_gamepad_linux.cc
 +++ b/device/gamepad/udev_gamepad_linux.cc
-@@ -8,6 +8,8 @@
+@@ -10,6 +10,8 @@
  #include "base/strings/string_util.h"
  #include "device/udev_linux/udev.h"
  
@@ -1451,14 +1328,12 @@ index a7578effcd..ba2135ed71 100644
  namespace device {
  
  namespace {
-@@ -120,3 +122,5 @@ std::unique_ptr<UdevGamepadLinux> UdevGamepadLinux::Create(udev_device* dev) {
+@@ -122,3 +124,5 @@ std::unique_ptr<UdevGamepadLinux> UdevGamepadLinux::Create(udev_device* dev) {
  }
  
  }  // namespace device
 +
 +#undef ToStringView
-diff --git a/extensions/renderer/bindings/event_emitter.cc b/extensions/renderer/bindings/event_emitter.cc
-index d42eea7fa3..2655782b83 100644
 --- a/extensions/renderer/bindings/event_emitter.cc
 +++ b/extensions/renderer/bindings/event_emitter.cc
 @@ -15,6 +15,8 @@

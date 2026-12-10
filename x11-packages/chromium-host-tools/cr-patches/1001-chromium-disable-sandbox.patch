@@ -1,7 +1,7 @@
 --- a/content/shell/app/shell_main_delegate.cc
 +++ b/content/shell/app/shell_main_delegate.cc
-@@ -92,6 +92,10 @@
- #include "content/shell/app/ios/shell_application_ios.h"
+@@ -93,6 +93,10 @@
+ #include "content/shell/common/shell_switches.h"
  #endif
  
 +#ifdef __TERMUX__
@@ -11,7 +11,7 @@
  namespace {
  
  enum class LoggingDest {
-@@ -256,6 +260,15 @@
+@@ -292,6 +296,15 @@ bool ShellMainDelegate::ShouldInitializeMojo(InvokedIn invoked_in) {
  }
  
  void ShellMainDelegate::PreSandboxStartup() {
@@ -29,7 +29,7 @@
  // TODO(crbug.com/40188745): Implement crash reporter integration for Fuchsia.
 --- a/chrome/browser/ui/startup/bad_flags_prompt.cc
 +++ b/chrome/browser/ui/startup/bad_flags_prompt.cc
-@@ -86,12 +86,14 @@
+@@ -94,12 +94,14 @@ const char* const kBadFlags[] = {
      network::switches::kNetLogCaptureMode,
  
      // These flags disable sandbox-related security.
@@ -46,9 +46,9 @@
  #endif
 --- a/chrome/app/chrome_main_delegate.cc
 +++ b/chrome/app/chrome_main_delegate.cc
-@@ -240,6 +240,10 @@
- #include "chrome/browser/chrome_for_testing/config.h"  // nogncheck
- #endif
+@@ -256,6 +256,10 @@
+ #endif  // !defined(BUILDING_CHROME_RENDERER)
+ 
  
 +#ifdef __TERMUX__
 +#include "sandbox/policy/switches.h"
@@ -57,7 +57,7 @@
  #if !defined(BUILDING_CHROME_RENDERER)
  base::LazyInstance<ChromeContentGpuClient>::DestructorAtExit
      g_chrome_content_gpu_client = LAZY_INSTANCE_INITIALIZER;
-@@ -1110,6 +1114,14 @@
+@@ -1219,6 +1223,14 @@ std::optional<int> ChromeMainDelegate::BasicStartupComplete() {
        *base::CommandLine::ForCurrentProcess();
  #endif  // !defined(BUILDING_CHROME_RENDERER)
  
@@ -74,7 +74,7 @@
    // web security by setting the kWebKitWebSecurityEnabled pref directly.
 --- a/content/shell/browser/shell_content_browser_client.cc
 +++ b/content/shell/browser/shell_content_browser_client.cc
-@@ -141,6 +141,10 @@
+@@ -145,6 +145,10 @@
  #include "media/mojo/services/media_foundation_preferences.h"
  #endif  // BUILDFLAG(IS_WIN)
  
@@ -85,13 +85,13 @@
  namespace content {
  
  namespace {
-@@ -451,6 +455,9 @@
+@@ -459,6 +463,9 @@ void ShellContentBrowserClient::AppendExtraCommandLineSwitches(
+       // signal
        // to shell_main.cc that it's a browser test.
        switches::kBrowserTest,
- #endif
++#endif
 +#ifdef __TERMUX__
 +      sandbox::policy::switches::kNoSandbox
-+#endif
+ #endif
        switches::kCrashDumpsDir,
        switches::kEnableCrashReporter,
-       switches::kExposeInternalsForTesting,

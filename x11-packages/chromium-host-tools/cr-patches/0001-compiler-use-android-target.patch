@@ -1,6 +1,6 @@
 --- a/build/config/compiler_cpu_abi.gn
 +++ b/build/config/compiler_cpu_abi.gn
-@@ -48,7 +48,7 @@
+@@ -48,7 +48,7 @@ if (is_chromeos_device && is_chromeos) {
  if ((is_posix && !is_apple) || is_fuchsia) {
    # simplicity we always explicitly set the architecture.
    if (current_cpu == "x64") {
@@ -9,7 +9,7 @@
        cpu_abi_cflags += [ "--target=x86_64-unknown-linux-gnu" ]
        cpu_abi_ldflags += [ "--target=x86_64-unknown-linux-gnu" ]
      } else {
-@@ -62,7 +62,7 @@
+@@ -62,7 +62,7 @@ if ((is_posix && !is_apple) || is_fuchsia) {
        cpu_abi_ldflags += [ "-march=$cros_target_cpu_arch" ]
      }
    } else if (current_cpu == "x86") {
@@ -18,7 +18,7 @@
        cpu_abi_cflags += [ "--target=i386-unknown-linux-gnu" ]
        cpu_abi_ldflags += [ "--target=i386-unknown-linux-gnu" ]
      } else {
-@@ -75,8 +75,8 @@
+@@ -75,8 +75,8 @@ if ((is_posix && !is_apple) || is_fuchsia) {
      ]
    } else if (current_cpu == "arm") {
      if (is_clang && !is_android && !is_chromeos_device) {
@@ -29,7 +29,7 @@
      }
      cpu_abi_cflags += [
        "-march=$arm_arch",
-@@ -84,8 +84,8 @@
+@@ -84,8 +84,8 @@ if ((is_posix && !is_apple) || is_fuchsia) {
      ]
    } else if (current_cpu == "arm64") {
      if (is_clang && !is_android && !is_fuchsia && !is_chromeos_device) {

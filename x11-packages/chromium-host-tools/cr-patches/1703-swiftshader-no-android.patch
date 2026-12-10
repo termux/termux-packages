@@ -1,7 +1,6 @@
-diff -uNr a/third_party/swiftshader/src/Vulkan/VkGetProcAddress.cpp b/third_party/swiftshader/src/Vulkan/VkGetProcAddress.cpp
 --- a/third_party/swiftshader/src/Vulkan/VkGetProcAddress.cpp
 +++ b/third_party/swiftshader/src/Vulkan/VkGetProcAddress.cpp
-@@ -19,7 +19,7 @@
+@@ -21,7 +21,7 @@
  #include <unordered_map>
  #include <vector>
  
@@ -10,7 +9,7 @@ diff -uNr a/third_party/swiftshader/src/Vulkan/VkGetProcAddress.cpp b/third_part
  #	include <hardware/hwvulkan.h>
  #	include <vulkan/vk_android_native_buffer.h>
  #	include <cerrno>
-@@ -105,7 +105,7 @@
+@@ -141,7 +141,7 @@ static const std::unordered_map<std::string, InstanceFunctionEntry> instanceFunc
  	MAKE_VULKAN_INSTANCE_ENTRY(vkSubmitDebugUtilsMessageEXT),
  	// VK_EXT_tooling_info
  	MAKE_VULKAN_INSTANCE_ENTRY(vkGetPhysicalDeviceToolProperties),
@@ -19,7 +18,7 @@ diff -uNr a/third_party/swiftshader/src/Vulkan/VkGetProcAddress.cpp b/third_part
  	// VK_KHR_surface
  	MAKE_VULKAN_INSTANCE_ENTRY(vkDestroySurfaceKHR),
  	MAKE_VULKAN_INSTANCE_ENTRY(vkGetPhysicalDeviceSurfaceSupportKHR),
-@@ -310,7 +310,7 @@
+@@ -349,7 +349,7 @@ static const std::unordered_map<std::string, PFN_vkVoidFunction> deviceFunctionP
  	MAKE_VULKAN_DEVICE_ENTRY(vkQueueInsertDebugUtilsLabelEXT),
  	MAKE_VULKAN_DEVICE_ENTRY(vkSetDebugUtilsObjectNameEXT),
  	MAKE_VULKAN_DEVICE_ENTRY(vkSetDebugUtilsObjectTagEXT),
@@ -28,7 +27,7 @@ diff -uNr a/third_party/swiftshader/src/Vulkan/VkGetProcAddress.cpp b/third_part
  	MAKE_VULKAN_DEVICE_ENTRY(vkGetSwapchainGrallocUsageANDROID),
  	MAKE_VULKAN_DEVICE_ENTRY(vkGetSwapchainGrallocUsage2ANDROID),
  	MAKE_VULKAN_DEVICE_ENTRY(vkAcquireImageANDROID),
-@@ -535,7 +535,7 @@
+@@ -624,7 +624,7 @@ static const std::vector<std::pair<const char *, std::unordered_map<std::string,
  	        MAKE_VULKAN_DEVICE_ENTRY(vkCmdWriteTimestamp2KHR),
  	        MAKE_VULKAN_DEVICE_ENTRY(vkQueueSubmit2KHR),
  	    } },
@@ -37,7 +36,7 @@ diff -uNr a/third_party/swiftshader/src/Vulkan/VkGetProcAddress.cpp b/third_part
  	// VK_KHR_swapchain
  	{
  	    VK_KHR_SWAPCHAIN_EXTENSION_NAME,
-@@ -680,7 +680,7 @@
+@@ -818,7 +818,7 @@ PFN_vkVoidFunction GetDeviceProcAddr(Device *device, const char *pName)
  
  }  // namespace vk
  
@@ -46,7 +45,6 @@ diff -uNr a/third_party/swiftshader/src/Vulkan/VkGetProcAddress.cpp b/third_part
  
  extern "C" hwvulkan_module_t HAL_MODULE_INFO_SYM;
  
-diff -uNr a/third_party/swiftshader/src/Vulkan/VkImage.cpp b/third_party/swiftshader/src/Vulkan/VkImage.cpp
 --- a/third_party/swiftshader/src/Vulkan/VkImage.cpp
 +++ b/third_party/swiftshader/src/Vulkan/VkImage.cpp
 @@ -25,7 +25,7 @@
@@ -58,7 +56,7 @@ diff -uNr a/third_party/swiftshader/src/Vulkan/VkImage.cpp b/third_party/swiftsh
  #	include <vndk/hardware_buffer.h>
  
  #	include "VkDeviceMemoryExternalAndroid.hpp"
-@@ -135,7 +135,7 @@
+@@ -135,7 +135,7 @@ VkFormat GetImageFormat(const VkImageCreateInfo *pCreateInfo)
  		// VK_STRUCTURE_TYPE_SWAPCHAIN_IMAGE_CREATE_INFO_ANDROID, are not enumerated in the official Vulkan headers.
  		switch((int)(nextInfo->sType))
  		{
@@ -67,7 +65,7 @@ diff -uNr a/third_party/swiftshader/src/Vulkan/VkImage.cpp b/third_party/swiftsh
  		case VK_STRUCTURE_TYPE_EXTERNAL_FORMAT_ANDROID:
  			{
  				const VkExternalFormatANDROID *externalFormatAndroid = reinterpret_cast<const VkExternalFormatANDROID *>(nextInfo);
-@@ -317,7 +317,7 @@
+@@ -317,7 +317,7 @@ void Image::bind(DeviceMemory *pDeviceMemory, VkDeviceSize pMemoryOffset)
  	}
  }
  
@@ -76,7 +74,6 @@ diff -uNr a/third_party/swiftshader/src/Vulkan/VkImage.cpp b/third_party/swiftsh
  VkResult Image::prepareForExternalUseANDROID() const
  {
  	VkExtent3D extent = getMipLevelExtent(VK_IMAGE_ASPECT_COLOR_BIT, 0);
-diff -uNr a/third_party/swiftshader/src/Vulkan/VkImage.hpp b/third_party/swiftshader/src/Vulkan/VkImage.hpp
 --- a/third_party/swiftshader/src/Vulkan/VkImage.hpp
 +++ b/third_party/swiftshader/src/Vulkan/VkImage.hpp
 @@ -20,7 +20,7 @@
@@ -88,7 +85,7 @@ diff -uNr a/third_party/swiftshader/src/Vulkan/VkImage.hpp b/third_party/swiftsh
  #	include <vulkan/vk_android_native_buffer.h>  // For VkSwapchainImageUsageFlagsANDROID and buffer_handle_t
  #endif
  
-@@ -33,7 +33,7 @@
+@@ -33,7 +33,7 @@ class Device;
  class DeviceMemory;
  class ImageView;
  
@@ -97,7 +94,7 @@ diff -uNr a/third_party/swiftshader/src/Vulkan/VkImage.hpp b/third_party/swiftsh
  struct BackingMemory
  {
  	bool externalMemory = false;
-@@ -48,7 +48,7 @@
+@@ -48,7 +48,7 @@ public:
  	Image(const VkImageCreateInfo *pCreateInfo, void *mem, Device *device);
  	void destroy(const VkAllocationCallbacks *pAllocator);
  
@@ -106,7 +103,7 @@ diff -uNr a/third_party/swiftshader/src/Vulkan/VkImage.hpp b/third_party/swiftsh
  	VkResult prepareForExternalUseANDROID() const;
  #endif
  
-@@ -110,7 +110,7 @@
+@@ -110,7 +110,7 @@ public:
  	void contentsChanged(const VkImageSubresourceRange &subresourceRange, ContentsChangedContext contentsChangedContext = DIRECT_MEMORY_ACCESS);
  	const Image *getSampledImage(const vk::Format &imageViewFormat) const;
  
@@ -115,7 +112,7 @@ diff -uNr a/third_party/swiftshader/src/Vulkan/VkImage.hpp b/third_party/swiftsh
  	void setBackingMemory(BackingMemory &bm)
  	{
  		backingMemory = bm;
-@@ -162,7 +162,7 @@
+@@ -162,7 +162,7 @@ private:
  	VkImageTiling tiling = VK_IMAGE_TILING_OPTIMAL;
  	VkImageUsageFlags usage = (VkImageUsageFlags)0;
  	Image *decompressedImage = nullptr;
@@ -124,7 +121,6 @@ diff -uNr a/third_party/swiftshader/src/Vulkan/VkImage.hpp b/third_party/swiftsh
  	BackingMemory backingMemory = {};
  #endif
  
-diff -uNr a/third_party/swiftshader/src/Vulkan/VkPhysicalDevice.cpp b/third_party/swiftshader/src/Vulkan/VkPhysicalDevice.cpp
 --- a/third_party/swiftshader/src/Vulkan/VkPhysicalDevice.cpp
 +++ b/third_party/swiftshader/src/Vulkan/VkPhysicalDevice.cpp
 @@ -22,7 +22,7 @@
@@ -136,7 +132,7 @@ diff -uNr a/third_party/swiftshader/src/Vulkan/VkPhysicalDevice.cpp b/third_part
  #	include <android/hardware_buffer.h>
  #endif
  
-@@ -971,7 +971,7 @@
+@@ -1107,7 +1107,7 @@ void PhysicalDevice::getProperties(VkSamplerYcbcrConversionImageFormatProperties
  	properties->combinedImageSamplerDescriptorCount = 1;  // Need only one descriptor for YCbCr sampling.
  }
  
@@ -145,10 +141,9 @@ diff -uNr a/third_party/swiftshader/src/Vulkan/VkPhysicalDevice.cpp b/third_part
  void PhysicalDevice::getProperties(VkPhysicalDevicePresentationPropertiesANDROID *properties) const
  {
  	properties->sharedImage = VK_FALSE;
-diff -uNr a/third_party/swiftshader/src/Vulkan/VkPhysicalDevice.hpp b/third_party/swiftshader/src/Vulkan/VkPhysicalDevice.hpp
 --- a/third_party/swiftshader/src/Vulkan/VkPhysicalDevice.hpp
 +++ b/third_party/swiftshader/src/Vulkan/VkPhysicalDevice.hpp
-@@ -69,7 +69,7 @@
+@@ -81,7 +81,7 @@ public:
  	void getProperties(const VkExternalMemoryHandleTypeFlagBits *handleType, VkExternalImageFormatProperties *properties) const;
  	void getProperties(const VkExternalMemoryHandleTypeFlagBits *handleType, VkExternalBufferProperties *properties) const;
  	void getProperties(VkSamplerYcbcrConversionImageFormatProperties *properties) const;
@@ -157,10 +152,9 @@ diff -uNr a/third_party/swiftshader/src/Vulkan/VkPhysicalDevice.hpp b/third_part
  	void getProperties(VkPhysicalDevicePresentationPropertiesANDROID *properties) const;
  	void getProperties(const VkPhysicalDeviceImageFormatInfo2 *pImageFormatInfo, VkAndroidHardwareBufferUsageANDROID *properties) const;
  #endif
-diff -uNr a/third_party/swiftshader/src/Vulkan/VkQueue.cpp b/third_party/swiftshader/src/Vulkan/VkQueue.cpp
 --- a/third_party/swiftshader/src/Vulkan/VkQueue.cpp
 +++ b/third_party/swiftshader/src/Vulkan/VkQueue.cpp
-@@ -189,7 +189,7 @@
+@@ -193,7 +193,7 @@ void Queue::garbageCollect()
  	}
  }
  
@@ -169,10 +163,9 @@ diff -uNr a/third_party/swiftshader/src/Vulkan/VkQueue.cpp b/third_party/swiftsh
  VkResult Queue::present(const VkPresentInfoKHR *presentInfo)
  {
  	// This is a hack to deal with screen tearing for now.
-diff -uNr a/third_party/swiftshader/src/Vulkan/VkQueue.hpp b/third_party/swiftshader/src/Vulkan/VkQueue.hpp
 --- a/third_party/swiftshader/src/Vulkan/VkQueue.hpp
 +++ b/third_party/swiftshader/src/Vulkan/VkQueue.hpp
-@@ -53,7 +53,7 @@
+@@ -53,7 +53,7 @@ public:
  
  	VkResult submit(uint32_t submitCount, SubmitInfo *pSubmits, Fence *fence);
  	VkResult waitIdle();
@@ -181,7 +174,6 @@ diff -uNr a/third_party/swiftshader/src/Vulkan/VkQueue.hpp b/third_party/swiftsh
  	VkResult present(const VkPresentInfoKHR *presentInfo);
  #endif
  
-diff -uNr a/third_party/swiftshader/src/Vulkan/libVulkan.cpp b/third_party/swiftshader/src/Vulkan/libVulkan.cpp
 --- a/third_party/swiftshader/src/Vulkan/libVulkan.cpp
 +++ b/third_party/swiftshader/src/Vulkan/libVulkan.cpp
 @@ -81,7 +81,7 @@
@@ -202,7 +194,7 @@ diff -uNr a/third_party/swiftshader/src/Vulkan/libVulkan.cpp b/third_party/swift
  void logBuildVersionInformation()
  {
  	// TODO(b/144093703): Don't call __android_log_print() directly
-@@ -140,7 +140,7 @@
+@@ -140,7 +140,7 @@ std::shared_ptr<marl::Scheduler> getOrCreateScheduler()
  void initializeLibrary()
  {
  	static bool doOnce = [] {
@@ -211,16 +203,16 @@ diff -uNr a/third_party/swiftshader/src/Vulkan/libVulkan.cpp b/third_party/swift
  		logBuildVersionInformation();
  #endif  // __ANDROID__ && ENABLE_BUILD_VERSION_OUTPUT
  		return true;
-@@ -322,7 +322,7 @@
+@@ -322,7 +322,7 @@ static const ExtensionProperties instanceExtensionProperties[] = {
  	{ { VK_KHR_GET_PHYSICAL_DEVICE_PROPERTIES_2_EXTENSION_NAME, VK_KHR_GET_PHYSICAL_DEVICE_PROPERTIES_2_SPEC_VERSION } },
  	{ { VK_EXT_DEBUG_UTILS_EXTENSION_NAME, VK_EXT_DEBUG_UTILS_SPEC_VERSION } },
  	{ { VK_EXT_HEADLESS_SURFACE_EXTENSION_NAME, VK_EXT_HEADLESS_SURFACE_SPEC_VERSION } },
 -#ifndef __ANDROID__
 +#if !(defined(__ANDROID__) && !defined(__TERMUX__))
  	{ { VK_KHR_SURFACE_EXTENSION_NAME, VK_KHR_SURFACE_SPEC_VERSION } },
+ 	{ { VK_KHR_SURFACE_MAINTENANCE_1_EXTENSION_NAME, VK_KHR_SURFACE_MAINTENANCE_1_SPEC_VERSION } },
  	{ { VK_EXT_SURFACE_MAINTENANCE_1_EXTENSION_NAME, VK_EXT_SURFACE_MAINTENANCE_1_SPEC_VERSION } },
- 	{ { VK_KHR_GET_SURFACE_CAPABILITIES_2_EXTENSION_NAME, VK_KHR_GET_SURFACE_CAPABILITIES_2_SPEC_VERSION } },
-@@ -378,7 +378,7 @@
+@@ -379,7 +379,7 @@ static const ExtensionProperties deviceExtensionProperties[] = {
  	// Only 1.1 core version of this is supported. The extension has additional requirements
  	//{{ VK_KHR_VARIABLE_POINTERS_EXTENSION_NAME, VK_KHR_VARIABLE_POINTERS_SPEC_VERSION }},
  	{ { VK_EXT_QUEUE_FAMILY_FOREIGN_EXTENSION_NAME, VK_EXT_QUEUE_FAMILY_FOREIGN_SPEC_VERSION } },
@@ -229,7 +221,7 @@ diff -uNr a/third_party/swiftshader/src/Vulkan/libVulkan.cpp b/third_party/swift
  	// We fully support the KHR_swapchain v70 additions, so just track the spec version.
  	{ { VK_KHR_SWAPCHAIN_EXTENSION_NAME, VK_KHR_SWAPCHAIN_SPEC_VERSION } },
  #else
-@@ -458,7 +458,7 @@
+@@ -460,7 +460,7 @@ static const ExtensionProperties deviceExtensionProperties[] = {
  	{ { VK_KHR_PIPELINE_LIBRARY_EXTENSION_NAME, VK_KHR_PIPELINE_LIBRARY_SPEC_VERSION } },
  	{ { VK_KHR_UNIFIED_IMAGE_LAYOUTS_EXTENSION_NAME, VK_KHR_UNIFIED_IMAGE_LAYOUTS_SPEC_VERSION } },
  	{ { VK_KHR_INTERNALLY_SYNCHRONIZED_QUEUES_EXTENSION_NAME, VK_KHR_INTERNALLY_SYNCHRONIZED_QUEUES_SPEC_VERSION } },
@@ -238,7 +230,7 @@ diff -uNr a/third_party/swiftshader/src/Vulkan/libVulkan.cpp b/third_party/swift
  	{ { VK_KHR_SWAPCHAIN_MUTABLE_FORMAT_EXTENSION_NAME, VK_KHR_SWAPCHAIN_MUTABLE_FORMAT_SPEC_VERSION } },
  	{ { VK_KHR_SWAPCHAIN_MAINTENANCE_1_EXTENSION_NAME, VK_KHR_SWAPCHAIN_MAINTENANCE_1_SPEC_VERSION } },
  	{ { VK_EXT_SWAPCHAIN_MAINTENANCE_1_EXTENSION_NAME, VK_EXT_SWAPCHAIN_MAINTENANCE_1_SPEC_VERSION } },
-@@ -2066,7 +2066,7 @@
+@@ -2091,7 +2091,7 @@ VKAPI_ATTR VkResult VKAPI_CALL vkCreateImage(VkDevice device, const VkImageCreat
  
  	const VkBaseInStructure *extensionCreateInfo = reinterpret_cast<const VkBaseInStructure *>(pCreateInfo->pNext);
  
@@ -247,7 +239,7 @@ diff -uNr a/third_party/swiftshader/src/Vulkan/libVulkan.cpp b/third_party/swift
  	vk::BackingMemory backmem;
  	bool swapchainImage = false;
  #endif
-@@ -2077,7 +2077,7 @@
+@@ -2102,7 +2102,7 @@ VKAPI_ATTR VkResult VKAPI_CALL vkCreateImage(VkDevice device, const VkImageCreat
  		// VK_STRUCTURE_TYPE_NATIVE_BUFFER_ANDROID, are not enumerated in the official Vulkan headers.
  		switch((int)(extensionCreateInfo->sType))
  		{
@@ -256,7 +248,7 @@ diff -uNr a/third_party/swiftshader/src/Vulkan/libVulkan.cpp b/third_party/swift
  		case VK_STRUCTURE_TYPE_SWAPCHAIN_IMAGE_CREATE_INFO_ANDROID:
  			{
  				const VkSwapchainImageCreateInfoANDROID *swapImageCreateInfo = reinterpret_cast<const VkSwapchainImageCreateInfoANDROID *>(extensionCreateInfo);
-@@ -2137,7 +2137,7 @@
+@@ -2162,7 +2162,7 @@ VKAPI_ATTR VkResult VKAPI_CALL vkCreateImage(VkDevice device, const VkImageCreat
  
  	VkResult result = vk::Image::Create(pAllocator, pCreateInfo, pImage, vk::Cast(device));
  
@@ -265,7 +257,7 @@ diff -uNr a/third_party/swiftshader/src/Vulkan/libVulkan.cpp b/third_party/swift
  	if(swapchainImage)
  	{
  		if(result != VK_SUCCESS)
-@@ -2175,7 +2175,7 @@
+@@ -2200,7 +2200,7 @@ VKAPI_ATTR void VKAPI_CALL vkDestroyImage(VkDevice device, VkImage image, const
  	TRACE("(VkDevice device = %p, VkImage image = %p, const VkAllocationCallbacks* pAllocator = %p)",
  	      device, static_cast<void *>(image), pAllocator);
  
@@ -274,7 +266,7 @@ diff -uNr a/third_party/swiftshader/src/Vulkan/libVulkan.cpp b/third_party/swift
  	vk::Image *img = vk::Cast(image);
  	if(img && img->hasExternalMemory())
  	{
-@@ -3615,7 +3615,7 @@
+@@ -3799,7 +3799,7 @@ VKAPI_ATTR VkResult VKAPI_CALL vkBindImageMemory2(VkDevice device, uint32_t bind
  				/* Do nothing */
  				break;
  
@@ -283,7 +275,7 @@ diff -uNr a/third_party/swiftshader/src/Vulkan/libVulkan.cpp b/third_party/swift
  			case VK_STRUCTURE_TYPE_BIND_IMAGE_MEMORY_SWAPCHAIN_INFO_KHR:
  				{
  					const auto *swapchainInfo = reinterpret_cast<const VkBindImageMemorySwapchainInfoKHR *>(extInfo);
-@@ -3825,7 +3825,7 @@
+@@ -4009,7 +4009,7 @@ VKAPI_ATTR void VKAPI_CALL vkGetPhysicalDeviceProperties2(VkPhysicalDevice physi
  				vk::Cast(physicalDevice)->getProperties(properties);
  			}
  			break;
@@ -292,7 +284,7 @@ diff -uNr a/third_party/swiftshader/src/Vulkan/libVulkan.cpp b/third_party/swift
  		case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRESENTATION_PROPERTIES_ANDROID:
  			{
  				auto *properties = reinterpret_cast<VkPhysicalDevicePresentationPropertiesANDROID *>(extensionProperties);
-@@ -4044,7 +4044,7 @@
+@@ -4234,7 +4234,7 @@ VKAPI_ATTR VkResult VKAPI_CALL vkGetPhysicalDeviceImageFormatProperties2(VkPhysi
  
  	VkBaseOutStructure *extensionProperties = reinterpret_cast<VkBaseOutStructure *>(pImageFormatProperties->pNext);
  
@@ -301,7 +293,7 @@ diff -uNr a/third_party/swiftshader/src/Vulkan/libVulkan.cpp b/third_party/swift
  	bool hasAHBUsage = false;
  #endif
  
-@@ -4078,7 +4078,7 @@
+@@ -4268,7 +4268,7 @@ VKAPI_ATTR VkResult VKAPI_CALL vkGetPhysicalDeviceImageFormatProperties2(VkPhysi
  				properties->identicalMemoryLayout = VK_TRUE;
  			}
  			break;
@@ -310,7 +302,7 @@ diff -uNr a/third_party/swiftshader/src/Vulkan/libVulkan.cpp b/third_party/swift
  		case VK_STRUCTURE_TYPE_ANDROID_HARDWARE_BUFFER_USAGE_ANDROID:
  			{
  				auto *properties = reinterpret_cast<VkAndroidHardwareBufferUsageANDROID *>(extensionProperties);
-@@ -4108,7 +4108,7 @@
+@@ -4298,7 +4298,7 @@ VKAPI_ATTR VkResult VKAPI_CALL vkGetPhysicalDeviceImageFormatProperties2(VkPhysi
  
  	vk::Cast(physicalDevice)->getImageFormatProperties(format, type, tiling, usage, flags, &pImageFormatProperties->imageFormatProperties);
  
@@ -319,7 +311,7 @@ diff -uNr a/third_party/swiftshader/src/Vulkan/libVulkan.cpp b/third_party/swift
  	if(hasAHBUsage)
  	{
  		// AHardwareBuffer_lock may only be called with a single layer.
-@@ -4231,7 +4231,7 @@
+@@ -4421,7 +4421,7 @@ VKAPI_ATTR VkResult VKAPI_CALL vkCreateSamplerYcbcrConversion(VkDevice device, c
  	{
  		switch(extInfo->sType)
  		{
@@ -328,7 +320,7 @@ diff -uNr a/third_party/swiftshader/src/Vulkan/libVulkan.cpp b/third_party/swift
  		case VK_STRUCTURE_TYPE_EXTERNAL_FORMAT_ANDROID:
  			break;
  #endif
-@@ -4745,7 +4745,7 @@
+@@ -4938,7 +4938,7 @@ VKAPI_ATTR VkResult VKAPI_CALL vkCreateHeadlessSurfaceEXT(VkInstance instance, c
  	return vk::HeadlessSurfaceKHR::Create(pAllocator, pCreateInfo, pSurface);
  }
  
@@ -337,7 +329,7 @@ diff -uNr a/third_party/swiftshader/src/Vulkan/libVulkan.cpp b/third_party/swift
  VKAPI_ATTR void VKAPI_CALL vkDestroySurfaceKHR(VkInstance instance, VkSurfaceKHR surface, const VkAllocationCallbacks *pAllocator)
  {
  	TRACE("(VkInstance instance = %p, VkSurfaceKHR surface = %p, const VkAllocationCallbacks* pAllocator = %p)",
-@@ -4971,7 +4971,7 @@
+@@ -5173,7 +5173,7 @@ VKAPI_ATTR VkResult VKAPI_CALL vkGetPhysicalDevicePresentRectanglesKHR(VkPhysica
  
  #endif  // ! __ANDROID__
  
@@ -357,7 +349,7 @@ diff -uNr a/third_party/swiftshader/src/Vulkan/libVulkan.cpp b/third_party/swift
  #	include <android/log.h>
  #endif
  
-@@ -55,7 +55,7 @@
+@@ -55,7 +55,7 @@ enum class Level
  	Disabled,
  };
  
@@ -366,7 +358,7 @@ diff -uNr a/third_party/swiftshader/src/Vulkan/libVulkan.cpp b/third_party/swift
  [[maybe_unused]] void logv_android(Level level, const char *msg)
  {
  	switch(level)
-@@ -107,7 +107,7 @@
+@@ -107,7 +107,7 @@ void logv(Level level, const char *format, va_list args)
  		char buffer[2048];
  		vsnprintf(buffer, sizeof(buffer), format, args);
  
@@ -386,7 +378,7 @@ diff -uNr a/third_party/swiftshader/src/Vulkan/libVulkan.cpp b/third_party/swift
  #	include <android/log.h>
  #endif
  
-@@ -105,7 +105,7 @@
+@@ -105,7 +105,7 @@ enum class Level
  	Fatal,
  };
  
@@ -395,7 +387,7 @@ diff -uNr a/third_party/swiftshader/src/Vulkan/libVulkan.cpp b/third_party/swift
  [[maybe_unused]] void logv_android(Level level, const char *msg)
  {
  	switch(level)
-@@ -156,7 +156,7 @@
+@@ -156,7 +156,7 @@ void logv(Level level, const char *format, va_list args)
  	char buffer[2048];
  	vsnprintf(buffer, sizeof(buffer), format, args);
  

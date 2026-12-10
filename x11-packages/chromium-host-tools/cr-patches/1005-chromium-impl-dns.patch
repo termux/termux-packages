@@ -11,7 +11,7 @@
  #include "net/dns/dns_config_service_linux.h"
  
  #include <netdb.h>
-@@ -530,3 +534,8 @@
+@@ -537,3 +541,8 @@ std::unique_ptr<DnsConfigService> DnsConfigService::CreateSystemService() {
  }
  
  }  // namespace net
@@ -33,16 +33,16 @@
  #define USE_RES_NINIT
 --- a/net/dns/public/resolv_reader.cc
 +++ b/net/dns/public/resolv_reader.cc
-@@ -32,6 +32,8 @@
+@@ -58,6 +58,8 @@ std::optional<std::vector<IPEndPoint>> GetNameservers(
      const struct __res_state& res) {
    std::vector<IPEndPoint> nameservers;
  
 +#ifndef __TERMUX__
 +
    if (!(res.options & RES_INIT))
-     return absl::nullopt;
+     return std::nullopt;
  
-@@ -88,6 +90,12 @@
+@@ -126,6 +128,12 @@ std::optional<std::vector<IPEndPoint>> GetNameservers(
    }
  #endif
  
@@ -57,8 +57,8 @@
  
 --- a/net/dns/public/scoped_res_state.cc
 +++ b/net/dns/public/scoped_res_state.cc
-@@ -10,6 +10,15 @@
- #include "base/check.h"
+@@ -11,6 +11,15 @@
+ #include "base/compiler_specific.h"
  #include "build/build_config.h"
  
 +#ifdef __TERMUX__
@@ -75,9 +75,9 @@
  ScopedResState::ScopedResState() {
 --- a/net/dns/public/scoped_res_state.h
 +++ b/net/dns/public/scoped_res_state.h
-@@ -11,6 +11,14 @@
+@@ -12,6 +12,14 @@
+ #include "build/build_config.h"
  #include "net/base/net_export.h"
- #include "third_party/abseil-cpp/absl/types/optional.h"
  
 +#ifdef __TERMUX__
 +// On Android NDK without JNI, there is no valid way to get nameservers.

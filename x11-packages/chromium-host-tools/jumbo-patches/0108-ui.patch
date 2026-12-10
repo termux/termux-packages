@@ -163,8 +163,6 @@ Enable jumbo build for the following component(s)/source_set(s):
  ui/wm/public/BUILD.gn                             |  3 ++-
  79 files changed, 290 insertions(+), 108 deletions(-)
 
-diff --git a/ui/accessibility/BUILD.gn b/ui/accessibility/BUILD.gn
-index 629618620d..d15cd2ba37 100644
 --- a/ui/accessibility/BUILD.gn
 +++ b/ui/accessibility/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -175,7 +173,7 @@ index 629618620d..d15cd2ba37 100644
  import("//build/config/linux/pkg_config.gni")
  import("//build/config/ui.gni")
  import("//extensions/buildflags/buildflags.gni")
-@@ -43,7 +44,7 @@ mojom_component("ax_features_mojo") {
+@@ -45,7 +46,7 @@ mojom_component("ax_features_mojo") {
  # The rule of thumb (for now) is that it's anything platform-neutral (no
  # platform/ directory) that relates to data structs (actions, nodes, trees, etc)
  # and interfaces. No heavy weight logic yet.
@@ -184,7 +182,7 @@ index 629618620d..d15cd2ba37 100644
    defines = [ "AX_BASE_IMPLEMENTATION" ]
  
    sources = [
-@@ -161,7 +162,7 @@ group("accessibility") {
+@@ -160,7 +161,7 @@ group("accessibility") {
    ]
  }
  
@@ -193,8 +191,6 @@ index 629618620d..d15cd2ba37 100644
    defines = [ "AX_IMPLEMENTATION" ]
  
    sources = [
-diff --git a/ui/accessibility/platform/BUILD.gn b/ui/accessibility/platform/BUILD.gn
-index 54d483d6b3..a5bb2f6d49 100644
 --- a/ui/accessibility/platform/BUILD.gn
 +++ b/ui/accessibility/platform/BUILD.gn
 @@ -3,6 +3,7 @@
@@ -214,11 +210,9 @@ index 54d483d6b3..a5bb2f6d49 100644
    output_name = "accessibility_platform"
  
    defines = [ "IS_AX_PLATFORM_IMPL" ]
-diff --git a/ui/accessibility/platform/inspect/ax_inspect_utils_auralinux.cc b/ui/accessibility/platform/inspect/ax_inspect_utils_auralinux.cc
-index 00c2c5dc9e..08ac87ba7c 100644
 --- a/ui/accessibility/platform/inspect/ax_inspect_utils_auralinux.cc
 +++ b/ui/accessibility/platform/inspect/ax_inspect_utils_auralinux.cc
-@@ -47,11 +47,13 @@ const char* GetNameForPlatformConstant(
+@@ -41,11 +41,13 @@ const char* GetNameForPlatformConstant(
  #define QUOTE(X) \
    { X, #X }
  
@@ -232,8 +226,6 @@ index 00c2c5dc9e..08ac87ba7c 100644
  
  #define CHECK_ATSPI_ERROR_NULLPTR(error) \
    if (error) {                           \
-diff --git a/ui/aura/BUILD.gn b/ui/aura/BUILD.gn
-index 3de89188dd..f1eb3c392e 100644
 --- a/ui/aura/BUILD.gn
 +++ b/ui/aura/BUILD.gn
 @@ -2,10 +2,11 @@
@@ -249,7 +241,7 @@ index 3de89188dd..f1eb3c392e 100644
    public = [
      "client/aura_constants.h",
      "client/capture_client.h",
-@@ -178,7 +179,7 @@ component("aura") {
+@@ -177,7 +178,7 @@ component("aura") {
    }
  }
  
@@ -258,8 +250,6 @@ index 3de89188dd..f1eb3c392e 100644
    testonly = true
    sources = [
      "test/aura_test_base.cc",
-diff --git a/ui/base/BUILD.gn b/ui/base/BUILD.gn
-index 1428a0aa8d..e9786252fb 100644
 --- a/ui/base/BUILD.gn
 +++ b/ui/base/BUILD.gn
 @@ -6,6 +6,7 @@ import("//build/buildflag_header.gni")
@@ -270,8 +260,8 @@ index 1428a0aa8d..e9786252fb 100644
  import("//build/config/linux/gtk/gtk.gni")
  import("//build/config/linux/pangocairo/pangocairo.gni")
  import("//build/config/locales.gni")
-@@ -115,7 +116,7 @@ source_set("types") {
-   }
+@@ -124,7 +125,7 @@ source_set("webui_resource_path") {
+   sources = [ "webui/resource_path.h" ]
  }
  
 -component("base") {
@@ -279,7 +269,7 @@ index 1428a0aa8d..e9786252fb 100644
    output_name = "ui_base"
  
    sources = [
-@@ -223,6 +224,10 @@ component("base") {
+@@ -232,6 +233,10 @@ component("base") {
  
    libs = []
  
@@ -290,7 +280,7 @@ index 1428a0aa8d..e9786252fb 100644
    if (is_android) {
      sources += [
        "device_form_factor_android.cc",
-@@ -693,7 +698,7 @@ component("features") {
+@@ -713,7 +718,7 @@ component("features") {
  }
  
  if (is_win || is_mac || is_linux || is_chromeos) {
@@ -299,7 +289,7 @@ index 1428a0aa8d..e9786252fb 100644
      testonly = true
      sources = [
        "test/skia_gold_matching_algorithm.cc",
-@@ -753,7 +758,7 @@ if (is_android) {
+@@ -779,7 +784,7 @@ if (is_android) {
    }
  }
  
@@ -308,8 +298,6 @@ index 1428a0aa8d..e9786252fb 100644
    testonly = true
    sources = [
      "data_transfer_policy/mock_data_transfer_policy_controller.cc",
-diff --git a/ui/base/clipboard/BUILD.gn b/ui/base/clipboard/BUILD.gn
-index c375288ca4..427fcf5408 100644
 --- a/ui/base/clipboard/BUILD.gn
 +++ b/ui/base/clipboard/BUILD.gn
 @@ -4,6 +4,7 @@
@@ -329,7 +317,7 @@ index c375288ca4..427fcf5408 100644
    output_name = "ui_base_clipboard_types"
    sources = [
      "clipboard_buffer.h",
-@@ -77,7 +78,7 @@ component("file_info") {
+@@ -97,7 +98,7 @@ component("file_info") {
  
  # This is a source set because it needs to be included only on the Mac for the
  # final executable, but needs to be included on any platform for the fuzzer.
@@ -338,7 +326,7 @@ index c375288ca4..427fcf5408 100644
    sources = [
      "url_file_parser.cc",
      "url_file_parser.h",
-@@ -86,7 +87,7 @@ source_set("url_file_parser") {
+@@ -106,7 +107,7 @@ source_set("url_file_parser") {
    deps = [ "//base" ]
  }
  
@@ -347,7 +335,7 @@ index c375288ca4..427fcf5408 100644
    output_name = "ui_base_clipboard"
  
    sources = [
-@@ -199,7 +200,7 @@ component("clipboard") {
+@@ -223,7 +224,7 @@ component("clipboard") {
    }
  }
  
@@ -356,8 +344,6 @@ index c375288ca4..427fcf5408 100644
    testonly = true
  
    if (use_blink) {
-diff --git a/ui/base/ime/BUILD.gn b/ui/base/ime/BUILD.gn
-index 63e2515f5a..71b3d02d29 100644
 --- a/ui/base/ime/BUILD.gn
 +++ b/ui/base/ime/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -386,8 +372,6 @@ index 63e2515f5a..71b3d02d29 100644
    output_name = "ui_base_ime"
    sources = [
      "constants.h",
-diff --git a/ui/base/ime/ash/BUILD.gn b/ui/base/ime/ash/BUILD.gn
-index c5cd011135..cee3672eb6 100644
 --- a/ui/base/ime/ash/BUILD.gn
 +++ b/ui/base/ime/ash/BUILD.gn
 @@ -2,6 +2,8 @@
@@ -408,8 +392,6 @@ index c5cd011135..cee3672eb6 100644
    output_name = "ui_base_ime_ash"
  
    sources = [
-diff --git a/ui/base/ime/fuchsia/BUILD.gn b/ui/base/ime/fuchsia/BUILD.gn
-index f610fcc894..bb444074d6 100644
 --- a/ui/base/ime/fuchsia/BUILD.gn
 +++ b/ui/base/ime/fuchsia/BUILD.gn
 @@ -2,9 +2,11 @@
@@ -425,8 +407,6 @@ index f610fcc894..bb444074d6 100644
    output_name = "ui_base_ime_fuchsia"
  
    sources = [
-diff --git a/ui/base/ime/init/BUILD.gn b/ui/base/ime/init/BUILD.gn
-index 36d11a1677..5bf1d4a040 100644
 --- a/ui/base/ime/init/BUILD.gn
 +++ b/ui/base/ime/init/BUILD.gn
 @@ -2,9 +2,10 @@
@@ -441,8 +421,6 @@ index 36d11a1677..5bf1d4a040 100644
    output_name = "ui_base_ime_init"
  
    sources = [
-diff --git a/ui/base/ime/linux/BUILD.gn b/ui/base/ime/linux/BUILD.gn
-index aa6e9f2437..e6612807fc 100644
 --- a/ui/base/ime/linux/BUILD.gn
 +++ b/ui/base/ime/linux/BUILD.gn
 @@ -2,11 +2,12 @@
@@ -459,8 +437,6 @@ index aa6e9f2437..e6612807fc 100644
    output_name = "ui_base_ime_linux"
    sources = [
      "fake_input_method_context.cc",
-diff --git a/ui/base/ime/mac/BUILD.gn b/ui/base/ime/mac/BUILD.gn
-index fc5cb85b07..8e50ead627 100644
 --- a/ui/base/ime/mac/BUILD.gn
 +++ b/ui/base/ime/mac/BUILD.gn
 @@ -2,9 +2,11 @@
@@ -476,8 +452,6 @@ index fc5cb85b07..8e50ead627 100644
    output_name = "ui_base_ime_mac"
  
    sources = [
-diff --git a/ui/base/ime/win/BUILD.gn b/ui/base/ime/win/BUILD.gn
-index 8972a21f80..503331ceda 100644
 --- a/ui/base/ime/win/BUILD.gn
 +++ b/ui/base/ime/win/BUILD.gn
 @@ -2,9 +2,11 @@
@@ -501,8 +475,6 @@ index 8972a21f80..503331ceda 100644
  
    defines = [ "IS_UI_BASE_IME_WIN_IMPL" ]
  
-diff --git a/ui/base/prediction/BUILD.gn b/ui/base/prediction/BUILD.gn
-index ed391d69a3..f8a05f3818 100644
 --- a/ui/base/prediction/BUILD.gn
 +++ b/ui/base/prediction/BUILD.gn
 @@ -2,7 +2,9 @@
@@ -516,8 +488,6 @@ index ed391d69a3..f8a05f3818 100644
    sources = [
      "empty_filter.cc",
      "empty_filter.h",
-diff --git a/ui/base/x/BUILD.gn b/ui/base/x/BUILD.gn
-index c238a1b0cf..dc880044dd 100644
 --- a/ui/base/x/BUILD.gn
 +++ b/ui/base/x/BUILD.gn
 @@ -3,6 +3,7 @@
@@ -528,7 +498,7 @@ index c238a1b0cf..dc880044dd 100644
  import("//build/config/linux/gtk/gtk.gni")
  import("//build/config/ozone.gni")
  import("//build/config/ui.gni")
-@@ -9,7 +10,7 @@ import("//testing/libfuzzer/fuzzer_test.gni")
+@@ -10,7 +11,7 @@ import("//testing/libfuzzer/fuzzer_test.gni")
  
  assert(ozone_platform_x11)
  
@@ -537,11 +507,9 @@ index c238a1b0cf..dc880044dd 100644
    output_name = "ui_base_x"
  
    sources = [
-diff --git a/ui/base/x/selection_owner.cc b/ui/base/x/selection_owner.cc
-index 9e65d55f56..662b7832dd 100644
 --- a/ui/base/x/selection_owner.cc
 +++ b/ui/base/x/selection_owner.cc
-@@ -69,11 +69,13 @@ bool GetAtomPairArrayProperty(
+@@ -77,11 +77,13 @@ bool GetAtomPairArrayProperty(
    return true;
  }
  
@@ -556,14 +524,12 @@ index 9e65d55f56..662b7832dd 100644
  void SetSelectionOwner(x11::Window window,
                         x11::Atom selection,
                         x11::Time time = x11::Time::CurrentTime) {
-@@ -343,3 +345,5 @@ SelectionOwner::IncrementalTransfer::operator=(IncrementalTransfer&&) = default;
+@@ -420,3 +422,5 @@ SelectionOwner::IncrementalTransfer::operator=(IncrementalTransfer&&) = default;
  SelectionOwner::IncrementalTransfer::~IncrementalTransfer() = default;
  
  }  // namespace ui
 +
 +#undef GetSelectionOwner
-diff --git a/ui/base/x/x11_display_manager.cc b/ui/base/x/x11_display_manager.cc
-index 65af54df3d..9d05d2a71b 100644
 --- a/ui/base/x/x11_display_manager.cc
 +++ b/ui/base/x/x11_display_manager.cc
 @@ -20,6 +20,8 @@
@@ -581,13 +547,11 @@ index 65af54df3d..9d05d2a71b 100644
  }  // namespace ui
 +
 +#undef kMinXrandrVersion
-diff --git a/ui/base/x/x11_drag_context.cc b/ui/base/x/x11_drag_context.cc
-index 1ef1fcf743..844464732e 100644
 --- a/ui/base/x/x11_drag_context.cc
 +++ b/ui/base/x/x11_drag_context.cc
-@@ -14,6 +14,12 @@
- #include "ui/gfx/x/connection.h"
- #include "ui/gfx/x/xproto.h"
+@@ -20,6 +20,12 @@
+ #include "ui/base/x/selection_utils.h"
+ #endif
  
 +#define kXdndTypeList   kXdndTypeList_DragContext
 +#define kXdndActionCopy kXdndActionCopy_DragContext
@@ -598,7 +562,7 @@ index 1ef1fcf743..844464732e 100644
  namespace ui {
  
  namespace {
-@@ -213,3 +219,9 @@ bool XDragContext::DispatchPropertyNotifyEvent(
+@@ -266,3 +272,9 @@ bool XDragContext::DispatchPropertyNotifyEvent(
  }
  
  }  // namespace ui
@@ -608,11 +572,9 @@ index 1ef1fcf743..844464732e 100644
 +#undef kXdndActionMove
 +#undef kXdndActionLink
 +#undef kXdndActionList
-diff --git a/ui/base/x/x11_drag_drop_client.cc b/ui/base/x/x11_drag_drop_client.cc
-index f1c43001fe..e99c24c004 100644
 --- a/ui/base/x/x11_drag_drop_client.cc
 +++ b/ui/base/x/x11_drag_drop_client.cc
-@@ -31,6 +31,12 @@
+@@ -30,6 +30,12 @@
  //
  // All the readings are freely available online.
  
@@ -625,7 +587,7 @@ index f1c43001fe..e99c24c004 100644
  namespace ui {
  
  // Window property on the source window and message used by the XDS protocol.
-@@ -732,3 +738,9 @@ void XDragDropClient::EndMoveLoop() {
+@@ -753,3 +759,9 @@ void XDragDropClient::EndMoveLoop() {
  }
  
  }  // namespace ui
@@ -635,8 +597,6 @@ index f1c43001fe..e99c24c004 100644
 +#undef kXdndActionMove
 +#undef kXdndActionLink
 +#undef kXdndActionList
-diff --git a/ui/color/BUILD.gn b/ui/color/BUILD.gn
-index 64a92227ea..d8a6912b30 100644
 --- a/ui/color/BUILD.gn
 +++ b/ui/color/BUILD.gn
 @@ -3,6 +3,7 @@
@@ -647,7 +607,7 @@ index 64a92227ea..d8a6912b30 100644
  import("//mojo/public/tools/bindings/mojom.gni")
  import("//testing/test.gni")
  import("//ui/base/ui_features.gni")
-@@ -31,7 +32,7 @@ source_set("color_headers") {
+@@ -45,7 +46,7 @@ source_set("color_provider_utils_internal") {
  }
  
  # Keep the deps on this target to a minimum so that chromeos can depend on it.
@@ -656,7 +616,7 @@ index 64a92227ea..d8a6912b30 100644
    sources = [
      "color_provider_key.cc",
      "color_provider_key.h",
-@@ -47,7 +48,7 @@ component("color_provider_key") {
+@@ -61,7 +62,7 @@ component("color_provider_key") {
    ]
  }
  
@@ -665,7 +625,7 @@ index 64a92227ea..d8a6912b30 100644
    sources = [
      "color_metrics.cc",
      "color_mixer.cc",
-@@ -143,7 +144,7 @@ if (is_win) {
+@@ -174,7 +175,7 @@ if (is_win) {
    }
  }
  
@@ -674,8 +634,6 @@ index 64a92227ea..d8a6912b30 100644
    sources = [
      "color_mixers.cc",
      "color_mixers.h",
-diff --git a/ui/compositor/BUILD.gn b/ui/compositor/BUILD.gn
-index f1ed7c7da8..5cf86b05b1 100644
 --- a/ui/compositor/BUILD.gn
 +++ b/ui/compositor/BUILD.gn
 @@ -2,10 +2,11 @@
@@ -691,7 +649,7 @@ index f1ed7c7da8..5cf86b05b1 100644
    sources = [
      "animation_throughput_reporter.cc",
      "animation_throughput_reporter.h",
-@@ -124,7 +125,7 @@ component("compositor") {
+@@ -156,7 +157,7 @@ component("compositor") {
    }
  }
  
@@ -700,8 +658,6 @@ index f1ed7c7da8..5cf86b05b1 100644
    testonly = true
    sources = [
      "test/begin_main_frame_waiter.cc",
-diff --git a/ui/display/BUILD.gn b/ui/display/BUILD.gn
-index 41572ec01d..11147af279 100644
 --- a/ui/display/BUILD.gn
 +++ b/ui/display/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -712,7 +668,7 @@ index 41572ec01d..11147af279 100644
  import("//build/config/ui.gni")
  import("//remoting/remoting_enable.gni")
  import("//testing/test.gni")
-@@ -17,7 +18,7 @@ component("display_features") {
+@@ -16,7 +17,7 @@ component("display_features") {
    deps = [ "//base" ]
  }
  
@@ -721,7 +677,7 @@ index 41572ec01d..11147af279 100644
    sources = [
      "display.cc",
      "display.h",
-@@ -184,7 +185,7 @@ if (is_chromeos) {
+@@ -196,7 +197,7 @@ if (is_chromeos) {
    }
  }
  
@@ -730,8 +686,6 @@ index 41572ec01d..11147af279 100644
    testonly = true
    sources = [
      "test/display_matchers.cc",
-diff --git a/ui/display/manager/BUILD.gn b/ui/display/manager/BUILD.gn
-index 35169f6816..915edd1236 100644
 --- a/ui/display/manager/BUILD.gn
 +++ b/ui/display/manager/BUILD.gn
 @@ -2,11 +2,12 @@
@@ -748,8 +702,6 @@ index 35169f6816..915edd1236 100644
    sources = [
      "apply_content_protection_task.cc",
      "apply_content_protection_task.h",
-diff --git a/ui/display/types/BUILD.gn b/ui/display/types/BUILD.gn
-index 4e36a91093..afa2c62546 100644
 --- a/ui/display/types/BUILD.gn
 +++ b/ui/display/types/BUILD.gn
 @@ -2,7 +2,9 @@
@@ -763,8 +715,6 @@ index 4e36a91093..afa2c62546 100644
    output_name = "display_types"
    sources = [
      "display_color_management.cc",
-diff --git a/ui/display/util/BUILD.gn b/ui/display/util/BUILD.gn
-index 2cfbccde69..86fc4bec33 100644
 --- a/ui/display/util/BUILD.gn
 +++ b/ui/display/util/BUILD.gn
 @@ -2,10 +2,11 @@
@@ -780,8 +730,6 @@ index 2cfbccde69..86fc4bec33 100644
    output_name = "display_util"
    sources = [
      "display_util.cc",
-diff --git a/ui/events/BUILD.gn b/ui/events/BUILD.gn
-index 1ae1e0efa7..453ae205ec 100644
 --- a/ui/events/BUILD.gn
 +++ b/ui/events/BUILD.gn
 @@ -3,6 +3,7 @@
@@ -810,7 +758,7 @@ index 1ae1e0efa7..453ae205ec 100644
    sources = [
      "base_event_utils.cc",
      "base_event_utils.h",
-@@ -243,7 +244,7 @@ if (is_android) {
+@@ -244,7 +245,7 @@ if (is_android) {
    }
  }
  
@@ -819,8 +767,8 @@ index 1ae1e0efa7..453ae205ec 100644
    public = [
      "cocoa/cocoa_event_utils.h",
      "event.h",
-@@ -461,7 +462,7 @@ component("events") {
-   configs += [ "//build/config/compiler:no_exit_time_destructors" ]
+@@ -457,7 +458,7 @@ component("events") {
+   }
  }
  
 -component("keyboard_hook") {
@@ -828,7 +776,7 @@ index 1ae1e0efa7..453ae205ec 100644
    public = [ "keyboard_hook.h" ]
  
    defines = [ "IS_KEYBOARD_HOOK_IMPL" ]
-@@ -515,7 +516,7 @@ component("keyboard_hook") {
+@@ -511,7 +512,7 @@ component("keyboard_hook") {
    }
  }
  
@@ -837,7 +785,7 @@ index 1ae1e0efa7..453ae205ec 100644
    sources = [
      "gesture_detection/filtered_gesture_provider.cc",
      "gesture_detection/filtered_gesture_provider.h",
-@@ -573,7 +574,7 @@ component("gesture_detection") {
+@@ -569,7 +570,7 @@ component("gesture_detection") {
    }
  }
  
@@ -846,7 +794,7 @@ index 1ae1e0efa7..453ae205ec 100644
    sources = [
      "velocity_tracker/bitset_32.h",
      "velocity_tracker/motion_event.cc",
-@@ -596,7 +597,7 @@ component("velocity_tracker") {
+@@ -592,7 +593,7 @@ component("velocity_tracker") {
    ]
  }
  
@@ -855,8 +803,6 @@ index 1ae1e0efa7..453ae205ec 100644
    sources = [
      "test/event_generator.cc",
      "test/event_generator.h",
-diff --git a/ui/events/blink/BUILD.gn b/ui/events/blink/BUILD.gn
-index 82effa0b84..3a6d0dfbd9 100644
 --- a/ui/events/blink/BUILD.gn
 +++ b/ui/events/blink/BUILD.gn
 @@ -2,9 +2,10 @@
@@ -880,8 +826,6 @@ index 82effa0b84..3a6d0dfbd9 100644
    sources = [
      "blink_event_util.cc",
      "blink_event_util.h",
-diff --git a/ui/events/devices/BUILD.gn b/ui/events/devices/BUILD.gn
-index 31e12b0195..e62ccdbd80 100644
 --- a/ui/events/devices/BUILD.gn
 +++ b/ui/events/devices/BUILD.gn
 @@ -3,6 +3,7 @@
@@ -901,8 +845,6 @@ index 31e12b0195..e62ccdbd80 100644
    sources = [
      "device_data_manager.cc",
      "device_data_manager.h",
-diff --git a/ui/events/devices/x11/BUILD.gn b/ui/events/devices/x11/BUILD.gn
-index d8a5b51503..8f8f54b2f2 100644
 --- a/ui/events/devices/x11/BUILD.gn
 +++ b/ui/events/devices/x11/BUILD.gn
 @@ -2,12 +2,13 @@
@@ -920,8 +862,6 @@ index d8a5b51503..8f8f54b2f2 100644
    output_name = "events_devices_x11"
  
    sources = [
-diff --git a/ui/events/ipc/BUILD.gn b/ui/events/ipc/BUILD.gn
-index 5e2744b86c..ff529c38eb 100644
 --- a/ui/events/ipc/BUILD.gn
 +++ b/ui/events/ipc/BUILD.gn
 @@ -2,7 +2,9 @@
@@ -935,8 +875,6 @@ index 5e2744b86c..ff529c38eb 100644
    output_name = "ui_events_ipc"
  
    sources = [
-diff --git a/ui/events/keycodes/BUILD.gn b/ui/events/keycodes/BUILD.gn
-index 4f4fbfb769..30a0b6e142 100644
 --- a/ui/events/keycodes/BUILD.gn
 +++ b/ui/events/keycodes/BUILD.gn
 @@ -2,11 +2,12 @@
@@ -962,8 +900,6 @@ index 4f4fbfb769..30a0b6e142 100644
      output_name = "keycodes_x11"
  
      sources = [
-diff --git a/ui/events/ozone/evdev/BUILD.gn b/ui/events/ozone/evdev/BUILD.gn
-index d37eb09cfd..bf3c2e6733 100644
 --- a/ui/events/ozone/evdev/BUILD.gn
 +++ b/ui/events/ozone/evdev/BUILD.gn
 @@ -3,6 +3,7 @@
@@ -983,8 +919,6 @@ index d37eb09cfd..bf3c2e6733 100644
    output_name = "events_ozone_evdev"
  
    sources = [
-diff --git a/ui/events/platform/BUILD.gn b/ui/events/platform/BUILD.gn
-index 1b54f4b46f..1b6b162b06 100644
 --- a/ui/events/platform/BUILD.gn
 +++ b/ui/events/platform/BUILD.gn
 @@ -2,9 +2,10 @@
@@ -999,8 +933,6 @@ index 1b54f4b46f..1b6b162b06 100644
    sources = [
      # Allow this target to include events_export.h without depending on the
      # events target (which would be circular).
-diff --git a/ui/events/platform/x11/BUILD.gn b/ui/events/platform/x11/BUILD.gn
-index c8abb820bd..7028f735b4 100644
 --- a/ui/events/platform/x11/BUILD.gn
 +++ b/ui/events/platform/x11/BUILD.gn
 @@ -2,12 +2,13 @@
@@ -1018,8 +950,6 @@ index c8abb820bd..7028f735b4 100644
    output_name = "x11_events_platform"
  
    sources = [
-diff --git a/ui/gfx/BUILD.gn b/ui/gfx/BUILD.gn
-index f29089286f..92fe8ac969 100644
 --- a/ui/gfx/BUILD.gn
 +++ b/ui/gfx/BUILD.gn
 @@ -3,6 +3,7 @@
@@ -1048,7 +978,7 @@ index f29089286f..92fe8ac969 100644
    sources = [
      "gfx_skia_export.h",
      "skia_span_util.cc",
-@@ -70,7 +71,7 @@ config("gfx_impl_define") {
+@@ -69,7 +70,7 @@ config("gfx_impl_define") {
    defines = [ "IS_GFX_IMPL" ]
  }
  
@@ -1057,7 +987,7 @@ index f29089286f..92fe8ac969 100644
    sources = [
      "break_list.h",
      "color_analysis.cc",
-@@ -441,7 +442,7 @@ component("gfx") {
+@@ -426,7 +427,7 @@ component("gfx") {
    }
  }
  
@@ -1066,7 +996,7 @@ index f29089286f..92fe8ac969 100644
    sources = [
      "color_space.cc",
      "color_space.h",
-@@ -586,7 +587,7 @@ group("memory_buffer") {
+@@ -574,7 +575,7 @@ group("memory_buffer") {
  }
  
  # Cannot be a static_library in component builds due to exported functions
@@ -1075,7 +1005,7 @@ index f29089286f..92fe8ac969 100644
    visibility = [ ":*" ]  # Depend on through ":memory_buffer".
  
    # TODO(brettw) refactor this so these sources are in a coherent directory
-@@ -687,7 +688,7 @@ source_set("memory_buffer_sources") {
+@@ -672,7 +673,7 @@ source_set("memory_buffer_sources") {
  }
  
  # TODO(ccameron): This can be moved into a separate source_set.
@@ -1084,7 +1014,7 @@ index f29089286f..92fe8ac969 100644
    sources = [
      "switches.cc",
      "switches.h",
-@@ -699,7 +700,7 @@ component("gfx_switches") {
+@@ -684,7 +685,7 @@ component("gfx_switches") {
    deps = [ "//base" ]
  }
  
@@ -1093,8 +1023,6 @@ index f29089286f..92fe8ac969 100644
    testonly = true
    sources = [
      "animation/animation_test_api.cc",
-diff --git a/ui/gfx/animation/BUILD.gn b/ui/gfx/animation/BUILD.gn
-index a8ee2ddc03..24b9dc8fd3 100644
 --- a/ui/gfx/animation/BUILD.gn
 +++ b/ui/gfx/animation/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -1114,8 +1042,6 @@ index a8ee2ddc03..24b9dc8fd3 100644
    sources = [
      "animation.cc",
      "animation.h",
-diff --git a/ui/gfx/codec/BUILD.gn b/ui/gfx/codec/BUILD.gn
-index 9bb4c91504..0c751935ea 100644
 --- a/ui/gfx/codec/BUILD.gn
 +++ b/ui/gfx/codec/BUILD.gn
 @@ -3,10 +3,11 @@
@@ -1131,11 +1057,9 @@ index 9bb4c91504..0c751935ea 100644
    sources = [
      "codec_export.h",
      "jpeg_codec.cc",
-diff --git a/ui/gfx/codec/jpeg_codec.cc b/ui/gfx/codec/jpeg_codec.cc
-index 6b233181ea..ef823b815d 100644
 --- a/ui/gfx/codec/jpeg_codec.cc
 +++ b/ui/gfx/codec/jpeg_codec.cc
-@@ -15,6 +15,8 @@
+@@ -18,6 +18,8 @@
  #include "third_party/skia/include/encode/SkJpegEncoder.h"
  #include "ui/gfx/codec/vector_wstream.h"
  
@@ -1144,17 +1068,15 @@ index 6b233181ea..ef823b815d 100644
  namespace gfx {
  
  // Encoder ---------------------------------------------------------------------
-@@ -166,3 +168,5 @@ SkBitmap JPEGCodec::Decode(base::span<const uint8_t> input) {
+@@ -189,3 +191,5 @@ SkBitmap JPEGCodec::Decode(base::span<const uint8_t> input) {
  }
  
  }  // namespace gfx
 +
 +#undef PreparationOutput
-diff --git a/ui/gfx/codec/png_codec.cc b/ui/gfx/codec/png_codec.cc
-index 94d5c65d60..2e0f5db620 100644
 --- a/ui/gfx/codec/png_codec.cc
 +++ b/ui/gfx/codec/png_codec.cc
-@@ -20,6 +20,8 @@
+@@ -19,6 +19,8 @@
  #include "ui/gfx/codec/vector_wstream.h"
  #include "ui/gfx/geometry/size.h"
  
@@ -1163,14 +1085,12 @@ index 94d5c65d60..2e0f5db620 100644
  namespace gfx {
  
  PNGCodec::DecodeOutput::DecodeOutput() = default;
-@@ -301,3 +303,5 @@ PNGCodec::Comment::Comment(const std::string& k, const std::string& t)
+@@ -296,3 +298,5 @@ PNGCodec::Comment::Comment(const std::string& k, const std::string& t)
  PNGCodec::Comment::~Comment() = default;
  
  }  // namespace gfx
 +
 +#undef PreparationOutput
-diff --git a/ui/gfx/geometry/BUILD.gn b/ui/gfx/geometry/BUILD.gn
-index a5e3e1be9f..1155f333a2 100644
 --- a/ui/gfx/geometry/BUILD.gn
 +++ b/ui/gfx/geometry/BUILD.gn
 @@ -2,7 +2,9 @@
@@ -1193,8 +1113,6 @@ index a5e3e1be9f..1155f333a2 100644
    sources = [
      "linear_gradient.cc",
      "linear_gradient.h",
-diff --git a/ui/gfx/geometry/transform_operations.cc b/ui/gfx/geometry/transform_operations.cc
-index da9798ae40..247e2cd50f 100644
 --- a/ui/gfx/geometry/transform_operations.cc
 +++ b/ui/gfx/geometry/transform_operations.cc
 @@ -14,6 +14,8 @@
@@ -1212,8 +1130,6 @@ index da9798ae40..247e2cd50f 100644
  }  // namespace gfx
 +
 +#undef TanDegrees
-diff --git a/ui/gfx/ipc/BUILD.gn b/ui/gfx/ipc/BUILD.gn
-index 83f5cd0b14..44f4ad493c 100644
 --- a/ui/gfx/ipc/BUILD.gn
 +++ b/ui/gfx/ipc/BUILD.gn
 @@ -2,7 +2,9 @@
@@ -1227,8 +1143,6 @@ index 83f5cd0b14..44f4ad493c 100644
    output_name = "gfx_ipc"
  
    sources = [
-diff --git a/ui/gfx/ipc/geometry/BUILD.gn b/ui/gfx/ipc/geometry/BUILD.gn
-index 4d0a150406..bd24a217e1 100644
 --- a/ui/gfx/ipc/geometry/BUILD.gn
 +++ b/ui/gfx/ipc/geometry/BUILD.gn
 @@ -2,7 +2,9 @@
@@ -1242,8 +1156,6 @@ index 4d0a150406..bd24a217e1 100644
    output_name = "gfx_ipc_geometry"
  
    sources = [
-diff --git a/ui/gfx/range/BUILD.gn b/ui/gfx/range/BUILD.gn
-index 5bc90314a2..c5ea4cd442 100644
 --- a/ui/gfx/range/BUILD.gn
 +++ b/ui/gfx/range/BUILD.gn
 @@ -2,7 +2,9 @@
@@ -1257,8 +1169,6 @@ index 5bc90314a2..c5ea4cd442 100644
    sources = [
      "gfx_range_export.h",
      "range.cc",
-diff --git a/ui/gfx/x/BUILD.gn b/ui/gfx/x/BUILD.gn
-index 802404b7c8..d987b2bb2b 100644
 --- a/ui/gfx/x/BUILD.gn
 +++ b/ui/gfx/x/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -1278,11 +1188,9 @@ index 802404b7c8..d987b2bb2b 100644
    output_name = "gfx_x11"
  
    sources = [
-diff --git a/ui/gfx/x/randr_output_manager.cc b/ui/gfx/x/randr_output_manager.cc
-index bffe824a14..33ece7f22c 100644
 --- a/ui/gfx/x/randr_output_manager.cc
 +++ b/ui/gfx/x/randr_output_manager.cc
-@@ -51,6 +51,11 @@
+@@ -50,6 +50,11 @@
  //      Output being resized to the new CRD mode (which re-enables it), and it
  //      will re-enable any other CRTCs that were disabled.
  
@@ -1294,7 +1202,7 @@ index bffe824a14..33ece7f22c 100644
  namespace {
  
  constexpr auto kInvalidMode = static_cast<x11::RandR::Mode>(0);
-@@ -558,3 +563,8 @@ std::string RandROutputManager::GetModeNameForOutput(
+@@ -559,3 +564,8 @@ std::string RandROutputManager::GetModeNameForOutput(
  }
  
  }  // namespace x11
@@ -1303,11 +1211,9 @@ index bffe824a14..33ece7f22c 100644
 +#undef kDisabledCrtc
 +#undef PixelsToMillimeters
 +#undef kMillimetersPerInch
-diff --git a/ui/gfx/x/x11_crtc_resizer.cc b/ui/gfx/x/x11_crtc_resizer.cc
-index 51db6c7cfc..3424804225 100644
 --- a/ui/gfx/x/x11_crtc_resizer.cc
 +++ b/ui/gfx/x/x11_crtc_resizer.cc
-@@ -18,6 +18,10 @@
+@@ -17,6 +17,10 @@
  #include "ui/gfx/x/connection.h"
  #include "ui/gfx/x/future.h"
  
@@ -1326,8 +1232,6 @@ index 51db6c7cfc..3424804225 100644
 +#undef kInvalidMode
 +#undef kDisabledCrtc
 +#undef PixelsToMillimeters
-diff --git a/ui/gl/BUILD.gn b/ui/gl/BUILD.gn
-index 795c5b51db..4292c46627 100644
 --- a/ui/gl/BUILD.gn
 +++ b/ui/gl/BUILD.gn
 @@ -4,6 +4,7 @@
@@ -1338,7 +1242,7 @@ index 795c5b51db..4292c46627 100644
  import("//build/config/linux/pkg_config.gni")
  import("//build/config/ozone.gni")
  import("//build/config/ui.gni")
-@@ -84,7 +85,7 @@
+@@ -86,7 +87,7 @@ if (use_angle_stubs) {
    }
  }
  
@@ -1347,7 +1251,7 @@ index 795c5b51db..4292c46627 100644
    output_name = "gl_wrapper"  # Avoid colliding with OS X"s libGL.dylib.
  
    sources = [
-@@ -188,6 +188,10 @@
+@@ -189,6 +190,10 @@ component("gl") {
      "trace_util.h",
    ]
  
@@ -1356,9 +1260,9 @@ index 795c5b51db..4292c46627 100644
 +  ]
 +
    configs += [
-     "//build/config/compiler:wexit_time_destructors",
      "//build/config/compiler:wglobal_constructors",
-@@ -234,6 +235,9 @@
+     "//build/config:precompiled_headers",
+@@ -239,6 +244,9 @@ component("gl") {
        "gl_angle_util_vulkan.cc",
        "gl_angle_util_vulkan.h",
      ]
@@ -1368,7 +1272,7 @@ index 795c5b51db..4292c46627 100644
    }
  
    if (use_ozone) {
-@@ -493,7 +501,7 @@
+@@ -497,7 +505,7 @@ if (is_mac) {
    }
  }
  
@@ -1377,7 +1281,7 @@ index 795c5b51db..4292c46627 100644
    testonly = true
    sources = [
      "egl_bindings_autogen_mock.cc",
-@@ -525,7 +533,7 @@
+@@ -529,7 +537,7 @@ static_library("gl_unittest_utils") {
    ]
  }
  
@@ -1386,8 +1290,6 @@ index 795c5b51db..4292c46627 100644
    testonly = true
    sources = [
      "test/gl_surface_test_support.cc",
-diff --git a/ui/gl/gl_display_egl_util.cc b/ui/gl/gl_display_egl_util.cc
-index 7ffc2c859f..9dedc9269e 100644
 --- a/ui/gl/gl_display_egl_util.cc
 +++ b/ui/gl/gl_display_egl_util.cc
 @@ -9,6 +9,8 @@
@@ -1405,8 +1307,6 @@ index 7ffc2c859f..9dedc9269e 100644
  }  // namespace gl
 +
 +#undef g_instance
-diff --git a/ui/gl/init/BUILD.gn b/ui/gl/init/BUILD.gn
-index 8ecd6bdc7e..377240cc6d 100644
 --- a/ui/gl/init/BUILD.gn
 +++ b/ui/gl/init/BUILD.gn
 @@ -2,10 +2,11 @@
@@ -1422,8 +1322,6 @@ index 8ecd6bdc7e..377240cc6d 100644
    output_name = "gl_init"
  
    public = [
-diff --git a/ui/gtk/BUILD.gn b/ui/gtk/BUILD.gn
-index 967f63763b..08bcd53160 100644
 --- a/ui/gtk/BUILD.gn
 +++ b/ui/gtk/BUILD.gn
 @@ -3,6 +3,7 @@
@@ -1443,15 +1341,15 @@ index 967f63763b..08bcd53160 100644
    visibility = [
      ":gtk_unittests",
      "//ui/linux:linux_ui_factory",
-@@ -102,6 +102,7 @@ component("gtk") {
-     "window_frame_provider_gtk.cc",
+@@ -88,6 +89,7 @@ component("gtk") {
+     "select_file_dialog_linux_gtk.h",
      "window_frame_provider_gtk.h",
    ]
 +  jumbo_excluded_sources = []
  
-   if (enable_printing) {
-     sources += [
-@@ -168,6 +169,11 @@ component("gtk") {
+   sources = [
+     "gtk_color_mixers.cc",
+@@ -184,6 +186,11 @@ component("gtk") {
        "x/gtk_ui_platform_x11.cc",
        "x/gtk_ui_platform_x11.h",
      ]
@@ -1463,8 +1361,6 @@ index 967f63763b..08bcd53160 100644
      deps += [
        "//ui/base/x",
        "//ui/events/platform/x11",
-diff --git a/ui/latency/BUILD.gn b/ui/latency/BUILD.gn
-index 19184a5b6c..2df6fbd33b 100644
 --- a/ui/latency/BUILD.gn
 +++ b/ui/latency/BUILD.gn
 @@ -2,9 +2,10 @@
@@ -1479,8 +1375,8 @@ index 19184a5b6c..2df6fbd33b 100644
    sources = [
      "latency_info.cc",
      "latency_info.h",
-@@ -24,7 +25,7 @@ source_set("latency") {
-   configs += [ "//build/config/compiler:no_exit_time_destructors" ]
+@@ -20,7 +21,7 @@ source_set("latency") {
+   public_deps = [ "//services/metrics/public/cpp:metrics_cpp" ]
  }
  
 -source_set("test_support") {
@@ -1488,8 +1384,6 @@ index 19184a5b6c..2df6fbd33b 100644
    testonly = true
    sources = [ "latency_info_test_support.cc" ]
  
-diff --git a/ui/message_center/BUILD.gn b/ui/message_center/BUILD.gn
-index 077cb4cca1..775f9fcbc8 100644
 --- a/ui/message_center/BUILD.gn
 +++ b/ui/message_center/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -1500,7 +1394,7 @@ index 077cb4cca1..775f9fcbc8 100644
  import("//build/config/ui.gni")
  import("//components/vector_icons/vector_icons.gni")
  import("//testing/test.gni")
-@@ -22,7 +23,7 @@ aggregate_vector_icons("message_center_vector_icons") {
+@@ -29,7 +30,7 @@ aggregate_vector_icons("message_center_vector_icons") {
  }
  
  # TODO(msw|mukai|dewittj): Move ash-specific files: crbug.com/585175
@@ -1509,8 +1403,6 @@ index 077cb4cca1..775f9fcbc8 100644
    deps = [
      "//base",
      "//ui/base",
-diff --git a/ui/message_center/public/cpp/BUILD.gn b/ui/message_center/public/cpp/BUILD.gn
-index be78eb231f..2bbfee8e3b 100644
 --- a/ui/message_center/public/cpp/BUILD.gn
 +++ b/ui/message_center/public/cpp/BUILD.gn
 @@ -2,10 +2,11 @@
@@ -1526,8 +1418,6 @@ index be78eb231f..2bbfee8e3b 100644
    output_name = "ui_message_center_cpp"
  
    sources = [
-diff --git a/ui/native_theme/BUILD.gn b/ui/native_theme/BUILD.gn
-index 0f0cfc2920..539b257111 100644
 --- a/ui/native_theme/BUILD.gn
 +++ b/ui/native_theme/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -1538,7 +1428,7 @@ index 0f0cfc2920..539b257111 100644
  import("//build/config/ui.gni")
  import("//testing/test.gni")
  
-@@ -10,7 +11,7 @@
+@@ -10,7 +11,7 @@ if (is_android) {
    import("//third_party/jni_zero/jni_zero.gni")
  }
  
@@ -1547,8 +1437,6 @@ index 0f0cfc2920..539b257111 100644
    sources = [
      "caption_style.cc",
      "caption_style.h",
-diff --git a/ui/ozone/BUILD.gn b/ui/ozone/BUILD.gn
-index abb2ee9d82..a955990a92 100644
 --- a/ui/ozone/BUILD.gn
 +++ b/ui/ozone/BUILD.gn
 @@ -3,6 +3,7 @@
@@ -1559,7 +1447,7 @@ index abb2ee9d82..a955990a92 100644
  import("//build/config/ozone.gni")
  import("//build/config/python.gni")
  import("//build/config/ui.gni")
-@@ -78,7 +79,7 @@ constructor_list_cc_file = "$target_gen_dir/constructor_list.cc"
+@@ -79,7 +80,7 @@ constructor_list_cc_file = "$target_gen_dir/constructor_list.cc"
  
  test_constructor_list_cc_file = "$target_gen_dir/test_constructor_list.cc"
  
@@ -1568,7 +1456,7 @@ index abb2ee9d82..a955990a92 100644
    sources = [
      "public/gl_ozone.h",
      "public/gpu_platform_support_host.cc",
-@@ -280,7 +281,7 @@ source_set("ozone_switches") {
+@@ -293,7 +294,7 @@ source_set("ozone_switches") {
    ]
  }
  
@@ -1577,7 +1465,7 @@ index abb2ee9d82..a955990a92 100644
    visibility = []
    visibility = [ "*" ]
    public_deps = [ ":platform" ]
-@@ -297,7 +298,7 @@ source_set("drm_modifiers_filter") {
+@@ -307,7 +308,7 @@ source_set("drm_modifiers_filter") {
    visibility += [ "//gpu/vulkan" ]
  }
  
@@ -1586,8 +1474,8 @@ index abb2ee9d82..a955990a92 100644
    testonly = true
  
    sources = [
-@@ -320,7 +321,7 @@ source_set("test_support_internal") {
-   public_deps = [ "//base/test:test_support" ]
+@@ -353,7 +354,7 @@ source_set("ui_test_support_headers") {
+   visibility += ozone_external_platform_visibility
  }
  
 -static_library("ui_test_support") {
@@ -1595,7 +1483,7 @@ index abb2ee9d82..a955990a92 100644
    visibility = []
    visibility = [ "//ui/views:test_support" ]
  
-@@ -356,7 +357,7 @@ source_set("ozone_interactive_ui_tests") {
+@@ -389,7 +390,7 @@ source_set("ozone_interactive_ui_tests") {
    deps = ozone_platform_interactive_ui_tests_sources
  }
  
@@ -1604,8 +1492,6 @@ index abb2ee9d82..a955990a92 100644
    visibility = []
    visibility = [
      ":*",
-diff --git a/ui/platform_window/BUILD.gn b/ui/platform_window/BUILD.gn
-index b0a39764e1..3c115bfa87 100644
 --- a/ui/platform_window/BUILD.gn
 +++ b/ui/platform_window/BUILD.gn
 @@ -2,9 +2,10 @@
@@ -1618,10 +1504,8 @@ index b0a39764e1..3c115bfa87 100644
 -component("platform_window") {
 +jumbo_component("platform_window") {
    sources = [
-     "extensions/workspace_extension.cc",
-     "extensions/workspace_extension.h",
-diff --git a/ui/platform_window/stub/BUILD.gn b/ui/platform_window/stub/BUILD.gn
-index 5f41949321..1d64d126b9 100644
+     "extensions/begin_frame_source_extension.cc",
+     "extensions/begin_frame_source_extension.h",
 --- a/ui/platform_window/stub/BUILD.gn
 +++ b/ui/platform_window/stub/BUILD.gn
 @@ -2,7 +2,9 @@
@@ -1635,8 +1519,6 @@ index 5f41949321..1d64d126b9 100644
    output_name = "stub_window"
  
    deps = [
-diff --git a/ui/platform_window/win/BUILD.gn b/ui/platform_window/win/BUILD.gn
-index e172d7b2b4..f57d6db0d7 100644
 --- a/ui/platform_window/win/BUILD.gn
 +++ b/ui/platform_window/win/BUILD.gn
 @@ -2,7 +2,9 @@
@@ -1650,8 +1532,6 @@ index e172d7b2b4..f57d6db0d7 100644
    output_name = "win_window"
  
    deps = [
-diff --git a/ui/resources/BUILD.gn b/ui/resources/BUILD.gn
-index 9a38395944..7f571ec3a8 100644
 --- a/ui/resources/BUILD.gn
 +++ b/ui/resources/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -1661,9 +1541,7 @@ index 9a38395944..7f571ec3a8 100644
 +import("//build/config/jumbo.gni")
  import("//tools/grit/grit_rule.gni")
  import("//tools/grit/repack.gni")
- 
-diff --git a/ui/shell_dialogs/BUILD.gn b/ui/shell_dialogs/BUILD.gn
-index a6d3edf8da..d79f9ec42f 100644
+ import("//ui/webui/webui_features.gni")
 --- a/ui/shell_dialogs/BUILD.gn
 +++ b/ui/shell_dialogs/BUILD.gn
 @@ -3,6 +3,7 @@
@@ -1683,8 +1561,6 @@ index a6d3edf8da..d79f9ec42f 100644
    sources = [
      "base_shell_dialog.cc",
      "base_shell_dialog.h",
-diff --git a/ui/snapshot/BUILD.gn b/ui/snapshot/BUILD.gn
-index e9dbc8b20e..fbfa37b342 100644
 --- a/ui/snapshot/BUILD.gn
 +++ b/ui/snapshot/BUILD.gn
 @@ -2,10 +2,11 @@
@@ -1709,8 +1585,6 @@ index e9dbc8b20e..fbfa37b342 100644
    sources = [ "snapshot_export.h" ]
    visibility = [ ":*" ]
  }
-diff --git a/ui/touch_selection/BUILD.gn b/ui/touch_selection/BUILD.gn
-index 5043429e94..83a1accb6f 100644
 --- a/ui/touch_selection/BUILD.gn
 +++ b/ui/touch_selection/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -1730,8 +1604,6 @@ index 5043429e94..83a1accb6f 100644
    output_name = "ui_touch_selection"
  
    sources = [
-diff --git a/ui/views/BUILD.gn b/ui/views/BUILD.gn
-index dd2fcedc84..bde01f73a8 100644
 --- a/ui/views/BUILD.gn
 +++ b/ui/views/BUILD.gn
 @@ -4,6 +4,7 @@
@@ -1742,7 +1614,7 @@ index dd2fcedc84..bde01f73a8 100644
  import("//build/config/ozone.gni")
  import("//build/config/ui.gni")
  import("//build/nocompile.gni")
-@@ -75,7 +76,7 @@ buildflag_header("buildflags") {
+@@ -104,7 +105,7 @@ buildflag_header("buildflags") {
    ]
  }
  
@@ -1751,9 +1623,9 @@ index dd2fcedc84..bde01f73a8 100644
    all_dependent_configs = [ ":flags" ]
  
    public = [
-@@ -546,6 +547,10 @@ component("views") {
+@@ -608,6 +609,10 @@ component("views") {
+     "window/window_button_order_provider.cc",
      "window/window_shape.cc",
-     "windows_stationarity_monitor.cc",
    ]
 +  jumbo_excluded_sources = [
 +    # explicit specialization of 'GetProperty<views::FocusManager *>' after instantiation
@@ -1762,7 +1634,7 @@ index dd2fcedc84..bde01f73a8 100644
  
    # Other targets in this file (e.g. tests) get access to the internal headers.
    friend = [ ":*" ]
-@@ -977,7 +982,7 @@ component("views") {
+@@ -1053,7 +1058,7 @@ component("views") {
  }
  
  if (is_win || is_mac || is_linux || is_chromeos) {
@@ -1771,7 +1643,7 @@ index dd2fcedc84..bde01f73a8 100644
      testonly = true
      sources = [
        "test/view_skia_gold_pixel_diff.cc",
-@@ -996,7 +1001,7 @@ if (is_win || is_mac || is_linux || is_chromeos) {
+@@ -1072,7 +1077,7 @@ if (is_win || is_mac || is_linux || is_chromeos) {
    }
  }
  
@@ -1780,8 +1652,6 @@ index dd2fcedc84..bde01f73a8 100644
    testonly = true
    sources = [
      "accessibility/tree/view_accessibility_ax_tree_source_test_api.h",
-diff --git a/ui/views/animation/pulsing_ink_drop_mask.cc b/ui/views/animation/pulsing_ink_drop_mask.cc
-index c33e817520..9fa720f76b 100644
 --- a/ui/views/animation/pulsing_ink_drop_mask.cc
 +++ b/ui/views/animation/pulsing_ink_drop_mask.cc
 @@ -8,6 +8,9 @@
@@ -1801,11 +1671,9 @@ index c33e817520..9fa720f76b 100644
 +
 +#undef kFeaturePromoPulseDuration
 +#undef kFeaturePromoPulseInsetDip
-diff --git a/ui/views/animation/pulsing_path_ink_drop_mask.cc b/ui/views/animation/pulsing_path_ink_drop_mask.cc
-index f1ce31754a..4376f21dd5 100644
 --- a/ui/views/animation/pulsing_path_ink_drop_mask.cc
 +++ b/ui/views/animation/pulsing_path_ink_drop_mask.cc
-@@ -11,6 +11,9 @@
+@@ -12,6 +12,9 @@
  #include "ui/gfx/geometry/skia_conversions.h"
  #include "ui/views/view_class_properties.h"
  
@@ -1815,18 +1683,16 @@ index f1ce31754a..4376f21dd5 100644
  namespace {
  
  // Cycle duration of ink drop pulsing animation used for in-product help.
-@@ -105,3 +108,6 @@ void PulsingPathInkDropMask::AnimationProgressed(
+@@ -112,3 +115,6 @@ void PulsingPathInkDropMask::AnimationProgressed(
    layer_container_->SchedulePaint();
  }
  }  // namespace views
 +
 +#undef kFeaturePromoPulseDuration
 +#undef kFeaturePromoPulseInsetDip
-diff --git a/ui/views/bubble/bubble_frame_view.cc b/ui/views/bubble/bubble_frame_view.cc
-index d5861bde36..f8b5022ea1 100644
 --- a/ui/views/bubble/bubble_frame_view.cc
 +++ b/ui/views/bubble/bubble_frame_view.cc
-@@ -160,7 +160,7 @@ std::unique_ptr<Label> BubbleFrameView::CreateDefaultTitleLabel(
+@@ -171,7 +171,7 @@ std::unique_ptr<Label> BubbleFrameView::CreateDefaultTitleLabel(
      const std::u16string& title_text) {
    std::unique_ptr<Label> label = CreateLabelWithContextAndStyle(
        title_text, style::CONTEXT_DIALOG_TITLE, style::STYLE_PRIMARY);
@@ -1835,8 +1701,24 @@ index d5861bde36..f8b5022ea1 100644
      label->GetViewAccessibility().SetRole(ax::mojom::Role::kHeading);
      label->GetViewAccessibility().SetHierarchicalLevel(1);
    }
-diff --git a/ui/views/controls/webview/BUILD.gn b/ui/views/controls/webview/BUILD.gn
-index 50bb38a38d..cf7c4610f3 100644
+@@ -182,7 +182,7 @@ std::unique_ptr<Label> BubbleFrameView::CreateDefaultTitleLabel(
+ std::unique_ptr<Button> BubbleFrameView::CreateCloseButton(
+     Button::PressedCallback callback) {
+   auto close_button = CreateVectorImageButtonWithNativeTheme(
+-      std::move(callback), features::IsRoundedIconsEnabled()
++      std::move(callback), ::features::IsRoundedIconsEnabled()
+                                ? vector_icons::kCloseIcon
+                                : vector_icons::kCloseChromeRefreshOldIcon);
+   close_button->SetTooltipText(l10n_util::GetStringUTF16(IDS_APP_CLOSE));
+@@ -199,7 +199,7 @@ std::unique_ptr<Button> BubbleFrameView::CreateCloseButton(
+ std::unique_ptr<Button> BubbleFrameView::CreateMinimizeButton(
+     Button::PressedCallback callback) {
+   auto minimize_button = CreateVectorImageButtonWithNativeTheme(
+-      std::move(callback), features::IsRoundedIconsEnabled()
++      std::move(callback), ::features::IsRoundedIconsEnabled()
+                                ? kChromeMinimizeIcon
+                                : kWindowControlMinimizeOldIcon);
+   minimize_button->SetTooltipText(
 --- a/ui/views/controls/webview/BUILD.gn
 +++ b/ui/views/controls/webview/BUILD.gn
 @@ -2,12 +2,13 @@
@@ -1854,8 +1736,6 @@ index 50bb38a38d..cf7c4610f3 100644
    sources = [
      "simple_web_view.h",
      "simple_web_view_dialog_delegate.h",
-diff --git a/ui/views/examples/BUILD.gn b/ui/views/examples/BUILD.gn
-index a4564d98d6..bcd069a3e0 100644
 --- a/ui/views/examples/BUILD.gn
 +++ b/ui/views/examples/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -1866,8 +1746,8 @@ index a4564d98d6..bcd069a3e0 100644
  import("//build/config/ui.gni")
  import("//testing/test.gni")
  import("//tools/grit/grit_rule.gni")
-@@ -11,7 +12,7 @@ if (is_mac) {
-   import("//build/config/mac/rules.gni")
+@@ -13,7 +14,7 @@ if (is_mac) {
+   import("views_examples.gni")
  }
  
 -component("views_examples_lib") {
@@ -1875,7 +1755,7 @@ index a4564d98d6..bcd069a3e0 100644
    testonly = true
  
    sources = [
-@@ -398,7 +399,7 @@ if (is_mac) {
+@@ -410,7 +411,7 @@ if (is_mac) {
    }
  }
  
@@ -1884,8 +1764,6 @@ index a4564d98d6..bcd069a3e0 100644
    testonly = true
    sources = [
      "examples_window_with_content.cc",
-diff --git a/ui/views/widget/desktop_aura/desktop_window_tree_host_platform.cc b/ui/views/widget/desktop_aura/desktop_window_tree_host_platform.cc
-index 13fd65bff1..e2b4bc7afc 100644
 --- a/ui/views/widget/desktop_aura/desktop_window_tree_host_platform.cc
 +++ b/ui/views/widget/desktop_aura/desktop_window_tree_host_platform.cc
 @@ -351,7 +351,7 @@ void DesktopWindowTreeHostPlatform::OnActiveWindowChanged(bool active) {
@@ -1905,9 +1783,7 @@ index 13fd65bff1..e2b4bc7afc 100644
 +  if (!base::FeatureList::IsEnabled(::features::kAsyncFullscreenWindowState)) {
      // The state must change synchronously to let media react on fullscreen
      // changes.
-     DCHECK_EQ(fullscreen, IsFullscreen());
-diff --git a/ui/views_content_client/BUILD.gn b/ui/views_content_client/BUILD.gn
-index fde771e6d2..10dcd9821e 100644
+     CHECK_EQ(fullscreen, IsFullscreen(), base::NotFatalUntil::M163);
 --- a/ui/views_content_client/BUILD.gn
 +++ b/ui/views_content_client/BUILD.gn
 @@ -2,9 +2,10 @@
@@ -1922,8 +1798,6 @@ index fde771e6d2..10dcd9821e 100644
    testonly = true
    sources = [
      "views_content_browser_client.cc",
-diff --git a/ui/web_dialogs/BUILD.gn b/ui/web_dialogs/BUILD.gn
-index e8e8872057..3d828e962c 100644
 --- a/ui/web_dialogs/BUILD.gn
 +++ b/ui/web_dialogs/BUILD.gn
 @@ -4,7 +4,9 @@
@@ -1937,7 +1811,7 @@ index e8e8872057..3d828e962c 100644
    sources = [
      "web_dialog_delegate.cc",
      "web_dialog_delegate.h",
-@@ -32,7 +34,7 @@ component("web_dialogs") {
+@@ -33,7 +35,7 @@ component("web_dialogs") {
    }
  }
  
@@ -1946,8 +1820,6 @@ index e8e8872057..3d828e962c 100644
    sources = [
      "test/test_web_contents_handler.cc",
      "test/test_web_contents_handler.h",
-diff --git a/ui/wm/BUILD.gn b/ui/wm/BUILD.gn
-index 97b1454b65..5c62f6da79 100644
 --- a/ui/wm/BUILD.gn
 +++ b/ui/wm/BUILD.gn
 @@ -2,13 +2,14 @@
@@ -1975,8 +1847,6 @@ index 97b1454b65..5c62f6da79 100644
    testonly = true
    sources = [
      "test/testing_cursor_client_observer.cc",
-diff --git a/ui/wm/public/BUILD.gn b/ui/wm/public/BUILD.gn
-index 23c7f4df7a..6b98d5dc5d 100644
 --- a/ui/wm/public/BUILD.gn
 +++ b/ui/wm/public/BUILD.gn
 @@ -2,11 +2,12 @@
@@ -1993,43 +1863,17 @@ index 23c7f4df7a..6b98d5dc5d 100644
    output_name = "wm_public"
  
    public = [
-diff --git a/ui/views/bubble/bubble_frame_view.cc b/ui/views/bubble/bubble_frame_view.cc
-index a541e749d8..610cd4ec82 100644
---- a/ui/views/bubble/bubble_frame_view.cc
-+++ b/ui/views/bubble/bubble_frame_view.cc
-@@ -178,7 +178,7 @@ std::unique_ptr<Label> BubbleFrameView::CreateDefaultTitleLabel(
- std::unique_ptr<Button> BubbleFrameView::CreateCloseButton(
-     Button::PressedCallback callback) {
-   auto close_button = CreateVectorImageButtonWithNativeTheme(
--      std::move(callback), features::IsRoundedIconsEnabled()
-+      std::move(callback), ::features::IsRoundedIconsEnabled()
-                                ? vector_icons::kCloseIcon
-                                : vector_icons::kCloseChromeRefreshOldIcon);
-   close_button->SetTooltipText(l10n_util::GetStringUTF16(IDS_APP_CLOSE));
-@@ -195,7 +195,7 @@ std::unique_ptr<Button> BubbleFrameView::CreateCloseButton(
- std::unique_ptr<Button> BubbleFrameView::CreateMinimizeButton(
-     Button::PressedCallback callback) {
-   auto minimize_button = CreateVectorImageButtonWithNativeTheme(
--      std::move(callback), features::IsRoundedIconsEnabled()
-+      std::move(callback), ::features::IsRoundedIconsEnabled()
-                                ? kChromeMinimizeIcon
-                                : kWindowControlMinimizeOldIcon);
-   minimize_button->SetTooltipText(
-diff --git a/ui/views/bubble/tooltip_icon.cc b/ui/views/bubble/tooltip_icon.cc
-index 4054f728ca..a283c2c8a5 100644
 --- a/ui/views/bubble/tooltip_icon.cc
 +++ b/ui/views/bubble/tooltip_icon.cc
-@@ -127,7 +127,7 @@ void TooltipIcon::RemoveObserver(Observer* observer) {
+@@ -126,7 +126,7 @@ void TooltipIcon::RemoveObserver(Observer* observer) {
  
  void TooltipIcon::SetDrawAsHovered(bool hovered) {
    SetImage(ui::ImageModel::FromVectorIcon(
 -      features::IsRoundedIconsEnabled() ? vector_icons::kInfoIcon
 +      ::features::IsRoundedIconsEnabled() ? vector_icons::kInfoIcon
                                          : vector_icons::kInfoOutlineOldIcon,
-       GetColorProvider()->GetColor(hovered ? ui::kColorHelpIconActive
-                                            : ui::kColorHelpIconInactive),
-diff --git a/ui/views/controls/button/checkbox.cc b/ui/views/controls/button/checkbox.cc
-index c761eb0141..6288d13bcf 100644
+       hovered ? ui::kColorHelpIconActive : ui::kColorHelpIconInactive,
+       tooltip_icon_size_));
 --- a/ui/views/controls/button/checkbox.cc
 +++ b/ui/views/controls/button/checkbox.cc
 @@ -262,7 +262,7 @@ SkColor Checkbox::GetIconCheckColor(int icon_state) const {
@@ -2041,8 +1885,6 @@ index c761eb0141..6288d13bcf 100644
                              ? kCheckIcon
                              : kCheckboxCheckCr2023OldIcon
                        : kCheckboxCustomIcon;
-diff --git a/ui/views/controls/throbber.cc b/ui/views/controls/throbber.cc
-index cdf863b75a..8aa62ea115 100644
 --- a/ui/views/controls/throbber.cc
 +++ b/ui/views/controls/throbber.cc
 @@ -93,7 +93,7 @@ void Throbber::OnPaint(gfx::Canvas* canvas) {
@@ -2054,11 +1896,9 @@ index cdf863b75a..8aa62ea115 100644
                                 ? vector_icons::kCheckCircleFilledIcon
                                 : vector_icons::kCheckCircleOldIcon,
                             kCheckmarkDipSize, color);
-diff --git a/ui/views/controls/tree/tree_view.cc b/ui/views/controls/tree/tree_view.cc
-index d6274d19a8..8c8df95282 100644
 --- a/ui/views/controls/tree/tree_view.cc
 +++ b/ui/views/controls/tree/tree_view.cc
-@@ -110,7 +110,7 @@ TreeView::TreeView()
+@@ -111,7 +111,7 @@ TreeView::TreeView()
    SetFocusBehavior(FocusBehavior::ALWAYS);
  
    folder_icon_ = ui::ImageModel::FromVectorIcon(
@@ -2067,7 +1907,7 @@ index d6274d19a8..8c8df95282 100644
            ? vector_icons::kFolderFlippableIcon
            : vector_icons::kFolderChromeRefreshOldIcon,
        ui::kColorIcon);
-@@ -1252,7 +1252,7 @@ void TreeView::PaintExpandControl(gfx::Canvas* canvas,
+@@ -1246,7 +1246,7 @@ void TreeView::PaintExpandControl(gfx::Canvas* canvas,
                                    const gfx::Rect& node_bounds,
                                    bool expanded) {
    gfx::ImageSkia arrow = gfx::CreateVectorIcon(
@@ -2078,7 +1918,7 @@ index d6274d19a8..8c8df95282 100644
            drawing_provider()->GetTextColorForNode(this, nullptr)));
 --- a/ui/views/controls/menu/menu_item_view.cc
 +++ b/ui/views/controls/menu/menu_item_view.cc
-@@ -1900,7 +1900,7 @@
+@@ -1897,7 +1897,7 @@ void MenuItemView::UpdateSelectionBasedState(bool paint_as_selected) {
                                     : ui::kColorMenuIconDisabled)
              : ui::ColorVariant(colors.icon_color);
      submenu_arrow_image_view_->SetImage(ui::ImageModel::FromVectorIcon(
@@ -2087,7 +1927,7 @@ index d6274d19a8..8c8df95282 100644
              ? vector_icons::kKeyboardArrowRightFlippableIcon
              : vector_icons::kSubmenuArrowChromeRefreshOldIcon,
          arrow_color));
-@@ -1909,14 +1909,14 @@
+@@ -1906,14 +1906,14 @@ void MenuItemView::UpdateSelectionBasedState(bool paint_as_selected) {
    if (type_ == Type::kCheckbox && delegate &&
        delegate->IsItemChecked(GetCommand())) {
      radio_check_image_view_->SetImage(ui::ImageModel::FromVectorIcon(

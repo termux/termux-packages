@@ -39,8 +39,6 @@ Enable jumbo build for the following component(s)/source_set(s):
  .../websocket_http3_handshake_stream.cc          |  4 ++++
  28 files changed, 162 insertions(+), 8 deletions(-)
 
-diff --git a/net/BUILD.gn b/net/BUILD.gn
-index 3b66c31a70..1c22c437d5 100644
 --- a/net/BUILD.gn
 +++ b/net/BUILD.gn
 @@ -7,6 +7,7 @@ import("//build/config/cast.gni")
@@ -51,8 +49,8 @@ index 3b66c31a70..1c22c437d5 100644
  import("//build/rust/rust_static_library.gni")
  import("//crypto/features.gni")
  import("//net/features.gni")
-@@ -146,7 +147,7 @@ proto_library("device_bound_sessions_storage_proto") {
-   sources = [ "device_bound_sessions/proto/storage.proto" ]
+@@ -190,7 +191,7 @@ rust_static_library("http_chunked_decoder_rust") {
+   allow_unsafe = true
  }
  
 -component("net") {
@@ -60,7 +58,7 @@ index 3b66c31a70..1c22c437d5 100644
    sources = [
      "base/address_family.cc",
      "base/address_family.h",
-@@ -1127,6 +1128,9 @@ component("net") {
+@@ -1253,6 +1254,9 @@ component("net") {
      "url_request/websocket_handshake_userdata_key.cc",
      "url_request/websocket_handshake_userdata_key.h",
    ]
@@ -70,7 +68,7 @@ index 3b66c31a70..1c22c437d5 100644
  
    if (is_posix || is_fuchsia) {
      sources += [ "base/net_errors_posix.cc" ]
-@@ -1332,6 +1336,10 @@ component("net") {
+@@ -1493,6 +1497,10 @@ component("net") {
        "base/network_interfaces_linux.h",
        "base/platform_mime_util_linux.cc",
      ]
@@ -81,8 +79,6 @@ index 3b66c31a70..1c22c437d5 100644
    }
  
    if (is_linux) {
-diff --git a/net/base/host_port_pair.cc b/net/base/host_port_pair.cc
-index 14a3e506a4..91b856035b 100644
 --- a/net/base/host_port_pair.cc
 +++ b/net/base/host_port_pair.cc
 @@ -20,6 +20,8 @@
@@ -94,14 +90,12 @@ index 14a3e506a4..91b856035b 100644
  namespace net {
  
  namespace {
-@@ -139,3 +141,5 @@ base::Value HostPortPair::ToValue() const {
+@@ -146,3 +148,5 @@ base::Value HostPortPair::ToValue() const {
  }
  
  }  // namespace net
 +
 +#undef kValuePortKey
-diff --git a/net/base/ip_endpoint.cc b/net/base/ip_endpoint.cc
-index 369b1e4e08..11705ef071 100644
 --- a/net/base/ip_endpoint.cc
 +++ b/net/base/ip_endpoint.cc
 @@ -37,6 +37,8 @@
@@ -113,14 +107,12 @@ index 369b1e4e08..11705ef071 100644
  namespace net {
  
  namespace {
-@@ -327,3 +329,5 @@ std::ostream& operator<<(std::ostream& os, const IPEndPoint& ip_endpoint) {
+@@ -328,3 +330,5 @@ std::ostream& operator<<(std::ostream& os, const IPEndPoint& ip_endpoint) {
  }
  
  }  // namespace net
 +
 +#undef kValuePortKey
-diff --git a/net/dns/BUILD.gn b/net/dns/BUILD.gn
-index 543b8ae16c..f95737faaf 100644
 --- a/net/dns/BUILD.gn
 +++ b/net/dns/BUILD.gn
 @@ -2,13 +2,14 @@
@@ -139,11 +131,9 @@ index 543b8ae16c..f95737faaf 100644
    # Due to circular dependencies, should only be depended on through //net.
    visibility = [
      "//net",
-diff --git a/net/dns/dns_response.cc b/net/dns/dns_response.cc
-index bf9faa08bb..f73e0de94c 100644
 --- a/net/dns/dns_response.cc
 +++ b/net/dns/dns_response.cc
-@@ -31,6 +31,8 @@
+@@ -34,6 +34,8 @@
  #include "net/dns/public/dns_protocol.h"
  #include "net/dns/record_rdata.h"
  
@@ -152,17 +142,15 @@ index bf9faa08bb..f73e0de94c 100644
  namespace net {
  
  namespace {
-@@ -626,3 +628,5 @@ bool DnsResponse::WriteAnswer(base::SpanWriter<uint8_t>* writer,
+@@ -659,3 +661,5 @@ bool DnsResponse::WriteAnswer(base::SpanWriter<uint8_t>* writer,
  }
  
  }  // namespace net
 +
 +#undef kHeaderSize
-diff --git a/net/dns/host_cache.cc b/net/dns/host_cache.cc
-index b2ef120926..98e1b9f974 100644
 --- a/net/dns/host_cache.cc
 +++ b/net/dns/host_cache.cc
-@@ -44,6 +44,10 @@
+@@ -47,6 +47,10 @@
  #include "net/log/net_log.h"
  #include "url/scheme_host_port.h"
  
@@ -173,7 +161,7 @@ index b2ef120926..98e1b9f974 100644
  namespace net {
  
  namespace {
-@@ -1332,3 +1336,7 @@ std::ostream& operator<<(std::ostream& out,
+@@ -1386,3 +1390,7 @@ std::ostream& operator<<(std::ostream& out,
    return out << "EntryStaleness{" << s.expired_by << ", " << s.network_changes
               << ", " << s.stale_hits << "}";
  }
@@ -181,8 +169,6 @@ index b2ef120926..98e1b9f974 100644
 +#undef kSecureKey
 +#undef EndpointMetadataPairToValue
 +#undef EndpointMetadataPairFromValue
-diff --git a/net/dns/host_resolver_cache.cc b/net/dns/host_resolver_cache.cc
-index 93032e14bb..a8e8ce6f22 100644
 --- a/net/dns/host_resolver_cache.cc
 +++ b/net/dns/host_resolver_cache.cc
 @@ -26,6 +26,9 @@
@@ -195,18 +181,16 @@ index 93032e14bb..a8e8ce6f22 100644
  namespace net {
  
  namespace {
-@@ -469,3 +472,6 @@
+@@ -475,3 +478,6 @@ base::Value HostResolverCache::SerializeEntries(
  }
  
  }  // namespace net
 +
 +#undef kSecureKey
 +#undef kTargetNetworkKey
-diff --git a/net/dns/host_resolver_dns_task.cc b/net/dns/host_resolver_dns_task.cc
-index bec87c2963..c7c3f522b3 100644
 --- a/net/dns/host_resolver_dns_task.cc
 +++ b/net/dns/host_resolver_dns_task.cc
-@@ -24,6 +24,8 @@
+@@ -33,6 +33,8 @@
  #include "net/dns/host_resolver_internal_result.h"
  #include "net/dns/public/util.h"
  
@@ -214,18 +198,16 @@ index bec87c2963..c7c3f522b3 100644
 +
  namespace net {
  
- namespace {
-@@ -1159,3 +1161,5 @@ bool HostResolverDnsTask::ShouldTriggerHttpToHttpsUpgrade(
+ // When enabled, query HTTPS RR first.
+@@ -1360,3 +1362,5 @@ bool HostResolverDnsTask::ShouldTriggerHttpToHttpsUpgrade(
  }
  
  }  // namespace net
 +
 +#undef NetLogResults
-diff --git a/net/dns/host_resolver_internal_result.cc b/net/dns/host_resolver_internal_result.cc
-index afaf662c21..df2c1ec958 100644
 --- a/net/dns/host_resolver_internal_result.cc
 +++ b/net/dns/host_resolver_internal_result.cc
-@@ -27,6 +27,9 @@
+@@ -29,6 +29,9 @@
  #include "url/url_canon.h"
  #include "url/url_canon_stdstring.h"
  
@@ -235,34 +217,30 @@ index afaf662c21..df2c1ec958 100644
  namespace net {
  
  namespace {
-@@ -635,3 +638,6 @@ HostResolverInternalAliasResult::HostResolverInternalAliasResult(
+@@ -727,3 +730,6 @@ HostResolverInternalAliasResult::HostResolverInternalAliasResult(
        alias_target_(MaybeCanonicalizeName(std::move(alias_target))) {}
  
  }  // namespace net
 +
 +#undef EndpointMetadataPairToValue
 +#undef EndpointMetadataPairFromValue
-diff --git a/net/dns/host_resolver_manager.cc b/net/dns/host_resolver_manager.cc
-index 644ae1d52c..d4f3716904 100644
 --- a/net/dns/host_resolver_manager.cc
 +++ b/net/dns/host_resolver_manager.cc
-@@ -140,6 +140,8 @@
+@@ -144,6 +144,8 @@
+ #include "base/android/android_info.h"
  #endif  // BUILDFLAG(IS_ANDROID)
- #endif  // BUILDFLAG(IS_POSIX) || BUILDFLAG(IS_FUCHSIA)
  
 +#define NetLogResults NetLogResults_HostResolverManager
 +
  namespace net {
  
  namespace {
-@@ -1834,3 +1836,5 @@ std::unique_ptr<DnsProbeRunner> HostResolverManager::CreateDohProbeRunner(
+@@ -1965,3 +1967,5 @@ std::unique_ptr<DnsProbeRunner> HostResolverManager::CreateDohProbeRunner(
  }
  
  }  // namespace net
 +
 +#undef NetLogResults
-diff --git a/net/filter/filter_source_stream.cc b/net/filter/filter_source_stream.cc
-index 5fbbea0f88..2489cecbbe 100644
 --- a/net/filter/filter_source_stream.cc
 +++ b/net/filter/filter_source_stream.cc
 @@ -29,7 +29,7 @@
@@ -290,7 +268,7 @@ index 5fbbea0f88..2489cecbbe 100644
    std::string lower_encoding = base::ToLowerASCII(encoding);
    static constexpr auto kEncodingMap =
        base::MakeFixedFlatMap<std::string_view, SourceStreamType>({
-@@ -202,6 +204,7 @@ int FilterSourceStream::DoLoop(int result) {
+@@ -193,6 +195,7 @@ int FilterSourceStream::DoLoop(int result) {
  }
  
  int FilterSourceStream::DoReadData() {
@@ -298,8 +276,6 @@ index 5fbbea0f88..2489cecbbe 100644
    // Read more data means subclasses have consumed all input or this is the
    // first read in which case the |drainable_input_buffer_| is not initialized.
    DCHECK(drainable_input_buffer_ == nullptr ||
-diff --git a/net/filter/gzip_source_stream.cc b/net/filter/gzip_source_stream.cc
-index b5841091be..d647fde115 100644
 --- a/net/filter/gzip_source_stream.cc
 +++ b/net/filter/gzip_source_stream.cc
 @@ -26,7 +26,7 @@
@@ -325,10 +301,8 @@ index b5841091be..d647fde115 100644
      bool upstream_end_reached) {
 +  using namespace gzip_source_stream;
    *consumed_bytes = 0;
-   char* input_data = input_buffer->data();
-   size_t input_data_size = input_buffer_size;
-diff --git a/net/http/http_server_properties_manager.cc b/net/http/http_server_properties_manager.cc
-index ebaa8e9a5e..1f295d4f83 100644
+ 
+   // Span that tracks the portion of `input_buffer` that has not yet been
 --- a/net/http/http_server_properties_manager.cc
 +++ b/net/http/http_server_properties_manager.cc
 @@ -29,6 +29,8 @@
@@ -340,14 +314,12 @@ index ebaa8e9a5e..1f295d4f83 100644
  namespace net {
  
  namespace {
-@@ -1011,3 +1013,5 @@ void HttpServerPropertiesManager::OnHttpServerPropertiesLoaded() {
+@@ -1017,3 +1019,5 @@ void HttpServerPropertiesManager::OnHttpServerPropertiesLoaded() {
  }
  
  }  // namespace net
 +
 +#undef kVersionKey
-diff --git a/net/http/transport_security_persister.cc b/net/http/transport_security_persister.cc
-index 9179f95651..56e750ef00 100644
 --- a/net/http/transport_security_persister.cc
 +++ b/net/http/transport_security_persister.cc
 @@ -30,6 +30,9 @@
@@ -360,18 +332,16 @@ index 9179f95651..56e750ef00 100644
  namespace net {
  
  BASE_FEATURE(kTransportSecurityFileWriterSchedule,
-@@ -338,3 +341,6 @@ void TransportSecurityPersister::CompleteLoad(const std::string& state) {
+@@ -322,3 +325,6 @@ void TransportSecurityPersister::CompleteLoad(const std::string& state) {
  }
  
  }  // namespace net
 +
 +#undef kVersionKey
 +#undef LoadState
-diff --git a/net/network_error_logging/network_error_logging_service.cc b/net/network_error_logging/network_error_logging_service.cc
-index 9166fd62cd..d172171c96 100644
 --- a/net/network_error_logging/network_error_logging_service.cc
 +++ b/net/network_error_logging/network_error_logging_service.cc
-@@ -34,6 +34,11 @@
+@@ -36,6 +36,11 @@
  #include "url/gurl.h"
  #include "url/origin.h"
  
@@ -383,7 +353,7 @@ index 9166fd62cd..d172171c96 100644
  namespace net {
  
  namespace {
-@@ -1081,3 +1086,8 @@ NetworkErrorLoggingService::NetworkErrorLoggingService()
+@@ -1090,3 +1095,8 @@ NetworkErrorLoggingService::NetworkErrorLoggingService()
      : clock_(base::DefaultClock::GetInstance()) {}
  
  }  // namespace net
@@ -392,11 +362,9 @@ index 9166fd62cd..d172171c96 100644
 +#undef kMaxAgeKey
 +#undef kMaxJsonSize
 +#undef kMaxJsonDepth
-diff --git a/net/proxy_resolution/configured_proxy_resolution_service.cc b/net/proxy_resolution/configured_proxy_resolution_service.cc
-index 82c6860602..cfe77c50ef 100644
 --- a/net/proxy_resolution/configured_proxy_resolution_service.cc
 +++ b/net/proxy_resolution/configured_proxy_resolution_service.cc
-@@ -163,6 +163,10 @@
+@@ -167,6 +167,10 @@ class DefaultPollPolicy
    }
  };
  
@@ -407,7 +375,7 @@ index 82c6860602..cfe77c50ef 100644
  // Config getter that always returns direct settings.
  class ProxyConfigServiceDirect : public ProxyConfigService {
   public:
-@@ -176,6 +180,10 @@
+@@ -180,6 +184,10 @@ class ProxyConfigServiceDirect : public ProxyConfigService {
    }
  };
  
@@ -418,7 +386,7 @@ index 82c6860602..cfe77c50ef 100644
  // Proxy resolver that fails every time.
  class ProxyResolverNull : public ProxyResolver {
   public:
-@@ -898,7 +906,7 @@
+@@ -886,7 +894,7 @@ std::unique_ptr<ConfiguredProxyResolutionService>
  ConfiguredProxyResolutionService::CreateDirect() {
    // Use direct connections.
    return std::make_unique<ConfiguredProxyResolutionService>(
@@ -427,8 +395,6 @@ index 82c6860602..cfe77c50ef 100644
        std::make_unique<ProxyResolverFactoryForNullResolver>(),
        /*host_resolver_for_override_rules=*/nullptr, /*net_log=*/nullptr,
        /*quick_check_enabled=*/true);
-diff --git a/net/proxy_resolution/proxy_config_service.cc b/net/proxy_resolution/proxy_config_service.cc
-index e32f7dd46b..25c271441b 100644
 --- a/net/proxy_resolution/proxy_config_service.cc
 +++ b/net/proxy_resolution/proxy_config_service.cc
 @@ -75,6 +75,10 @@ class UnsetProxyConfigService : public ProxyConfigService {
@@ -465,11 +431,9 @@ index e32f7dd46b..25c271441b 100644
  #endif
  }
  
-diff --git a/net/quic/bidirectional_stream_quic_impl.cc b/net/quic/bidirectional_stream_quic_impl.cc
-index 83bf267ae0..141591c353 100644
 --- a/net/quic/bidirectional_stream_quic_impl.cc
 +++ b/net/quic/bidirectional_stream_quic_impl.cc
-@@ -19,6 +19,8 @@
+@@ -20,6 +20,8 @@
  #include "net/third_party/quiche/src/quiche/quic/core/quic_connection.h"
  #include "quic_http_stream.h"
  
@@ -478,17 +442,15 @@ index 83bf267ae0..141591c353 100644
  namespace net {
  namespace {
  // Sets a boolean to a value, and restores it to the previous value once
-@@ -408,3 +410,5 @@ void BidirectionalStreamQuicImpl::ResetStream() {
+@@ -420,3 +422,5 @@ void BidirectionalStreamQuicImpl::ResetStream() {
  }
  
  }  // namespace net
 +
 +#undef ScopedBoolSaver
-diff --git a/net/quic/dedicated_web_transport_http3_client.cc b/net/quic/dedicated_web_transport_http3_client.cc
-index 9879fd4203..0bf1ff4aec 100644
 --- a/net/quic/dedicated_web_transport_http3_client.cc
 +++ b/net/quic/dedicated_web_transport_http3_client.cc
-@@ -33,6 +33,9 @@
+@@ -43,6 +43,9 @@
  #include "net/url_request/url_request_context.h"
  #include "url/scheme_host_port.h"
  
@@ -498,18 +460,16 @@ index 9879fd4203..0bf1ff4aec 100644
  namespace net {
  
  namespace {
-@@ -1029,3 +1032,6 @@
+@@ -1256,3 +1259,6 @@ void DedicatedWebTransportHttp3Client::OnDatagramProcessed(
  }
  
  }  // namespace net
 +
 +#undef HostsFromOrigins
 +#undef HostsFromSchemeHostPorts
-diff --git a/net/quic/quic_chromium_client_stream.cc b/net/quic/quic_chromium_client_stream.cc
-index f6becb91d0..ceaf3d57b0 100644
 --- a/net/quic/quic_chromium_client_stream.cc
 +++ b/net/quic/quic_chromium_client_stream.cc
-@@ -33,6 +33,8 @@
+@@ -30,6 +30,8 @@
  #include "net/third_party/quiche/src/quiche/quic/core/quic_utils.h"
  #include "net/third_party/quiche/src/quiche/quic/core/quic_write_blocked_list.h"
  
@@ -518,36 +478,32 @@ index f6becb91d0..ceaf3d57b0 100644
  namespace net {
  namespace {
  // Sets a boolean to a value, and restores it to the previous value once
-@@ -934,3 +936,5 @@ bool QuicChromiumClientStream::IsFirstStream() {
+@@ -937,3 +939,5 @@ bool QuicChromiumClientStream::IsFirstStream() {
  }
  
  }  // namespace net
 +
 +#undef ScopedBoolSaver
-diff --git a/net/quic/quic_session_pool.cc b/net/quic/quic_session_pool.cc
-index 9779dc5574..7751288da7 100644
 --- a/net/quic/quic_session_pool.cc
 +++ b/net/quic/quic_session_pool.cc
-@@ -88,6 +88,8 @@
- #include "url/scheme_host_port.h"
- #include "url/url_constants.h"
+@@ -106,6 +106,8 @@
+ #include "base/memory/post_delayed_memory_reduction_task.h"
+ #endif
  
 +#define HostsFromOrigins HostsFromOrigins_QuicSessionPool
 +
  namespace net {
  
  namespace {
-@@ -2454,3 +2456,5 @@ bool QuicSessionPool::CryptoConfigCacheIsEmptyForTesting(
- }
+@@ -3181,3 +3183,5 @@ void QuicSessionPool::OnPreFreeze() {
+ #endif
  
  }  // namespace net
 +
 +#undef HostsFromOrigins
-diff --git a/net/reporting/reporting_header_parser.cc b/net/reporting/reporting_header_parser.cc
-index fe0b75c667..d2bff8c3c7 100644
 --- a/net/reporting/reporting_header_parser.cc
 +++ b/net/reporting/reporting_header_parser.cc
-@@ -31,6 +31,9 @@
+@@ -26,6 +26,9 @@
  #include "net/reporting/reporting_endpoint.h"
  #include "net/reporting/reporting_target_type.h"
  
@@ -557,18 +513,16 @@ index fe0b75c667..d2bff8c3c7 100644
  namespace net {
  
  namespace {
-@@ -368,3 +371,6 @@ void ReportingHeaderParser::ProcessParsedReportingEndpointsHeader(
+@@ -357,3 +360,6 @@ void ReportingHeaderParser::ProcessParsedReportingEndpointsHeader(
  }
  
  }  // namespace net
 +
 +#undef kIncludeSubdomainsKey
 +#undef kMaxAgeKey
-diff --git a/net/reporting/reporting_service.cc b/net/reporting/reporting_service.cc
-index 8daacdc85d..4171afe33e 100644
 --- a/net/reporting/reporting_service.cc
 +++ b/net/reporting/reporting_service.cc
-@@ -30,6 +30,9 @@
+@@ -31,6 +31,9 @@
  #include "url/gurl.h"
  #include "url/origin.h"
  
@@ -578,18 +532,16 @@ index 8daacdc85d..4171afe33e 100644
  namespace net {
  
  namespace {
-@@ -370,3 +373,6 @@ base::Value ReportingService::StatusAsValue() const {
+@@ -382,3 +385,6 @@ base::Value ReportingService::StatusAsValue() const {
  }
  
  }  // namespace net
 +
 +#undef kMaxJsonSize
 +#undef kMaxJsonDepth
-diff --git a/net/server/web_socket_encoder.cc b/net/server/web_socket_encoder.cc
-index 2a7d1ba8d5..f13761272c 100644
 --- a/net/server/web_socket_encoder.cc
 +++ b/net/server/web_socket_encoder.cc
-@@ -24,6 +24,13 @@
+@@ -22,6 +22,13 @@
  #include "net/websockets/websocket_extension_parser.h"
  #include "net/websockets/websocket_frame.h"
  
@@ -603,7 +555,7 @@ index 2a7d1ba8d5..f13761272c 100644
  namespace net {
  
  NET_EXPORT
-@@ -404,3 +411,10 @@ bool WebSocketEncoder::Deflate(std::string_view message, std::string* output) {
+@@ -408,3 +415,10 @@ bool WebSocketEncoder::Deflate(std::string_view message, std::string* output) {
  }
  
  }  // namespace net
@@ -614,11 +566,9 @@ index 2a7d1ba8d5..f13761272c 100644
 +#undef kReserved3Bit
 +#undef kOpCodeMask
 +#undef kMaskBit
-diff --git a/net/websockets/websocket_channel.cc b/net/websockets/websocket_channel.cc
-index defb320b2b..de17bf39d4 100644
 --- a/net/websockets/websocket_channel.cc
 +++ b/net/websockets/websocket_channel.cc
-@@ -43,6 +43,8 @@
+@@ -48,6 +48,8 @@
  #include "net/websockets/websocket_handshake_response_info.h"
  #include "net/websockets/websocket_stream.h"
  
@@ -627,17 +577,15 @@ index defb320b2b..de17bf39d4 100644
  namespace net {
  class AuthChallengeInfo;
  class AuthCredentials;
-@@ -987,3 +989,5 @@ void WebSocketChannel::CloseTimeout() {
+@@ -1037,3 +1039,5 @@ void WebSocketChannel::CloseTimeout() {
  }
  
  }  // namespace net
 +
 +#undef kWebSocketCloseCodeLength
-diff --git a/net/websockets/websocket_frame.cc b/net/websockets/websocket_frame.cc
-index c971ff0cda..290b93542d 100644
 --- a/net/websockets/websocket_frame.cc
 +++ b/net/websockets/websocket_frame.cc
-@@ -21,6 +21,14 @@
+@@ -22,6 +22,14 @@
  #include "net/base/net_errors.h"
  #include "net/websockets/websocket_errors.h"
  
@@ -652,7 +600,7 @@ index c971ff0cda..290b93542d 100644
  namespace net {
  
  namespace {
-@@ -307,3 +315,11 @@ ParseCloseFrameResult ParseCloseFrame(base::span<const char> payload) {
+@@ -308,3 +316,11 @@ ParseCloseFrameResult ParseCloseFrame(base::span<const char> payload) {
  }
  
  }  // namespace net
@@ -664,8 +612,6 @@ index c971ff0cda..290b93542d 100644
 +#undef kReserved3Bit
 +#undef kOpCodeMask
 +#undef kMaskBit
-diff --git a/net/websockets/websocket_http2_handshake_stream.cc b/net/websockets/websocket_http2_handshake_stream.cc
-index 2ee6bcf5e2..f6507e45aa 100644
 --- a/net/websockets/websocket_http2_handshake_stream.cc
 +++ b/net/websockets/websocket_http2_handshake_stream.cc
 @@ -34,6 +34,8 @@
@@ -677,17 +623,15 @@ index 2ee6bcf5e2..f6507e45aa 100644
  namespace net {
  
  namespace {
-@@ -419,3 +421,5 @@ void WebSocketHttp2HandshakeStream::OnFailure(
- }
+@@ -422,3 +424,5 @@ void WebSocketHttp2HandshakeStream::PopulateLoadTimingInternalInfo(
+     LoadTimingInternalInfo* load_timing_internal_info) const {}
  
  }  // namespace net
 +
 +#undef ValidateStatus
-diff --git a/net/websockets/websocket_http3_handshake_stream.cc b/net/websockets/websocket_http3_handshake_stream.cc
-index 41ba26fe48..55f5657768 100644
 --- a/net/websockets/websocket_http3_handshake_stream.cc
 +++ b/net/websockets/websocket_http3_handshake_stream.cc
-@@ -29,6 +29,8 @@
+@@ -35,6 +35,8 @@
  #include "net/websockets/websocket_handshake_constants.h"
  #include "net/websockets/websocket_handshake_request_info.h"
  
@@ -696,17 +640,15 @@ index 41ba26fe48..55f5657768 100644
  namespace net {
  struct AlternativeService;
  
-@@ -401,3 +403,5 @@ void WebSocketHttp3HandshakeStream::OnFailure(
- }
+@@ -450,3 +452,5 @@ void WebSocketHttp3HandshakeStream::PopulateLoadTimingInternalInfo(
+     LoadTimingInternalInfo* load_timing_internal_info) const {}
  
  }  // namespace net
 +
 +#undef ValidateStatus
-diff --git a/net/http/http_cache.cc b/net/http/http_cache.cc
-index 5ec129a9ea..de23b6d50b 100644
 --- a/net/http/http_cache.cc
 +++ b/net/http/http_cache.cc
-@@ -63,6 +63,8 @@
+@@ -67,6 +67,8 @@
  #include <unistd.h>
  #endif
  
@@ -714,18 +656,16 @@ index 5ec129a9ea..de23b6d50b 100644
 +
  namespace net {
  
- namespace {
-@@ -1751,3 +1753,5 @@ void HttpCache::OnNoVarySearchCacheLoadComplete(
+ BASE_FEATURE(kHttpCacheInitializeDiskCacheBackendEarly,
+@@ -2067,3 +2069,5 @@ void HttpCache::SetMaxBytes(base::ByteSize max_bytes,
  }
  
  }  // namespace net
 +
 +#undef TaskRunner
-diff --git a/net/http/http_proxy_connect_job.cc b/net/http/http_proxy_connect_job.cc
-index a34459b3f3..e2d7f0102c 100644
 --- a/net/http/http_proxy_connect_job.cc
 +++ b/net/http/http_proxy_connect_job.cc
-@@ -54,6 +54,8 @@
+@@ -55,6 +55,8 @@
  #include "url/gurl.h"
  #include "url/scheme_host_port.h"
  
@@ -734,17 +674,15 @@ index a34459b3f3..e2d7f0102c 100644
  namespace net {
  
  namespace {
-@@ -1008,3 +1010,5 @@ void HttpProxyConnectJob::EmitConnectLatency(NextProto http_version,
+@@ -1004,3 +1006,5 @@ void HttpProxyConnectJob::EmitConnectLatency(NextProto http_version,
  }
  
  }  // namespace net
 +
 +#undef TaskRunner
-diff --git a/net/http/http_stream_factory_job.cc b/net/http/http_stream_factory_job.cc
-index f274d6791d..aa7e92fd8f 100644
 --- a/net/http/http_stream_factory_job.cc
 +++ b/net/http/http_stream_factory_job.cc
-@@ -56,6 +56,8 @@
+@@ -60,6 +60,8 @@
  #include "url/scheme_host_port.h"
  #include "url/url_constants.h"
  
@@ -753,17 +691,15 @@ index f274d6791d..aa7e92fd8f 100644
  namespace net {
  
  namespace {
-@@ -1348,3 +1350,5 @@ void HttpStreamFactory::Job::RecordCompletionHistograms(int result) {
+@@ -1540,3 +1542,5 @@ void HttpStreamFactory::Job::RecordCompletionHistograms(int result) {
  }
  
  }  // namespace net
 +
 +#undef TaskRunner
-diff --git a/net/http/http_stream_factory_job_controller.cc b/net/http/http_stream_factory_job_controller.cc
-index a4551d4bfd..c6664ea64f 100644
 --- a/net/http/http_stream_factory_job_controller.cc
 +++ b/net/http/http_stream_factory_job_controller.cc
-@@ -45,6 +45,8 @@
+@@ -49,6 +49,8 @@
  #include "url/scheme_host_port.h"
  #include "url/url_constants.h"
  
@@ -772,14 +708,12 @@ index a4551d4bfd..c6664ea64f 100644
  namespace net {
  
  namespace {
-@@ -1565,3 +1567,5 @@ void HttpStreamFactory::JobController::OnPoolPreconnectsComplete(int rv) {
+@@ -1733,3 +1735,5 @@ void HttpStreamFactory::JobController::NotifyOnStreamCreationAttempted(
  }
  
  }  // namespace net
 +
 +#undef TaskRunner
-diff --git a/net/url_request/url_request_error_job.cc b/net/url_request/url_request_error_job.cc
-index 6d9a7d4394..5f58a96b9c 100644
 --- a/net/url_request/url_request_error_job.cc
 +++ b/net/url_request/url_request_error_job.cc
 @@ -12,6 +12,8 @@
@@ -797,27 +731,23 @@ index 6d9a7d4394..5f58a96b9c 100644
  }  // namespace net
 +
 +#undef TaskRunner
-diff --git a/net/url_request/url_request_job.cc b/net/url_request/url_request_job.cc
-index ff36f3719d..b4a2ac28a9 100644
 --- a/net/url_request/url_request_job.cc
 +++ b/net/url_request/url_request_job.cc
-@@ -40,6 +40,8 @@
- #include "net/url_request/redirect_util.h"
+@@ -44,6 +44,8 @@
  #include "net/url_request/url_request_context.h"
+ #include "net/url_request/url_request_http_transaction_factory_override.h"
  
 +#define TaskRunner TaskRunner_URLRequestJob
 +
  namespace net {
  
  namespace {
-@@ -775,3 +777,5 @@ void URLRequestJob::RecordBytesRead(int bytes_read) {
+@@ -787,3 +789,5 @@ void URLRequestJob::RecordBytesRead(int bytes_read) {
  }
  
  }  // namespace net
 +
 +#undef TaskRunner
-diff --git a/net/url_request/url_request_redirect_job.cc b/net/url_request/url_request_redirect_job.cc
-index 270cbfcf40..19f5805390 100644
 --- a/net/url_request/url_request_redirect_job.cc
 +++ b/net/url_request/url_request_redirect_job.cc
 @@ -27,6 +27,8 @@
@@ -835,12 +765,10 @@ index 270cbfcf40..19f5805390 100644
  }  // namespace net
 +
 +#undef TaskRunner
-diff --git a/net/disk_cache/sql/sql_backend_impl.cc b/net/disk_cache/sql/sql_backend_impl.cc
-index 73ab379a2b..a8f23eece0 100644
 --- a/net/disk_cache/sql/sql_backend_impl.cc
 +++ b/net/disk_cache/sql/sql_backend_impl.cc
-@@ -33,6 +33,8 @@
- #include "net/disk_cache/sql/sql_persistent_store.h"
+@@ -50,6 +50,8 @@
+ #include "net/http/http_response_info.h"
  #include "sql_backend_constants.h"
  
 +#define IsBrowserIdle IsBrowserIdle_SqlBackendImpl
@@ -848,17 +776,15 @@ index 73ab379a2b..a8f23eece0 100644
  namespace disk_cache {
  namespace {
  
-@@ -1417,3 +1419,5 @@ SqlBackendImpl::InFlightEntryModification::InFlightEntryModification(
+@@ -2013,3 +2015,5 @@ SqlBackendImpl::InFlightEntryModification::InFlightEntryModification(
      InFlightEntryModification&&) = default;
  
  }  // namespace disk_cache
 +
 +#undef IsBrowserIdle
-diff --git a/net/socket/tcp_connect_job.cc b/net/socket/tcp_connect_job.cc
-index 5562515695..3c3e94150c 100644
 --- a/net/socket/tcp_connect_job.cc
 +++ b/net/socket/tcp_connect_job.cc
-@@ -36,6 +36,8 @@
+@@ -45,6 +45,8 @@
  #include "url/scheme_host_port.h"
  #include "url/url_constants.h"
  
@@ -867,7 +793,7 @@ index 5562515695..3c3e94150c 100644
  namespace net {
  
  namespace {
-@@ -601,3 +603,5 @@ void TcpConnectJob::NotifyDelegateIfDone(int result) {
+@@ -1008,3 +1010,5 @@ bool TcpConnectJob::IsConnectedViaStaleDns() const {
  }
  
  }  // namespace net
@@ -884,8 +810,6 @@ index 5562515695..3c3e94150c 100644
    proto_out_dir = "net/cert/root_store_proto_full/"
    sources = [
      "duration.proto",
-diff --git a/net/socket/delayed_datagram_socket.cc b/net/socket/delayed_datagram_socket.cc
-index 8ae22f7d06..35534b94aa 100644
 --- a/net/socket/delayed_datagram_socket.cc
 +++ b/net/socket/delayed_datagram_socket.cc
 @@ -17,6 +17,8 @@
@@ -903,8 +827,6 @@ index 8ae22f7d06..35534b94aa 100644
  }  // namespace net
 +
 +#undef kInnerReadBufferSize
-diff --git a/net/socket/tls_stream_attempt.cc b/net/socket/tls_stream_attempt.cc
-index 5641bd744d..5581b9e7c6 100644
 --- a/net/socket/tls_stream_attempt.cc
 +++ b/net/socket/tls_stream_attempt.cc
 @@ -43,12 +43,14 @@ std::string_view TlsStreamAttempt::StateToString(State state) {
@@ -923,7 +845,7 @@ index 5641bd744d..5581b9e7c6 100644
  TlsStreamAttempt::TlsStreamAttempt(const StreamAttemptParams* params,
                                     IPEndPoint ip_endpoint,
                                     handles::NetworkHandle target_network,
-@@ -337,3 +339,5 @@ void TlsStreamAttempt::ResetStateForRestart() {
+@@ -335,3 +337,5 @@ void TlsStreamAttempt::ResetStateForRestart() {
  }
  
  }  // namespace net
@@ -931,7 +853,7 @@ index 5641bd744d..5581b9e7c6 100644
 +#undef IsEchEnabled
 --- a/net/device_bound_sessions/jwk_utils.cc
 +++ b/net/device_bound_sessions/jwk_utils.cc
-@@ -46,13 +46,15 @@
+@@ -46,13 +46,15 @@ constexpr size_t kEcP256FieldElementLength = 32;
  constexpr size_t kEcP256UncompressedPointLength =
      1 + 2 * kEcP256FieldElementLength;
  
@@ -948,7 +870,7 @@ index 5641bd744d..5581b9e7c6 100644
  }  // namespace
  
  std::optional<base::DictValue> CreateJwk(
-@@ -146,3 +148,5 @@
+@@ -106,3 +108,5 @@ std::optional<std::string> GetJwkThumbprint(
  }
  
  }  // namespace net::device_bound_sessions
