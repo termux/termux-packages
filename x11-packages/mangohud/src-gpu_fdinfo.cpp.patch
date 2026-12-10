@@ -1,0 +1,136 @@
+--- a/src/gpu_fdinfo.cpp
++++ b/src/gpu_fdinfo.cpp
+@@ -17,16 +17,18 @@
+     SPDLOG_TRACE("fdinfo_dir = {}", dir);
+ 
+-    if (!fs::exists(path)) {
++    std::error_code ec;
++    if (!fs::exists(path, ec) || ec) {
+         SPDLOG_DEBUG("{} does not exist", path.string());
+         return;
+     }
+ 
+     // Here we store client-ids, if ids match, we dont open this file,
+     // because it will have same readings and it becomes a duplicate
+     std::set<std::string> client_ids;
+     int total = 0;
+ 
+-    for (const auto& entry : fs::directory_iterator(path)) {
++    for (fs::directory_iterator it(path, ec), end; !ec && it != end; it.increment(ec)) {
++        const auto& entry = *it;
+         auto fd_path = entry.path().string();
+         auto file = std::ifstream(fd_path);
+ 
+@@ -189,7 +191,9 @@
+ 
+     SPDLOG_DEBUG("hwmon: checking \"{}\" directory", hwmon);
+ 
+-    for (const auto &entry : fs::directory_iterator(hwmon)) {
++    std::error_code ec;
++    for (fs::directory_iterator it(hwmon, ec), end; !ec && it != end; it.increment(ec)) {
++        const auto& entry = *it;
+         auto filename = entry.path().filename().string();
+ 
+         for (auto& hs : hwmon_sensors) {
+@@ -239,28 +243,35 @@
+     std::string d = "/sys/class/drm/" + drm_node + "/device/hwmon";
+ 
+-    if (!fs::exists(d)) {
++    std::error_code ec;
++    if (!fs::exists(d, ec) || ec) {
+         SPDLOG_DEBUG("hwmon: hwmon directory \"{}\" doesn't exist", d);
+         return "";
+     }
+ 
+-    auto dir_iterator = fs::directory_iterator(d);
++    fs::directory_iterator dir_iterator(d, ec), end;
++    if (ec || dir_iterator == end) {
++        SPDLOG_DEBUG("hwmon: hwmon directory \"{}\" is empty.", d);
++        return "";
++    }
+     auto hwmon = dir_iterator->path().string();
+ 
+     if (hwmon.empty()) {
+         SPDLOG_DEBUG("hwmon: hwmon directory \"{}\" is empty.", d);
+         return "";
+     }
+ 
+     return hwmon;
+ }
+ 
+ std::string GPU_fdinfo::find_hwmon_sensor_dir(std::string name) {
+     std::string d = "/sys/class/hwmon/";
+ 
+-    if (!fs::exists(d))
++    std::error_code ec;
++    if (!fs::exists(d, ec) || ec)
+         return "";
+ 
+-    for (const auto &entry : fs::directory_iterator(d)) {
++    for (fs::directory_iterator it(d, ec), end; !ec && it != end; it.increment(ec)) {
++        const auto& entry = *it;
+         auto hwmon_dir = entry.path().string();
+         auto hwmon_name = hwmon_dir + "/name";
+ 
+@@ -403,7 +414,9 @@
+     std::string device = "/sys/bus/pci/devices/" + pci_dev + "/drm";
+ 
+     // Find first dir which starts with name "card"
+-    for (const auto& entry : fs::directory_iterator(device)) {
++    std::error_code ec;
++    for (fs::directory_iterator it(device, ec), end; !ec && it != end; it.increment(ec)) {
++        const auto& entry = *it;
+         auto path = entry.path().string();
+ 
+         if (path.substr(device.size() + 1, 4) == "card") {
+@@ -446,25 +459,28 @@
+     std::string device = "/sys/bus/pci/devices/" + pci_dev + "/tile0";
+ 
+-    if (!fs::exists(device)) {
++    std::error_code ec;
++    if (!fs::exists(device, ec) || ec) {
+         SPDLOG_WARN(
+             "\"{}\" doesn't exist. GPU clock will be unavailable.",
+             device
+         );
+         return;
+     }
+ 
+     bool has_rcs = true;
+ 
+     // Check every "gt" dir if it has "engines/rcs" inside
+-    for (const auto& entry : fs::directory_iterator(device)) {
++    for (fs::directory_iterator it(device, ec), end; !ec && it != end; it.increment(ec)) {
++        const auto& entry = *it;
+         auto path = entry.path().string();
+ 
+         if (path.substr(device.size() + 1, 2) != "gt")
+             continue;
+ 
+         SPDLOG_DEBUG("Checking \"{}\" for rcs.", path);
+ 
+-        if (!fs::exists(path + "/engines/rcs")) {
++        std::error_code rcs_ec;
++        if (!fs::exists(path + "/engines/rcs", rcs_ec) || rcs_ec) {
+             SPDLOG_DEBUG("Skipping \"{}\" because rcs doesn't exist.", path);
+             continue;
+         }
+@@ -519,6 +535,7 @@
+     for (const auto& throttle_reason : throttle_reasons) {
+         std::string throttle_path = throttle_folder + throttle_reason;
+-        if (!fs::exists(throttle_path)) {
++        std::error_code ec;
++        if (!fs::exists(throttle_path, ec) || ec) {
+             SPDLOG_WARN(
+                 "Intel xe/i915 gt dir: Throttle file {} not found",
+                 throttle_path
+@@ -652,7 +669,8 @@
+     for (std::string metric : {"gpu_busy_percentage", "temp", "clock_mhz" }) {
+         std::string p = sys_path + "/" + metric;
+ 
+-        if (!fs::exists(p)) {
++        std::error_code ec;
++        if (!fs::exists(p, ec) || ec) {
+             SPDLOG_WARN("kgsl: {} is not found", p);
+             continue;
+         }

@@ -1,0 +1,12 @@
+--- a/src/file_utils.cpp
++++ b/src/file_utils.cpp
+@@ -193,6 +193,8 @@
+     for (auto& path : paths) {
+         if (dir_exists(path.string())) {
+-            for (auto& p : fs::directory_iterator(path)) {
++            std::error_code ec;
++            for (fs::directory_iterator it(path, ec), end; !ec && it != end; it.increment(ec)) {
++                const auto& p = *it;
+                 auto file = p.path().string();
+                 auto sym = read_symlink(file.c_str());
+                 if (to_lower(sym).find(lib) != std::string::npos) {
