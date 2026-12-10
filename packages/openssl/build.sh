@@ -2,17 +2,27 @@ TERMUX_PKG_HOMEPAGE=https://www.openssl.org/
 TERMUX_PKG_DESCRIPTION="Library implementing the SSL and TLS protocols as well as general purpose cryptography functions"
 TERMUX_PKG_LICENSE="Apache-2.0"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION=1:3.6.5
+TERMUX_PKG_VERSION=1:4.1.1
 TERMUX_PKG_SRCURL="https://github.com/openssl/openssl/releases/download/openssl-${TERMUX_PKG_VERSION:2}/openssl-${TERMUX_PKG_VERSION:2}.tar.gz"
-TERMUX_PKG_SHA256=a2157c2830efdec3788939b00c9b0638306d3f0bbb76dc4832ee503bb397df98
+TERMUX_PKG_SHA256=cb6a1080edd2f71fd0cf785d57df479fe67998aa166151f407cb50e50db8fc62
 TERMUX_PKG_AUTO_UPDATE=false
-TERMUX_PKG_DEPENDS="ca-certificates, zlib"
+TERMUX_PKG_DEPENDS="ca-certificates, openssl3, zlib"
+TERMUX_PKG_PRE_DEPENDS="openssl3"
 TERMUX_PKG_CONFFILES="etc/tls/openssl.cnf"
 TERMUX_PKG_RM_AFTER_INSTALL="bin/c_rehash etc/ssl/misc"
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_CONFLICTS="libcurl (<< 7.61.0-1)"
 TERMUX_PKG_BREAKS="openssl-tool (<< 1.1.1b-1), openssl-dev"
 TERMUX_PKG_REPLACES="openssl-tool (<< 1.1.1b-1), openssl-dev"
+
+termux_step_post_get_source() {
+	local _series="${TERMUX_PKG_VERSION#*:}"
+	_series="${_series%.*}"
+	local -a _supported=("4.1")
+	if [[ " ${_supported[*]} " != *" $_series "* ]]; then
+		termux_error_exit "OpenSSL $_series is not a supported series. Add it to _supported only after checking its support dates at https://openssl-library.org/policies/releasestrat/"
+	fi
+}
 
 termux_step_configure() {
 	# Certain packages are not safe to build on device because their
@@ -24,7 +34,7 @@ termux_step_configure() {
 	CFLAGS+=" -DNO_SYSLOG"
 
 	sed -i "s@TERMUX_CFLAGS@$CFLAGS@g" Configure
-	rm -rf "$TERMUX_PREFIX/lib"/libcrypto.* "$TERMUX_PREFIX/lib"/libssl.*
+	rm -rf "$TERMUX_PREFIX/lib"/lib{crypto,ssl}.{a,so} "$TERMUX_PREFIX/include/openssl"
 
 	local TERMUX_OPENSSL_PLATFORM="android-${TERMUX_ARCH}"
 	case "$TERMUX_ARCH" in
