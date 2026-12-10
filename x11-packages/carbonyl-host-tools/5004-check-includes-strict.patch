@@ -1,0 +1,38 @@
+--- a/chromium/src/build/config/BUILDCONFIG.gn
++++ b/chromium/src/build/config/BUILDCONFIG.gn
+@@ -397,6 +397,7 @@ if (is_debug) {
+ 
+ # Static libraries and source sets use only the compiler ones.
+ set_defaults("static_library") {
++  check_includes_strict = false
+   configs = default_compiler_configs
+ 
+   # For Rust, a static library involves linking in all dependencies, and it
+@@ -405,6 +406,7 @@ set_defaults("static_library") {
+   configs += [ "//build/config/compiler:rust_defer_lto_to_linker" ]
+ }
+ set_defaults("source_set") {
++  check_includes_strict = false
+   configs = default_compiler_configs
+ }
+ set_defaults("rust_library") {
+@@ -442,6 +444,7 @@ if (is_win) {
+ }
+ 
+ set_defaults("executable") {
++  check_includes_strict = false
+   configs = default_executable_configs
+ }
+ 
+@@ -463,9 +466,11 @@ if (is_android) {
+       [ "//build/config/android:hide_all_but_jni_onload" ]
+ }
+ set_defaults("shared_library") {
++  check_includes_strict = false
+   configs = default_shared_library_configs
+ }
+ set_defaults("loadable_module") {
++  check_includes_strict = false
+   configs = default_shared_library_configs
+ 
+   # loadable_modules are generally used by other libs, not just via JNI.
