@@ -3,16 +3,16 @@ TERMUX_PKG_DESCRIPTION="Provides non UI access to MEGA services"
 TERMUX_PKG_LICENSE="BSD 2-Clause"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_VERSION=(
-	"2.7.1"
-	"10.21.1"
+	"2.8.1"
+	"2b7be711a558bcd02823fc75e8560b08d64dc1e7"
 )
 TERMUX_PKG_SRCURL=(
 	"https://github.com/meganz/MEGAcmd/archive/refs/tags/${TERMUX_PKG_VERSION[0]}_Linux.tar.gz"
-	"https://github.com/meganz/sdk/archive/refs/tags/v${TERMUX_PKG_VERSION[1]}.tar.gz"
+	"https://github.com/meganz/sdk/archive/${TERMUX_PKG_VERSION[1]}.tar.gz"
 )
 TERMUX_PKG_SHA256=(
-	a9d636f6f812dea81c0b9ab09045cd822146cdcd3442c882558bfa4a591ae794
-	47f37912dfe86558b5be52b49e5292dec4bd00c551561943b5385723470e432d
+	6559bd3401e0efbf133c12891e786b0d758d2bf14d4adf6d9b5d397d07b18f2d
+	9b9cf4f776dec18793690546d8adc5209b65e0a4942ae869733c78e86a635f4c
 )
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_UPDATE_VERSION_REGEXP="\d+\.\d+\.\d+_Linux"
