@@ -1,0 +1,13 @@
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -272,6 +272,10 @@ target_link_libraries(konsoleprivate
+         ICU::i18n
+ )
+ 
++if (HAVE_DBUS)
++    target_link_libraries(konsoleprivate PUBLIC Qt::DBus)
++endif()
++
+ if (HAVE_LIBSSH)
+     target_link_libraries(konsoleprivate PRIVATE ssh)
+ endif()
