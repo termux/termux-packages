@@ -1,6 +1,6 @@
 --- a/v8/src/codegen/external-reference-table.cc
 +++ b/v8/src/codegen/external-reference-table.cc
-@@ -12,7 +12,9 @@
+@@ -14,7 +14,9 @@
  
  #if defined(DEBUG) && defined(V8_OS_LINUX) && !defined(V8_OS_ANDROID)
  #define SYMBOLIZE_FUNCTION
@@ -10,7 +10,7 @@
  
  #include <vector>
  
-@@ -118,7 +120,7 @@
+@@ -139,7 +141,7 @@ void ExternalReferenceTable::Init(Isolate* isolate) {
  }
  
  const char* ExternalReferenceTable::ResolveSymbol(void* address) {
@@ -32,7 +32,7 @@
  #define HAVE_FCNTL_H 1
 --- a/base/debug/stack_trace.cc
 +++ b/base/debug/stack_trace.cc
-@@ -249,7 +249,7 @@
+@@ -303,7 +303,7 @@ bool StackTrace::WillSymbolizeToStreamForTesting() {
    // Symbols are not expected to be reliable when gn args specifies
    // symbol_level=0.
    return false;
@@ -41,7 +41,7 @@
    // StackTrace::OutputToStream() is not implemented under uclibc, nor AIX.
    // See https://crbug.com/706728
    return false;
-@@ -311,7 +311,7 @@
+@@ -383,7 +383,7 @@ std::string StackTrace::ToString() const {
  
  std::string StackTrace::ToStringWithPrefix(cstring_view prefix_string) const {
    std::stringstream stream;
@@ -49,8 +49,8 @@
 +#if !defined(__UCLIBC__) && !defined(_AIX) && !defined(__TERMUX__)
    OutputToStreamWithPrefix(&stream, prefix_string);
  #endif
-   return stream.str();
-@@ -335,7 +335,7 @@
+   return std::move(stream).str();
+@@ -407,7 +407,7 @@ bool StackTrace::ShouldSuppressOutput() {
  }
  
  std::ostream& operator<<(std::ostream& os, const StackTrace& s) {

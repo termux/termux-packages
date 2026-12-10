@@ -1,6 +1,6 @@
 --- a/base/system/sys_info_linux.cc
 +++ b/base/system/sys_info_linux.cc
-@@ -126,7 +126,7 @@
+@@ -133,7 +133,7 @@ std::string SysInfo::CPUModelName() {
    return std::string();
  }
  
@@ -9,7 +9,7 @@
  // static
  SysInfo::HardwareInfo SysInfo::GetHardwareInfoSync() {
    static const size_t kMaxStringSize = 100u;
-@@ -149,3 +149,81 @@
+@@ -156,3 +156,81 @@ SysInfo::HardwareInfo SysInfo::GetHardwareInfoSync() {
  #endif
  
  }  // namespace base
@@ -93,8 +93,8 @@
 +#endif // __TERMUX__
 --- a/base/system/sys_info.cc
 +++ b/base/system/sys_info.cc
-@@ -94,7 +94,7 @@
- #endif
+@@ -234,7 +234,7 @@ bool SysInfo::IsLowEndDeviceImpl() {
+ }
  
  #if !BUILDFLAG(IS_APPLE) && !BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_WIN) && \
 -    !BUILDFLAG(IS_CHROMEOS)

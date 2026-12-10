@@ -1,6 +1,6 @@
 --- a/build/config/clang/clang.gni
 +++ b/build/config/clang/clang.gni
-@@ -84,6 +84,9 @@
+@@ -92,6 +92,9 @@ declare_args() {
    # Set to true to enable output of ThinLTO index and import files used for
    # creating a Chromium MLGO corpus in the ThinLTO case.
    lld_emit_indexes_and_imports = false
@@ -9,7 +9,7 @@
 +  custom_toolchain_clang_version = ""
  }
  
- # We don't really need to collect a corpus for the host tools, just for the target.
+ # Siso's remote execution rules are based off the prefix
 --- a/build/config/clang/BUILD.gn
 +++ b/build/config/clang/BUILD.gn
 @@ -4,6 +4,7 @@
@@ -20,7 +20,7 @@
  import("clang.gni")
  
  if (is_ios) {
-@@ -216,6 +217,19 @@
+@@ -257,6 +258,19 @@ template("clang_lib") {
        }
  
        _clang_lib_dir = "$clang_base_path/lib/clang/$clang_version/lib"

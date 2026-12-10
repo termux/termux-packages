@@ -1,6 +1,6 @@
 --- a/build/config/compiler/BUILD.gn
 +++ b/build/config/compiler/BUILD.gn
-@@ -588,7 +588,7 @@
+@@ -594,7 +594,7 @@ config("compiler") {
    if (is_clang) {
      # Flags for diagnostics.
      cflags += [ "-fcolor-diagnostics" ]
@@ -9,7 +9,7 @@
        if (!is_win) {
          cflags += [ "-fdiagnostics-show-inlining-chain" ]
        } else {
-@@ -629,7 +629,7 @@
+@@ -635,7 +635,7 @@ config("compiler") {
      # The performance improvement does not seem worth the risk. See
      # https://crbug.com/484082200 for background and https://crrev.com/c/7593035
      # for discussion.
@@ -18,7 +18,7 @@
        cflags += [ "-fno-lifetime-dse" ]
      }
  
-@@ -2031,6 +2032,12 @@
+@@ -2090,6 +2090,12 @@ config("default_warnings") {
        # should always be added for clang builds.
        cflags += [ "-Wexit-time-destructors" ]
      }
@@ -33,7 +33,7 @@
    # TODO(crbug.com/354162568): Clean up and enable.
 --- a/build/config/sanitizers/sanitizers.gni
 +++ b/build/config/sanitizers/sanitizers.gni
-@@ -526,7 +526,7 @@
+@@ -515,7 +515,7 @@ template("ubsan_hardening") {
      # *   the build is not for Wasm, which doesn't recognize any of
      #     these sanitizer flags (see https://crrev.com/c/7911761), and
      # *   the build is Clang, which provides the UBSan instrumentation.

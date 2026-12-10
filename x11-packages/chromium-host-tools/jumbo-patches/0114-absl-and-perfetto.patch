@@ -31,8 +31,6 @@ Enable jumbo build for the following template(s):
  third_party/perfetto/src/tracing/service/BUILD.gn      |  3 ++-
  11 files changed, 34 insertions(+), 8 deletions(-)
 
-diff --git a/third_party/abseil-cpp/absl.gni b/third_party/abseil-cpp/absl.gni
-index 48e1ce7838..1ae51fc0f5 100644
 --- a/third_party/abseil-cpp/absl.gni
 +++ b/third_party/abseil-cpp/absl.gni
 @@ -17,6 +17,7 @@
@@ -52,11 +50,9 @@ index 48e1ce7838..1ae51fc0f5 100644
      if (defined(invoker.testonly) && invoker.testonly && !absl_build_tests) {
        not_needed(invoker, "*")
      } else {
-diff --git a/third_party/abseil-cpp/absl/strings/numbers.cc b/third_party/abseil-cpp/absl/strings/numbers.cc
-index a83fd2ca84..cbaff818f4 100644
 --- a/third_party/abseil-cpp/absl/strings/numbers.cc
 +++ b/third_party/abseil-cpp/absl/strings/numbers.cc
-@@ -673,6 +673,7 @@ size_t numbers_internal::SixDigitsToBuffer(double d,
+@@ -1167,6 +1167,7 @@ size_t numbers_internal::SixDigitsToBuffer(double d,
  }
  
  namespace {
@@ -64,7 +60,7 @@ index a83fd2ca84..cbaff818f4 100644
  // Represents integer values of digits.
  // Uses 36 to indicate an invalid character since we support
  // bases up to 36.
-@@ -1086,6 +1087,8 @@ inline bool safe_uint_internal(absl::string_view text,
+@@ -1580,6 +1581,8 @@ inline bool safe_uint_internal(absl::string_view text,
    }
    return safe_parse_positive_int(text, base, value_p);
  }
@@ -73,8 +69,6 @@ index a83fd2ca84..cbaff818f4 100644
  }  // anonymous namespace
  
  namespace numbers_internal {
-diff --git a/third_party/abseil-cpp/absl/time/internal/cctz/src/time_zone_posix.cc b/third_party/abseil-cpp/absl/time/internal/cctz/src/time_zone_posix.cc
-index efea080470..d6480bce97 100644
 --- a/third_party/abseil-cpp/absl/time/internal/cctz/src/time_zone_posix.cc
 +++ b/third_party/abseil-cpp/absl/time/internal/cctz/src/time_zone_posix.cc
 @@ -21,6 +21,8 @@
@@ -86,17 +80,15 @@ index efea080470..d6480bce97 100644
  namespace absl {
  ABSL_NAMESPACE_BEGIN
  namespace time_internal {
-@@ -157,3 +159,5 @@ bool ParsePosixSpec(const std::string& spec, PosixTimeZone* res) {
+@@ -161,3 +163,5 @@ bool ParsePosixSpec(const std::string& spec, PosixTimeZone* res) {
  }  // namespace time_internal
  ABSL_NAMESPACE_END
  }  // namespace absl
 +
 +#undef kDigits
-diff --git a/third_party/abseil-cpp/absl/time/time.cc b/third_party/abseil-cpp/absl/time/time.cc
-index d983c12bb5..37d87ca0fe 100644
 --- a/third_party/abseil-cpp/absl/time/time.cc
 +++ b/third_party/abseil-cpp/absl/time/time.cc
-@@ -46,6 +46,8 @@
+@@ -51,6 +51,8 @@
  
  namespace cctz = absl::time_internal::cctz;
  
@@ -105,14 +97,12 @@ index d983c12bb5..37d87ca0fe 100644
  namespace absl {
  ABSL_NAMESPACE_BEGIN
  
-@@ -505,3 +507,5 @@ struct tm ToTM(absl::Time t, absl::TimeZone tz) {
+@@ -510,3 +512,5 @@ struct tm ToTM(absl::Time t, absl::TimeZone tz) {
  
  ABSL_NAMESPACE_END
  }  // namespace absl
 +
 +#undef unix_epoch
-diff --git a/third_party/perfetto/gn/perfetto_component.gni b/third_party/perfetto/gn/perfetto_component.gni
-index 3c40d5d03c..59dd9563a7 100644
 --- a/third_party/perfetto/gn/perfetto_component.gni
 +++ b/third_party/perfetto/gn/perfetto_component.gni
 @@ -29,6 +29,8 @@ import("perfetto.gni")
@@ -139,8 +129,6 @@ index 3c40d5d03c..59dd9563a7 100644
      forward_variables_from(invoker, "*")
      if (perfetto_component_type == "static_library") {
        # Mangle the name of the library putting the full path in it. In component
-diff --git a/third_party/perfetto/src/shared_lib/BUILD.gn b/third_party/perfetto/src/shared_lib/BUILD.gn
-index ee0aa497d0..2be9d78a9e 100644
 --- a/third_party/perfetto/src/shared_lib/BUILD.gn
 +++ b/third_party/perfetto/src/shared_lib/BUILD.gn
 @@ -12,6 +12,8 @@
@@ -152,7 +140,7 @@ index ee0aa497d0..2be9d78a9e 100644
  import("../../gn/perfetto.gni")
  
  # Makes the public ABI headers annotate symbols for shared library usage
-@@ -40,7 +42,7 @@
+@@ -40,7 +42,7 @@ source_set("for_testing") {
    sources = [ "reset_for_testing.h" ]
  }
  
@@ -161,8 +149,6 @@ index ee0aa497d0..2be9d78a9e 100644
    configs += [ ":shlib_impl_config" ]
    deps = [
      ":for_testing",
-diff --git a/third_party/perfetto/src/trace_processor/importers/common/BUILD.gn b/third_party/perfetto/src/trace_processor/importers/common/BUILD.gn
-index 3be2a5d292..be9ca2a672 100644
 --- a/third_party/perfetto/src/trace_processor/importers/common/BUILD.gn
 +++ b/third_party/perfetto/src/trace_processor/importers/common/BUILD.gn
 @@ -12,9 +12,10 @@
@@ -176,9 +162,7 @@ index 3be2a5d292..be9ca2a672 100644
 +jumbo_source_set("common") {
    sources = [
      "address_range.h",
-     "args_tracker.cc",
-diff --git a/third_party/perfetto/src/trace_processor/importers/memory_tracker/BUILD.gn b/third_party/perfetto/src/trace_processor/importers/memory_tracker/BUILD.gn
-index 0fc30b806f..9e4922399d 100644
+     "arg_sink.cc",
 --- a/third_party/perfetto/src/trace_processor/importers/memory_tracker/BUILD.gn
 +++ b/third_party/perfetto/src/trace_processor/importers/memory_tracker/BUILD.gn
 @@ -12,10 +12,11 @@
@@ -194,8 +178,6 @@ index 0fc30b806f..9e4922399d 100644
    deps = [
      "../../../../gn:default_deps",
      "../../util:cold_sort",
-diff --git a/third_party/perfetto/src/trace_processor/importers/proto/BUILD.gn b/third_party/perfetto/src/trace_processor/importers/proto/BUILD.gn
-index ed254e5a67..215ac02e98 100644
 --- a/third_party/perfetto/src/trace_processor/importers/proto/BUILD.gn
 +++ b/third_party/perfetto/src/trace_processor/importers/proto/BUILD.gn
 @@ -12,10 +12,11 @@
@@ -211,8 +193,6 @@ index ed254e5a67..215ac02e98 100644
    sources = [
      "active_chrome_processes_tracker.cc",
      "active_chrome_processes_tracker.h",
-diff --git a/third_party/perfetto/src/tracing/BUILD.gn b/third_party/perfetto/src/tracing/BUILD.gn
-index 4bbfdf75a8..5529a09872 100644
 --- a/third_party/perfetto/src/tracing/BUILD.gn
 +++ b/third_party/perfetto/src/tracing/BUILD.gn
 @@ -12,6 +12,7 @@
@@ -230,10 +210,8 @@ index 4bbfdf75a8..5529a09872 100644
 -source_set("client_api_without_backends") {
 +jumbo_source_set("client_api_without_backends") {
    deps = [
+     "../../gn:default_deps",
      "../../include/perfetto/tracing/core",
-     "../../protos/perfetto/common:zero",
-diff --git a/third_party/perfetto/src/tracing/service/BUILD.gn b/third_party/perfetto/src/tracing/service/BUILD.gn
-index 24d894d709..933cfffdc4 100644
 --- a/third_party/perfetto/src/tracing/service/BUILD.gn
 +++ b/third_party/perfetto/src/tracing/service/BUILD.gn
 @@ -12,11 +12,12 @@

@@ -96,8 +96,6 @@ Enable jumbo build for the following component(s)/source_set(s):
  storage/browser/BUILD.gn                      |  5 +++--
  54 files changed, 252 insertions(+), 42 deletions(-)
 
-diff --git a/gpu/BUILD.gn b/gpu/BUILD.gn
-index a1a3c18d27..697a067c80 100644
 --- a/gpu/BUILD.gn
 +++ b/gpu/BUILD.gn
 @@ -3,6 +3,7 @@
@@ -107,8 +105,8 @@ index a1a3c18d27..697a067c80 100644
 +import("//build/config/jumbo.gni")
  import("//build/config/ui.gni")
  import("//gpu/vulkan/features.gni")
- import("//skia/features.gni")
-@@ -70,7 +71,7 @@ component("webgpu") {
+ import("//mojo/public/tools/fuzzers/mojolpm.gni")
+@@ -74,7 +75,7 @@ component("webgpu") {
    public_deps = [ "//gpu/command_buffer/client:webgpu_sources" ]
  }
  
@@ -117,8 +115,6 @@ index a1a3c18d27..697a067c80 100644
    testonly = true
    sources = [
      "command_buffer/client/client_test_helper.cc",
-diff --git a/gpu/command_buffer/client/BUILD.gn b/gpu/command_buffer/client/BUILD.gn
-index c23ae139b6..e9127464e4 100644
 --- a/gpu/command_buffer/client/BUILD.gn
 +++ b/gpu/command_buffer/client/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -129,7 +125,7 @@ index c23ae139b6..e9127464e4 100644
  import("//build/config/ozone.gni")
  import("//skia/features.gni")
  import("//ui/gl/features.gni")
-@@ -51,7 +52,7 @@ source_set("export") {
+@@ -50,7 +51,7 @@ source_set("export") {
    sources = [ "gpu_command_buffer_client_export.h" ]
  }
  
@@ -138,7 +134,7 @@ index c23ae139b6..e9127464e4 100644
    # External code should depend on this via //gpu/client above rather than
    # depending on this directly or the component build will break.
    visibility = [ ":client" ]
-@@ -229,7 +230,7 @@ source_set("webgpu_interface") {
+@@ -233,7 +234,7 @@ source_set("webgpu_interface") {
  }
  
  # Library emulates GLES2 using command_buffers.
@@ -147,7 +143,7 @@ index c23ae139b6..e9127464e4 100644
    sources = gles2_implementation_source_files
  
    defines = [ "GLES2_IMPL_IMPLEMENTATION" ]
-@@ -326,7 +327,7 @@ source_set("webgpu_sources") {
+@@ -328,7 +329,7 @@ source_set("webgpu_sources") {
  }
  
  # Library emulates GLES2 using command_buffers.
@@ -156,7 +152,7 @@ index c23ae139b6..e9127464e4 100644
    sources = gles2_implementation_source_files
  
    defines = [ "GLES2_IMPL_IMPLEMENTATION" ]
-@@ -350,7 +351,7 @@ component("gles2_implementation_no_check") {
+@@ -351,7 +352,7 @@ component("gles2_implementation_no_check") {
    ]
  }
  
@@ -165,8 +161,6 @@ index c23ae139b6..e9127464e4 100644
    sources = gles2_c_lib_source_files
    defines = [ "GLES2_C_LIB_IMPLEMENTATION" ]
  
-diff --git a/gpu/command_buffer/common/BUILD.gn b/gpu/command_buffer/common/BUILD.gn
-index 4c435082bc..8183740138 100644
 --- a/gpu/command_buffer/common/BUILD.gn
 +++ b/gpu/command_buffer/common/BUILD.gn
 @@ -7,6 +7,7 @@
@@ -177,7 +171,7 @@ index 4c435082bc..8183740138 100644
  import("//ui/gl/features.gni")
  
  config("implementation") {
-@@ -46,7 +47,7 @@ group("webgpu") {
+@@ -45,7 +46,7 @@ group("webgpu") {
    public_deps = [ ":webgpu_sources" ]
  }
  
@@ -186,8 +180,6 @@ index 4c435082bc..8183740138 100644
    visibility = [ ":common" ]
  
    sources = [
-diff --git a/gpu/command_buffer/service/BUILD.gn b/gpu/command_buffer/service/BUILD.gn
-index a1f24b43bc..516e21c2c2 100644
 --- a/gpu/command_buffer/service/BUILD.gn
 +++ b/gpu/command_buffer/service/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -198,7 +190,7 @@ index a1f24b43bc..516e21c2c2 100644
  import("//build/config/ui.gni")
  import("//gpu/vulkan/features.gni")
  import("//skia/features.gni")
-@@ -27,9 +28,9 @@ group("gles2") {
+@@ -26,9 +27,9 @@ group("gles2") {
  }
  
  if (is_component_build) {
@@ -208,9 +200,9 @@ index a1f24b43bc..516e21c2c2 100644
 -  link_target_type = "static_library"
 +  link_target_type = "jumbo_static_library"
  }
+ 
  source_set("service_sources") {
-   # External code should depend on this via //gpu/command_buffer/service above
-@@ -671,7 +672,7 @@ proto_library("disk_cache_proto") {
+@@ -669,7 +670,7 @@ proto_library("disk_cache_proto") {
  }
  
  if (is_android) {
@@ -219,8 +211,6 @@ index a1f24b43bc..516e21c2c2 100644
      testonly = true
      sources = [
        "mock_texture_owner.cc",
-diff --git a/gpu/command_buffer/service/graphite_utils.cc b/gpu/command_buffer/service/graphite_utils.cc
-index f7518d6b59..05d4365d98 100644
 --- a/gpu/command_buffer/service/graphite_utils.cc
 +++ b/gpu/command_buffer/service/graphite_utils.cc
 @@ -13,6 +13,8 @@
@@ -232,15 +222,13 @@ index f7518d6b59..05d4365d98 100644
  namespace gpu {
  namespace {
  
-@@ -104,3 +106,6 @@ bool GraphiteReadPixelsSync(GraphiteSharedContext* context,
+@@ -112,3 +114,6 @@ bool GraphiteReadPixelsSync(GraphiteSharedContext* context,
  }
  
  }  // namespace gpu
 +
 +#undef ReadPixelsContext
 +#undef OnReadPixelsDone
-diff --git a/gpu/command_buffer/service/shared_image/angle_vulkan_image_backing_factory.cc b/gpu/command_buffer/service/shared_image/angle_vulkan_image_backing_factory.cc
-index a1a43c9b34..9146a39148 100644
 --- a/gpu/command_buffer/service/shared_image/angle_vulkan_image_backing_factory.cc
 +++ b/gpu/command_buffer/service/shared_image/angle_vulkan_image_backing_factory.cc
 @@ -14,6 +14,8 @@
@@ -252,14 +240,12 @@ index a1a43c9b34..9146a39148 100644
  namespace gpu {
  namespace {
  
-@@ -181,3 +183,5 @@ SharedImageBackingType AngleVulkanImageBackingFactory::GetBackingType() {
+@@ -166,3 +168,5 @@ SharedImageBackingType AngleVulkanImageBackingFactory::GetBackingType() {
  }
  
  }  // namespace gpu
 +
 +#undef kSupportedUsage
-diff --git a/gpu/command_buffer/service/shared_image/dawn_egl_image_representation.cc b/gpu/command_buffer/service/shared_image/dawn_egl_image_representation.cc
-index 5c74a473eb..01e28e9c27 100644
 --- a/gpu/command_buffer/service/shared_image/dawn_egl_image_representation.cc
 +++ b/gpu/command_buffer/service/shared_image/dawn_egl_image_representation.cc
 @@ -10,6 +10,8 @@
@@ -271,14 +257,12 @@ index 5c74a473eb..01e28e9c27 100644
  namespace {
  GLenum ToSharedImageAccessGLMode(wgpu::TextureUsage usage) {
    if (usage &
-@@ -107,3 +109,5 @@ void DawnEGLImageRepresentation::EndAccess() {
+@@ -110,3 +112,5 @@ void DawnEGLImageRepresentation::EndAccess() {
  }
  
  }  // namespace gpu
 +
 +#undef ToSharedImageAccessGLMode
-diff --git a/gpu/command_buffer/service/shared_image/dawn_gl_texture_representation.cc b/gpu/command_buffer/service/shared_image/dawn_gl_texture_representation.cc
-index 1bd77ff1e1..af9d74bf32 100644
 --- a/gpu/command_buffer/service/shared_image/dawn_gl_texture_representation.cc
 +++ b/gpu/command_buffer/service/shared_image/dawn_gl_texture_representation.cc
 @@ -11,6 +11,8 @@
@@ -296,8 +280,6 @@ index 1bd77ff1e1..af9d74bf32 100644
  }  // namespace gpu
 +
 +#undef ToSharedImageAccessGLMode
-diff --git a/gpu/command_buffer/service/shared_image/egl_image_backing_factory.cc b/gpu/command_buffer/service/shared_image/egl_image_backing_factory.cc
-index bfab5558d4..1317f3370a 100644
 --- a/gpu/command_buffer/service/shared_image/egl_image_backing_factory.cc
 +++ b/gpu/command_buffer/service/shared_image/egl_image_backing_factory.cc
 @@ -18,6 +18,8 @@
@@ -309,17 +291,15 @@ index bfab5558d4..1317f3370a 100644
  namespace gpu {
  namespace {
  
-@@ -168,3 +170,5 @@ SharedImageBackingType EGLImageBackingFactory::GetBackingType() {
+@@ -151,3 +153,5 @@ SharedImageBackingType EGLImageBackingFactory::GetBackingType() {
  }
  
  }  // namespace gpu
 +
 +#undef kSupportedUsage
-diff --git a/gpu/command_buffer/service/shared_image/gl_texture_image_backing_factory.cc b/gpu/command_buffer/service/shared_image/gl_texture_image_backing_factory.cc
-index 546b9c0e11..740d89d506 100644
 --- a/gpu/command_buffer/service/shared_image/gl_texture_image_backing_factory.cc
 +++ b/gpu/command_buffer/service/shared_image/gl_texture_image_backing_factory.cc
-@@ -17,6 +17,8 @@
+@@ -19,6 +19,8 @@
  #include "ui/gl/gl_implementation.h"
  #include "ui/gl/progress_reporter.h"
  
@@ -328,14 +308,12 @@ index 546b9c0e11..740d89d506 100644
  namespace gpu {
  namespace {
  
-@@ -229,3 +231,5 @@ SharedImageBackingType GLTextureImageBackingFactory::GetBackingType() {
+@@ -229,3 +231,5 @@ bool GLTextureImageBackingFactory::IsSupportedForAccessStream(
  }
  
  }  // namespace gpu
 +
 +#undef kSupportedUsage
-diff --git a/gpu/command_buffer/service/shared_image/ozone_image_backing_factory.cc b/gpu/command_buffer/service/shared_image/ozone_image_backing_factory.cc
-index 887f26bf30..5734be912b 100644
 --- a/gpu/command_buffer/service/shared_image/ozone_image_backing_factory.cc
 +++ b/gpu/command_buffer/service/shared_image/ozone_image_backing_factory.cc
 @@ -36,6 +36,8 @@
@@ -347,17 +325,15 @@ index 887f26bf30..5734be912b 100644
  namespace gpu {
  namespace {
  
-@@ -448,3 +450,5 @@ SharedImageBackingType OzoneImageBackingFactory::GetBackingType() {
+@@ -430,3 +432,5 @@ SharedImageBackingType OzoneImageBackingFactory::GetBackingType() {
  }
  
  }  // namespace gpu
 +
 +#undef kSupportedUsage
-diff --git a/gpu/command_buffer/service/shared_image/shared_image_representation.cc b/gpu/command_buffer/service/shared_image/shared_image_representation.cc
-index f90d88a34a..ed82ff59d8 100644
 --- a/gpu/command_buffer/service/shared_image/shared_image_representation.cc
 +++ b/gpu/command_buffer/service/shared_image/shared_image_representation.cc
-@@ -34,6 +34,9 @@
+@@ -36,6 +36,9 @@
  #include "ui/gfx/win/d3d_shared_fence.h"
  #endif
  
@@ -367,11 +343,9 @@ index f90d88a34a..ed82ff59d8 100644
  namespace gpu {
  
  namespace {
-diff --git a/gpu/command_buffer/service/shared_image/wrapped_graphite_texture_backing.cc b/gpu/command_buffer/service/shared_image/wrapped_graphite_texture_backing.cc
-index b835e11e2f..4e169678f1 100644
 --- a/gpu/command_buffer/service/shared_image/wrapped_graphite_texture_backing.cc
 +++ b/gpu/command_buffer/service/shared_image/wrapped_graphite_texture_backing.cc
-@@ -33,6 +33,9 @@
+@@ -36,6 +36,9 @@
  #include "gpu/command_buffer/service/shared_image/dawn_fallback_image_representation.h"
  #endif
  
@@ -380,16 +354,14 @@ index b835e11e2f..4e169678f1 100644
 +
  namespace gpu {
  namespace {
- using GraphiteTextureHolder = SkiaImageRepresentation::GraphiteTextureHolder;
-@@ -427,3 +430,6 @@ WrappedGraphiteTextureBacking::ProduceDawn(
+ 
+@@ -572,3 +575,6 @@ WrappedGraphiteTextureBacking::ProduceDawn(
  #endif  // BUILDFLAG(SKIA_USE_DAWN)
  
  }  // namespace gpu
 +
 +#undef ReadPixelsContext
 +#undef OnReadPixelsDone
-diff --git a/gpu/command_buffer/service/shared_image/wrapped_sk_image_backing_factory.cc b/gpu/command_buffer/service/shared_image/wrapped_sk_image_backing_factory.cc
-index 49387f6995..d714e55f22 100644
 --- a/gpu/command_buffer/service/shared_image/wrapped_sk_image_backing_factory.cc
 +++ b/gpu/command_buffer/service/shared_image/wrapped_sk_image_backing_factory.cc
 @@ -25,6 +25,8 @@
@@ -400,15 +372,13 @@ index 49387f6995..d714e55f22 100644
 +
  namespace gpu {
  namespace {
- // NOTE: WrappedSkImage cannot be used with raster-over-GLES2 as it doesn't
-@@ -255,3 +257,5 @@ SharedImageBackingType WrappedSkImageBackingFactory::GetBackingType() {
+ constexpr SharedImageUsageSet kSupportedUsage =
+@@ -256,3 +258,5 @@ bool WrappedSkImageBackingFactory::IsSupportedForAccessStream(
  }
  
  }  // namespace gpu
 +
 +#undef kSupportedUsage
-diff --git a/gpu/config/BUILD.gn b/gpu/config/BUILD.gn
-index 2f59e71352..61b3af4dff 100644
 --- a/gpu/config/BUILD.gn
 +++ b/gpu/config/BUILD.gn
 @@ -4,6 +4,7 @@
@@ -428,8 +398,6 @@ index 2f59e71352..61b3af4dff 100644
    sources = [
      "device_perf_info.cc",
      "device_perf_info.h",
-diff --git a/gpu/config/webgpu_blocklist_impl.h b/gpu/config/webgpu_blocklist_impl.h
-index b46255234c..82873c4f2f 100644
 --- a/gpu/config/webgpu_blocklist_impl.h
 +++ b/gpu/config/webgpu_blocklist_impl.h
 @@ -5,6 +5,9 @@
@@ -442,8 +410,6 @@ index b46255234c..82873c4f2f 100644
  #include <cstdint>
  #include <string>
  
-diff --git a/gpu/ipc/service/BUILD.gn b/gpu/ipc/service/BUILD.gn
-index 327c2a54f2..886e5eb273 100644
 --- a/gpu/ipc/service/BUILD.gn
 +++ b/gpu/ipc/service/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -454,7 +420,7 @@ index 327c2a54f2..886e5eb273 100644
  import("//build/config/ui.gni")
  import("//gpu/vulkan/features.gni")
  import("//skia/features.gni")
-@@ -16,7 +17,7 @@ declare_args() {
+@@ -17,7 +18,7 @@ declare_args() {
    subpixel_font_rendering_disabled = false
  }
  
@@ -463,8 +429,6 @@ index 327c2a54f2..886e5eb273 100644
    output_name = "gpu_ipc_service"
    sources = [
      "command_buffer_stub.cc",
-diff --git a/gpu/vulkan/BUILD.gn b/gpu/vulkan/BUILD.gn
-index b9f54c9c2c..96d64760de 100644
 --- a/gpu/vulkan/BUILD.gn
 +++ b/gpu/vulkan/BUILD.gn
 @@ -4,6 +4,7 @@
@@ -475,7 +439,7 @@ index b9f54c9c2c..96d64760de 100644
  import("//build/config/ozone.gni")
  import("//build/config/ui.gni")
  import("//build_overrides/wayland.gni")
-@@ -80,7 +81,7 @@ if (enable_vulkan) {
+@@ -77,7 +78,7 @@ if (enable_vulkan) {
      ]
    }
  
@@ -484,8 +448,6 @@ index b9f54c9c2c..96d64760de 100644
      output_name = "vulkan_wrapper"
  
      sources = [
-diff --git a/media/audio/BUILD.gn b/media/audio/BUILD.gn
-index 9388ffac4f..ed4074152a 100644
 --- a/media/audio/BUILD.gn
 +++ b/media/audio/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -505,8 +467,6 @@ index 9388ffac4f..ed4074152a 100644
    # Do not expand the visibility here without double-checking with OWNERS, this
    # is a roll-up target which is part of the //media component. Most other DEPs
    # should be using //media and not directly DEP this roll-up target.
-diff --git a/media/audio/fake_audio_manager.cc b/media/audio/fake_audio_manager.cc
-index e6a9a6e534..726687267b 100644
 --- a/media/audio/fake_audio_manager.cc
 +++ b/media/audio/fake_audio_manager.cc
 @@ -9,6 +9,9 @@
@@ -526,11 +486,9 @@ index e6a9a6e534..726687267b 100644
 +
 +#undef kDefaultSampleRate
 +#undef kDefaultInputBufferSize
-diff --git a/media/audio/pulse/audio_manager_pulse.cc b/media/audio/pulse/audio_manager_pulse.cc
-index 8937e42da6..22c457d6d6 100644
 --- a/media/audio/pulse/audio_manager_pulse.cc
 +++ b/media/audio/pulse/audio_manager_pulse.cc
-@@ -21,6 +21,9 @@
+@@ -23,6 +23,9 @@
  #include "media/base/audio_parameters.h"
  #include "media/base/channel_layout.h"
  
@@ -540,26 +498,24 @@ index 8937e42da6..22c457d6d6 100644
  namespace media {
  
  using pulse::AutoPulseLock;
-@@ -375,3 +378,6 @@ void AudioManagerPulse::DefaultSourceInfoCallback(pa_context* context,
+@@ -460,3 +463,6 @@ void AudioManagerPulse::DefaultSourceInfoCallback(pa_context* context,
  }
  
  }  // namespace media
 +
 +#undef kDefaultSampleRate
 +#undef kDefaultInputBufferSize
-diff --git a/media/base/BUILD.gn b/media/base/BUILD.gn
-index b1bf787089..547424d6dc 100644
 --- a/media/base/BUILD.gn
 +++ b/media/base/BUILD.gn
-@@ -4,6 +4,7 @@
+@@ -3,6 +3,7 @@
+ # found in the LICENSE file.
  
- import("//build/config/android/config.gni")
  import("//build/config/arm.gni")
 +import("//build/config/jumbo.gni")
  import("//build/config/linux/pkg_config.gni")
  import("//build/config/ozone.gni")
  import("//build/config/ui.gni")
-@@ -14,7 +15,7 @@ if (is_android) {
+@@ -13,7 +14,7 @@ if (is_android) {
    import("//build/config/android/rules.gni")
  }
  
@@ -568,7 +524,7 @@ index b1bf787089..547424d6dc 100644
    # Do not expand the visibility here without double-checking with OWNERS, this
    # is a roll-up target which is part of the //media component. Most other DEPs
    # should be using //media and not directly DEP this roll-up target.
-@@ -461,6 +462,8 @@ source_set("base") {
+@@ -466,6 +467,8 @@ source_set("base") {
        "libaom_thread_wrapper.cc",
        "libaom_thread_wrapper.h",
      ]
@@ -577,8 +533,6 @@ index b1bf787089..547424d6dc 100644
      deps += [ "//third_party/libaom" ]
    }
  
-diff --git a/media/base/android/BUILD.gn b/media/base/android/BUILD.gn
-index 91bf799509..3f4c35ff4f 100644
 --- a/media/base/android/BUILD.gn
 +++ b/media/base/android/BUILD.gn
 @@ -4,6 +4,7 @@
@@ -598,8 +552,6 @@ index 91bf799509..3f4c35ff4f 100644
      visibility = [
        "//media",
        "//media/filters",
-diff --git a/media/base/ipc/BUILD.gn b/media/base/ipc/BUILD.gn
-index e887c85d63..1a5ee54f7f 100644
 --- a/media/base/ipc/BUILD.gn
 +++ b/media/base/ipc/BUILD.gn
 @@ -2,7 +2,9 @@
@@ -613,8 +565,6 @@ index e887c85d63..1a5ee54f7f 100644
    sources = [
      "media_param_traits.cc",
      "media_param_traits.h",
-diff --git a/media/base/mac/BUILD.gn b/media/base/mac/BUILD.gn
-index 068aefecec..4c851aabf0 100644
 --- a/media/base/mac/BUILD.gn
 +++ b/media/base/mac/BUILD.gn
 @@ -2,9 +2,11 @@
@@ -630,8 +580,6 @@ index 068aefecec..4c851aabf0 100644
    # Note: This source_set is depended on only by //media. In the component
    # build, if other component targets also depend on it, multiple copies of
    # the ObjC classes declared in the files below will cause warnings at
-diff --git a/media/base/win/BUILD.gn b/media/base/win/BUILD.gn
-index dec023cb39..7567bada9d 100644
 --- a/media/base/win/BUILD.gn
 +++ b/media/base/win/BUILD.gn
 @@ -2,6 +2,8 @@
@@ -652,11 +600,9 @@ index dec023cb39..7567bada9d 100644
    sources = [
      "dxgi_device_manager.cc",
      "dxgi_device_manager.h",
-diff --git a/media/capture/BUILD.gn b/media/capture/BUILD.gn
-index 4464261866..5a7894b230 100644
 --- a/media/capture/BUILD.gn
 +++ b/media/capture/BUILD.gn
-@@ -3,6 +3,7 @@
+@@ -2,6 +2,7 @@
  # Use of this source code is governed by a BSD-style license that can be
  # found in the LICENSE file.
  
@@ -664,7 +610,7 @@ index 4464261866..5a7894b230 100644
  import("//build/config/ui.gni")
  import("//media/media_options.gni")
  import("//testing/test.gni")
-@@ -32,7 +33,7 @@ component("capture_switches") {
+@@ -30,7 +31,7 @@ component("capture_switches") {
  }
  
  # Things needed by //media/capture/mojom/video_capture_types.mojom.
@@ -673,7 +619,7 @@ index 4464261866..5a7894b230 100644
    defines = [ "CAPTURE_IMPLEMENTATION" ]
    sources = [
      "capture_export.h",
-@@ -54,7 +55,7 @@ component("capture_base") {
+@@ -52,7 +53,7 @@ component("capture_base") {
  }
  
  # Target which allows breakout of platform-specific BUILD.gn files.
@@ -682,7 +628,7 @@ index 4464261866..5a7894b230 100644
    visibility = [
      ":capture_lib",
      "//media/capture/video/android",
-@@ -115,7 +116,7 @@ source_set("capture_device_specific") {
+@@ -126,7 +127,7 @@ source_set("capture_device_specific") {
    ]
  }
  
@@ -691,8 +637,6 @@ index 4464261866..5a7894b230 100644
    defines = [ "CAPTURE_IMPLEMENTATION" ]
    sources = [
      "video/create_video_capture_device_factory.cc",
-diff --git a/media/cast/BUILD.gn b/media/cast/BUILD.gn
-index 06cba8e764..143357fdbf 100644
 --- a/media/cast/BUILD.gn
 +++ b/media/cast/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -712,7 +656,7 @@ index 06cba8e764..143357fdbf 100644
    sources = [
      "cast_callbacks.h",
      "cast_config.cc",
-@@ -67,7 +68,7 @@ source_set("common") {
+@@ -64,7 +65,7 @@ source_set("common") {
    ]
  }
  
@@ -721,7 +665,7 @@ index 06cba8e764..143357fdbf 100644
    sources = [
      "encoding/audio_encoder.cc",
      "encoding/audio_encoder.h",
-@@ -131,7 +132,7 @@ source_set("encoding") {
+@@ -103,7 +104,7 @@ source_set("encoding") {
    }
  }
  
@@ -730,11 +674,9 @@ index 06cba8e764..143357fdbf 100644
    sources = [
      "sender/audio_sender.cc",
      "sender/audio_sender.h",
-diff --git a/media/cast/sender/audio_sender.cc b/media/cast/sender/audio_sender.cc
-index d96f2f5afb..f694bf347c 100644
 --- a/media/cast/sender/audio_sender.cc
 +++ b/media/cast/sender/audio_sender.cc
-@@ -17,6 +17,9 @@
+@@ -18,6 +18,9 @@
  #include "media/cast/sender/frame_sender.h"
  #include "third_party/openscreen/src/cast/streaming/public/sender.h"
  
@@ -744,15 +686,13 @@ index d96f2f5afb..f694bf347c 100644
  namespace media::cast {
  namespace {
  
-@@ -145,3 +148,6 @@ void AudioSender::OnEncodedAudioFrame(
+@@ -160,3 +163,6 @@ void AudioSender::OnEncodedAudioFrame(
  }
  
  }  // namespace media::cast
 +
 +#undef kHistogramDroppedFrames
 +#undef kHistogramFrameDropped
-diff --git a/media/cast/sender/openscreen_frame_sender.cc b/media/cast/sender/openscreen_frame_sender.cc
-index 172c11caab..d9ab3453ee 100644
 --- a/media/cast/sender/openscreen_frame_sender.cc
 +++ b/media/cast/sender/openscreen_frame_sender.cc
 @@ -22,6 +22,8 @@
@@ -764,14 +704,12 @@ index 172c11caab..d9ab3453ee 100644
  namespace media::cast {
  namespace {
  
-@@ -325,3 +327,5 @@ CastStreamingFrameDropReason OpenscreenFrameSender::ShouldDropNextFrame(
+@@ -357,3 +359,5 @@ CastStreamingFrameDropReason OpenscreenFrameSender::ShouldDropNextFrame(
  }
  
  }  // namespace media::cast
 +
 +#undef kMaxFrameBurst
-diff --git a/media/cast/sender/video_sender.cc b/media/cast/sender/video_sender.cc
-index 7acc0d64cd..de9ebe7549 100644
 --- a/media/cast/sender/video_sender.cc
 +++ b/media/cast/sender/video_sender.cc
 @@ -28,6 +28,9 @@
@@ -784,15 +722,13 @@ index 7acc0d64cd..de9ebe7549 100644
  namespace media::cast {
  
  namespace {
-@@ -370,3 +373,6 @@ void VideoSender::OnEncodedVideoFrame(
+@@ -506,3 +509,6 @@ void VideoSender::ReportResourceUtilization(double utilization,
  }
  
  }  // namespace media::cast
 +
 +#undef kHistogramDroppedFrames
 +#undef kHistogramFrameDropped
-diff --git a/media/filters/BUILD.gn b/media/filters/BUILD.gn
-index 9d0c99973c..5caa98792f 100644
 --- a/media/filters/BUILD.gn
 +++ b/media/filters/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -803,7 +739,7 @@ index 9d0c99973c..5caa98792f 100644
  import("//media/gpu/args.gni")
  import("//media/media_options.gni")
  
-@@ -19,7 +20,7 @@ if (media_use_symphonia) {
+@@ -47,7 +48,7 @@ if (media_use_symphonia_demuxer) {
    }
  }
  
@@ -812,11 +748,9 @@ index 9d0c99973c..5caa98792f 100644
    # Do not expand the visibility here without double-checking with OWNERS, this
    # is a roll-up target which is part of the //media component. Most other DEPs
    # should be using //media and not directly DEP this roll-up target.
-diff --git a/media/filters/h264_to_annex_b_bitstream_converter.cc b/media/filters/h264_to_annex_b_bitstream_converter.cc
-index d61007f52d..ddf4dd10eb 100644
 --- a/media/filters/h264_to_annex_b_bitstream_converter.cc
 +++ b/media/filters/h264_to_annex_b_bitstream_converter.cc
-@@ -12,6 +12,10 @@
+@@ -15,6 +15,10 @@
  #include "media/formats/mp4/box_definitions.h"
  #include "media/parsers/h264_parser.h"
  
@@ -827,7 +761,7 @@ index d61007f52d..ddf4dd10eb 100644
  namespace media {
  
  static const uint8_t kStartCodePrefix[3] = {0, 0, 1};
-@@ -284,3 +288,7 @@ bool H264ToAnnexBBitstreamConverter::WriteParamSet(
+@@ -309,3 +313,7 @@ bool H264ToAnnexBBitstreamConverter::WriteParamSet(
  }
  
  }  // namespace media
@@ -835,11 +769,9 @@ index d61007f52d..ddf4dd10eb 100644
 +#undef kStartCodePrefix
 +#undef kParamSetStartCodeSize
 +#undef IsAccessUnitBoundaryNal
-diff --git a/media/filters/h265_to_annex_b_bitstream_converter.cc b/media/filters/h265_to_annex_b_bitstream_converter.cc
-index 9f2b1befd4..d63f7a13d3 100644
 --- a/media/filters/h265_to_annex_b_bitstream_converter.cc
 +++ b/media/filters/h265_to_annex_b_bitstream_converter.cc
-@@ -16,6 +16,10 @@
+@@ -14,6 +14,10 @@
  #include "media/formats/mp4/hevc.h"
  #include "media/parsers/h265_nalu_parser.h"
  
@@ -850,7 +782,7 @@ index 9f2b1befd4..d63f7a13d3 100644
  namespace media {
  namespace {
  
-@@ -291,3 +295,7 @@ bool H265ToAnnexBBitstreamConverter::WriteParamSet(
+@@ -267,3 +271,7 @@ bool H265ToAnnexBBitstreamConverter::WriteParamSet(
  }
  
  }  // namespace media
@@ -858,8 +790,6 @@ index 9f2b1befd4..d63f7a13d3 100644
 +#undef kStartCodePrefix
 +#undef kParamSetStartCodeSize
 +#undef IsAccessUnitBoundaryNal
-diff --git a/media/filters/media_file_checker.cc b/media/filters/media_file_checker.cc
-index 2e73f3b94e..52158ac426 100644
 --- a/media/filters/media_file_checker.cc
 +++ b/media/filters/media_file_checker.cc
 @@ -22,6 +22,8 @@
@@ -877,8 +807,6 @@ index 2e73f3b94e..52158ac426 100644
  }  // namespace media
 +
 +#undef Decoder
-diff --git a/media/media_options.gni b/media/media_options.gni
-index 5f0318f651..c5cfcafb2c 100644
 --- a/media/media_options.gni
 +++ b/media/media_options.gni
 @@ -6,6 +6,7 @@ import("//build/config/cast.gni")
@@ -889,7 +817,7 @@ index 5f0318f651..c5cfcafb2c 100644
  import("//build/config/ui.gni")
  import("//media/gpu/args.gni")
  import("//testing/libfuzzer/fuzzer_test.gni")
-@@ -112,7 +113,7 @@ declare_args() {
+@@ -107,7 +108,7 @@ declare_args() {
    # Enable logging override, e.g. enable DVLOGs through level 2 at build time.
    # On Cast devices, these are logged as INFO.
    # When enabled on Fuchsia, these are logged as VLOGs.
@@ -898,7 +826,7 @@ index 5f0318f651..c5cfcafb2c 100644
  
    enable_dav1d_decoder = use_blink
  
-@@ -198,6 +199,9 @@ assert(!enable_hevc_parser_and_hw_decoder || enable_platform_hevc,
+@@ -215,6 +216,9 @@ assert(!enable_hevc_parser_and_hw_decoder || enable_platform_hevc,
  assert(!enable_platform_dolby_vision || enable_platform_hevc,
         "enable_platform_hevc required for enable_platform_dolby_vision")
  
@@ -908,8 +836,6 @@ index 5f0318f651..c5cfcafb2c 100644
  # Use another declare_args() to pick up possible overrides of |use_cras|.
  declare_args() {
    # Enables runtime selection of PulseAudio library.
-diff --git a/media/mojo/clients/BUILD.gn b/media/mojo/clients/BUILD.gn
-index f334bb0de6..bca4dc198c 100644
 --- a/media/mojo/clients/BUILD.gn
 +++ b/media/mojo/clients/BUILD.gn
 @@ -4,8 +4,10 @@
@@ -924,8 +850,6 @@ index f334bb0de6..bca4dc198c 100644
    visibility = [
      ":test_support",
      "//chromecast/*",
-diff --git a/media/mojo/common/BUILD.gn b/media/mojo/common/BUILD.gn
-index 938e729435..ef6f59d320 100644
 --- a/media/mojo/common/BUILD.gn
 +++ b/media/mojo/common/BUILD.gn
 @@ -2,7 +2,9 @@
@@ -939,8 +863,6 @@ index 938e729435..ef6f59d320 100644
    sources = [
      "audio_data_s16_converter.cc",
      "audio_data_s16_converter.h",
-diff --git a/media/mojo/services/BUILD.gn b/media/mojo/services/BUILD.gn
-index b1e661fc46..3ee0523ecc 100644
 --- a/media/mojo/services/BUILD.gn
 +++ b/media/mojo/services/BUILD.gn
 @@ -3,6 +3,7 @@
@@ -960,8 +882,6 @@ index b1e661fc46..3ee0523ecc 100644
    output_name = "media_mojo_services"
    sources = [
      "deferred_destroy_unique_receiver_set.h",
-diff --git a/printing/BUILD.gn b/printing/BUILD.gn
-index 62890f6f42..1bf072fad2 100644
 --- a/printing/BUILD.gn
 +++ b/printing/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -972,7 +892,7 @@ index 62890f6f42..1bf072fad2 100644
  import("//build/config/linux/pkg_config.gni")
  import("//build/config/sysroot.gni")
  import("//build/config/ui.gni")
-@@ -140,7 +141,7 @@ source_set("native_drawing_context") {
+@@ -144,7 +145,7 @@ source_set("native_drawing_context") {
    deps = [ "//base" ]
  }
  
@@ -981,8 +901,6 @@ index 62890f6f42..1bf072fad2 100644
    sources = [
      "metafile.cc",
      "metafile.h",
-diff --git a/services/cert_verifier/cert_net_url_loader/BUILD.gn b/services/cert_verifier/cert_net_url_loader/BUILD.gn
-index ffc6bdc4ab..28ab85355d 100644
 --- a/services/cert_verifier/cert_net_url_loader/BUILD.gn
 +++ b/services/cert_verifier/cert_net_url_loader/BUILD.gn
 @@ -2,10 +2,11 @@
@@ -998,13 +916,11 @@ index ffc6bdc4ab..28ab85355d 100644
    sources = [
      "cert_net_fetcher_url_loader.cc",
      "cert_net_fetcher_url_loader.h",
-diff --git a/services/network/BUILD.gn b/services/network/BUILD.gn
-index 2052dac91b..245b1fd835 100644
 --- a/services/network/BUILD.gn
 +++ b/services/network/BUILD.gn
 @@ -3,13 +3,14 @@
  # found in the LICENSE file.
-
+ 
  import("//build/config/features.gni")
 +import("//build/config/jumbo.gni")
  import("//components/vrp_flags/features.gni")
@@ -1018,7 +934,7 @@ index 2052dac91b..245b1fd835 100644
    sources = [
      "accept_ch_frame_interceptor.cc",
      "accept_ch_frame_interceptor.h",
-@@ -638,7 +639,7 @@ source_set("tests") {
+@@ -689,7 +690,7 @@ source_set("tests") {
    configs += [ "//build/config/compiler:no_exit_time_destructors" ]
  }
  
@@ -1027,8 +943,6 @@ index 2052dac91b..245b1fd835 100644
    testonly = true
  
    sources = [
-diff --git a/services/network/http_server_properties_pref_delegate.cc b/services/network/http_server_properties_pref_delegate.cc
-index 83541ae136..d70fbf6c78 100644
 --- a/services/network/http_server_properties_pref_delegate.cc
 +++ b/services/network/http_server_properties_pref_delegate.cc
 @@ -10,6 +10,8 @@
@@ -1046,8 +960,6 @@ index 83541ae136..d70fbf6c78 100644
  }  // namespace network
 +
 +#undef kPrefPath
-diff --git a/services/network/known_legacy_scope_domains_delegate.cc b/services/network/known_legacy_scope_domains_delegate.cc
-index 188783cc42..7918267eee 100644
 --- a/services/network/known_legacy_scope_domains_delegate.cc
 +++ b/services/network/known_legacy_scope_domains_delegate.cc
 @@ -10,6 +10,8 @@
@@ -1065,8 +977,6 @@ index 188783cc42..7918267eee 100644
  }  // namespace network
 +
 +#undef kPrefPath
-diff --git a/services/network/public/cpp/BUILD.gn b/services/network/public/cpp/BUILD.gn
-index 2732eb3f88..69688009b2 100644
 --- a/services/network/public/cpp/BUILD.gn
 +++ b/services/network/public/cpp/BUILD.gn
 @@ -3,6 +3,7 @@
@@ -1077,7 +987,7 @@ index 2732eb3f88..69688009b2 100644
  import("//mojo/public/tools/bindings/mojom.gni")
  import("//net/features.gni")
  import("//services/network/public/cpp/features.gni")
-@@ -43,7 +44,7 @@ blink_python_runner("make_generated_permissions_policy_features") {
+@@ -44,7 +45,7 @@ blink_python_runner("make_generated_permissions_policy_features") {
    ]
  }
  
@@ -1095,7 +1005,7 @@ index 2732eb3f88..69688009b2 100644
    output_name = "network_cpp"
  
    sources = [
-@@ -201,7 +202,7 @@ component("cpp") {
+@@ -231,7 +232,7 @@ component("cpp") {
  
  # These interfaces are put in their own target so that modules that only
  # need to depend on mojom_ip_address does not depend on the entire cpp_base.
@@ -1104,7 +1014,7 @@ index 2732eb3f88..69688009b2 100644
    sources = [
      "address_family_mojom_traits.cc",
      "address_family_mojom_traits.h",
-@@ -388,7 +389,7 @@ component("is_potentially_trustworthy") {
+@@ -450,7 +451,7 @@ source_set("is_potentially_trustworthy") {
    defines = [ "IS_NETWORK_CPP_IS_POTENTIALLY_TRUSTWORTHY_IMPL" ]
  }
  
@@ -1113,8 +1023,8 @@ index 2732eb3f88..69688009b2 100644
    sources = [
      "client_hints.cc",
      "client_hints.h",
-@@ -590,7 +591,7 @@ component("storage_access_api_mojom_support") {
-   defines = [ "IS_STORAGE_ACCESS_API_MOJOM_TRAITS_IMPL" ]
+@@ -614,7 +615,7 @@ component("http_request_headers_mojom_support") {
+   defines = [ "IS_NETWORK_CPP_HTTP_REQUEST_HEADERS_IMPL" ]
  }
  
 -component("cpp_base") {
@@ -1122,8 +1032,6 @@ index 2732eb3f88..69688009b2 100644
    output_name = "network_cpp_base"
  
    sources = [
-diff --git a/services/network/public/cpp/cross_origin_embedder_policy_parser.cc b/services/network/public/cpp/cross_origin_embedder_policy_parser.cc
-index bf9d5f41d4..8aaaf8036d 100644
 --- a/services/network/public/cpp/cross_origin_embedder_policy_parser.cc
 +++ b/services/network/public/cpp/cross_origin_embedder_policy_parser.cc
 @@ -13,6 +13,10 @@
@@ -1137,7 +1045,7 @@ index bf9d5f41d4..8aaaf8036d 100644
  namespace network {
  
  namespace {
-@@ -76,3 +80,7 @@ CrossOriginEmbedderPolicy ParseCrossOriginEmbedderPolicy(
+@@ -77,3 +81,7 @@ CrossOriginEmbedderPolicy ParseCrossOriginEmbedderPolicy(
  }
  
  }  // namespace network
@@ -1145,8 +1053,6 @@ index bf9d5f41d4..8aaaf8036d 100644
 +#undef kHeaderName
 +#undef kReportOnlyHeaderName
 +#undef Parse
-diff --git a/services/network/public/cpp/document_isolation_policy_parser.cc b/services/network/public/cpp/document_isolation_policy_parser.cc
-index b32b864b80..3407788fbe 100644
 --- a/services/network/public/cpp/document_isolation_policy_parser.cc
 +++ b/services/network/public/cpp/document_isolation_policy_parser.cc
 @@ -13,6 +13,10 @@
@@ -1168,11 +1074,9 @@ index b32b864b80..3407788fbe 100644
 +#undef kHeaderName
 +#undef kReportOnlyHeaderName
 +#undef Parse
-diff --git a/services/network/url_loader.cc b/services/network/url_loader.cc
-index 622190e414..1dd38444d7 100644
 --- a/services/network/url_loader.cc
 +++ b/services/network/url_loader.cc
-@@ -137,6 +137,8 @@
+@@ -138,6 +138,8 @@
  #include "third_party/abseil-cpp/absl/container/inlined_vector.h"
  #include "url/origin.h"
  
@@ -1181,17 +1085,15 @@ index 622190e414..1dd38444d7 100644
  namespace network {
  
  namespace {
-@@ -2660,3 +2662,5 @@ void URLLoader::MaybeCollectDurableMessage(size_t new_data_offset,
+@@ -2717,3 +2719,5 @@ void URLLoader::PerformSyntheticResponseFallback() {
  }
  
  }  // namespace network
 +
 +#undef kBlockedBodyAllocationSize
-diff --git a/services/network/web_bundle/web_bundle_url_loader_factory.cc b/services/network/web_bundle/web_bundle_url_loader_factory.cc
-index 941653b5c1..e09f0ee429 100644
 --- a/services/network/web_bundle/web_bundle_url_loader_factory.cc
 +++ b/services/network/web_bundle/web_bundle_url_loader_factory.cc
-@@ -36,6 +36,8 @@
+@@ -39,6 +39,8 @@
  #include "services/network/web_bundle/web_bundle_chunked_buffer.h"
  #include "services/network/web_bundle/web_bundle_memory_quota_consumer.h"
  
@@ -1200,14 +1102,12 @@ index 941653b5c1..e09f0ee429 100644
  namespace network {
  
  namespace {
-@@ -944,3 +946,5 @@ void WebBundleURLLoaderFactory::OnWebBundleFetchFailed() {
+@@ -931,3 +933,5 @@ void WebBundleURLLoaderFactory::OnWebBundleFetchFailed() {
  }
  
  }  // namespace network
 +
 +#undef kBlockedBodyAllocationSize
-diff --git a/services/viz/public/cpp/compositing/frame_timing_details_mojom_traits.cc b/services/viz/public/cpp/compositing/frame_timing_details_mojom_traits.cc
-index 863c20cdd2..a77aa0f7fb 100644
 --- a/services/viz/public/cpp/compositing/frame_timing_details_mojom_traits.cc
 +++ b/services/viz/public/cpp/compositing/frame_timing_details_mojom_traits.cc
 @@ -8,6 +8,8 @@
@@ -1225,8 +1125,6 @@ index 863c20cdd2..a77aa0f7fb 100644
  }  // namespace mojo
 +
 +#undef Traits
-diff --git a/services/webnn/BUILD.gn b/services/webnn/BUILD.gn
-index e31ae38392..bf98171d22 100644
 --- a/services/webnn/BUILD.gn
 +++ b/services/webnn/BUILD.gn
 @@ -3,6 +3,7 @@
@@ -1237,7 +1135,7 @@ index e31ae38392..bf98171d22 100644
  import("//mojo/public/tools/fuzzers/mojolpm.gni")
  import("//services/on_device_model/on_device_model.gni")
  import("//services/webnn/features.gni")
-@@ -112,7 +113,7 @@
+@@ -113,7 +114,7 @@ if (webnn_use_tflite || webnn_use_litert) {
    }
  }
  
@@ -1246,8 +1144,6 @@ index e31ae38392..bf98171d22 100644
    _configs = configs
    configs = []
    configs = [ "//third_party/tflite:tflite_shim_config" ] + _configs
-diff --git a/storage/browser/BUILD.gn b/storage/browser/BUILD.gn
-index 880d4b22f5..489e8783ce 100644
 --- a/storage/browser/BUILD.gn
 +++ b/storage/browser/BUILD.gn
 @@ -1,10 +1,11 @@
@@ -1263,7 +1159,7 @@ index 880d4b22f5..489e8783ce 100644
    output_name = "storage_browser"
    sources = [
      "blob/blob_builder_from_stream.cc",
-@@ -348,7 +349,7 @@ source_set("unittests") {
+@@ -347,7 +348,7 @@ source_set("unittests") {
    configs += [ "//build/config/compiler:no_exit_time_destructors" ]
  }
  
@@ -1272,8 +1168,6 @@ index 880d4b22f5..489e8783ce 100644
    testonly = true
  
    sources = [
-diff --git a/gpu/config/webgpu_blocklist_impl.cc b/gpu/config/webgpu_blocklist_impl.cc
-index eefa79d1bc..dff6b44e7c 100644
 --- a/gpu/config/webgpu_blocklist_impl.cc
 +++ b/gpu/config/webgpu_blocklist_impl.cc
 @@ -2,6 +2,9 @@
@@ -1286,12 +1180,10 @@ index eefa79d1bc..dff6b44e7c 100644
  #include "gpu/config/webgpu_blocklist_impl.h"
  
  #include <array>
-diff --git a/gpu/command_buffer/service/gpu_persistent_cache.cc b/gpu/command_buffer/service/gpu_persistent_cache.cc
-index afa5209484..5bb5c6861d 100644
 --- a/gpu/command_buffer/service/gpu_persistent_cache.cc
 +++ b/gpu/command_buffer/service/gpu_persistent_cache.cc
-@@ -29,6 +29,9 @@
- #include "gpu/command_buffer/service/memory_cache.h"
+@@ -39,6 +39,9 @@
+ #include "ipc/common/gpu_client_ids.h"
  #include "ui/gl/gl_bindings.h"
  
 +#define GLBlobCacheGetCallback GLBlobCacheGetCallback_GpuPersistentCache
@@ -1300,7 +1192,7 @@ index afa5209484..5bb5c6861d 100644
  namespace gpu {
  
  namespace {
-@@ -698,3 +701,6 @@ void UnbindCacheFromCurrentOpenGLContext() {
+@@ -1125,3 +1128,6 @@ bool GpuPersistentCacheCollection::OnMemoryDump(
  }
  
  }  // namespace gpu
@@ -1309,7 +1201,7 @@ index afa5209484..5bb5c6861d 100644
 +#undef GLBlobCacheSetCallback
 --- a/media/filters/audio_file_reader.cc
 +++ b/media/filters/audio_file_reader.cc
-@@ -33,6 +33,9 @@
+@@ -35,6 +35,9 @@
  #include "media/filters/symphonia_audio_decoder.h"
  #endif
  
@@ -1319,18 +1211,16 @@ index afa5209484..5bb5c6861d 100644
  namespace media {
  
  namespace {
-@@ -388,3 +391,6 @@
+@@ -476,3 +479,6 @@ const AVStream* AudioFileReader::stream() const {
  }
  
  }  // namespace media
 +
 +#undef kAACPrimingFrameCount
 +#undef kAACRemainderFrameCount
-diff --git a/gpu/command_buffer/service/webgpu_decoder_impl.cc b/gpu/command_buffer/service/webgpu_decoder_impl.cc
-index 9d7c387a7a..7bb885f6f7 100644
 --- a/gpu/command_buffer/service/webgpu_decoder_impl.cc
 +++ b/gpu/command_buffer/service/webgpu_decoder_impl.cc
-@@ -10,6 +10,9 @@
+@@ -11,6 +11,9 @@
  #include <string_view>
  #include <vector>
  
@@ -1340,8 +1230,6 @@ index 9d7c387a7a..7bb885f6f7 100644
  #include "base/auto_reset.h"
  #include "base/bits.h"
  #include "base/compiler_specific.h"
-diff --git a/media/audio/alsa/alsa_input.cc b/media/audio/alsa/alsa_input.cc
-index 6386c367b2..15a95dc88f 100644
 --- a/media/audio/alsa/alsa_input.cc
 +++ b/media/audio/alsa/alsa_input.cc
 @@ -21,6 +21,8 @@
@@ -1352,18 +1240,16 @@ index 6386c367b2..15a95dc88f 100644
 +
  namespace media {
  
- static const snd_pcm_format_t kAlsaSampleFormat = SND_PCM_FORMAT_S16;
-@@ -367,3 +369,5 @@ void AlsaPcmInputStream::HandleError(const char* method, int error) {
+ constexpr snd_pcm_format_t kAlsaSampleFormat = SND_PCM_FORMAT_S16;
+@@ -370,3 +372,5 @@ void AlsaPcmInputStream::HandleError(const char* method,
  }
  
  }  // namespace media
 +
 +#undef kAlsaSampleFormat
-diff --git a/media/audio/alsa/audio_manager_alsa.cc b/media/audio/alsa/audio_manager_alsa.cc
-index 3082aef4ba..2815cc281d 100644
 --- a/media/audio/alsa/audio_manager_alsa.cc
 +++ b/media/audio/alsa/audio_manager_alsa.cc
-@@ -28,6 +28,9 @@
+@@ -27,6 +27,9 @@
  #include "media/base/limits.h"
  #include "media/base/media_switches.h"
  
@@ -1373,15 +1259,13 @@ index 3082aef4ba..2815cc281d 100644
  namespace media {
  
  // Maximum number of output streams that can be open simultaneously.
-@@ -371,3 +374,6 @@ AudioInputStream* AudioManagerAlsa::MakeInputStream(
+@@ -383,3 +386,6 @@ AudioInputStream* AudioManagerAlsa::MakeInputStream(
  }
  
  }  // namespace media
 +
 +#undef kMaxOutputStreams
 +#undef kSampleFormat
-diff --git a/media/audio/pulse/pulse_input.cc b/media/audio/pulse/pulse_input.cc
-index a46f182f01..29ee139cdf 100644
 --- a/media/audio/pulse/pulse_input.cc
 +++ b/media/audio/pulse/pulse_input.cc
 @@ -16,6 +16,8 @@
@@ -1392,19 +1276,17 @@ index a46f182f01..29ee139cdf 100644
 +
  namespace media {
  
- using pulse::AutoPulseLock;
-@@ -413,3 +415,5 @@ bool PulseAudioInputStream::GetSourceInformation(pa_source_info_cb_t callback) {
+ using Error = AudioInputStream::AudioInputCallback::Error;
+@@ -434,3 +436,5 @@ bool PulseAudioInputStream::GetSourceInformation(pa_source_info_cb_t callback) {
  }
  
  }  // namespace media
 +
 +#undef kSampleFormat
-diff --git a/services/network/public/cpp/declarative_performance_observer_parser.cc b/services/network/public/cpp/declarative_performance_observer_parser.cc
-index 462f58b62b..9ee7a8df35 100644
 --- a/services/network/public/cpp/declarative_performance_observer_parser.cc
 +++ b/services/network/public/cpp/declarative_performance_observer_parser.cc
-@@ -7,6 +7,8 @@
- #include "base/strings/string_util.h"
+@@ -14,6 +14,8 @@
+ #include "base/containers/map_util.h"
  #include "net/http/structured_headers.h"
  
 +#define kReportTo kReportTo_declarative_performance_observer_parser
@@ -1412,7 +1294,7 @@ index 462f58b62b..9ee7a8df35 100644
  namespace network {
  
  namespace {
-@@ -92,3 +94,5 @@ ParseDeclarativePerformanceObserverPolicy(std::string_view header) {
+@@ -118,3 +120,5 @@ ParseDeclarativePerformanceObserverPolicy(std::string_view header) {
  }
  
  }  // namespace network
@@ -1420,7 +1302,7 @@ index 462f58b62b..9ee7a8df35 100644
 +#undef kReportTo
 --- a/gpu/ipc/service/gpu_init_2.cc
 +++ b/gpu/ipc/service/gpu_init_2.cc
-@@ -103,6 +103,13 @@
+@@ -78,6 +78,13 @@
  #include "third_party/dawn/include/dawn/webgpu_cpp.h"  // nogncheck
  #endif
  
@@ -1434,7 +1316,7 @@ index 462f58b62b..9ee7a8df35 100644
  namespace gpu {
  
  namespace {
-@@ -1474,3 +1481,10 @@
+@@ -1218,3 +1225,10 @@ bool GpuInit2::InitializeVulkan() {
  }
  
  }  // namespace gpu

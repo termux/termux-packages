@@ -1,6 +1,6 @@
 --- a/third_party/swiftshader/src/WSI/libWaylandClient.cpp
 +++ b/third_party/swiftshader/src/WSI/libWaylandClient.cpp
-@@ -56,7 +56,11 @@
+@@ -148,7 +148,11 @@ LibWaylandClientExports *LibWaylandClient::loadExports()
  		}
  		else
  		{
@@ -10,11 +10,11 @@
  			libwl = loadLibrary("libwayland-client.so.0");
 +#endif
  		}
-
+ 
  		return LibWaylandClientExports(libwl);
 --- a/third_party/swiftshader/src/WSI/libXCB.cpp
 +++ b/third_party/swiftshader/src/WSI/libXCB.cpp
-@@ -55,7 +55,11 @@
+@@ -57,7 +57,11 @@ LibXcbExports *LibXCB::loadExports()
  		}
  		else
  		{
@@ -24,9 +24,9 @@
  			libxcb = loadLibrary("libxcb.so.1");
 +#endif
  		}
-
+ 
  		if(getProcAddress(RTLD_DEFAULT, "xcb_shm_query_version"))  // Search the global scope for pre-loaded XCB library.
-@@ -64,7 +68,11 @@
+@@ -66,7 +70,11 @@ LibXcbExports *LibXCB::loadExports()
  		}
  		else
  		{
@@ -36,5 +36,5 @@
  			libshm = loadLibrary("libxcb-shm.so.0");
 +#endif
  		}
-
+ 
  		return LibXcbExports(libxcb, libshm);

@@ -1,6 +1,6 @@
 --- a/net/cookies/cookie_util.cc
 +++ b/net/cookies/cookie_util.cc
-@@ -841,7 +841,7 @@
+@@ -854,7 +854,7 @@ bool IsCookiePartitionedValid(
  
  void ParseRequestCookieLine(std::string_view header_value,
                              ParsedRequestCookies* parsed_cookies) {
@@ -9,7 +9,7 @@
    while (i != header_value.end()) {
      // Here we are at the beginning of a cookie.
  
-@@ -850,7 +850,7 @@
+@@ -863,7 +863,7 @@ void ParseRequestCookieLine(std::string_view header_value,
      if (i == header_value.end()) return;
  
      // Find cookie name.
@@ -18,7 +18,7 @@
      while (i != header_value.end() && *i != '=') ++i;
      auto cookie_name = std::string_view(cookie_name_beginning, i);
  
-@@ -859,7 +859,7 @@
+@@ -872,7 +872,7 @@ void ParseRequestCookieLine(std::string_view header_value,
      // Cookies may have no value, in this case '=' may or may not be there.
      if (i != header_value.end() && i + 1 != header_value.end()) {
        ++i;  // Skip '='.

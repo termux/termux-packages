@@ -1,18 +1,18 @@
 --- a/third_party/vulkan-validation-layers/src/layers/error_message/logging.h
 +++ b/third_party/vulkan-validation-layers/src/layers/error_message/logging.h
-@@ -33,7 +33,7 @@
- #include "generated/vk_layer_dispatch_table.h"
+@@ -35,7 +35,7 @@
  #include "generated/vk_object_types.h"
+ #include "error_message/log_message_type.h"
  
 -#if defined __ANDROID__
 +#if defined(__ANDROID__) && !defined(__TERMUX__)
  #include <android/log.h>
- #define LOGCONSOLE(...) ((void)__android_log_print(ANDROID_LOG_INFO, "VALIDATION", __VA_ARGS__))
  [[maybe_unused]] static const char *kForceDefaultCallbackKey = "debug.vvl.forcelayerlog";
+ #endif
 --- a/third_party/vulkan-validation-layers/src/layers/vk_layer_config.cpp
 +++ b/third_party/vulkan-validation-layers/src/layers/vk_layer_config.cpp
-@@ -42,7 +42,7 @@
- #define GetCurrentDir getcwd
+@@ -31,7 +31,7 @@
+ #include "utils/android_ndk_types.h"
  #endif
  
 -#if defined(__ANDROID__)
@@ -20,7 +20,7 @@
  static void PropCallback(void* cookie, [[maybe_unused]] const char* name, const char* value, [[maybe_unused]] uint32_t serial) {
      std::string* property = static_cast<std::string*>(cookie);
      *property = value;
-@@ -50,7 +50,7 @@
+@@ -39,7 +39,7 @@ static void PropCallback(void* cookie, [[maybe_unused]] const char* name, const
  #endif
  
  std::string GetEnvironment(const char* variable) {
@@ -29,7 +29,7 @@
      const char* output = getenv(variable);
      return output == NULL ? "" : output;
  #elif defined(_WIN32)
-@@ -88,7 +88,7 @@
+@@ -77,7 +77,7 @@ std::string GetEnvironment(const char* variable) {
  }
  
  void SetEnvironment(const char* variable, const char* value) {
@@ -62,7 +62,7 @@
  /*
   * Use the __system_property_read_callback API that appeared in
   * Android API level 26. If not avaible use the old __system_property_get function.
-@@ -68,7 +68,7 @@
+@@ -68,7 +68,7 @@ static std::string GetAndroidProperty(const char *name) {
  #endif
  
  static std::string GetEnvironment(const char *variable) {
@@ -71,7 +71,7 @@
      std::string result = GetAndroidProperty(variable);
      // Workaround for screenshot layer backward compatibility
      if (result.empty() && std::string(variable) == "debug.vulkan.screenshot.frames") {
-@@ -214,7 +214,7 @@
+@@ -214,7 +214,7 @@ std::filesystem::path LayerSettings::FindSettingsFile() {
      }
  #endif
  

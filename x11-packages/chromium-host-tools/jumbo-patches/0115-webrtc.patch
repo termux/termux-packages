@@ -47,8 +47,6 @@ Enable jumbo build for the following template(s):
  third_party/webrtc/webrtc.gni                  |  9 +++++----
  36 files changed, 215 insertions(+), 8 deletions(-)
 
-diff --git a/third_party/webrtc/api/audio_codecs/opus/audio_encoder_multi_channel_opus_config.cc b/third_party/webrtc/api/audio_codecs/opus/audio_encoder_multi_channel_opus_config.cc
-index a8123cb17a..662c99eae9 100644
 --- a/third_party/webrtc/api/audio_codecs/opus/audio_encoder_multi_channel_opus_config.cc
 +++ b/third_party/webrtc/api/audio_codecs/opus/audio_encoder_multi_channel_opus_config.cc
 @@ -15,6 +15,8 @@
@@ -59,18 +57,16 @@ index a8123cb17a..662c99eae9 100644
 +
  namespace webrtc {
  
- namespace {
-@@ -110,3 +112,5 @@ bool AudioEncoderMultiChannelOpusConfig::IsOk() const {
+ 
+@@ -87,3 +89,5 @@ bool AudioEncoderMultiChannelOpusConfig::IsOk() const {
  }
  
  }  // namespace webrtc
 +
 +#undef kDefaultComplexity
-diff --git a/third_party/webrtc/api/video/i010_buffer.cc b/third_party/webrtc/api/video/i010_buffer.cc
-index 59da7fb114..b1266e0453 100644
 --- a/third_party/webrtc/api/video/i010_buffer.cc
 +++ b/third_party/webrtc/api/video/i010_buffer.cc
-@@ -25,6 +25,9 @@
+@@ -27,6 +27,9 @@
  #include "third_party/libyuv/include/libyuv/rotate.h"
  #include "third_party/libyuv/include/libyuv/scale.h"
  
@@ -80,18 +76,16 @@ index 59da7fb114..b1266e0453 100644
  // Aligning pointer to 64 bytes for improved performance, e.g. use SIMD.
  static const int kBufferAlignment = 64;
  static const int kBytesPerPixel = 2;
-@@ -215,3 +218,6 @@ void I010Buffer::ScaleFrom(const I010BufferInterface& src) {
+@@ -227,3 +230,6 @@ void I010Buffer::ScaleFrom(const I010BufferInterface& src) {
  }
  
  }  // namespace webrtc
 +
 +#undef kBufferAlignment
 +#undef kBytesPerPixel
-diff --git a/third_party/webrtc/api/video/i210_buffer.cc b/third_party/webrtc/api/video/i210_buffer.cc
-index 1f7919e3b4..41f087d7a9 100644
 --- a/third_party/webrtc/api/video/i210_buffer.cc
 +++ b/third_party/webrtc/api/video/i210_buffer.cc
-@@ -26,6 +26,9 @@
+@@ -28,6 +28,9 @@
  #include "third_party/libyuv/include/libyuv/rotate.h"
  #include "third_party/libyuv/include/libyuv/scale.h"
  
@@ -101,18 +95,16 @@ index 1f7919e3b4..41f087d7a9 100644
  // Aligning pointer to 64 bytes for improved performance, e.g. use SIMD.
  static const int kBufferAlignment = 64;
  static const int kBytesPerPixel = 2;
-@@ -214,3 +217,6 @@ void I210Buffer::ScaleFrom(const I210BufferInterface& src) {
+@@ -226,3 +229,6 @@ void I210Buffer::ScaleFrom(const I210BufferInterface& src) {
  }
  
  }  // namespace webrtc
 +
 +#undef kBufferAlignment
 +#undef kBytesPerPixel
-diff --git a/third_party/webrtc/api/video/i410_buffer.cc b/third_party/webrtc/api/video/i410_buffer.cc
-index 37564b9f3a..d500f56dfa 100644
 --- a/third_party/webrtc/api/video/i410_buffer.cc
 +++ b/third_party/webrtc/api/video/i410_buffer.cc
-@@ -28,6 +28,9 @@
+@@ -27,6 +27,9 @@
  #include "third_party/libyuv/include/libyuv/rotate.h"
  #include "third_party/libyuv/include/libyuv/scale.h"
  
@@ -122,18 +114,16 @@ index 37564b9f3a..d500f56dfa 100644
  // Aligning pointer to 64 bytes for improved performance, e.g. use SIMD.
  static const int kBufferAlignment = 64;
  static const int kBytesPerPixel = 2;
-@@ -224,3 +227,6 @@ void I410Buffer::ScaleFrom(const I410BufferInterface& src) {
+@@ -225,3 +228,6 @@ void I410Buffer::ScaleFrom(const I410BufferInterface& src) {
  }
  
  }  // namespace webrtc
 +
 +#undef kBufferAlignment
 +#undef kBytesPerPixel
-diff --git a/third_party/webrtc/api/video/i420_buffer.cc b/third_party/webrtc/api/video/i420_buffer.cc
-index 33b2ea666e..28a1fcad3e 100644
 --- a/third_party/webrtc/api/video/i420_buffer.cc
 +++ b/third_party/webrtc/api/video/i420_buffer.cc
-@@ -27,6 +27,8 @@
+@@ -26,6 +26,8 @@
  #include "third_party/libyuv/include/libyuv/rotate.h"
  #include "third_party/libyuv/include/libyuv/scale.h"
  
@@ -142,17 +132,15 @@ index 33b2ea666e..28a1fcad3e 100644
  // Aligning pointer to 64 bytes for improved performance, e.g. use SIMD.
  static const int kBufferAlignment = 64;
  
-@@ -239,3 +241,5 @@ void I420Buffer::ScaleFrom(const I420BufferInterface& src) {
+@@ -238,3 +240,5 @@ void I420Buffer::ScaleFrom(const I420BufferInterface& src) {
  }
  
  }  // namespace webrtc
 +
 +#undef kBufferAlignment
-diff --git a/third_party/webrtc/api/video/i422_buffer.cc b/third_party/webrtc/api/video/i422_buffer.cc
-index 25814a88d9..b6016311c2 100644
 --- a/third_party/webrtc/api/video/i422_buffer.cc
 +++ b/third_party/webrtc/api/video/i422_buffer.cc
-@@ -29,6 +29,8 @@
+@@ -28,6 +28,8 @@
  #include "third_party/libyuv/include/libyuv/rotate.h"
  #include "third_party/libyuv/include/libyuv/scale.h"
  
@@ -161,14 +149,12 @@ index 25814a88d9..b6016311c2 100644
  // Aligning pointer to 64 bytes for improved performance, e.g. use SIMD.
  static const int kBufferAlignment = 64;
  
-@@ -241,3 +243,5 @@ void I422Buffer::CropAndScaleFrom(const I422BufferInterface& src,
+@@ -242,3 +244,5 @@ void I422Buffer::CropAndScaleFrom(const I422BufferInterface& src,
  }
  
  }  // namespace webrtc
 +
 +#undef kBufferAlignment
-diff --git a/third_party/webrtc/api/video_codecs/h264_profile_level_id.cc b/third_party/webrtc/api/video_codecs/h264_profile_level_id.cc
-index e410fc22f2..433fcc5800 100644
 --- a/third_party/webrtc/api/video_codecs/h264_profile_level_id.cc
 +++ b/third_party/webrtc/api/video_codecs/h264_profile_level_id.cc
 @@ -19,6 +19,9 @@
@@ -181,15 +167,13 @@ index e410fc22f2..433fcc5800 100644
  namespace webrtc {
  
  namespace {
-@@ -269,3 +272,6 @@ bool H264IsSameProfileAndLevel(const CodecParameterMap& params1,
+@@ -363,3 +366,6 @@ bool H264IsProfileSubsetOf(const CodecParameterMap& subset,
  }
  
  }  // namespace webrtc
 +
 +#undef LevelConstraint
 +#undef kLevelConstraints
-diff --git a/third_party/webrtc/api/video_codecs/h265_profile_tier_level.cc b/third_party/webrtc/api/video_codecs/h265_profile_tier_level.cc
-index 4ec1c8070f..427f404c06 100644
 --- a/third_party/webrtc/api/video_codecs/h265_profile_tier_level.cc
 +++ b/third_party/webrtc/api/video_codecs/h265_profile_tier_level.cc
 @@ -17,6 +17,9 @@
@@ -202,15 +186,13 @@ index 4ec1c8070f..427f404c06 100644
  namespace webrtc {
  
  namespace {
-@@ -324,3 +327,6 @@ std::optional<H265Level> GetSupportedH265Level(const Resolution& resolution,
+@@ -363,3 +366,6 @@ std::optional<H265Level> GetSupportedH265Level(const Resolution& resolution,
  }
  
  }  // namespace webrtc
 +
 +#undef LevelConstraint
 +#undef kLevelConstraints
-diff --git a/third_party/webrtc/common_audio/BUILD.gn b/third_party/webrtc/common_audio/BUILD.gn
-index c5459b21bb..b39d9d2761 100644
 --- a/third_party/webrtc/common_audio/BUILD.gn
 +++ b/third_party/webrtc/common_audio/BUILD.gn
 @@ -41,6 +41,10 @@ rtc_library("common_audio") {
@@ -224,11 +206,9 @@ index c5459b21bb..b39d9d2761 100644
  
    deps = [
      ":common_audio_c",
-diff --git a/third_party/webrtc/common_video/h265/h265_bitstream_parser.cc b/third_party/webrtc/common_video/h265/h265_bitstream_parser.cc
-index b3f9793a2a..30d27cd3de 100644
 --- a/third_party/webrtc/common_video/h265/h265_bitstream_parser.cc
 +++ b/third_party/webrtc/common_video/h265/h265_bitstream_parser.cc
-@@ -25,6 +25,8 @@
+@@ -24,6 +24,8 @@
  #include "rtc_base/bitstream_reader.h"
  #include "rtc_base/logging.h"
  
@@ -237,7 +217,7 @@ index b3f9793a2a..30d27cd3de 100644
  #define IN_RANGE_OR_RETURN(val, min, max)                                     \
    do {                                                                        \
      if (!slice_reader.Ok() || (val) < (min) || (val) > (max)) {               \
-@@ -668,3 +670,7 @@ std::optional<uint32_t> H265BitstreamParser::GetLastSlicePpsId() const {
+@@ -667,3 +669,7 @@ std::optional<uint32_t> H265BitstreamParser::GetLastSlicePpsId() const {
  }
  
  }  // namespace webrtc
@@ -245,8 +225,6 @@ index b3f9793a2a..30d27cd3de 100644
 +#undef kMaxRefIdxActive
 +#undef IN_RANGE_OR_RETURN_NULL
 +#undef TRUE_OR_RETURN
-diff --git a/third_party/webrtc/common_video/h265/h265_pps_parser.cc b/third_party/webrtc/common_video/h265/h265_pps_parser.cc
-index c94e362ec9..ee22d80b1c 100644
 --- a/third_party/webrtc/common_video/h265/h265_pps_parser.cc
 +++ b/third_party/webrtc/common_video/h265/h265_pps_parser.cc
 @@ -21,6 +21,8 @@
@@ -266,11 +244,9 @@ index c94e362ec9..ee22d80b1c 100644
 +#undef kMaxRefIdxActive
 +#undef IN_RANGE_OR_RETURN_NULL
 +#undef TRUE_OR_RETURN
-diff --git a/third_party/webrtc/media/engine/webrtc_video_engine.cc b/third_party/webrtc/media/engine/webrtc_video_engine.cc
-index 9b71d020df..c9eb8bd027 100644
 --- a/third_party/webrtc/media/engine/webrtc_video_engine.cc
 +++ b/third_party/webrtc/media/engine/webrtc_video_engine.cc
-@@ -101,6 +101,8 @@
+@@ -106,6 +106,8 @@
  #include "rtc_base/trace_event.h"
  #include "video/config/video_encoder_config.h"
  
@@ -279,17 +255,15 @@ index 9b71d020df..c9eb8bd027 100644
  namespace webrtc {
  
  namespace {
-@@ -4095,3 +4097,5 @@ bool VideoCodecSettings::operator!=(const VideoCodecSettings& other) const {
+@@ -4207,3 +4209,5 @@ bool VideoCodecSettings::operator!=(const VideoCodecSettings& other) const {
  }
  
  }  // namespace webrtc
 +
 +#undef ValidateStreamParams
-diff --git a/third_party/webrtc/media/engine/webrtc_voice_engine.cc b/third_party/webrtc/media/engine/webrtc_voice_engine.cc
-index 3690ffb255..d3364705fd 100644
 --- a/third_party/webrtc/media/engine/webrtc_voice_engine.cc
 +++ b/third_party/webrtc/media/engine/webrtc_voice_engine.cc
-@@ -116,6 +116,8 @@
+@@ -120,6 +120,8 @@
  #include "api/audio/create_audio_device_module.h"
  #endif
  
@@ -298,17 +272,15 @@ index 3690ffb255..d3364705fd 100644
  namespace webrtc {
  namespace {
  
-@@ -2808,3 +2810,5 @@ bool WebRtcVoiceReceiveChannel::MaybeDeregisterUnsignaledRecvStream(
+@@ -3023,3 +3025,5 @@ bool WebRtcVoiceReceiveChannel::MaybeDeregisterUnsignaledRecvStream(
    return false;
  }
  }  // namespace webrtc
 +
 +#undef ValidateStreamParams
-diff --git a/third_party/webrtc/modules/audio_coding/neteq/reorder_optimizer.cc b/third_party/webrtc/modules/audio_coding/neteq/reorder_optimizer.cc
-index 98dbedfaa4..466ac1c308 100644
 --- a/third_party/webrtc/modules/audio_coding/neteq/reorder_optimizer.cc
 +++ b/third_party/webrtc/modules/audio_coding/neteq/reorder_optimizer.cc
-@@ -17,6 +17,9 @@
+@@ -16,6 +16,9 @@
  #include <optional>
  #include <vector>
  
@@ -318,15 +290,13 @@ index 98dbedfaa4..466ac1c308 100644
  namespace webrtc {
  
  namespace {
-@@ -76,3 +79,6 @@ int ReorderOptimizer::MinimizeCostFunction(int base_delay_ms) const {
+@@ -75,3 +78,6 @@ int ReorderOptimizer::MinimizeCostFunction(int base_delay_ms) const {
  }
  
  }  // namespace webrtc
 +
 +#undef kDelayBuckets
 +#undef kBucketSizeMs
-diff --git a/third_party/webrtc/modules/audio_coding/neteq/underrun_optimizer.cc b/third_party/webrtc/modules/audio_coding/neteq/underrun_optimizer.cc
-index dcee8e19fe..045d5137e4 100644
 --- a/third_party/webrtc/modules/audio_coding/neteq/underrun_optimizer.cc
 +++ b/third_party/webrtc/modules/audio_coding/neteq/underrun_optimizer.cc
 @@ -15,6 +15,9 @@
@@ -346,11 +316,9 @@ index dcee8e19fe..045d5137e4 100644
 +
 +#undef kDelayBuckets
 +#undef kBucketSizeMs
-diff --git a/third_party/webrtc/modules/remote_bitrate_estimator/remote_bitrate_estimator_abs_send_time.cc b/third_party/webrtc/modules/remote_bitrate_estimator/remote_bitrate_estimator_abs_send_time.cc
-index 5847b088b9..0c0209394c 100644
 --- a/third_party/webrtc/modules/remote_bitrate_estimator/remote_bitrate_estimator_abs_send_time.cc
 +++ b/third_party/webrtc/modules/remote_bitrate_estimator/remote_bitrate_estimator_abs_send_time.cc
-@@ -38,6 +38,9 @@
+@@ -36,6 +36,9 @@
  #include "rtc_base/logging.h"
  #include "system_wrappers/include/metrics.h"
  
@@ -360,15 +328,13 @@ index 5847b088b9..0c0209394c 100644
  namespace webrtc {
  namespace {
  
-@@ -376,3 +379,6 @@ DataRate RemoteBitrateEstimatorAbsSendTime::LatestEstimate() const {
+@@ -374,3 +377,6 @@ DataRate RemoteBitrateEstimatorAbsSendTime::LatestEstimate() const {
  }
  
  }  // namespace webrtc
 +
 +#undef kTimestampGroupLengthMs
 +#undef kTimestampToMs
-diff --git a/third_party/webrtc/modules/remote_bitrate_estimator/remote_bitrate_estimator_single_stream.cc b/third_party/webrtc/modules/remote_bitrate_estimator/remote_bitrate_estimator_single_stream.cc
-index b05610d4e9..7ce25c3a2a 100644
 --- a/third_party/webrtc/modules/remote_bitrate_estimator/remote_bitrate_estimator_single_stream.cc
 +++ b/third_party/webrtc/modules/remote_bitrate_estimator/remote_bitrate_estimator_single_stream.cc
 @@ -34,6 +34,9 @@
@@ -388,8 +354,6 @@ index b05610d4e9..7ce25c3a2a 100644
 +
 +#undef kTimestampGroupLengthMs
 +#undef kTimestampToMs
-diff --git a/third_party/webrtc/modules/rtp_rtcp/source/flexfec_03_header_reader_writer_unittest.cc b/third_party/webrtc/modules/rtp_rtcp/source/flexfec_03_header_reader_writer_unittest.cc
-index 80b4ba3373..a0e9b2e39a 100644
 --- a/third_party/webrtc/modules/rtp_rtcp/source/flexfec_03_header_reader_writer_unittest.cc
 +++ b/third_party/webrtc/modules/rtp_rtcp/source/flexfec_03_header_reader_writer_unittest.cc
 @@ -24,6 +24,15 @@
@@ -408,7 +372,7 @@ index 80b4ba3373..a0e9b2e39a 100644
  namespace webrtc {
  
  namespace {
-@@ -575,3 +584,12 @@ TEST(Flexfec03HeaderReaderWriterTest,
+@@ -576,3 +585,12 @@ TEST(Flexfec03HeaderReaderWriterTest,
  }
  
  }  // namespace webrtc
@@ -421,11 +385,9 @@ index 80b4ba3373..a0e9b2e39a 100644
 +#undef kStreamSpecificHeaderSize
 +#undef kHeaderSizes
 +#undef FlexfecHeaderSize
-diff --git a/third_party/webrtc/modules/rtp_rtcp/source/flexfec_header_reader_writer.cc b/third_party/webrtc/modules/rtp_rtcp/source/flexfec_header_reader_writer.cc
-index d1e0b99d3b..f5480b89b0 100644
 --- a/third_party/webrtc/modules/rtp_rtcp/source/flexfec_header_reader_writer.cc
 +++ b/third_party/webrtc/modules/rtp_rtcp/source/flexfec_header_reader_writer.cc
-@@ -22,6 +22,15 @@
+@@ -21,6 +21,15 @@
  #include "rtc_base/checks.h"
  #include "rtc_base/logging.h"
  
@@ -441,7 +403,7 @@ index d1e0b99d3b..f5480b89b0 100644
  namespace webrtc {
  
  namespace {
-@@ -330,3 +339,12 @@ void FlexfecHeaderWriter::FinalizeFecHeader(
+@@ -329,3 +338,12 @@ void FlexfecHeaderWriter::FinalizeFecHeader(
  }
  
  }  // namespace webrtc
@@ -454,11 +416,9 @@ index d1e0b99d3b..f5480b89b0 100644
 +#undef kStreamSpecificHeaderSize
 +#undef kHeaderSizes
 +#undef FlexfecHeaderSize
-diff --git a/third_party/webrtc/modules/rtp_rtcp/source/flexfec_receiver.cc b/third_party/webrtc/modules/rtp_rtcp/source/flexfec_receiver.cc
-index c6465fbccf..c6936b9a31 100644
 --- a/third_party/webrtc/modules/rtp_rtcp/source/flexfec_receiver.cc
 +++ b/third_party/webrtc/modules/rtp_rtcp/source/flexfec_receiver.cc
-@@ -27,6 +27,8 @@
+@@ -26,6 +26,8 @@
  #include "rtc_base/checks.h"
  #include "rtc_base/logging.h"
  
@@ -467,17 +427,15 @@ index c6465fbccf..c6936b9a31 100644
  namespace webrtc {
  
  namespace {
-@@ -207,3 +209,5 @@ void FlexfecReceiver::ProcessReceivedPacket(
+@@ -206,3 +208,5 @@ void FlexfecReceiver::ProcessReceivedPacket(
  }
  
  }  // namespace webrtc
 +
 +#undef kPacketLogInterval
-diff --git a/third_party/webrtc/modules/rtp_rtcp/source/flexfec_sender.cc b/third_party/webrtc/modules/rtp_rtcp/source/flexfec_sender.cc
-index 9b5ceac577..53f10604a8 100644
 --- a/third_party/webrtc/modules/rtp_rtcp/source/flexfec_sender.cc
 +++ b/third_party/webrtc/modules/rtp_rtcp/source/flexfec_sender.cc
-@@ -38,6 +38,8 @@
+@@ -37,6 +37,8 @@
  #include "rtc_base/race_checker.h"
  #include "rtc_base/synchronization/mutex.h"
  
@@ -486,14 +444,12 @@ index 9b5ceac577..53f10604a8 100644
  namespace webrtc {
  
  namespace {
-@@ -216,3 +218,5 @@ std::optional<RtpState> FlexfecSender::GetRtpState() {
+@@ -213,3 +215,5 @@ std::optional<RtpState> FlexfecSender::GetRtpState() {
  }
  
  }  // namespace webrtc
 +
 +#undef kPacketLogInterval
-diff --git a/third_party/webrtc/modules/rtp_rtcp/source/packet_sequencer.cc b/third_party/webrtc/modules/rtp_rtcp/source/packet_sequencer.cc
-index 930ace9d38..b31eae4d3b 100644
 --- a/third_party/webrtc/modules/rtp_rtcp/source/packet_sequencer.cc
 +++ b/third_party/webrtc/modules/rtp_rtcp/source/packet_sequencer.cc
 @@ -22,6 +22,9 @@
@@ -513,11 +469,9 @@ index 930ace9d38..b31eae4d3b 100644
 +
 +#undef kTimestampTicksPerMs
 +#undef kRedForFecHeaderLength
-diff --git a/third_party/webrtc/modules/rtp_rtcp/source/rtcp_receiver.cc b/third_party/webrtc/modules/rtp_rtcp/source/rtcp_receiver.cc
-index cf9975e764..82ad96c6f0 100644
 --- a/third_party/webrtc/modules/rtp_rtcp/source/rtcp_receiver.cc
 +++ b/third_party/webrtc/modules/rtp_rtcp/source/rtcp_receiver.cc
-@@ -71,6 +71,9 @@
+@@ -64,6 +64,9 @@
  #include "system_wrappers/include/clock.h"
  #include "system_wrappers/include/ntp_time.h"
  
@@ -527,18 +481,16 @@ index cf9975e764..82ad96c6f0 100644
  namespace webrtc {
  namespace {
  
-@@ -1252,3 +1255,6 @@ bool RTCPReceiver::RtcpRrSequenceNumberTimeoutLocked(Timestamp now) {
+@@ -1040,3 +1043,6 @@ bool RTCPReceiver::RtcpRrSequenceNumberTimeoutLocked(Timestamp now) {
  }
  
  }  // namespace webrtc
 +
 +#undef kDefaultVideoReportInterval
 +#undef kDefaultAudioReportInterval
-diff --git a/third_party/webrtc/modules/rtp_rtcp/source/rtcp_sender.cc b/third_party/webrtc/modules/rtp_rtcp/source/rtcp_sender.cc
-index e06698e0db..f944bc11e1 100644
 --- a/third_party/webrtc/modules/rtp_rtcp/source/rtcp_sender.cc
 +++ b/third_party/webrtc/modules/rtp_rtcp/source/rtcp_sender.cc
-@@ -62,6 +62,9 @@
+@@ -56,6 +56,9 @@
  #include "rtc_base/synchronization/mutex.h"
  #include "rtc_base/trace_event.h"
  
@@ -548,18 +500,16 @@ index e06698e0db..f944bc11e1 100644
  namespace webrtc {
  
  namespace {
-@@ -908,3 +911,6 @@ void RTCPSender::SetNextRtcpSendEvaluationDuration(TimeDelta duration) {
+@@ -781,3 +784,6 @@ void RTCPSender::SetNextRtcpSendEvaluationDuration(TimeDelta duration) {
  }
  
  }  // namespace webrtc
 +
 +#undef kDefaultVideoReportInterval
 +#undef kDefaultAudioReportInterval
-diff --git a/third_party/webrtc/modules/rtp_rtcp/source/rtp_packet.cc b/third_party/webrtc/modules/rtp_rtcp/source/rtp_packet.cc
-index fe9d3a7d95..445206bfc1 100644
 --- a/third_party/webrtc/modules/rtp_rtcp/source/rtp_packet.cc
 +++ b/third_party/webrtc/modules/rtp_rtcp/source/rtp_packet.cc
-@@ -27,6 +27,8 @@
+@@ -28,6 +28,8 @@
  #include "rtc_base/numerics/safe_conversions.h"
  #include "rtc_base/strings/string_builder.h"
  
@@ -568,17 +518,15 @@ index fe9d3a7d95..445206bfc1 100644
  namespace webrtc {
  namespace {
  constexpr size_t kFixedHeaderSize = 12;
-@@ -702,3 +704,5 @@ std::string RtpPacket::ToString() const {
+@@ -722,3 +724,5 @@ std::string RtpPacket::ToString() const {
  }
  
  }  // namespace webrtc
 +
 +#undef kRtpVersion
-diff --git a/third_party/webrtc/modules/rtp_rtcp/source/rtp_sender_egress.cc b/third_party/webrtc/modules/rtp_rtcp/source/rtp_sender_egress.cc
-index 57758ad538..2b108603d9 100644
 --- a/third_party/webrtc/modules/rtp_rtcp/source/rtp_sender_egress.cc
 +++ b/third_party/webrtc/modules/rtp_rtcp/source/rtp_sender_egress.cc
-@@ -44,6 +44,8 @@
+@@ -43,6 +43,8 @@
  #include "rtc_base/logging.h"
  #include "rtc_base/task_utils/repeating_task.h"
  
@@ -587,17 +535,15 @@ index 57758ad538..2b108603d9 100644
  namespace webrtc {
  namespace {
  constexpr uint32_t kTimestampTicksPerMs = 90;
-@@ -515,3 +517,5 @@ void RtpSenderEgress::PeriodicUpdate() {
+@@ -519,3 +521,5 @@ void RtpSenderEgress::PeriodicUpdate() {
        send_rates[RtpPacketMediaType::kRetransmission].bps(), ssrc_);
  }
  }  // namespace webrtc
 +
 +#undef kTimestampTicksPerMs
-diff --git a/third_party/webrtc/modules/rtp_rtcp/source/rtp_sender_video.cc b/third_party/webrtc/modules/rtp_rtcp/source/rtp_sender_video.cc
-index 8503b0db75..8806b6779d 100644
 --- a/third_party/webrtc/modules/rtp_rtcp/source/rtp_sender_video.cc
 +++ b/third_party/webrtc/modules/rtp_rtcp/source/rtp_sender_video.cc
-@@ -69,6 +69,8 @@
+@@ -77,6 +77,8 @@
  #include "rtc_base/synchronization/mutex.h"
  #include "system_wrappers/include/ntp_time.h"
  
@@ -606,17 +552,15 @@ index 8503b0db75..8806b6779d 100644
  namespace webrtc {
  
  namespace {
-@@ -924,3 +926,5 @@ void RTPSenderVideo::MaybeUpdateCurrentPlayoutDelay(
+@@ -1133,3 +1135,5 @@ void RTPSenderVideo::MaybeUpdateCurrentPlayoutDelay(
  }
  
  }  // namespace webrtc
 +
 +#undef kRedForFecHeaderLength
-diff --git a/third_party/webrtc/modules/rtp_rtcp/source/rtp_util.cc b/third_party/webrtc/modules/rtp_rtcp/source/rtp_util.cc
-index 4d802b6308..310542f1ef 100644
 --- a/third_party/webrtc/modules/rtp_rtcp/source/rtp_util.cc
 +++ b/third_party/webrtc/modules/rtp_rtcp/source/rtp_util.cc
-@@ -17,6 +17,8 @@
+@@ -18,6 +18,8 @@
  #include "modules/rtp_rtcp/source/byte_io.h"
  #include "rtc_base/checks.h"
  
@@ -625,17 +569,15 @@ index 4d802b6308..310542f1ef 100644
  namespace webrtc {
  namespace {
  
-@@ -61,3 +63,5 @@ uint32_t ParseRtpSsrc(ArrayView<const uint8_t> rtp_packet) {
+@@ -80,3 +82,5 @@ std::optional<uint16_t> ParseRtpExtensionProfile(
  }
  
  }  // namespace webrtc
 +
 +#undef kRtpVersion
-diff --git a/third_party/webrtc/modules/video_coding/codecs/vp8/screenshare_layers.cc b/third_party/webrtc/modules/video_coding/codecs/vp8/screenshare_layers.cc
-index 885d44bdf0..0dfbeafe94 100644
 --- a/third_party/webrtc/modules/video_coding/codecs/vp8/screenshare_layers.cc
 +++ b/third_party/webrtc/modules/video_coding/codecs/vp8/screenshare_layers.cc
-@@ -35,12 +35,17 @@ namespace webrtc {
+@@ -34,12 +34,17 @@ namespace webrtc {
  namespace {
  using BufferFlags = Vp8FrameConfig::BufferFlags;
  
@@ -657,7 +599,7 @@ index 885d44bdf0..0dfbeafe94 100644
  constexpr int kOneSecond90Khz = 90000;
  constexpr int kMinTimeBetweenSyncs = kOneSecond90Khz * 2;
  constexpr int kMaxTimeBetweenSyncs = kOneSecond90Khz * 4;
-@@ -631,3 +636,8 @@ void ScreenshareLayers::UpdateHistograms() {
+@@ -628,3 +633,8 @@ void ScreenshareLayers::UpdateHistograms() {
    }
  }
  }  // namespace webrtc
@@ -666,8 +608,6 @@ index 885d44bdf0..0dfbeafe94 100644
 +#undef kReference
 +#undef kUpdate
 +#undef kReferenceAndUpdate
-diff --git a/third_party/webrtc/modules/video_coding/svc/scalability_structure_l2t2_key_shift.cc b/third_party/webrtc/modules/video_coding/svc/scalability_structure_l2t2_key_shift.cc
-index b39b953767..f2510c5769 100644
 --- a/third_party/webrtc/modules/video_coding/svc/scalability_structure_l2t2_key_shift.cc
 +++ b/third_party/webrtc/modules/video_coding/svc/scalability_structure_l2t2_key_shift.cc
 @@ -17,6 +17,8 @@
@@ -679,14 +619,12 @@ index b39b953767..f2510c5769 100644
  namespace webrtc {
  namespace {
  
-@@ -175,3 +177,5 @@ void ScalabilityStructureL2T2KeyShift::OnRatesUpdated(
+@@ -228,3 +230,5 @@ void ScalabilityStructureL2T2KeyShift::OnRatesUpdated(
  }
  
  }  // namespace webrtc
 +
 +#undef Dti
-diff --git a/third_party/webrtc/modules/video_coding/svc/scalability_structure_simulcast.cc b/third_party/webrtc/modules/video_coding/svc/scalability_structure_simulcast.cc
-index 71eae32794..7d39c7f2ee 100644
 --- a/third_party/webrtc/modules/video_coding/svc/scalability_structure_simulcast.cc
 +++ b/third_party/webrtc/modules/video_coding/svc/scalability_structure_simulcast.cc
 @@ -18,6 +18,8 @@
@@ -698,14 +636,12 @@ index 71eae32794..7d39c7f2ee 100644
  namespace webrtc {
  namespace {
  
-@@ -352,3 +354,5 @@ FrameDependencyStructure ScalabilityStructureS3T3::DependencyStructure() const {
+@@ -358,3 +360,5 @@ FrameDependencyStructure ScalabilityStructureS3T3::DependencyStructure() const {
  }
  
  }  // namespace webrtc
 +
 +#undef Dti
-diff --git a/third_party/webrtc/webrtc.gni b/third_party/webrtc/webrtc.gni
-index 103983dec4..58bbffea9c 100644
 --- a/third_party/webrtc/webrtc.gni
 +++ b/third_party/webrtc/webrtc.gni
 @@ -7,6 +7,7 @@
@@ -716,7 +652,7 @@ index 103983dec4..58bbffea9c 100644
  import("//build/config/mips.gni")
  import("//build/config/ozone.gni")
  import("//build/config/sanitizers/sanitizers.gni")
-@@ -587,7 +588,7 @@ template("rtc_test") {
+@@ -618,7 +619,7 @@ template("rtc_xctest") {
  }
  
  template("rtc_source_set") {
@@ -725,7 +661,7 @@ index 103983dec4..58bbffea9c 100644
      forward_variables_from(invoker,
                             "*",
                             [
-@@ -700,7 +701,7 @@ template("rtc_source_set") {
+@@ -732,7 +733,7 @@ template("rtc_source_set") {
  }
  
  template("rtc_static_library") {
@@ -734,7 +670,7 @@ index 103983dec4..58bbffea9c 100644
      forward_variables_from(invoker,
                             "*",
                             [
-@@ -823,9 +824,9 @@ template("rtc_library") {
+@@ -856,9 +857,9 @@ template("rtc_library") {
    # source files will cause issues with macOS libtool.
    if (header_only || is_component_build ||
        (defined(invoker.testonly) && invoker.testonly)) {
@@ -744,10 +680,8 @@ index 103983dec4..58bbffea9c 100644
 -    target_type = "static_library"
 +    target_type = "jumbo_static_library"
    }
+ 
    target(target_type, target_name) {
-     forward_variables_from(invoker,
-diff --git a/third_party/webrtc/api/jsep.cc b/third_party/webrtc/api/jsep.cc
-index 769e3807a5..2ae6ab3cf7 100644
 --- a/third_party/webrtc/api/jsep.cc
 +++ b/third_party/webrtc/api/jsep.cc
 @@ -33,6 +33,9 @@
@@ -760,15 +694,13 @@ index 769e3807a5..2ae6ab3cf7 100644
  namespace webrtc {
  namespace {
  constexpr char kDummyAddress[] = "0.0.0.0";
-@@ -351,3 +354,6 @@ int SessionDescriptionInterface::GetMediasectionIndex(
+@@ -355,3 +358,6 @@ int SessionDescriptionInterface::GetMediasectionIndex(
  }
  
  }  // namespace webrtc
 +
 +#undef kDummyAddress
 +#undef kDummyPort
-diff --git a/third_party/webrtc/video/adaptation/BUILD.gn b/third_party/webrtc/video/adaptation/BUILD.gn
-index b8a0ef65e3..2dab055931 100644
 --- a/third_party/webrtc/video/adaptation/BUILD.gn
 +++ b/third_party/webrtc/video/adaptation/BUILD.gn
 @@ -29,6 +29,10 @@ rtc_library("video_adaptation") {
@@ -781,9 +713,7 @@ index b8a0ef65e3..2dab055931 100644
 +  ]
  
    deps = [
-     "../../api:field_trials_view",
-diff --git a/third_party/webrtc/modules/audio_processing/agc2/speech_level_estimator_impl.cc b/third_party/webrtc/modules/audio_processing/agc2/speech_level_estimator_impl.cc
-index a802111d9f..ea6aad2af4 100644
+     "..:video_stream_encoder_interface",
 --- a/third_party/webrtc/modules/audio_processing/agc2/speech_level_estimator_impl.cc
 +++ b/third_party/webrtc/modules/audio_processing/agc2/speech_level_estimator_impl.cc
 @@ -16,6 +16,9 @@
@@ -803,8 +733,6 @@ index a802111d9f..ea6aad2af4 100644
 +
 +#undef ClampLevelEstimateDbfs
 +#undef GetInitialSpeechLevelEstimateDbfs
-diff --git a/third_party/webrtc/common_video/h264/h264_bitstream_parser.cc b/third_party/webrtc/common_video/h264/h264_bitstream_parser.cc
-index 1a66e5a88a..5fe34c340b 100644
 --- a/third_party/webrtc/common_video/h264/h264_bitstream_parser.cc
 +++ b/third_party/webrtc/common_video/h264/h264_bitstream_parser.cc
 @@ -21,6 +21,10 @@
@@ -826,8 +754,6 @@ index 1a66e5a88a..5fe34c340b 100644
 +#undef kMaxAbsQpDeltaValue
 +#undef kMinQpValue
 +#undef kMaxQpValue
-diff --git a/third_party/webrtc/logging/rtc_event_log/events/rtc_event_field_encoding_parser.cc b/third_party/webrtc/logging/rtc_event_log/events/rtc_event_field_encoding_parser.cc
-index 3e04b42ca4..1f354956a4 100644
 --- a/third_party/webrtc/logging/rtc_event_log/events/rtc_event_field_encoding_parser.cc
 +++ b/third_party/webrtc/logging/rtc_event_log/events/rtc_event_field_encoding_parser.cc
 @@ -26,6 +26,8 @@
@@ -845,8 +771,6 @@ index 3e04b42ca4..1f354956a4 100644
  }  // namespace webrtc
 +
 +#undef ConvertFieldType
-diff --git a/third_party/webrtc/modules/audio_processing/aec3/fullband_erle_estimator.cc b/third_party/webrtc/modules/audio_processing/aec3/fullband_erle_estimator.cc
-index 07acfa98a3..fe064c8842 100644
 --- a/third_party/webrtc/modules/audio_processing/aec3/fullband_erle_estimator.cc
 +++ b/third_party/webrtc/modules/audio_processing/aec3/fullband_erle_estimator.cc
 @@ -24,6 +24,10 @@
@@ -868,8 +792,6 @@ index 07acfa98a3..fe064c8842 100644
 +#undef kX2BandEnergyThreshold
 +#undef kBlocksToHoldErle
 +#undef kPointsToAccumulate
-diff --git a/third_party/webrtc/modules/audio_processing/aec3/subband_erle_estimator.cc b/third_party/webrtc/modules/audio_processing/aec3/subband_erle_estimator.cc
-index 8db40a2579..edf979ef62 100644
 --- a/third_party/webrtc/modules/audio_processing/aec3/subband_erle_estimator.cc
 +++ b/third_party/webrtc/modules/audio_processing/aec3/subband_erle_estimator.cc
 @@ -26,6 +26,10 @@
@@ -891,11 +813,9 @@ index 8db40a2579..edf979ef62 100644
 +#undef kX2BandEnergyThreshold
 +#undef kBlocksToHoldErle
 +#undef kPointsToAccumulate
-diff --git a/third_party/webrtc/modules/desktop_capture/linux/wayland/shared_screencast_stream.cc b/third_party/webrtc/modules/desktop_capture/linux/wayland/shared_screencast_stream.cc
-index 44eab8fa33..240e3a9ae1 100644
 --- a/third_party/webrtc/modules/desktop_capture/linux/wayland/shared_screencast_stream.cc
 +++ b/third_party/webrtc/modules/desktop_capture/linux/wayland/shared_screencast_stream.cc
-@@ -60,6 +60,8 @@
+@@ -61,6 +61,8 @@
  #include "rtc_base/thread_annotations.h"
  #include "rtc_base/time_utils.h"
  
@@ -903,8 +823,8 @@ index 44eab8fa33..240e3a9ae1 100644
 +
  namespace webrtc {
  
- const int kBytesPerPixel = 4;
-@@ -1160,3 +1162,5 @@ std::optional<DesktopVector> SharedScreenCastStream::CaptureCursorPosition() {
+ constexpr int kBytesPerPixel = 4;
+@@ -1298,3 +1300,5 @@ std::optional<DesktopVector> SharedScreenCastStream::CaptureCursorPosition() {
  }
  
  }  // namespace webrtc

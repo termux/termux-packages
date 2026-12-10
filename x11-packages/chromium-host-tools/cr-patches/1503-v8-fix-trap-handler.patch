@@ -1,6 +1,6 @@
 --- a/v8/src/trap-handler/trap-handler.h
 +++ b/v8/src/trap-handler/trap-handler.h
-@@ -19,7 +19,7 @@
+@@ -17,7 +17,7 @@ namespace v8::internal::trap_handler {
  
  // X64 on Linux, Windows, MacOS, FreeBSD.
  #if V8_HOST_ARCH_X64 && V8_TARGET_ARCH_X64 &&                        \
@@ -8,8 +8,8 @@
 +    (V8_OS_LINUX || V8_OS_WIN || V8_OS_DARWIN || \
       V8_OS_FREEBSD)
  #define V8_TRAP_HANDLER_SUPPORTED true
- // Arm64 (non-simulator) on Mac.
-@@ -41,14 +41,6 @@
+ // Arm64 native on Linux, Windows, MacOS.
+@@ -52,14 +52,6 @@ namespace v8::internal::trap_handler {
  #define V8_TRAP_HANDLER_SUPPORTED false
  #endif
  
@@ -22,5 +22,5 @@
 -#endif
 -
  // Setup for shared library export.
- #if defined(BUILDING_V8_SHARED) && defined(V8_OS_WIN)
- #define TH_EXPORT_PRIVATE __declspec(dllexport)
+ #ifdef V8_OS_WIN
+ 
