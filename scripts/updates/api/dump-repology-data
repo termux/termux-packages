@@ -24,6 +24,7 @@
 
 
 import json
+import sys
 import urllib.request
 from time import sleep
 
@@ -49,7 +50,15 @@ def get_repology_data(last_project, project):
     else:
         url = f"{url}/projects/{last_project}{'/' if last_project != '' else ''}?inrepo=termux&outdated=1&families_newest=2-"
 
-    repology_data = requests_get(url, timeout=60, headers={'User-Agent': 'Termux update checker 1.0 (github.com/termux/termux-packages)'}).json()
+    for attempt in range(1, 4):
+        try:
+            repology_data = requests_get(url, timeout=60, headers={'User-Agent': 'Termux update checker 1.0 (github.com/termux/termux-packages)'}).json()
+            break
+        except Exception as error:
+            if attempt == 3:
+                raise
+            print(f"Repology request failed ({error}), retrying...", file=sys.stderr)
+            sleep(30 * attempt)
     # NOTE: We are using `families_newest=2-` so that api will return a
     # package as outdated if it is so in 2 or more
     # repo family. This helps us avoid false positives.

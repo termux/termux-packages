@@ -258,6 +258,7 @@ _fetch_and_cache_tags() {
 			exit 0
 		}
 		termux_repology_auto_update() {
+			[[ "${TERMUX_REPOLOGY_UNAVAILABLE:-}" == "true" ]] && exit 0
 			local ver; ver="$(termux_repology_api_get_latest_version "${TERMUX_PKG_NAME}")"
 			if [[ "${ver}" == "null" ]]; then
 				# it returns `null` in the case if the version is up to date so we can safely skip the package
@@ -714,11 +715,13 @@ mkfifo "$IPC_FIFO"
 exec {IPC_FIFO_FD}<>"$IPC_FIFO"
 
 echo "INFO: Running the 'dump-repology-data' script"
+export TERMUX_REPOLOGY_UNAVAILABLE=false
 if python3 "${TERMUX_SCRIPTDIR}"/scripts/updates/api/dump-repology-data "${TERMUX_REPOLOGY_DATA_FILE}"; then
 	echo "INFO: The 'dump-repology-data' script was successful"
 else
 	echo "INFO: The 'dump-repology-data' script was unsuccessful, so an empty json is being placed in \${TERMUX_REPOLOGY_DATA_FILE}"
 	echo "{}" > "${TERMUX_REPOLOGY_DATA_FILE}"
+	TERMUX_REPOLOGY_UNAVAILABLE=true
 fi
 
 if [[ "$1" == "@all" ]]; then
@@ -798,6 +801,10 @@ printf '%s\n' "${_ALREADY_SEEN[@]}" | grep -ve '^$' | sort
 echo ""
 echo "SUMMARY: ${#_FAILED_UPDATES[*]} failed updates."
 echo "${!_FAILED_UPDATES[@]}"
+if [[ "${TERMUX_REPOLOGY_UNAVAILABLE}" == "true" ]]; then
+	echo ""
+	echo "SUMMARY: Repology was unavailable, packages relying on it were NOT checked."
+fi
 
 unset IPC_FIFO IPC_FIFO_FD _unix_millis _start_time _pkg update_codepath codepaths
 
