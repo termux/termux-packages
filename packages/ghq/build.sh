@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://github.com/x-motemen/ghq
+TERMUX_PKG_HOMEPAGE="https://github.com/x-motemen/ghq"
 TERMUX_PKG_DESCRIPTION="Manage remote repository clones, like go get does"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Development"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="1.12.0"

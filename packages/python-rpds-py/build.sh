@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://github.com/crate-py/rpds
+TERMUX_PKG_HOMEPAGE="https://github.com/crate-py/rpds"
 TERMUX_PKG_DESCRIPTION="Python bindings to Rust's persistent data structures (rpds)"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Python"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="2026.11.1"

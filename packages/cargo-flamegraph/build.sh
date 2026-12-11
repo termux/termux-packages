@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://github.com/flamegraph-rs/flamegraph
+TERMUX_PKG_HOMEPAGE="https://github.com/flamegraph-rs/flamegraph"
 TERMUX_PKG_DESCRIPTION="Simple cargo subcommand for generating flamegraphs, using inferno under the hood"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Development"
 TERMUX_PKG_LICENSE="MIT, Apache-2.0"
 TERMUX_PKG_LICENSE_FILE="LICENSE-MIT, LICENSE-APACHE"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"

@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://albertlauncher.github.io/
+TERMUX_PKG_HOMEPAGE="https://albertlauncher.github.io/"
 TERMUX_PKG_DESCRIPTION="A fast and flexible plugin-based keyboard launcher"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Utilities"
 TERMUX_PKG_LICENSE="GPL-3.0"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="35.2.0"

@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://github.com/gitleaks/gitleaks
+TERMUX_PKG_HOMEPAGE="https://github.com/gitleaks/gitleaks"
 TERMUX_PKG_DESCRIPTION="Detect secrets like passwords, API keys, and tokens in git repos and files"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Security"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="8.30.1"

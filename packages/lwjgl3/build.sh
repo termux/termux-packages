@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://www.lwjgl.org/
+TERMUX_PKG_HOMEPAGE="https://www.lwjgl.org/"
 TERMUX_PKG_DESCRIPTION="Lightweight Java Game Library 3 (LWJGL 3), all versions required by launchers"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Libraries"
 TERMUX_PKG_LICENSE="BSD 3-Clause, ISC"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="3.4.3"

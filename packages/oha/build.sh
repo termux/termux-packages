@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://github.com/hatoo/oha
+TERMUX_PKG_HOMEPAGE="https://github.com/hatoo/oha"
 TERMUX_PKG_DESCRIPTION="HTTP load generator with realtime tui, inspired by rakyll/hey"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Networking"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="1.17.0"

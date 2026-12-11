@@ -1,5 +1,6 @@
 TERMUX_PKG_HOMEPAGE="https://github.com/AzureAD/microsoft-authentication-library-for-python"
 TERMUX_PKG_DESCRIPTION="Microsoft Authentication Library (MSAL) for Python"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Python"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="1.40.0"

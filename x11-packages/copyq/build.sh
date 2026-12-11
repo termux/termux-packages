@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://hluk.github.io/CopyQ/
+TERMUX_PKG_HOMEPAGE="https://hluk.github.io/CopyQ/"
 TERMUX_PKG_DESCRIPTION="Advanced clipboard manager with editing and scripting features"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Utilities"
 TERMUX_PKG_LICENSE="GPL-3.0-or-later"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="17.0.0"

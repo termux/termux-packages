@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://www.drawio.com
+TERMUX_PKG_HOMEPAGE="https://www.drawio.com"
 TERMUX_PKG_DESCRIPTION="Diagram editor for flowcharts, UML, network diagrams and more"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Multimedia"
 TERMUX_PKG_LICENSE="GPL-3.0"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="32.4.1"

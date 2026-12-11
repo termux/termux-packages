@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://github.com/ICRAR/crc32c
+TERMUX_PKG_HOMEPAGE="https://github.com/ICRAR/crc32c"
 TERMUX_PKG_DESCRIPTION="Python package implementing the crc32c checksum algorithm in hardware and software"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Python"
 TERMUX_PKG_LICENSE="LGPL-2.1-or-later, BSD 3-Clause"
 TERMUX_PKG_LICENSE_FILE="LICENSE, LICENSE.google-crc32c, LICENSE.slice-by-8"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"

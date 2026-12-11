@@ -1,5 +1,6 @@
 TERMUX_PKG_HOMEPAGE="https://opencode.ai"
 TERMUX_PKG_DESCRIPTION="The open source AI coding agent"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="AI"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="2.5.1"

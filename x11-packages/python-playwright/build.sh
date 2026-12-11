@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://playwright.dev/python
+TERMUX_PKG_HOMEPAGE="https://playwright.dev/python"
 TERMUX_PKG_DESCRIPTION="Python bindings for Playwright browser automation"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Python"
 TERMUX_PKG_LICENSE="Apache-2.0"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="1.66.0"
