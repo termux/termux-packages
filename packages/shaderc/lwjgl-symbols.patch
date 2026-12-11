@@ -1,0 +1,14 @@
+LWJGL looks up the SPIRV-Tools and glslang C APIs through the shaderc library.
+
+--- a/libshaderc/CMakeLists.txt
++++ b/libshaderc/CMakeLists.txt
+@@ -72,6 +72,9 @@ set(SHADERC_LIBS
+ target_link_libraries(shaderc PRIVATE ${SHADERC_LIBS})
+ target_link_libraries(shaderc_shared PRIVATE ${SHADERC_LIBS})
+ 
++target_link_options(shaderc_shared PRIVATE "LINKER:--no-as-needed")
++target_link_libraries(shaderc_shared PRIVATE SPIRV-Tools-shared glslang-default-resource-limits)
++
+ shaderc_add_tests(
+   TEST_PREFIX shaderc
+   LINK_LIBS shaderc
