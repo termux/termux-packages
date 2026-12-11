@@ -2,7 +2,8 @@ TERMUX_PKG_HOMEPAGE=https://github.com/cococolanosugar/mdbook-auto-gen-summary
 TERMUX_PKG_DESCRIPTION="A preprocessor and cli tool for mdbook to auto generate summary"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="@termux"
-_COMMIT=a8e1d8edba05c52d927880a5fe2b97180441c955
+TERMUX_PKG_GIT_COMMIT=a8e1d8edba05c52d927880a5fe2b97180441c955
+TERMUX_PKG_GIT_VERSION_CHECK=false
 TERMUX_PKG_VERSION=0.1.10
 TERMUX_PKG_SRCURL="git+https://github.com/cococolanosugar/mdbook-auto-gen-summary"
 TERMUX_PKG_AUTO_UPDATE=false
@@ -13,9 +14,6 @@ TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_RUST_VERSION=1.63.0
 
 termux_step_post_get_source() {
-	git fetch --unshallow
-	git checkout $_COMMIT
-
 	local ver=$(sed -En 's/^version = "([^"]+)".*/\1/p' Cargo.toml)
 	if [ "${ver}" != "${TERMUX_PKG_VERSION#*:}" ]; then
 		termux_error_exit "Version string '$TERMUX_PKG_VERSION' does not seem to be correct."

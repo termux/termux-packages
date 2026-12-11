@@ -3,7 +3,7 @@ TERMUX_PKG_DESCRIPTION="Rust rewrite of the python weechat-matrix script"
 TERMUX_PKG_LICENSE="ISC"
 TERMUX_PKG_LICENSE_FILE="LICENSE"
 TERMUX_PKG_MAINTAINER="@termux"
-_COMMIT=ca23e1745e6e2ba235550360e1def1457e2f3857
+TERMUX_PKG_GIT_COMMIT=ca23e1745e6e2ba235550360e1def1457e2f3857
 TERMUX_PKG_VERSION=2022.10.04
 TERMUX_PKG_REVISION=2
 TERMUX_PKG_SRCURL="git+https://github.com/poljar/weechat-matrix-rs"
@@ -14,23 +14,6 @@ TERMUX_PKG_DEPENDS="weechat, openssl"
 TERMUX_PKG_BUILD_IN_SRC=true
 # There are compile errors for 32-bit platforms in weechat-rust dependency
 TERMUX_PKG_EXCLUDED_ARCHES="arm, i686"
-
-termux_step_post_get_source() {
-	git fetch --unshallow
-	git checkout $_COMMIT
-
-	local version="$(git log -1 --format=%cs | sed 's/-/./g')"
-	if [ "$version" != "$TERMUX_PKG_VERSION" ]; then
-		echo -n "ERROR: The specified version \"$TERMUX_PKG_VERSION\""
-		echo " is different from what is expected to be: \"$version\""
-		return 1
-	fi
-
-	local s=$(find . -type f ! -path '*/.git/*' -print0 | xargs -0 sha256sum | LC_ALL=C sort | sha256sum)
-	if [[ "${s}" != "${TERMUX_PKG_SHA256}  "* ]]; then
-		termux_error_exit "Checksum mismatch for source files."
-	fi
-}
 
 termux_step_pre_configure() {
 	termux_setup_rust
