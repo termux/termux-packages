@@ -1,12 +1,13 @@
-TERMUX_PKG_HOMEPAGE=https://www.gnu.org/software/texinfo/
+TERMUX_PKG_HOMEPAGE="https://www.gnu.org/software/texinfo/"
 TERMUX_PKG_DESCRIPTION="Documentation system for on-line information and printed output"
 TERMUX_PKG_LICENSE="GPL-3.0"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_VERSION="7.3"
+TERMUX_PKG_REVISION=1
 _DEBIAN_REVISION="-1"
 TERMUX_PKG_SRCURL=(
-	https://mirrors.kernel.org/gnu/texinfo/texinfo-${TERMUX_PKG_VERSION}.tar.xz
-	https://salsa.debian.org/tex-team/texinfo/-/archive/debian/${TERMUX_PKG_VERSION}${_DEBIAN_REVISION}/texinfo-debian-${TERMUX_PKG_VERSION}${_DEBIAN_REVISION}.tar.gz
+	"https://mirrors.kernel.org/gnu/texinfo/texinfo-${TERMUX_PKG_VERSION}.tar.xz"
+	"https://salsa.debian.org/tex-team/texinfo/-/archive/debian/${TERMUX_PKG_VERSION}${_DEBIAN_REVISION}/texinfo-debian-${TERMUX_PKG_VERSION}${_DEBIAN_REVISION}.tar.gz"
 )
 TERMUX_PKG_SHA256=(
 	51f74eb0f51cfa9873b85264dfdd5d46e8957ec95b88f0fb762f63d9e164c72e
@@ -14,8 +15,7 @@ TERMUX_PKG_SHA256=(
 )
 TERMUX_PKG_AUTO_UPDATE=true
 # gawk is used by texindex:
-TERMUX_PKG_DEPENDS="gawk, libiconv, ncurses, perl"
-TERMUX_PKG_RECOMMENDS="update-info-dir"
+TERMUX_PKG_DEPENDS="gawk, libiconv, ncurses, perl, update-info-dir"
 TERMUX_PKG_GROUPS="base-devel"
 TERMUX_PKG_EXTRA_CONFIGURE_ARGS="
 --disable-perl-xs
