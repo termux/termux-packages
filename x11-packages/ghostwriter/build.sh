@@ -13,9 +13,9 @@ LICENSES/OFL-1.1.txt
 LICENSES/CC-BY-SA-4.0.txt
 "
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="26.08.3"
+TERMUX_PKG_VERSION="26.12.0"
 TERMUX_PKG_SRCURL="https://download.kde.org/stable/release-service/${TERMUX_PKG_VERSION}/src/ghostwriter-${TERMUX_PKG_VERSION}.tar.xz"
-TERMUX_PKG_SHA256=cbe3942aa77c3be2ba69de7d84702558d3776495673040f95b99c3cb3387240b
+TERMUX_PKG_SHA256=5fb41b88876d2f703882b8d01da00854eca5ddf97ff19ee2ffb6c15a890fdd05
 TERMUX_PKG_DEPENDS="libc++, kf6-kconfigwidgets, kf6-kcoreaddons, kf6-kwidgetsaddons, kf6-kxmlgui, kf6-sonnet, qt6-qtwebchannel, qt6-qtwebengine, qt6-qtbase, qt6-qtpositioning"
 TERMUX_PKG_SUGGESTS="cmake, pandoc"
 TERMUX_PKG_BUILD_DEPENDS="extra-cmake-modules, kf6-kdoctools, kf6-kdoctools-cross-tools, qt6-qttools, qt6-qttools-cross-tools"
