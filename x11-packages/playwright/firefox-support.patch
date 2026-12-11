@@ -1,5 +1,3 @@
-diff --git a/packages/playwright-core/src/server/firefox/firefox.ts b/packages/playwright-core/src/server/firefox/firefox.ts
-index 3e0b505..2d85071 100644
 --- a/packages/playwright-core/src/server/firefox/firefox.ts
 +++ b/packages/playwright-core/src/server/firefox/firefox.ts
 @@ -42,13 +42,13 @@ export class Firefox extends BrowserType {
@@ -18,8 +16,6 @@ index 3e0b505..2d85071 100644
        return this._bidiFirefox.launchPersistentContext(progress, userDataDir, options);
      return super.launchPersistentContext(progress, userDataDir, options);
    }
-diff --git a/packages/playwright-core/src/server/registry/index.ts b/packages/playwright-core/src/server/registry/index.ts
-index cc4ad62..8e9755d 100644
 --- a/packages/playwright-core/src/server/registry/index.ts
 +++ b/packages/playwright-core/src/server/registry/index.ts
 @@ -507,6 +507,8 @@ interface ExecutableImpl extends Executable {
@@ -40,7 +36,7 @@ index cc4ad62..8e9755d 100644
          const currentDockerVersion = readDockerVersionSync();
          const preferredDockerVersion = currentDockerVersion ? dockerVersion(currentDockerVersion.dockerImageNameTemplate) : null;
          const isOutdatedDockerImage = currentDockerVersion && preferredDockerVersion && currentDockerVersion.dockerImageName !== preferredDockerVersion.dockerImageName;
-@@ -865,7 +867,7 @@ export class Registry {
+@@ -858,7 +860,7 @@ export class Registry {
  
    private _createBidiFirefoxChannel(name: string, lookAt: Record<'linux' | 'darwin' | 'win32', string>, install?: () => Promise<void>): ExecutableImpl {
      const executablePath = (sdkLanguage: string, shouldThrow: boolean) => {
@@ -49,7 +45,7 @@ index cc4ad62..8e9755d 100644
        if (!suffix) {
          if (shouldThrow)
            throw new Error(`Firefox distribution '${name}' is not supported on ${process.platform}`);
-@@ -944,7 +946,7 @@ export class Registry {
+@@ -936,7 +938,7 @@ export class Registry {
    async install(executablesToInstall: Executable[], options?: { force?: boolean, gc?: boolean }) {
      if (process.platform === 'android') {
        // eslint-disable-next-line no-restricted-properties

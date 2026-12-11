@@ -1,15 +1,15 @@
 --- a/packages/playwright-core/src/server/bidi/bidiBrowser.ts
 +++ b/packages/playwright-core/src/server/bidi/bidiBrowser.ts
-@@ -44,6 +44,8 @@
+@@ -52,6 +52,8 @@ export class BidiBrowser extends Browser {
    readonly _bidiPages = new Map<bidi.BrowsingContext.BrowsingContext, BidiPage>();
    private readonly _eventListeners: RegisteredListener[];
    private _cacheBehavior: bidi.Network.SetCacheBehaviorParameters['cacheBehavior'] = 'default';
 +  // Top-level browsing contexts that Firefox opened on its own at startup.
 +  private _startupContexts: bidi.BrowsingContext.BrowsingContext[] = [];
  
-   static async connect(parent: SdkObject, transport: ConnectionTransport, options: BrowserOptions): Promise<BidiBrowser> {
-     const browser = new BidiBrowser(parent, transport, options);
-@@ -77,6 +79,14 @@
+   static async connect(parent: SdkObject, transport: ConnectionTransport, options: BrowserOptions, bidiOptions: BidiBrowserOptions): Promise<BidiBrowser> {
+     const browser = new BidiBrowser(parent, transport, options, bidiOptions);
+@@ -85,6 +87,14 @@ export class BidiBrowser extends Browser {
        ],
      });
  
@@ -24,7 +24,7 @@
      await browser._browserSession.send('network.addIntercept', { phases: [bidi.Network.InterceptPhase.AuthRequired] });
  
      await browser._browserSession.send('network.addDataCollector', {
-@@ -105,6 +115,14 @@
+@@ -114,6 +124,14 @@ export class BidiBrowser extends Browser {
      ];
    }
  
@@ -39,7 +39,7 @@
    _onDisconnect() {
      this.didClose();
    }
-@@ -278,6 +296,7 @@
+@@ -290,6 +308,7 @@ export class BidiBrowserContext extends BrowserContext {
      const page = this._browser._bidiPages.get(context)!._page;
      page.frameManager.frameLifecycleEvent(context, 'domcontentloaded');
      page.frameManager.frameLifecycleEvent(context, 'load');
