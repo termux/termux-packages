@@ -1,0 +1,16 @@
+akregatorstorageexporter never opens the Storage it creates, so close() must
+not commit the feed list storage unconditionally.
+
+--- a/src/storage/storage.cpp
++++ b/src/storage/storage.cpp
+@@ -150,7 +150,9 @@ void Akregator::Backend::Storage::close()
+     delete d->storage;
+     d->storage = nullptr;
+ 
+-    d->feedListStorage->Commit();
++    if (d->feedListStorage) {
++        d->feedListStorage->Commit();
++    }
+     delete d->feedListStorage;
+     d->feedListStorage = nullptr;
+ }
