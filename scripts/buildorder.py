@@ -37,56 +37,58 @@ def remove_nl_and_quotes(var):
         var = var.replace(char, '')
     return var
 
-def parse_build_file_dependencies_with_vars(path, vars):
+def read_build_file(path):
+    "Read the TERMUX_* assignment lines of a build.sh or *.subpackage.sh file."
+    with open(path, encoding="utf-8") as build_script:
+        return [line for line in build_script if line.startswith('TERMUX_')]
+
+def parse_build_file_dependencies_with_vars(lines, vars):
     "Extract the dependencies specified in the given variables of a build.sh or *.subpackage.sh file."
     dependencies = []
 
-    with open(path, encoding="utf-8") as build_script:
-        for line in build_script:
-            if line.startswith(vars):
-                dependencies_string = remove_nl_and_quotes(line.split('DEPENDS=')[1])
+    for line in lines:
+        if line.startswith(vars):
+            dependencies_string = remove_nl_and_quotes(line.split('DEPENDS=')[1])
 
-                arch = termux_arch.replace('_', '-')
-                dependencies_string = re.sub(r"\${TERMUX_ARCH/_/-}", arch, dependencies_string)
-                dependencies_string = re.sub(r"\(.*?\)", "", dependencies_string)
-                dependencies.extend(tuple(re.findall(r"[\w+.-]+", d)) if "|" in d else d.strip() for d in dependencies_string.split(",") if d.strip())
+            arch = termux_arch.replace('_', '-')
+            dependencies_string = re.sub(r"\${TERMUX_ARCH/_/-}", arch, dependencies_string)
+            dependencies_string = re.sub(r"\(.*?\)", "", dependencies_string)
+            dependencies.extend(tuple(re.findall(r"[\w+.-]+", d)) if "|" in d else d.strip() for d in dependencies_string.split(",") if d.strip())
 
     return set(dependencies)
 
-def parse_build_file_dependencies(path):
+def parse_build_file_dependencies(lines):
     "Extract the dependencies of a build.sh or *.subpackage.sh file."
-    return parse_build_file_dependencies_with_vars(path, ('TERMUX_PKG_DEPENDS', 'TERMUX_PKG_BUILD_DEPENDS', 'TERMUX_SUBPKG_DEPENDS', 'TERMUX_PKG_DEVPACKAGE_DEPENDS'))
+    return parse_build_file_dependencies_with_vars(lines, ('TERMUX_PKG_DEPENDS', 'TERMUX_PKG_BUILD_DEPENDS', 'TERMUX_SUBPKG_DEPENDS', 'TERMUX_PKG_DEVPACKAGE_DEPENDS'))
 
-def parse_build_file_antidependencies(path):
+def parse_build_file_antidependencies(lines):
     "Extract the antidependencies of a build.sh file."
-    return parse_build_file_dependencies_with_vars(path, 'TERMUX_PKG_ANTI_BUILD_DEPENDS')
+    return parse_build_file_dependencies_with_vars(lines, 'TERMUX_PKG_ANTI_BUILD_DEPENDS')
 
-def parse_build_file_excluded_arches(path):
+def parse_build_file_excluded_arches(lines):
     "Extract the excluded arches specified in a build.sh or *.subpackage.sh file."
     arches = []
 
-    with open(path, encoding="utf-8") as build_script:
-        for line in build_script:
-            if line.startswith(('TERMUX_PKG_EXCLUDED_ARCHES', 'TERMUX_SUBPKG_EXCLUDED_ARCHES')):
-                arches_string = remove_nl_and_quotes(line.split('ARCHES=')[1])
-                for arches_value in re.split(',', arches_string):
-                    arches.append(arches_value.strip())
+    for line in lines:
+        if line.startswith(('TERMUX_PKG_EXCLUDED_ARCHES', 'TERMUX_SUBPKG_EXCLUDED_ARCHES')):
+            arches_string = remove_nl_and_quotes(line.split('ARCHES=')[1])
+            for arches_value in re.split(',', arches_string):
+                arches.append(arches_value.strip())
 
     return set(arches)
 
-def parse_build_file_variable(path, var):
+def parse_build_file_variable(lines, var):
     value = None
 
-    with open(path, encoding="utf-8") as build_script:
-        for line in build_script:
-            if line.startswith(var):
-                value = remove_nl_and_quotes(line.split('=')[-1])
-                break
+    for line in lines:
+        if line.startswith(var):
+            value = remove_nl_and_quotes(line.split('=')[-1])
+            break
 
     return value
 
-def parse_build_file_variable_bool(path, var):
-    return parse_build_file_variable(path, var) == 'true'
+def parse_build_file_variable_bool(lines, var):
+    return parse_build_file_variable(lines, var) == 'true'
 
 def add_prefix_glibc_to_pkgname(name):
     return name.replace("-static", "-glibc-static") if "static" == name.split("-")[-1] else name+"-glibc"
@@ -110,12 +112,13 @@ class TermuxPackage(object):
         if not os.path.isfile(build_sh_path):
             raise Exception("build.sh not found for package '" + self.name + "'")
 
-        self.deps = parse_build_file_dependencies(build_sh_path)
-        self.antideps = parse_build_file_antidependencies(build_sh_path)
-        self.excluded_arches = parse_build_file_excluded_arches(build_sh_path)
-        self.only_installing = parse_build_file_variable_bool(build_sh_path, 'TERMUX_PKG_ONLY_INSTALLING')
-        self.separate_subdeps = parse_build_file_variable_bool(build_sh_path, 'TERMUX_PKG_SEPARATE_SUB_DEPENDS')
-        self.accept_dep_scr = parse_build_file_variable_bool(build_sh_path, 'TERMUX_PKG_ACCEPT_PKG_IN_DEP')
+        build_sh = read_build_file(build_sh_path)
+        self.deps = parse_build_file_dependencies(build_sh)
+        self.antideps = parse_build_file_antidependencies(build_sh)
+        self.excluded_arches = parse_build_file_excluded_arches(build_sh)
+        self.only_installing = parse_build_file_variable_bool(build_sh, 'TERMUX_PKG_ONLY_INSTALLING')
+        self.separate_subdeps = parse_build_file_variable_bool(build_sh, 'TERMUX_PKG_SEPARATE_SUB_DEPENDS')
+        self.accept_dep_scr = parse_build_file_variable_bool(build_sh, 'TERMUX_PKG_ACCEPT_PKG_IN_DEP')
 
         if os.getenv('TERMUX_ON_DEVICE_BUILD') == "true" and termux_pkg_library == "bionic":
             always_deps = ['libc++']
@@ -187,8 +190,9 @@ class TermuxSubPackage:
         self.accept_dep_scr = parent.accept_dep_scr
         self.excluded_arches = set()
         if not virtual:
-            self.deps |= parse_build_file_dependencies(subpackage_file_path)
-            self.excluded_arches |= parse_build_file_excluded_arches(subpackage_file_path)
+            subpackage_sh = read_build_file(subpackage_file_path)
+            self.deps |= parse_build_file_dependencies(subpackage_sh)
+            self.excluded_arches |= parse_build_file_excluded_arches(subpackage_sh)
         self.dir = parent.dir
 
         self.needed_by = set()  # Populated outside constructor, reverse of deps.
