@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://github.com/pyca/pynacl
+TERMUX_PKG_HOMEPAGE="https://github.com/pyca/pynacl"
 TERMUX_PKG_DESCRIPTION="Python binding to the Networking and Cryptography (NaCl) library"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Python"
 TERMUX_PKG_LICENSE="Apache-2.0"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="1.6.2"

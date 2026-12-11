@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://github.com/illiliti/libudev-zero
+TERMUX_PKG_HOMEPAGE="https://github.com/illiliti/libudev-zero"
 TERMUX_PKG_DESCRIPTION="Daemonless drop-in replacement for libudev"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Libraries"
 TERMUX_PKG_LICENSE="ISC"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="1.0.5"

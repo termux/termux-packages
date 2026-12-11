@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://zed.dev
+TERMUX_PKG_HOMEPAGE="https://zed.dev"
 TERMUX_PKG_DESCRIPTION="High-performance, multiplayer code editor"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Development"
 TERMUX_PKG_LICENSE="GPL-3.0, Apache-2.0"
 TERMUX_PKG_LICENSE_FILE="LICENSE-GPL, LICENSE-APACHE"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"

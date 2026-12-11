@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://www.rawtherapee.com/
+TERMUX_PKG_HOMEPAGE="https://www.rawtherapee.com/"
 TERMUX_PKG_DESCRIPTION="raw image converter and digital photo processor"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Multimedia"
 TERMUX_PKG_LICENSE="GPL-3.0"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="5.13"

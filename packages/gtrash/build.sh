@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://github.com/umlx5h/gtrash
+TERMUX_PKG_HOMEPAGE="https://github.com/umlx5h/gtrash"
 TERMUX_PKG_DESCRIPTION="A featureful trash CLI manager, alternative to rm and trash-cli"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Utilities"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="0.0.6"

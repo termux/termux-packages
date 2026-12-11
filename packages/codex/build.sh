@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://github.com/openai/codex
+TERMUX_PKG_HOMEPAGE="https://github.com/openai/codex"
 TERMUX_PKG_DESCRIPTION="Lightweight coding agent that runs in your terminal"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="AI"
 TERMUX_PKG_LICENSE="Apache-2.0, MIT"
 TERMUX_PKG_LICENSE_FILE="../LICENSE, ../NOTICE"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"

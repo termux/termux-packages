@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://goreleaser.com
+TERMUX_PKG_HOMEPAGE="https://goreleaser.com"
 TERMUX_PKG_DESCRIPTION="Deliver Go binaries as fast and easily as possible"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Development"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="2.20.6"

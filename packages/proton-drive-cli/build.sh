@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://github.com/ProtonDriveApps/sdk
+TERMUX_PKG_HOMEPAGE="https://github.com/ProtonDriveApps/sdk"
 TERMUX_PKG_DESCRIPTION="Official command-line client for Proton Drive"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Cloud"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="0.9.0"

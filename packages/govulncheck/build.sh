@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://pkg.go.dev/golang.org/x/vuln/cmd/govulncheck
+TERMUX_PKG_HOMEPAGE="https://pkg.go.dev/golang.org/x/vuln/cmd/govulncheck"
 TERMUX_PKG_DESCRIPTION="Reports known vulnerabilities affecting Go code"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Security"
 TERMUX_PKG_LICENSE="BSD"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="1.11.0"

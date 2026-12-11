@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://www.usebruno.com
+TERMUX_PKG_HOMEPAGE="https://www.usebruno.com"
 TERMUX_PKG_DESCRIPTION="Opensource API Client for Exploring and Testing APIs"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Development"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="4.4.0"

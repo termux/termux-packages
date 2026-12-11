@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://numbat.dev/
+TERMUX_PKG_HOMEPAGE="https://numbat.dev/"
 TERMUX_PKG_DESCRIPTION="A statically typed programming language for scientific computations with first class support for physical dimensions and units"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Utilities"
 TERMUX_PKG_LICENSE="MIT, Apache-2.0"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="1.24.0"

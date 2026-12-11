@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://github.com/FiloSottile/mkcert
+TERMUX_PKG_HOMEPAGE="https://github.com/FiloSottile/mkcert"
 TERMUX_PKG_DESCRIPTION="A simple zero-config tool to make locally trusted development certificates"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Security"
 TERMUX_PKG_LICENSE="BSD 3-Clause"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="1.4.4"

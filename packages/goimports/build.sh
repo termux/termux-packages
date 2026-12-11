@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://pkg.go.dev/golang.org/x/tools/cmd/goimports
+TERMUX_PKG_HOMEPAGE="https://pkg.go.dev/golang.org/x/tools/cmd/goimports"
 TERMUX_PKG_DESCRIPTION="Updates Go import lines, adding missing ones and removing unreferenced ones"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Development"
 TERMUX_PKG_LICENSE="BSD"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="0.54.0"

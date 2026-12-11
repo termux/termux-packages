@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://lensfun.github.io/
+TERMUX_PKG_HOMEPAGE="https://lensfun.github.io/"
 TERMUX_PKG_DESCRIPTION="Lensfun"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Libraries"
 TERMUX_PKG_LICENSE="GPL-3.0, LGPL-3.0"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="0.3.4"

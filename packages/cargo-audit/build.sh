@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://rustsec.org
+TERMUX_PKG_HOMEPAGE="https://rustsec.org"
 TERMUX_PKG_DESCRIPTION="Audit Cargo.lock for crates with security vulnerabilities reported to the RustSec Advisory Database"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Security"
 TERMUX_PKG_LICENSE="MIT, Apache-2.0"
 TERMUX_PKG_LICENSE_FILE="cargo-audit/LICENSE-MIT, cargo-audit/LICENSE-APACHE"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"

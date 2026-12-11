@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://github.com/AlynxZhou/showmethekey
+TERMUX_PKG_HOMEPAGE="https://github.com/AlynxZhou/showmethekey"
 TERMUX_PKG_DESCRIPTION="Show keys you typed on screen"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Utilities"
 TERMUX_PKG_LICENSE="Apache-2.0"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="1.22.0"

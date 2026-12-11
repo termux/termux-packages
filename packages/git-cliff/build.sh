@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://git-cliff.org
+TERMUX_PKG_HOMEPAGE="https://git-cliff.org"
 TERMUX_PKG_DESCRIPTION="A highly customizable changelog generator that follows Conventional Commit specifications"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Development"
 TERMUX_PKG_LICENSE="MIT, Apache-2.0"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="2.14.2"

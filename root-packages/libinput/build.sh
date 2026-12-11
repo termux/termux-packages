@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://www.freedesktop.org/wiki/Software/libinput/
+TERMUX_PKG_HOMEPAGE="https://www.freedesktop.org/wiki/Software/libinput/"
 TERMUX_PKG_DESCRIPTION="Library to handle input devices in display servers and other applications"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Libraries"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_LICENSE_FILE="COPYING"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"

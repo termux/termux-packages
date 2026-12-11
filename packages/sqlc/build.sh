@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://sqlc.dev
+TERMUX_PKG_HOMEPAGE="https://sqlc.dev"
 TERMUX_PKG_DESCRIPTION="Generate type-safe code from SQL"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Databases"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="1.31.1"

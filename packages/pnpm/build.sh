@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://pnpm.io
+TERMUX_PKG_HOMEPAGE="https://pnpm.io"
 TERMUX_PKG_DESCRIPTION="Fast, disk space efficient package manager for JavaScript"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Development"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="12.29.0"
