@@ -3,6 +3,7 @@ TERMUX_PKG_DESCRIPTION="Data model and extraction system for travel reservation 
 TERMUX_PKG_LICENSE="LGPL-2.0-or-later"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_VERSION="26.12.0"
+TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL="https://download.kde.org/stable/release-service/${TERMUX_PKG_VERSION}/src/kitinerary-${TERMUX_PKG_VERSION}.tar.xz"
 TERMUX_PKG_SHA256=fa4c716bcb6787105d6c541abbfee21b67260465b673853636e926899e8ab1f6
 TERMUX_PKG_AUTO_UPDATE=true
