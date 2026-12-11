@@ -2,14 +2,14 @@ TERMUX_PKG_HOMEPAGE=https://ghostty.org
 TERMUX_PKG_DESCRIPTION="Terminal emulation library from the Ghostty project"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="1.0.2"
+TERMUX_PKG_VERSION="1.1.0"
 TERMUX_PKG_SRCURL=(
 	"https://release.files.ghostty.org/libghostty-vt/${TERMUX_PKG_VERSION}/libghostty-vt-${TERMUX_PKG_VERSION}.tar.gz"
 	"https://release.files.ghostty.org/libghostty-vt/${TERMUX_PKG_VERSION}/libghostty-vt-${TERMUX_PKG_VERSION}-deps.tar.gz"
 )
 TERMUX_PKG_SHA256=(
-	1dcafa8a3357f3a6bbf4f2696e61de611400c5469518716793dfffd35f008b3e
-	c56156dbea82fdf71f13bf0d704cdf4393b6a04208d7f9691e0d7f60c7f9ca4d
+	e6bc7f1299b57c74c61fbf8d8a05cc102974d0a848731dae568bb7a362eee570
+	a4165a3ad16193a0740eb77d1b1379d43cfd90f42d42a89bf74ce21794eb5ac8
 )
 TERMUX_PKG_BREAKS="ghostty (<< 1.4.0-2), ghostty-static (<< 1.4.0-2)"
 TERMUX_PKG_REPLACES="ghostty (<< 1.4.0-2), ghostty-static (<< 1.4.0-2)"
