@@ -1,7 +1,7 @@
 --- a/thirdparty/openxr/src/loader/android_utilities.h
 +++ b/thirdparty/openxr/src/loader/android_utilities.h
 @@ -6,7 +6,7 @@
- // Initial Author: Ryan Pavlik <ryan.pavlik@collabora.com>
+ // Initial Author: Rylie Pavlik <rylie.pavlik@collabora.com>
  
  #pragma once
 -#ifdef __ANDROID__
@@ -22,7 +22,7 @@
  #include <wrap/android.database.h>
 --- a/thirdparty/openxr/src/loader/loader_logger_recorders.hpp
 +++ b/thirdparty/openxr/src/loader/loader_logger_recorders.hpp
-@@ -21,7 +21,7 @@
+@@ -21,7 +21,7 @@ std::unique_ptr<LoaderLogRecorder> MakeStdErrLoaderLogRecorder(void* user_data);
  //! Standard Output logger used with XR_LOADER_DEBUG environment variable.
  std::unique_ptr<LoaderLogRecorder> MakeStdOutLoaderLogRecorder(void* user_data, XrLoaderLogMessageSeverityFlags flags);
  
@@ -42,7 +42,7 @@
  #include "android/log.h"
  #endif
  
-@@ -96,7 +96,7 @@
+@@ -96,7 +96,7 @@ class DebugUtilsLogRecorder : public LoaderLogRecorder {
     private:
      PFN_xrDebugUtilsMessengerCallbackEXT _user_callback;
  };
@@ -51,7 +51,7 @@
  
  class LogcatLoaderLogRecorder : public LoaderLogRecorder {
     public:
-@@ -195,7 +195,7 @@
+@@ -195,7 +195,7 @@ bool DebugUtilsLogRecorder::LogDebugUtilsMessage(XrDebugUtilsMessageSeverityFlag
      return (_user_callback(message_severity, message_type, callback_data, _user_data) == XR_TRUE);
  }
  
@@ -60,18 +60,18 @@
  
  static inline android_LogPriority LoaderToAndroidLogPriority(XrLoaderLogMessageSeverityFlags message_severity) {
      if (0 != (message_severity & XR_LOADER_LOG_MESSAGE_SEVERITY_ERROR_BIT)) {
-@@ -276,7 +276,7 @@
-     return recorder;
+@@ -272,7 +272,7 @@ std::unique_ptr<LoaderLogRecorder> MakeDebugUtilsLoaderLogRecorder(const XrDebug
+     return std::make_unique<DebugUtilsLogRecorder>(create_info, debug_messenger);
  }
  
 -#ifdef __ANDROID__
 +#if defined(__ANDROID__) && !defined(__TERMUX__)
- std::unique_ptr<LoaderLogRecorder> MakeLogcatLoaderLogRecorder() {
-     std::unique_ptr<LoaderLogRecorder> recorder(new LogcatLoaderLogRecorder());
-     return recorder;
+ std::unique_ptr<LoaderLogRecorder> MakeLogcatLoaderLogRecorder() { return std::make_unique<LogcatLoaderLogRecorder>(); }
+ #endif
+ 
 --- a/thirdparty/openxr/src/loader/loader_logger.cpp
 +++ b/thirdparty/openxr/src/loader/loader_logger.cpp
-@@ -106,7 +106,7 @@
+@@ -110,7 +110,7 @@ LoaderLogger::LoaderLogger() {
      // present as "none" then we don't.
      if (debug_string != "none") {
          AddLogRecorder(MakeStdErrLoaderLogRecorder(nullptr));
