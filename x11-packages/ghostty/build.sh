@@ -1,5 +1,5 @@
 TERMUX_PKG_HOMEPAGE=https://ghostty.org
-TERMUX_PKG_DESCRIPTION="Fast, feature-rich, GPU-accelerated terminal emulator (GTK4 + X11)"
+TERMUX_PKG_DESCRIPTION="Fast, feature-rich, GPU-accelerated terminal emulator"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="1.4.0"
@@ -11,7 +11,7 @@ TERMUX_PKG_DEPENDS="fontconfig, freetype, glib, gtk4, harfbuzz, libadwaita, libb
 TERMUX_PKG_BUILD_DEPENDS="xorgproto"
 TERMUX_PKG_EXCLUDED_ARCHES="arm, i686"
 TERMUX_PKG_BUILD_IN_SRC=true
-TERMUX_PKG_AUTO_UPDATE=false
+TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_RM_AFTER_INSTALL="
 lib/systemd
 share/systemd
