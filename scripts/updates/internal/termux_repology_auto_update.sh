@@ -1,5 +1,9 @@
 # shellcheck shell=bash
 termux_repology_auto_update() {
+	if [[ "${TERMUX_REPOLOGY_UNAVAILABLE:-}" == "true" ]]; then
+		echo "WARNING: Repology is unavailable, not checked."
+		return 0
+	fi
 	local latest_version
 	latest_version="$(termux_repology_api_get_latest_version "${TERMUX_PKG_NAME}")"
 	# Repology api returns null if package is not tracked by repology or is already upto date.
