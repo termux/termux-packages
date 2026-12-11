@@ -1,6 +1,7 @@
-+++ ./platform/linuxbsd/wayland/wayland_thread.cpp
-@@ -96,9 +96,29 @@
- 	return data;
+--- a/platform/linuxbsd/wayland/wayland_thread.cpp
++++ b/platform/linuxbsd/wayland/wayland_thread.cpp
+@@ -109,9 +109,29 @@ Vector<uint8_t> WaylandThread::_read_fd(int fd) {
+ 	return Vector<uint8_t>(data);
  }
  
 +#include <sys/ioctl.h>
@@ -29,7 +30,7 @@
  	int retries = 100;
  
  	do {
-@@ -132,6 +152,7 @@
+@@ -145,6 +165,7 @@ int WaylandThread::_allocate_shm_file(size_t size) {
  	} while (retries > 0 && errno == EEXIST);
  
  	return -1;
