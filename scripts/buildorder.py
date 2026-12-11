@@ -328,20 +328,40 @@ def generate_full_buildorder(pkgs_map):
                 print(name, remaining_deps[name], file=sys.stderr)
 
         # Print cycles so we have some idea where to start fixing this.
-        def find_cycles(deps, pkg, path):
-            """Yield every dependency path containing a cycle."""
-            if pkg in path:
-                yield path + [pkg]
-            else:
+        def find_components(deps):
+            """Yield the strongly connected components of the dependency graph."""
+            order, low, stack, done = {}, {}, [], set()
+            def visit(pkg):
+                order[pkg] = low[pkg] = len(order)
+                stack.append(pkg)
                 for dep in deps[pkg]:
-                    yield from find_cycles(deps, dep, path + [pkg])
+                    if dep not in order:
+                        yield from visit(dep)
+                        low[pkg] = min(low[pkg], low[dep])
+                    elif dep not in done:
+                        low[pkg] = min(low[pkg], order[dep])
+                if low[pkg] == order[pkg]:
+                    component = set(stack[stack.index(pkg):])
+                    del stack[-len(component):]
+                    done.update(component)
+                    yield component
+
+            for pkg in deps:
+                if pkg not in order:
+                    yield from visit(pkg)
+
+        def find_cycles(deps, component, path):
+            """Yield every cycle starting at path[0], searching only its component."""
+            for dep in deps[path[-1]]:
+                if dep == path[0]:
+                    yield (*path, dep)
+                elif dep in component and dep not in path:
+                    yield from find_cycles(deps, component, path + [dep])
 
         cycles = set()
-        for pkg in remaining_deps:
-            for path_with_cycle in find_cycles(remaining_deps, pkg, []):
-                # Cut the path down to just the cycle.
-                cycle_start = path_with_cycle.index(path_with_cycle[-1])
-                cycles.add(tuple(path_with_cycle[cycle_start:]))
+        for component in find_components(remaining_deps):
+            for pkg in component:
+                cycles.update(find_cycles(remaining_deps, component, [pkg]))
         for cycle in sorted(cycles):
             print(f"cycle: {' -> '.join(cycle)}", file=sys.stderr)
 
