@@ -138,6 +138,10 @@ termux_step_setup_variables() {
 	TERMUX_PKG_EXTRA_UNDEF_SYMBOLS_TO_CHECK="" # space-separated undefined symbols to check in termux_step_massaging
 	TERMUX_PKG_FORCE_CMAKE=false # if the package has autotools as well as cmake, then set this to prefer cmake
 	TERMUX_PKG_GIT_BRANCH="" # branch defaults to 'v$TERMUX_PKG_VERSION' unless this variable is defined
+	TERMUX_PKG_GIT_COMMIT="" # commit hash to checkout after cloning
+	TERMUX_PKG_GIT_COMMIT_DATE="" # expected commit date (YYYY.MM.DD or YYYYMMDD) when TERMUX_PKG_GIT_COMMIT is set; defaults to TERMUX_PKG_VERSION
+	TERMUX_PKG_GIT_VERSION_CHECK=true # if false, skip commit date check when TERMUX_PKG_GIT_COMMIT is set
+	TERMUX_PKG_GIT_SHA256_CHECK=true # if false, skip source tree sha256sum check for git+ sources
 	TERMUX_PKG_HAS_DEBUG=true # set to false if debug build doesn't exist or doesn't work, for example for python based packages
 	TERMUX_PKG_HOMEPAGE=""
 	TERMUX_PKG_HOSTBUILD=false # Set if a host build should be done in TERMUX_PKG_HOSTBUILD_DIR:

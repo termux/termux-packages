@@ -13,10 +13,3 @@ TERMUX_PKG_EXTRA_CONFIGURE_ARGS="
 -DOTIO_FIND_IMATH=ON
 -DOTIO_SHARED_LIBS=ON
 "
-
-termux_step_post_get_source() {
-	local s=$(find . -type f ! -path '*/.git/*' -print0 | xargs -0 sha256sum | LC_ALL=C sort | sha256sum)
-	if [[ "${s}" != "${TERMUX_PKG_SHA256}  "* ]] ; then
-		termux_error_exit "Checksum mismatch for source files.\nExpected: ${TERMUX_PKG_SHA256}\nActual:   ${s%% *}"
-	fi
-}
