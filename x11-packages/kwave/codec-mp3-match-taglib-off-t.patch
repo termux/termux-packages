@@ -1,0 +1,13 @@
+libtag is built with a 32-bit off_t on 32-bit Android, TagLib::offset_t has to match it.
+
+--- a/plugins/codec_mp3/CMakeLists.txt
++++ b/plugins/codec_mp3/CMakeLists.txt
+@@ -30,6 +30,8 @@ IF (WITH_MP3)
+     PKG_CHECK_MODULES(MADLIB REQUIRED mad>=0.15.0)
+     PKG_CHECK_MODULES(TAGLIB REQUIRED taglib>=2.0)
+ 
++    REMOVE_DEFINITIONS(-D_FILE_OFFSET_BITS=64)
++
+     SET(HAVE_MP3  ON CACHE BOOL "enable MP3 codec")
+ 
+     INCLUDE_DIRECTORIES(
