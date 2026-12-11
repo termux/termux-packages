@@ -1,0 +1,59 @@
+--- a/src/3rdparty/chromium/build/config/BUILDCONFIG.gn
++++ b/src/3rdparty/chromium/build/config/BUILDCONFIG.gn
+@@ -685,6 +685,10 @@ foreach(_target_type,
+ #       its subconfig "//build/config/c++:runtime_library").
+ #   use_libcxx_modules: If true, libc++'s modules are added to deps.
+ #       This is true by default.
++declare_args() {
++  termux_prebuilt_tools_dir = "@TERMUX_PREFIX@/opt/qt6-qtwebengine-host-tools"
++}
++
+ foreach(_target_type,
+         [
+           "executable",
+@@ -694,6 +698,37 @@ foreach(_target_type,
+   template(_target_type) {
+     # Alias "target_name" because it is clobbered by forward_variables_from().
+     _target_name = target_name
++    if (termux_prebuilt_tools_dir != "" && _target_type == "executable" &&
++        current_toolchain != default_toolchain &&
++        filter_include([ _target_name ],
++                       [
++                         "brotli",
++                         "bytecode_builtins_list_generator",
++                         "character_data_generator",
++                         "cppgen_plugin",
++                         "flatc",
++                         "gen-regexp-special-case",
++                         "ipc_plugin",
++                         "mksnapshot",
++                         "nasm",
++                         "protoc",
++                         "protoc-gen-js",
++                         "protozero_plugin",
++                         "root_store_tool",
++                         "top_domain_generator",
++                         "torque",
++                         "transport_security_state_generator",
++                       ]) != []) {
++      not_needed(invoker, "*")
++      copy(_target_name) {
++        forward_variables_from(invoker, TESTONLY_AND_VISIBILITY)
++        sources = [ "$termux_prebuilt_tools_dir/" +
++                    rebase_path(root_out_dir, root_build_dir) +
++                    "/$_target_name" ]
++        outputs = [ "$root_out_dir/$_target_name" ]
++        deps = [ "//third_party/icu:icudata" ]
++      }
++    } else {
+     target(_target_type, _target_name) {
+       forward_variables_from(invoker,
+                              "*",
+@@ -817,6 +852,7 @@ foreach(_target_type,
+         }
+       }
+     }
++    }
+   }
+ }
+ 
