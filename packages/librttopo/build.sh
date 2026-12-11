@@ -10,14 +10,6 @@ TERMUX_PKG_SHA256=98c8a5acbc4db5fbe5ccb03c9577221bda1135c50301f45d67d6f8d2405feb
 TERMUX_PKG_DEPENDS="libgeos, proj"
 TERMUX_PKG_GROUPS="science"
 
-termux_step_post_get_source() {
-	local s=$(find . -type f ! -path '*/.git/*' -print0 | xargs -0 sha256sum | LC_ALL=C sort | sha256sum)
-	if [[ "${s}" != "${TERMUX_PKG_SHA256}  "* ]]; then
-		echo "$s"
-		termux_error_exit "Checksum mismatch for source files."
-	fi
-}
-
 termux_step_pre_configure() {
 	./autogen.sh
 }

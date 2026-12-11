@@ -2,8 +2,9 @@ TERMUX_PKG_HOMEPAGE=https://github.com/kpet/clvk
 TERMUX_PKG_DESCRIPTION="Experimental implementation of OpenCL on Vulkan"
 TERMUX_PKG_LICENSE="Apache-2.0"
 TERMUX_PKG_MAINTAINER="@termux"
-_COMMIT=7f7d7b9b50429e036489cc4c4a39fa1b7d4a7ddf
-_COMMIT_DATE=20261128
+TERMUX_PKG_GIT_COMMIT=7f7d7b9b50429e036489cc4c4a39fa1b7d4a7ddf
+TERMUX_PKG_GIT_VERSION_CHECK=false
+TERMUX_PKG_GIT_COMMIT_DATE=20261128
 _COMMIT_TIME=125326
 TERMUX_PKG_VERSION="0.0.20261128.125326"
 TERMUX_PKG_SRCURL="git+https://github.com/kpet/clvk"
@@ -33,7 +34,7 @@ termux_pkg_auto_update() {
 		echo "WARN: Unable to get latest commit from upstream" >&2
 		return
 	fi
-	if [[ "${latest_commit}" == "${_COMMIT}" ]]; then
+	if [[ "${latest_commit}" == "${TERMUX_PKG_GIT_COMMIT}" ]]; then
 		echo "INFO: No update needed. Already at version '${TERMUX_PKG_VERSION}'."
 		return
 	fi
@@ -50,7 +51,7 @@ termux_pkg_auto_update() {
 	local latest_version="0.0.${latest_commit_date}.${latest_commit_time}"
 
 	local current_date_epoch=$(date "+%s")
-	local _COMMIT_DATE_epoch=$(date -d "${_COMMIT_DATE}" "+%s")
+	local _COMMIT_DATE_epoch=$(date -d "${TERMUX_PKG_GIT_COMMIT_DATE}" "+%s")
 	local current_date_diff=$(((current_date_epoch-_COMMIT_DATE_epoch)/(60*60*24)))
 	local cooldown_days=14
 	if [[ "${current_date_diff}" -lt "${cooldown_days}" ]]; then
@@ -71,8 +72,8 @@ termux_pkg_auto_update() {
 	fi
 
 	# unlikely to happen
-	if [[ "${latest_commit_date}" -lt "${_COMMIT_DATE}" || \
-		"${latest_commit_date}" -eq "${_COMMIT_DATE}" && "${latest_commit_time}" -lt "${_COMMIT_TIME}" ]]; then
+	if [[ "${latest_commit_date}" -lt "${TERMUX_PKG_GIT_COMMIT_DATE}" || \
+		"${latest_commit_date}" -eq "${TERMUX_PKG_GIT_COMMIT_DATE}" && "${latest_commit_time}" -lt "${_COMMIT_TIME}" ]]; then
 		termux_error_exit "
 		ERROR: Upstream is older than current package version!
 		ERROR: Please report to upstream!
@@ -94,8 +95,7 @@ termux_pkg_auto_update() {
 }
 
 termux_step_post_get_source() {
-	git fetch --unshallow
-	git checkout "${_COMMIT}"
+	git checkout "${TERMUX_PKG_GIT_COMMIT}"
 	git submodule update --init --recursive --depth=1
 	git clean -ffxd
 	./external/clspv/utils/fetch_sources.py --deps llvm --shallow
