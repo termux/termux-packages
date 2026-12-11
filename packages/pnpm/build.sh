@@ -3,10 +3,11 @@ TERMUX_PKG_DESCRIPTION="Fast, disk space efficient package manager for JavaScrip
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="12.29.0"
+TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL="https://github.com/pnpm/pnpm/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
 TERMUX_PKG_SHA256=b625af82df0424c4e5ce68de25417c2b35de4fba5980d70112e00bac04a2f946
 TERMUX_PKG_DEPENDS="git, nodejs | nodejs-lts"
-TERMUX_PKG_UPDATE_TAG_TYPE="newest-tag"
+TERMUX_PKG_UPDATE_VERSION_REGEXP="^v?[0-9]+\.[0-9]+\.[0-9]+$"
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_AUTO_UPDATE=true
 
@@ -74,6 +75,14 @@ termux_step_post_make_install() {
 	# $TERMUX_PREFIX - not wanted in the package.
 	rm -f "${TERMUX_PREFIX}/.crates.toml" "${TERMUX_PREFIX}/.crates2.json"
 
-	# Create symlink for pnpx pointing to pnpm
-	ln -sf pnpm "${TERMUX_PREFIX}/bin/pnpx"
+	# pnpx/pnx must be wrappers, not symlinks: pnpm detects the alias from
+	# its resolved exe name, which would be "pnpm" through a symlink.
+	local _alias
+	for _alias in pnpx pnx; do
+		cat > "${TERMUX_PREFIX}/bin/${_alias}" <<-EOF
+			#!${TERMUX_PREFIX}/bin/sh
+			exec "${TERMUX_PREFIX}/bin/pnpm" dlx "\$@"
+		EOF
+		chmod 755 "${TERMUX_PREFIX}/bin/${_alias}"
+	done
 }
