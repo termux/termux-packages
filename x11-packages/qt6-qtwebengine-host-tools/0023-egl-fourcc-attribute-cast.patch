@@ -1,0 +1,11 @@
+--- a/src/core/compositor/native_skia_output_device_opengl.cpp
++++ b/src/core/compositor/native_skia_output_device_opengl.cpp
+@@ -329,7 +329,7 @@ QSGTexture *NativeSkiaOutputDeviceOpenGL::texture(QQuickWindow *win, uint32_t te
+             EGLAttrib const attributeList[] = {
+                 EGL_WIDTH, size().width(),
+                 EGL_HEIGHT, size().height(),
+-                EGL_LINUX_DRM_FOURCC_EXT, fourccFormat,
++                EGL_LINUX_DRM_FOURCC_EXT, static_cast<EGLAttrib>(fourccFormat),
+                 EGL_DMA_BUF_PLANE0_FD_EXT, scopedFd.get(),
+                 EGL_DMA_BUF_PLANE0_OFFSET_EXT, static_cast<EGLAttrib>(nativePixmap->GetDmaBufOffset(0)),
+                 EGL_DMA_BUF_PLANE0_PITCH_EXT, static_cast<EGLAttrib>(nativePixmap->GetDmaBufPitch(0)),
