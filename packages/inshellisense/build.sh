@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://github.com/microsoft/inshellisense
+TERMUX_PKG_HOMEPAGE="https://github.com/microsoft/inshellisense"
 TERMUX_PKG_DESCRIPTION="IDE style command line auto complete"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Shell"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="0.1.1"

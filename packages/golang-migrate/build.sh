@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://github.com/golang-migrate/migrate
+TERMUX_PKG_HOMEPAGE="https://github.com/golang-migrate/migrate"
 TERMUX_PKG_DESCRIPTION="Database migrations. CLI and Golang library"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Databases"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="4.20.1"

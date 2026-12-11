@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://uutils.org/
+TERMUX_PKG_HOMEPAGE="https://uutils.org/"
 TERMUX_PKG_DESCRIPTION="Cross-platform Rust rewrite of the GNU coreutils"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Utilities"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="0.13.0"

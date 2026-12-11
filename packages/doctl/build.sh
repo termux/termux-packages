@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://github.com/digitalocean/doctl
+TERMUX_PKG_HOMEPAGE="https://github.com/digitalocean/doctl"
 TERMUX_PKG_DESCRIPTION="The official command line interface for the DigitalOcean API"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Cloud"
 TERMUX_PKG_LICENSE="Apache-2.0"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="2.17.0"

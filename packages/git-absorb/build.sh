@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://github.com/tummychow/git-absorb
+TERMUX_PKG_HOMEPAGE="https://github.com/tummychow/git-absorb"
 TERMUX_PKG_DESCRIPTION="git commit --fixup, but automatic"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Development"
 TERMUX_PKG_LICENSE="BSD 3-Clause"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="0.9.0"

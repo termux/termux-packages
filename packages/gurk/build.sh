@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://github.com/boxdot/gurk-rs
+TERMUX_PKG_HOMEPAGE="https://github.com/boxdot/gurk-rs"
 TERMUX_PKG_DESCRIPTION="Signal messenger client for terminal"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Communication"
 TERMUX_PKG_LICENSE="AGPL-3.0-only"
 TERMUX_PKG_LICENSE_FILE="LICENSE-AGPL-3.0"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"

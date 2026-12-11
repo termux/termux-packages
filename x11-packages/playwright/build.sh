@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://playwright.dev
+TERMUX_PKG_HOMEPAGE="https://playwright.dev"
 TERMUX_PKG_DESCRIPTION="Browser automation library and test runner for JavaScript/TypeScript"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Development"
 TERMUX_PKG_LICENSE="Apache-2.0"
 TERMUX_PKG_LICENSE_FILE="LICENSE, NOTICE"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"

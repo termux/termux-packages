@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://legacy.lwjgl.org/
+TERMUX_PKG_HOMEPAGE="https://legacy.lwjgl.org/"
 TERMUX_PKG_DESCRIPTION="Lightweight Java Game Library 2 (LWJGL 2)"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Libraries"
 TERMUX_PKG_LICENSE="BSD 3-Clause"
 TERMUX_PKG_LICENSE_FILE="doc/LICENSE"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"

@@ -1,5 +1,6 @@
 TERMUX_PKG_HOMEPAGE="https://learn.microsoft.com/en-us/cli/azure/"
 TERMUX_PKG_DESCRIPTION="Microsoft's command-line tool for managing Azure cloud resources"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Cloud"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="2.94.1"

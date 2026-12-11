@@ -1,5 +1,6 @@
 TERMUX_PKG_HOMEPAGE="https://github.com/oxipng/oxipng"
 TERMUX_PKG_DESCRIPTION="Multithreaded PNG optimizer written in Rust"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Multimedia"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="10.2.1"

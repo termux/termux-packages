@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://maturin.rs/
+TERMUX_PKG_HOMEPAGE="https://maturin.rs/"
 TERMUX_PKG_DESCRIPTION="Build and publish Rust crates (pyo3, cffi, uniffi bindings) as Python packages"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Development"
 TERMUX_PKG_LICENSE="Apache-2.0, MIT"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="1.16.0"

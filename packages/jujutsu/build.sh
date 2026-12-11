@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://jj-vcs.github.io/jj/
+TERMUX_PKG_HOMEPAGE="https://jj-vcs.github.io/jj/"
 TERMUX_PKG_DESCRIPTION="A Git-compatible VCS that is both simple and powerful"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Development"
 TERMUX_PKG_LICENSE="Apache-2.0"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="0.48.0"

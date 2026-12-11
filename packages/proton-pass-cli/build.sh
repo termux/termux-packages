@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://protonpass.github.io/pass-cli/
+TERMUX_PKG_HOMEPAGE="https://protonpass.github.io/pass-cli/"
 TERMUX_PKG_DESCRIPTION="Proton Pass Command Line Interface (CLI)"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Security"
 TERMUX_PKG_LICENSE="GPL-3.0"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="2.8.1"

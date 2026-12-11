@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://espanso.org
+TERMUX_PKG_HOMEPAGE="https://espanso.org"
 TERMUX_PKG_DESCRIPTION="Cross-platform text expander written in Rust"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Utilities"
 TERMUX_PKG_LICENSE="GPL-3.0"
 TERMUX_PKG_LICENSE_FILE="../LICENSE"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"

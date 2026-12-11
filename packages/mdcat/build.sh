@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://github.com/BIRSAx2/mdcat
+TERMUX_PKG_HOMEPAGE="https://github.com/BIRSAx2/mdcat"
 TERMUX_PKG_DESCRIPTION="Fancy cat for Markdown: syntax highlighting, images, math, and Mermaid diagrams in your terminal"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Utilities"
 TERMUX_PKG_LICENSE="MPL-2.0"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="2.20.2"

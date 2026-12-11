@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://k6.io
+TERMUX_PKG_HOMEPAGE="https://k6.io"
 TERMUX_PKG_DESCRIPTION="Modern load-testing tool for developers and testers"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Development"
 TERMUX_PKG_LICENSE="AGPL-3.0-only"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="2.4.0"

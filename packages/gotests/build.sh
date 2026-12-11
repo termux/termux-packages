@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://github.com/cweill/gotests
+TERMUX_PKG_HOMEPAGE="https://github.com/cweill/gotests"
 TERMUX_PKG_DESCRIPTION="Generates Go tests from your source code"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Development"
 TERMUX_PKG_LICENSE="Apache-2.0"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="1.10.0"

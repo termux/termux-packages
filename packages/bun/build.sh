@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://bun.com
+TERMUX_PKG_HOMEPAGE="https://bun.com"
 TERMUX_PKG_DESCRIPTION="Incredibly fast JavaScript runtime, bundler, test runner, and package manager"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Development"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="1.4.5"

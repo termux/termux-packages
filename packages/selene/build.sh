@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://kampfkarren.github.io/selene/
+TERMUX_PKG_HOMEPAGE="https://kampfkarren.github.io/selene/"
 TERMUX_PKG_DESCRIPTION="A blazing-fast modern Lua linter written in Rust"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Development"
 TERMUX_PKG_LICENSE="MPL-2.0"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="0.33.0"

@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://ghostty.org
+TERMUX_PKG_HOMEPAGE="https://ghostty.org"
 TERMUX_PKG_DESCRIPTION="Fast, feature-rich, GPU-accelerated terminal emulator"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Terminal"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="1.4.0"

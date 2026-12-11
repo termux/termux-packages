@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://github.com/SeaQL/sea-orm
+TERMUX_PKG_HOMEPAGE="https://github.com/SeaQL/sea-orm"
 TERMUX_PKG_DESCRIPTION="Command line utility for SeaORM, an async & dynamic ORM for Rust"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Databases"
 TERMUX_PKG_LICENSE="MIT,Apache-2.0"
 TERMUX_PKG_LICENSE_FILE="LICENSE-MIT,LICENSE-APACHE"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
