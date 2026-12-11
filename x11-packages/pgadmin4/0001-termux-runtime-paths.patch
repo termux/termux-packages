@@ -1,0 +1,43 @@
+Point the Electron runtime at the Termux python and the installed pgadmin4 module,
+as upstream only knows about its own bundled virtualenv/framework layouts.
+
+diff --git a/runtime/src/js/misc.js b/runtime/src/js/misc.js
+index 1042332..3fc6dcf 100644
+--- a/runtime/src/js/misc.js
++++ b/runtime/src/js/misc.js
+@@ -32,31 +32,6 @@ const insideFlatpak = () => {
+ export const getAppPaths = (basePath) => {
+-  let pythonPath, pgadminFile;
+-  switch (platform()) {
+-  case 'win32':
+-    pythonPath = '../../../../../python/python.exe';
+-    pgadminFile = '../../../../../web/pgAdmin4.py';
+-    break;
+-  case 'darwin':
+-    pythonPath = '../../../../Frameworks/Python.framework/Versions/Current/bin/python3';
+-    pgadminFile = '../../../web/pgAdmin4.py';
+-    break;
+-  case 'linux':
+-    pythonPath = '../../../../../venv/bin/python3';
+-    pgadminFile = '../../../../../web/pgAdmin4.py';
+-    if (insideFlatpak()) {
+-      pythonPath = '/usr/bin/python';
+-      pgadminFile = '/app/pgAdmin4/web/pgAdmin4.py';
+-      return [pythonPath, pgadminFile];
+-    }
+-    break;
+-  default:
+-    pgadminFile = '../../../web/pgAdmin4.py';
+-    if (platform().startsWith('win')) {
+-      pythonPath = '../python/python.exe';
+-    } else {
+-      pythonPath = '../venv/bin/python3';
+-    }
+-  }
+-
+-  return [path.join(basePath, pythonPath), path.join(basePath, pgadminFile)];
++  return [
++    '@TERMUX_PREFIX@/bin/python3',
++    '@TERMUX_PREFIX@/lib/python@TERMUX_PYTHON_VERSION@/site-packages/pgadmin4/pgAdmin4.py',
++  ];
+ };
