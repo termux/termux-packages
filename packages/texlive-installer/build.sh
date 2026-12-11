@@ -1,10 +1,18 @@
-TERMUX_PKG_HOMEPAGE=https://www.tug.org/texlive/
+TERMUX_PKG_HOMEPAGE="https://www.tug.org/texlive/"
 TERMUX_PKG_DESCRIPTION="Wrapper around texlive's install-tl script"
 TERMUX_PKG_LICENSE="GPL-2.0"
 TERMUX_PKG_MAINTAINER="Henrik Grimler @Grimler91"
 TERMUX_PKG_VERSION="20260301"
-TERMUX_PKG_SRCURL="https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/${TERMUX_PKG_VERSION:0:4}/install-tl-unx.tar.gz"
-TERMUX_PKG_SHA256=5cc0703d6fe49f00a2932c4e3bcee37a11cc0a969ae9fcbf9cad6f0d984d6363
+TERMUX_PKG_REVISION=1
+_TEXDOC_VERSION="4.1.2"
+TERMUX_PKG_SRCURL=(
+	"https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/${TERMUX_PKG_VERSION:0:4}/install-tl-unx.tar.gz"
+	"https://github.com/TeX-Live/texdoc/archive/refs/tags/v${_TEXDOC_VERSION}.tar.gz"
+)
+TERMUX_PKG_SHA256=(
+	5cc0703d6fe49f00a2932c4e3bcee37a11cc0a969ae9fcbf9cad6f0d984d6363
+	8e4e50fff4b4c37288267c371073f2e1ed94373cf75ff47eefa2cd4fc491b0e8
+)
 TERMUX_PKG_PLATFORM_INDEPENDENT=true
 TERMUX_PKG_DEPENDS="perl, texlive-bin (>= 20240310), gnupg, curl, lz4, xz-utils"
 TERMUX_PKG_REPLACES="texlive"
@@ -46,6 +54,7 @@ termux_step_make_install() {
 		rm -r "$TERMUX_PREFIX/opt/texlive/install-tl"
 	fi
 	cp -r $TERMUX_PKG_SRCDIR/ $TERMUX_PREFIX/opt/texlive/install-tl
+	rm -rf "$TERMUX_PREFIX/opt/texlive/install-tl/texdoc-${_TEXDOC_VERSION}"
 
 	mkdir -p $TERMUX_PREFIX/etc/profile.d/ $TERMUX_PREFIX/etc/fish/conf.d/
 	{
@@ -62,6 +71,15 @@ termux_step_make_install() {
 		echo "set -gx OSFONTDIR $TERMUX_PREFIX/share/fonts/TTF"
 		echo "set -gx TRFONTS $TERMUX_PREFIX/share/groff/current/font/devps $TERMUX_PREFIX/share/groff/site-font/devps"
 	} > $TERMUX_PREFIX/etc/fish/conf.d/texlive.fish
+
+	install -d "$TERMUX_PREFIX/share/zsh/site-functions"
+	lua5.4 -e "
+		package.path = '$TERMUX_PKG_SRCDIR/texdoc-${_TEXDOC_VERSION}/script/?.tlu;' .. package.path
+		kpse = { find_file = function() return nil end }
+		package.preload['texdoclib-config'] = function() return {} end
+		require('texdoclib-util').print_zsh_completion()
+	" > "$TERMUX_PREFIX/share/zsh/site-functions/_texdoc"
+	chmod 600 "$TERMUX_PREFIX/share/zsh/site-functions/_texdoc"
 }
 
 termux_step_create_debscripts() {
