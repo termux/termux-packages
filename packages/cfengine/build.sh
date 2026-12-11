@@ -27,16 +27,6 @@ TERMUX_PKG_EXTRA_CONFIGURE_ARGS="
 "
 
 termux_step_post_get_source() {
-	local sha256
-	sha256=$(find . -type f ! -path '*/.git/*' -print0 | xargs -0 sha256sum | LC_ALL=C sort | sha256sum)
-	if [[ "${sha256}" != "${TERMUX_PKG_SHA256}  "* ]]; then
-		termux_error_exit <<-EOF
-			Checksum mismatch for source files.
-			Expected ${TERMUX_PKG_SHA256}
-			Actual ${sha256% *}
-		EOF
-	fi
-
 	: "${_CFENGINE_GIT_TAG_SUFFIX:=}"
 	local _MASTERFILES_VERSION="${TERMUX_PKG_VERSION#*:}${_CFENGINE_GIT_TAG_SUFFIX}"
 	local _MASTERFILES_SRCURL="https://github.com/cfengine/masterfiles/archive/${_MASTERFILES_VERSION}.zip"

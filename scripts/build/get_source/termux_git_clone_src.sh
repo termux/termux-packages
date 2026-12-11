@@ -20,7 +20,8 @@ termux_git_clone_src() {
 		fi
 	fi
 
-	if [[ ! -f "$TMP_CHECKOUT_VERSION" || "$(< "$TMP_CHECKOUT_VERSION")" != "$TERMUX_PKG_VERSION" ]]; then
+	local cache_version="${TERMUX_PKG_VERSION}${TERMUX_PKG_GIT_COMMIT:+:$TERMUX_PKG_GIT_COMMIT}"
+	if [[ ! -f "$TMP_CHECKOUT_VERSION" || "$(< "$TMP_CHECKOUT_VERSION")" != "$cache_version" ]]; then
 		if [[ -n "$termux_pkg_local_srcpath" ]]; then
 			if [[ -n "$TERMUX_PKG_GIT_BRANCH" ]]; then
 				# The local git repository that needs to be cloned may
@@ -49,6 +50,13 @@ termux_git_clone_src() {
 			"$termux_pkg_srcurl" \
 			"$TMP_CHECKOUT"
 
+		if [[ -n "${TERMUX_PKG_GIT_COMMIT:-}" ]]; then
+			if [[ "$(git -C "$TMP_CHECKOUT" rev-parse --is-shallow-repository)" == "true" ]]; then
+				git -C "$TMP_CHECKOUT" fetch --unshallow
+			fi
+			git -C "$TMP_CHECKOUT" checkout "$TERMUX_PKG_GIT_COMMIT"
+		fi
+
 		# Workaround some bad server behaviour
 		# error: Server does not allow request for unadvertised object commit_no
 		# fatal: Fetched in submodule 'submodule_path', but it did not contain commit_no. Direct fetching of that commit failed.
@@ -72,7 +80,32 @@ termux_git_clone_src() {
 			done
 		fi
 
-		echo "$TERMUX_PKG_VERSION" > "$TMP_CHECKOUT_VERSION"
+		if [[ -n "${TERMUX_PKG_GIT_COMMIT:-}" && "${TERMUX_PKG_GIT_VERSION_CHECK:-true}" != "false" ]]; then
+			local expected_date="${TERMUX_PKG_GIT_COMMIT_DATE:-${TERMUX_PKG_VERSION#*:}}"
+			local actual_date
+			actual_date="$(git -C "$TMP_CHECKOUT" log -1 --format=%cs | sed 's/-/./g')"
+			if [[ "${actual_date//./}" != "${expected_date//./}" ]]; then
+				termux_error_exit <<-EOF
+					Wrong commit date for ${TERMUX_PKG_NAME}
+					Expected: ${expected_date}
+					Actual:   ${actual_date}
+				EOF
+			fi
+		fi
+
+		if [[ -n "${TERMUX_PKG_SHA256:-}" && "${TERMUX_PKG_SHA256}" != "SKIP_CHECKSUM" && "${TERMUX_PKG_GIT_SHA256_CHECK:-true}" != "false" ]]; then
+			local actual_sha256
+			actual_sha256="$(cd "$TMP_CHECKOUT" && find . -type f ! -path '*/.git/*' -print0 | xargs -0 sha256sum | LC_ALL=C sort | sha256sum | cut -d' ' -f1)"
+			if [[ "${actual_sha256}" != "${TERMUX_PKG_SHA256}" ]]; then
+				termux_error_exit <<-EOF
+					Wrong checksum for ${TERMUX_PKG_SRCURL}
+					Expected: ${TERMUX_PKG_SHA256}
+					Actual:   ${actual_sha256}
+				EOF
+			fi
+		fi
+
+		echo "$cache_version" > "$TMP_CHECKOUT_VERSION"
 	else
 		echo "Skipped downloading of git source from '$termux_pkg_srcurl'"
 	fi

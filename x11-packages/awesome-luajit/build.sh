@@ -2,7 +2,7 @@ TERMUX_PKG_HOMEPAGE=https://github.com/awesomeWM/awesome
 TERMUX_PKG_DESCRIPTION="A highly configurable, next generation framework window manager for X (built with luajit)"
 TERMUX_PKG_LICENSE="GPL-2.0"
 TERMUX_PKG_MAINTAINER="@termux"
-_COMMIT=fa805ab465821c54094126b71a92acf2eba17674
+TERMUX_PKG_GIT_COMMIT=fa805ab465821c54094126b71a92acf2eba17674
 TERMUX_PKG_VERSION="2026.03.31"
 TERMUX_PKG_REVISION=3
 TERMUX_PKG_SRCURL="git+https://github.com/awesomeWM/awesome"
@@ -21,21 +21,6 @@ TERMUX_PKG_EXTRA_CONFIGURE_ARGS="
 TERMUX_PKG_HOSTBUILD=true
 
 termux_step_post_get_source() {
-	git fetch --unshallow
-	git checkout $_COMMIT
-
-	local version="$(git log -1 --format=%cs | sed 's/-/./g')"
-	if [ "$version" != "$TERMUX_PKG_VERSION" ]; then
-		echo -n "ERROR: The specified version \"$TERMUX_PKG_VERSION\""
-		echo " is different from what is expected to be: \"$version\""
-		return 1
-	fi
-
-	local s=$(find . -type f ! -path '*/.git/*' -print0 | xargs -0 sha256sum | LC_ALL=C sort | sha256sum)
-	if [[ "${s}" != "${TERMUX_PKG_SHA256}  "* ]]; then
-		termux_error_exit "Checksum mismatch for source files."
-	fi
-
 	find "$TERMUX_PKG_SRCDIR" -type f -print0 | \
 		xargs -0 sed -i \
 		-e "s|/usr/bin/env lua|/usr/bin/env luajit|g" \
@@ -129,7 +114,6 @@ termux_step_host_build() {
 		"libxcb-xrm-dev"
 		"libxcb-xrm0"
 	)
-
 
 	termux_download_ubuntu_packages "${ubuntu_packages[@]}"
 

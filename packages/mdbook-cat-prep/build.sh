@@ -3,7 +3,8 @@ TERMUX_PKG_DESCRIPTION="A preprocessor for mdbook which provides teacher, subjec
 TERMUX_PKG_LICENSE="Fair"
 TERMUX_PKG_LICENSE_FILE="LICENSE"
 TERMUX_PKG_MAINTAINER="@termux"
-_COMMIT=fbf5ca360337452ca5ef7437d64c2efd7d891aec
+TERMUX_PKG_GIT_COMMIT=fbf5ca360337452ca5ef7437d64c2efd7d891aec
+TERMUX_PKG_GIT_VERSION_CHECK=false
 TERMUX_PKG_VERSION=1.0.9
 TERMUX_PKG_SRCURL="git+https://github.com/gjk-cat/cat-prep"
 TERMUX_PKG_AUTO_UPDATE=false
@@ -14,9 +15,6 @@ TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_RUST_VERSION=1.68.2
 
 termux_step_post_get_source() {
-	git fetch --unshallow
-	git checkout $_COMMIT
-
 	local ver=$(sed -En 's/^version = "([^"]+)".*/\1/p' Cargo.toml)
 	if [ "${ver}" != "${TERMUX_PKG_VERSION#*:}" ]; then
 		termux_error_exit "Version string '$TERMUX_PKG_VERSION' does not seem to be correct."
