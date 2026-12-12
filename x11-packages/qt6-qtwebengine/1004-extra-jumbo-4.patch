@@ -66,7 +66,7 @@ index 48edd7108d..03977bc989 100644
    sources += [
      "//third_party/skia/src/sfnt/SkOTTable_name.cpp",
      "//third_party/skia/src/sfnt/SkOTUtils.cpp",
-@@ -687,7 +705,12 @@ source_set("rust_png_ffi_cpp") {
+@@ -690,7 +708,12 @@ source_set("rust_png_ffi_cpp") {
  # These are all opted out of check_includes, due to (logically) being part of
  # skia.
  template("skia_source_set") {
@@ -80,7 +80,7 @@ index 48edd7108d..03977bc989 100644
      forward_variables_from(invoker, "*")
  
      check_includes = false
-@@ -739,6 +762,21 @@ skia_source_set("skia_core_and_effects") {
+@@ -745,6 +768,21 @@ skia_source_set("skia_core_and_effects") {
    sources += skia_effects_sources
    sources += skia_effects_imagefilter_sources
    sources += skia_pathops_sources
@@ -102,7 +102,7 @@ index 48edd7108d..03977bc989 100644
    if (skia_support_gpu) {
      deps = [ "//gpu/config:workaround_list" ]
    }
-@@ -954,6 +992,11 @@ if (skia_support_gpu) {
+@@ -960,6 +998,11 @@ if (skia_support_gpu) {
    skia_source_set("skia_graphite_private") {
      sources = skia_graphite_sources + skia_graphite_precompile_sources +
                skia_sksl_graphite_modules_sources
@@ -114,8 +114,6 @@ index 48edd7108d..03977bc989 100644
      if (skia_use_dawn) {
        sources += skia_graphite_dawn_sources
      }
-diff --git a/third_party/skia/modules/skottie/src/animator/KeyframeAnimator.cpp b/third_party/skia/modules/skottie/src/animator/KeyframeAnimator.cpp
-index 86c7da9508..63581ed2f5 100644
 --- a/src/3rdparty/chromium/third_party/skia/modules/skottie/src/animator/KeyframeAnimator.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/modules/skottie/src/animator/KeyframeAnimator.cpp
 @@ -152,7 +152,7 @@ bool AnimatorBuilder::parseKeyframes(const AnimationBuilder& abuilder,
@@ -138,8 +136,6 @@ index 86c7da9508..63581ed2f5 100644
          SkCubicMap::IsLinear(c0, c1)) {
          return Keyframe::kLinearMapping;
      }
-diff --git a/third_party/skia/modules/skottie/src/layers/shapelayer/ShapeLayer.cpp b/third_party/skia/modules/skottie/src/layers/shapelayer/ShapeLayer.cpp
-index 88d7d5cc79..774b6a162f 100644
 --- a/src/3rdparty/chromium/third_party/skia/modules/skottie/src/layers/shapelayer/ShapeLayer.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/modules/skottie/src/layers/shapelayer/ShapeLayer.cpp
 @@ -32,6 +32,8 @@
@@ -157,8 +153,6 @@ index 88d7d5cc79..774b6a162f 100644
  } // namespace skottie
 +
 +#undef ShapeInfo
-diff --git a/third_party/skia/src/core/SkBitmapProcState_matrixProcs.cpp b/third_party/skia/src/core/SkBitmapProcState_matrixProcs.cpp
-index b6f0a7740a..12bd9fbc30 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/core/SkBitmapProcState_matrixProcs.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/core/SkBitmapProcState_matrixProcs.cpp
 @@ -21,6 +21,8 @@
@@ -176,8 +170,6 @@ index b6f0a7740a..12bd9fbc30 100644
  }
 +
 +#undef sk_int_mod
-diff --git a/third_party/skia/src/core/SkBlitMask_opts.cpp b/third_party/skia/src/core/SkBlitMask_opts.cpp
-index 42307c4052..c3afc3a062 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/core/SkBlitMask_opts.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/core/SkBlitMask_opts.cpp
 @@ -17,6 +17,8 @@
@@ -196,8 +188,6 @@ index 42307c4052..c3afc3a062 100644
 +
 +#undef SK_OPTS_TARGET
 +#undef init
-diff --git a/third_party/skia/src/core/SkBlitMask_opts_ssse3.cpp b/third_party/skia/src/core/SkBlitMask_opts_ssse3.cpp
-index 8b7d256fa6..517fddeb01 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/core/SkBlitMask_opts_ssse3.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/core/SkBlitMask_opts_ssse3.cpp
 @@ -29,4 +29,6 @@ namespace SkOpts {
@@ -207,8 +197,6 @@ index 8b7d256fa6..517fddeb01 100644
 +#undef SK_OPTS_TARGET
 +
  #endif // SK_CPU_X86 && !SK_ENABLE_OPTIMIZE_SIZE
-diff --git a/third_party/skia/src/core/SkBlitRow_opts.cpp b/third_party/skia/src/core/SkBlitRow_opts.cpp
-index 6b125ac834..95d27ac49d 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/core/SkBlitRow_opts.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/core/SkBlitRow_opts.cpp
 @@ -17,6 +17,8 @@
@@ -227,8 +215,6 @@ index 6b125ac834..95d27ac49d 100644
 +
 +#undef SK_OPTS_TARGET
 +#undef init
-diff --git a/third_party/skia/src/core/SkGeometry.cpp b/third_party/skia/src/core/SkGeometry.cpp
-index bb98a43f91..ed74a0d7d2 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/core/SkGeometry.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/core/SkGeometry.cpp
 @@ -27,6 +27,8 @@
@@ -240,14 +226,12 @@ index bb98a43f91..ed74a0d7d2 100644
  namespace {
  
  using float2 = skvx::float2;
-@@ -1816,3 +1818,5 @@ int SkConic::BuildUnitArc(const SkVector& uStart, const SkVector& uStop, SkRotat
+@@ -1813,3 +1815,5 @@ int SkConic::BuildUnitArc(const SkVector& uStart, const SkVector& uStop, SkRotat
      }
      return conicCount;
  }
 +
 +#undef between
-diff --git a/third_party/skia/src/core/SkMemset_opts.cpp b/third_party/skia/src/core/SkMemset_opts.cpp
-index 3170ab832a..4fb69f71a6 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/core/SkMemset_opts.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/core/SkMemset_opts.cpp
 @@ -16,6 +16,8 @@
@@ -266,8 +250,6 @@ index 3170ab832a..4fb69f71a6 100644
 +
 +#undef SK_OPTS_TARGET
 +#undef init
-diff --git a/third_party/skia/src/core/SkMemset_opts_avx.cpp b/third_party/skia/src/core/SkMemset_opts_avx.cpp
-index 9a4d1f890a..f98722c242 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/core/SkMemset_opts_avx.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/core/SkMemset_opts_avx.cpp
 @@ -35,4 +35,6 @@ namespace SkOpts {
@@ -277,8 +259,6 @@ index 9a4d1f890a..f98722c242 100644
 +#undef SK_OPTS_TARGET
 +
  #endif // SK_CPU_X86 && !SK_ENABLE_OPTIMIZE_SIZE
-diff --git a/third_party/skia/src/core/SkOpts.cpp b/third_party/skia/src/core/SkOpts.cpp
-index 6b48eb6357..74888510bb 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/core/SkOpts.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/core/SkOpts.cpp
 @@ -17,6 +17,8 @@
@@ -297,8 +277,6 @@ index 6b48eb6357..74888510bb 100644
 +
 +#undef SK_OPTS_TARGET
 +#undef init
-diff --git a/third_party/skia/src/core/SkPathBuilder.cpp b/third_party/skia/src/core/SkPathBuilder.cpp
-index 4f624bd75f..16c031d465 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/core/SkPathBuilder.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/core/SkPathBuilder.cpp
 @@ -31,6 +31,10 @@
@@ -320,8 +298,6 @@ index 4f624bd75f..16c031d465 100644
 +#undef arc_is_lone_point
 +#undef angles_to_unit_vectors
 +#undef build_arc_conics
-diff --git a/third_party/skia/src/core/SkRecordCanvas.cpp b/third_party/skia/src/core/SkRecordCanvas.cpp
-index a74175be55..c78789cd5e 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/core/SkRecordCanvas.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/core/SkRecordCanvas.cpp
 @@ -444,3 +444,5 @@ void SkRecordCanvas::onResetClip() {
@@ -330,8 +306,6 @@ index a74175be55..c78789cd5e 100644
  }
 +
 +#undef INHERITED
-diff --git a/third_party/skia/src/core/SkScalerContext.cpp b/third_party/skia/src/core/SkScalerContext.cpp
-index c747e83f46..0025e6546a 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/core/SkScalerContext.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/core/SkScalerContext.cpp
 @@ -48,6 +48,8 @@
@@ -343,14 +317,12 @@ index c747e83f46..0025e6546a 100644
  ///////////////////////////////////////////////////////////////////////////////
  
  namespace {
-@@ -1323,3 +1325,5 @@ std::unique_ptr<SkScalerContext> SkScalerContext::MakeEmpty(
+@@ -1325,3 +1327,5 @@ std::unique_ptr<SkScalerContext> SkScalerContext::MakeEmpty(
  
  
  
 +
 +#undef kSkShowTextBlitCoverage
-diff --git a/third_party/skia/src/core/SkScan_Antihair.cpp b/third_party/skia/src/core/SkScan_Antihair.cpp
-index 97041f2624..8bc3d2b409 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/core/SkScan_Antihair.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/core/SkScan_Antihair.cpp
 @@ -41,6 +41,8 @@
@@ -368,8 +340,6 @@ index 97041f2624..8bc3d2b409 100644
  }
 +
 +#undef fixed_to_alpha
-diff --git a/third_party/skia/src/core/SkScan_Hairline.cpp b/third_party/skia/src/core/SkScan_Hairline.cpp
-index ab08bfc9a5..a82a70252d 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/core/SkScan_Hairline.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/core/SkScan_Hairline.cpp
 @@ -36,6 +36,8 @@
@@ -387,8 +357,6 @@ index ab08bfc9a5..a82a70252d 100644
  }
 +
 +#undef canConvertFDot6ToFixed
-diff --git a/third_party/skia/src/core/SkSwizzler_opts.cpp b/third_party/skia/src/core/SkSwizzler_opts.cpp
-index 0665a19fbb..7a0e7bee9b 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/core/SkSwizzler_opts.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/core/SkSwizzler_opts.cpp
 @@ -17,6 +17,8 @@
@@ -407,8 +375,6 @@ index 0665a19fbb..7a0e7bee9b 100644
 +
 +#undef SK_OPTS_TARGET
 +#undef init
-diff --git a/third_party/skia/src/core/SkSwizzler_opts_ssse3.cpp b/third_party/skia/src/core/SkSwizzler_opts_ssse3.cpp
-index 1721e59186..a58556841f 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/core/SkSwizzler_opts_ssse3.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/core/SkSwizzler_opts_ssse3.cpp
 @@ -41,4 +41,6 @@ namespace SkOpts {
@@ -418,8 +384,6 @@ index 1721e59186..a58556841f 100644
 +#undef SK_OPTS_TARGET
 +
  #endif // SK_CPU_X86 && !SK_ENABLE_OPTIMIZE_SIZE
-diff --git a/third_party/skia/src/core/SkVertices.cpp b/third_party/skia/src/core/SkVertices.cpp
-index 84c13909b6..630be73dbe 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/core/SkVertices.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/core/SkVertices.cpp
 @@ -24,6 +24,8 @@
@@ -437,28 +401,22 @@ index 84c13909b6..630be73dbe 100644
  }
 +
 +#undef next_id
-diff --git a/third_party/skia/src/gpu/ganesh/Device.cpp b/third_party/skia/src/gpu/ganesh/Device.cpp
-index e3ebf63243..b7bcf794ba 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/gpu/ganesh/Device.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/gpu/ganesh/Device.cpp
-@@ -1460,3 +1460,5 @@ void Device::drawSlug(SkCanvas* canvas, const sktext::gpu::Slug* slug, const SkP
+@@ -1462,3 +1462,5 @@ void Device::drawSlug(SkCanvas* canvas, const sktext::gpu::Slug* slug, const SkP
  }
  
  }  // namespace skgpu::ganesh
 +
 +#undef ASSERT_SINGLE_OWNER
-diff --git a/third_party/skia/src/gpu/ganesh/GrDirectContext.cpp b/third_party/skia/src/gpu/ganesh/GrDirectContext.cpp
-index eb5f62a311..35200bdf65 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/gpu/ganesh/GrDirectContext.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/gpu/ganesh/GrDirectContext.cpp
-@@ -1229,3 +1229,5 @@ sk_sp<GrDirectContext> GrDirectContext::MakeDirect3D(const GrD3DBackendContext&
+@@ -1220,3 +1220,5 @@ sk_sp<GrDirectContext> GrDirectContext::MakeDirect3D(const GrD3DBackendContext&
      return direct;
  }
  #endif
 +
 +#undef ASSERT_SINGLE_OWNER
-diff --git a/third_party/skia/src/gpu/ganesh/GrDirectContextPriv.cpp b/third_party/skia/src/gpu/ganesh/GrDirectContextPriv.cpp
-index 9b82d916c3..1d9f8bd65c 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/gpu/ganesh/GrDirectContextPriv.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/gpu/ganesh/GrDirectContextPriv.cpp
 @@ -373,3 +373,5 @@ std::unique_ptr<GrFragmentProcessor> GrDirectContextPriv::createUPMToPMEffect(
@@ -467,8 +425,6 @@ index 9b82d916c3..1d9f8bd65c 100644
  }
 +
 +#undef ASSERT_SINGLE_OWNER
-diff --git a/third_party/skia/src/gpu/ganesh/GrGeometryProcessor.cpp b/third_party/skia/src/gpu/ganesh/GrGeometryProcessor.cpp
-index 8d2cedac90..b9631a2ca7 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/gpu/ganesh/GrGeometryProcessor.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/gpu/ganesh/GrGeometryProcessor.cpp
 @@ -79,7 +79,9 @@ void GrGeometryProcessor::TextureSampler::reset(GrSamplerState samplerState,
@@ -510,8 +466,6 @@ index 8d2cedac90..b9631a2ca7 100644
 +
 +#undef Attribute
 +#undef AttributeSet
-diff --git a/third_party/skia/src/gpu/ganesh/GrProxyProvider.cpp b/third_party/skia/src/gpu/ganesh/GrProxyProvider.cpp
-index 9dcf9bf878..d56969befb 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/gpu/ganesh/GrProxyProvider.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/gpu/ganesh/GrProxyProvider.cpp
 @@ -1040,3 +1040,5 @@ void GrProxyProvider::removeAllUniqueKeys() {
@@ -520,31 +474,25 @@ index 9dcf9bf878..d56969befb 100644
  }
 +
 +#undef ASSERT_SINGLE_OWNER
-diff --git a/third_party/skia/src/gpu/ganesh/GrResourceCache.cpp b/third_party/skia/src/gpu/ganesh/GrResourceCache.cpp
-index 9ed45eba99..c7580ea869 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/gpu/ganesh/GrResourceCache.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/gpu/ganesh/GrResourceCache.cpp
-@@ -921,3 +921,5 @@ void GrResourceCache::visitSurfaces(
+@@ -927,3 +927,5 @@ void GrResourceCache::visitSurfaces(
  }
  
  #endif // defined(GPU_TEST_UTILS)
 +
 +#undef ASSERT_SINGLE_OWNER
-diff --git a/third_party/skia/src/gpu/ganesh/GrResourceProvider.cpp b/third_party/skia/src/gpu/ganesh/GrResourceProvider.cpp
-index 6519896156..daa59d347b 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/gpu/ganesh/GrResourceProvider.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/gpu/ganesh/GrResourceProvider.cpp
-@@ -930,3 +930,5 @@ sk_sp<GrTexture> GrResourceProvider::writePixels(sk_sp<GrTexture> texture,
-                                      mipLevelCount));
+@@ -934,3 +934,5 @@ sk_sp<GrTexture> GrResourceProvider::writePixels(sk_sp<GrTexture> texture,
+     }
      return texture;
  }
 +
 +#undef ASSERT_SINGLE_OWNER
-diff --git a/third_party/skia/src/gpu/ganesh/SurfaceContext.cpp b/third_party/skia/src/gpu/ganesh/SurfaceContext.cpp
-index 6eaa922ff4..d967c7cab8 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/gpu/ganesh/SurfaceContext.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/gpu/ganesh/SurfaceContext.cpp
-@@ -1408,3 +1408,7 @@ void SurfaceContext::validate() const {
+@@ -1519,3 +1519,7 @@ void SurfaceContext::validate() const {
  #endif
  
  }  // namespace skgpu::ganesh
@@ -552,8 +500,6 @@ index 6eaa922ff4..d967c7cab8 100644
 +#undef ASSERT_SINGLE_OWNER
 +#undef RETURN_FALSE_IF_ABANDONED
 +#undef RETURN_NULLPTR_IF_ABANDONED
-diff --git a/third_party/skia/src/gpu/ganesh/SurfaceDrawContext.cpp b/third_party/skia/src/gpu/ganesh/SurfaceDrawContext.cpp
-index 484773af43..08a0816fd2 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/gpu/ganesh/SurfaceDrawContext.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/gpu/ganesh/SurfaceDrawContext.cpp
 @@ -2129,3 +2129,8 @@ OpsTask* SurfaceDrawContext::replaceOpsTaskIfModifiesColor() {
@@ -565,8 +511,6 @@ index 484773af43..08a0816fd2 100644
 +#undef ASSERT_SINGLE_OWNER
 +#undef RETURN_IF_ABANDONED
 +#undef RETURN_FALSE_IF_ABANDONED
-diff --git a/third_party/skia/src/gpu/ganesh/SurfaceFillContext.cpp b/third_party/skia/src/gpu/ganesh/SurfaceFillContext.cpp
-index 32fc545f67..6476814ed1 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/gpu/ganesh/SurfaceFillContext.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/gpu/ganesh/SurfaceFillContext.cpp
 @@ -271,3 +271,5 @@ void SurfaceFillContext::onValidate() const {
@@ -575,8 +519,6 @@ index 32fc545f67..6476814ed1 100644
  }  // namespace skgpu::ganesh
 +
 +#undef ASSERT_SINGLE_OWNER
-diff --git a/third_party/skia/src/gpu/ganesh/geometry/GrAATriangulator.cpp b/third_party/skia/src/gpu/ganesh/geometry/GrAATriangulator.cpp
-index daf554c55d..912128627e 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/gpu/ganesh/geometry/GrAATriangulator.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/gpu/ganesh/geometry/GrAATriangulator.cpp
 @@ -718,4 +718,7 @@ int GrAATriangulator::polysToAATriangles(Poly* polys,
@@ -587,8 +529,6 @@ index daf554c55d..912128627e 100644
 +#undef DUMP_MESH
 +
  #endif // SK_ENABLE_OPTIMIZE_SIZE
-diff --git a/third_party/skia/src/gpu/ganesh/geometry/GrTriangulator.cpp b/third_party/skia/src/gpu/ganesh/geometry/GrTriangulator.cpp
-index 184f7b5569..aac5b7083b 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/gpu/ganesh/geometry/GrTriangulator.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/gpu/ganesh/geometry/GrTriangulator.cpp
 @@ -1856,4 +1856,7 @@ int GrTriangulator::polysToTriangles(Poly* polys, GrEagerVertexAllocator* vertex
@@ -599,8 +539,6 @@ index 184f7b5569..aac5b7083b 100644
 +#undef DUMP_MESH
 +
  #endif // SK_ENABLE_OPTIMIZE_SIZE
-diff --git a/third_party/skia/src/gpu/ganesh/gl/GrGLAttachment.cpp b/third_party/skia/src/gpu/ganesh/gl/GrGLAttachment.cpp
-index 21546fcc5f..5e9852c2a7 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/gpu/ganesh/gl/GrGLAttachment.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/gpu/ganesh/gl/GrGLAttachment.cpp
 @@ -165,3 +165,6 @@ void GrGLAttachment::onSetLabel() {
@@ -610,8 +548,6 @@ index 21546fcc5f..5e9852c2a7 100644
 +
 +#undef GL_CALL
 +#undef GL_ALLOC_CALL
-diff --git a/third_party/skia/src/gpu/ganesh/gl/GrGLBuffer.cpp b/third_party/skia/src/gpu/ganesh/gl/GrGLBuffer.cpp
-index 1436de3977..f78aa1d8a8 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/gpu/ganesh/gl/GrGLBuffer.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/gpu/ganesh/gl/GrGLBuffer.cpp
 @@ -302,3 +302,7 @@ void GrGLBuffer::setMemoryBacking(SkTraceMemoryDump* traceMemoryDump,
@@ -622,11 +558,9 @@ index 1436de3977..f78aa1d8a8 100644
 +#undef GL_CALL
 +#undef GL_CALL_RET
 +#undef GL_ALLOC_CALL
-diff --git a/third_party/skia/src/gpu/ganesh/gl/GrGLGpu.cpp b/third_party/skia/src/gpu/ganesh/gl/GrGLGpu.cpp
-index e05c744956..f95282b370 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/gpu/ganesh/gl/GrGLGpu.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/gpu/ganesh/gl/GrGLGpu.cpp
-@@ -4581,3 +4581,7 @@ void GrGLGpu::onDumpJSON(SkJSONWriter* writer) const {
+@@ -4668,3 +4668,7 @@ void GrGLGpu::onDumpJSON(SkJSONWriter* writer) const {
      writer->endObject();
  }
  #endif
@@ -634,8 +568,6 @@ index e05c744956..f95282b370 100644
 +#undef GL_CALL
 +#undef GL_CALL_RET
 +#undef GL_ALLOC_CALL
-diff --git a/third_party/skia/src/gpu/ganesh/gl/GrGLProgram.cpp b/third_party/skia/src/gpu/ganesh/gl/GrGLProgram.cpp
-index 9ef75944d3..49a3dc11cb 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/gpu/ganesh/gl/GrGLProgram.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/gpu/ganesh/gl/GrGLProgram.cpp
 @@ -185,3 +185,6 @@ void GrGLProgram::setRenderTargetState(const GrRenderTarget* rt,
@@ -645,8 +577,6 @@ index 9ef75944d3..49a3dc11cb 100644
 +
 +#undef GL_CALL
 +#undef GL_CALL_RET
-diff --git a/third_party/skia/src/gpu/ganesh/gl/GrGLRenderTarget.cpp b/third_party/skia/src/gpu/ganesh/gl/GrGLRenderTarget.cpp
-index 83725517a3..b3ad6754d6 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/gpu/ganesh/gl/GrGLRenderTarget.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/gpu/ganesh/gl/GrGLRenderTarget.cpp
 @@ -386,3 +386,7 @@ void GrGLRenderTarget::dumpMemoryStatistics(SkTraceMemoryDump* traceMemoryDump)
@@ -657,8 +587,6 @@ index 83725517a3..b3ad6754d6 100644
 +#undef GPUGL
 +#undef GL_CALL
 +#undef GL_CALL_RET
-diff --git a/third_party/skia/src/gpu/ganesh/gl/GrGLTexture.cpp b/third_party/skia/src/gpu/ganesh/gl/GrGLTexture.cpp
-index 59d3801f8c..4a53a63ab8 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/gpu/ganesh/gl/GrGLTexture.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/gpu/ganesh/gl/GrGLTexture.cpp
 @@ -222,3 +222,6 @@ void GrGLTexture::dumpMemoryStatistics(SkTraceMemoryDump* traceMemoryDump) const
@@ -668,8 +596,6 @@ index 59d3801f8c..4a53a63ab8 100644
 +
 +#undef GPUGL
 +#undef GL_CALL
-diff --git a/third_party/skia/src/gpu/ganesh/gl/GrGLUniformHandler.cpp b/third_party/skia/src/gpu/ganesh/gl/GrGLUniformHandler.cpp
-index 563df6f649..6772570fab 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/gpu/ganesh/gl/GrGLUniformHandler.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/gpu/ganesh/gl/GrGLUniformHandler.cpp
 @@ -156,3 +156,6 @@ const GrGLGpu* GrGLUniformHandler::glGpu() const {
@@ -679,8 +605,6 @@ index 563df6f649..6772570fab 100644
 +
 +#undef GL_CALL
 +#undef GL_CALL_RET
-diff --git a/third_party/skia/src/gpu/ganesh/gl/builders/GrGLProgramBuilder.cpp b/third_party/skia/src/gpu/ganesh/gl/builders/GrGLProgramBuilder.cpp
-index a4973a92bc..11f791d74c 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/gpu/ganesh/gl/builders/GrGLProgramBuilder.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/gpu/ganesh/gl/builders/GrGLProgramBuilder.cpp
 @@ -568,3 +568,6 @@ bool GrGLProgramBuilder::PrecompileProgram(GrDirectContext* dContext,
@@ -690,8 +614,6 @@ index a4973a92bc..11f791d74c 100644
 +
 +#undef GL_CALL
 +#undef GL_CALL_RET
-diff --git a/third_party/skia/src/gpu/ganesh/vk/GrVkBackendSurface.cpp b/third_party/skia/src/gpu/ganesh/vk/GrVkBackendSurface.cpp
-index d8649a1219..89515246a8 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/gpu/ganesh/vk/GrVkBackendSurface.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/gpu/ganesh/vk/GrVkBackendSurface.cpp
 @@ -30,6 +30,8 @@
@@ -709,8 +631,6 @@ index d8649a1219..89515246a8 100644
  }  // namespace GrBackendRenderTargets
 +
 +#undef get_and_cast_data
-diff --git a/third_party/skia/src/gpu/ganesh/vk/GrVkBuffer.cpp b/third_party/skia/src/gpu/ganesh/vk/GrVkBuffer.cpp
-index 09b4ffab9c..7c464b8d83 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/gpu/ganesh/vk/GrVkBuffer.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/gpu/ganesh/vk/GrVkBuffer.cpp
 @@ -391,3 +391,5 @@ const VkDescriptorSet* GrVkBuffer::uniformDescriptorSet() const {
@@ -719,19 +639,15 @@ index 09b4ffab9c..7c464b8d83 100644
  }
 +
 +#undef VK_CALL
-diff --git a/third_party/skia/src/gpu/ganesh/vk/GrVkGpu.cpp b/third_party/skia/src/gpu/ganesh/vk/GrVkGpu.cpp
-index 0a2a3b7d2d..02c277e529 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/gpu/ganesh/vk/GrVkGpu.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/gpu/ganesh/vk/GrVkGpu.cpp
-@@ -2764,3 +2764,6 @@ void GrVkGpu::storeVkPipelineCacheData(size_t maxSize) {
+@@ -2766,3 +2766,6 @@ void GrVkGpu::storeVkPipelineCacheData(size_t maxSize) {
      this->resourceProvider().storePipelineCacheData(maxSize);
      fHasNewVkPipelineCacheData = false;
  }
 +
 +#undef VK_CALL
 +#undef VK_CALL_RET
-diff --git a/third_party/skia/src/gpu/ganesh/vk/GrVkPipelineStateBuilder.cpp b/third_party/skia/src/gpu/ganesh/vk/GrVkPipelineStateBuilder.cpp
-index 8d822c4d7b..4270c4faa6 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/gpu/ganesh/vk/GrVkPipelineStateBuilder.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/gpu/ganesh/vk/GrVkPipelineStateBuilder.cpp
 @@ -43,6 +43,8 @@
@@ -743,14 +659,12 @@ index 8d822c4d7b..4270c4faa6 100644
  class GrCaps;
  
  GrVkPipelineState* GrVkPipelineStateBuilder::CreatePipelineState(
-@@ -378,3 +380,5 @@ GrVkPipelineState* GrVkPipelineStateBuilder::finalize(const GrProgramDesc& desc,
+@@ -381,3 +383,5 @@ GrVkPipelineState* GrVkPipelineStateBuilder::finalize(const GrProgramDesc& desc,
                                   std::move(fXPImpl),
                                   std::move(fFPImpls));
  }
 +
 +#undef kSKSL_Tag
-diff --git a/third_party/skia/src/gpu/graphite/Context.cpp b/third_party/skia/src/gpu/graphite/Context.cpp
-index 4ec8ee7940..51573b8a0c 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/gpu/graphite/Context.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/gpu/graphite/Context.cpp
 @@ -1034,3 +1034,5 @@ std::unique_ptr<Context> ContextCtorAccessor::MakeContext(
@@ -759,8 +673,6 @@ index 4ec8ee7940..51573b8a0c 100644
  } // namespace skgpu::graphite
 +
 +#undef ASSERT_SINGLE_OWNER
-diff --git a/third_party/skia/src/gpu/graphite/Device.cpp b/third_party/skia/src/gpu/graphite/Device.cpp
-index 6e6801fc59..f406776373 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/gpu/graphite/Device.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/gpu/graphite/Device.cpp
 @@ -2246,3 +2246,5 @@ bool Device::drawBlurredRRect(const SkRRect& rrect, const SkPaint& paint, float
@@ -769,8 +681,6 @@ index 6e6801fc59..f406776373 100644
  } // namespace skgpu::graphite
 +
 +#undef ASSERT_SINGLE_OWNER
-diff --git a/third_party/skia/src/gpu/graphite/PrecompileContext.cpp b/third_party/skia/src/gpu/graphite/PrecompileContext.cpp
-index 5ff805a478..90179eca3f 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/gpu/graphite/PrecompileContext.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/gpu/graphite/PrecompileContext.cpp
 @@ -124,3 +124,5 @@ std::string PrecompileContext::getPipelineLabel(sk_sp<SkData> serializedPipeline
@@ -779,8 +689,6 @@ index 5ff805a478..90179eca3f 100644
  } // namespace skgpu::graphite
 +
 +#undef ASSERT_SINGLE_OWNER
-diff --git a/third_party/skia/src/gpu/graphite/Recorder.cpp b/third_party/skia/src/gpu/graphite/Recorder.cpp
-index 4a702b11ce..3cfabe764b 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/gpu/graphite/Recorder.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/gpu/graphite/Recorder.cpp
 @@ -67,6 +67,8 @@
@@ -800,8 +708,6 @@ index 4a702b11ce..3cfabe764b 100644
 +#undef ASSERT_SINGLE_OWNER
 +#undef ASSERT_SINGLE_OWNER_PRIV
 +#undef next_id
-diff --git a/third_party/skia/src/gpu/graphite/ResourceCache.cpp b/third_party/skia/src/gpu/graphite/ResourceCache.cpp
-index 005f29792d..3fa471ce0b 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/gpu/graphite/ResourceCache.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/gpu/graphite/ResourceCache.cpp
 @@ -888,3 +888,5 @@ void ResourceCache::visitTextures(
@@ -810,8 +716,6 @@ index 005f29792d..3fa471ce0b 100644
  } // namespace skgpu::graphite
 +
 +#undef ASSERT_SINGLE_OWNER
-diff --git a/third_party/skia/src/gpu/graphite/dawn/DawnComputePipeline.cpp b/third_party/skia/src/gpu/graphite/dawn/DawnComputePipeline.cpp
-index 5ef36c2f60..b04da80966 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/gpu/graphite/dawn/DawnComputePipeline.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/gpu/graphite/dawn/DawnComputePipeline.cpp
 @@ -19,6 +19,8 @@
@@ -829,8 +733,6 @@ index 5ef36c2f60..b04da80966 100644
  }  // namespace skgpu::graphite
 +
 +#undef ShaderInfo
-diff --git a/third_party/skia/src/gpu/graphite/render/AnalyticRRectRenderStep.cpp b/third_party/skia/src/gpu/graphite/render/AnalyticRRectRenderStep.cpp
-index 26d05dd05f..980137954b 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/gpu/graphite/render/AnalyticRRectRenderStep.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/gpu/graphite/render/AnalyticRRectRenderStep.cpp
 @@ -37,6 +37,15 @@
@@ -862,8 +764,6 @@ index 26d05dd05f..980137954b 100644
 +#undef is_clockwise
 +#undef get_per_corner_vertex_attrs
 +#undef write_index_buffer
-diff --git a/third_party/skia/src/gpu/graphite/render/CircularArcRenderStep.cpp b/third_party/skia/src/gpu/graphite/render/CircularArcRenderStep.cpp
-index c028dedc74..bc2ec01815 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/gpu/graphite/render/CircularArcRenderStep.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/gpu/graphite/render/CircularArcRenderStep.cpp
 @@ -32,6 +32,10 @@
@@ -885,8 +785,6 @@ index c028dedc74..bc2ec01815 100644
 +#undef Vertex
 +#undef kVertexCount
 +#undef write_vertex_buffer
-diff --git a/third_party/skia/src/gpu/graphite/render/SDFTextRenderStep.cpp b/third_party/skia/src/gpu/graphite/render/SDFTextRenderStep.cpp
-index b736b6e85c..d106e61cc1 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/gpu/graphite/render/SDFTextRenderStep.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/gpu/graphite/render/SDFTextRenderStep.cpp
 @@ -41,6 +41,8 @@
@@ -904,8 +802,6 @@ index b736b6e85c..d106e61cc1 100644
  }  // namespace skgpu::graphite
 +
 +#undef kNumSDFAtlasTextures
-diff --git a/third_party/skia/src/gpu/graphite/render/VerticesRenderStep.cpp b/third_party/skia/src/gpu/graphite/render/VerticesRenderStep.cpp
-index 4ae6e7d394..af6cc8ce2e 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/gpu/graphite/render/VerticesRenderStep.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/gpu/graphite/render/VerticesRenderStep.cpp
 @@ -31,6 +31,8 @@
@@ -923,8 +819,6 @@ index 4ae6e7d394..af6cc8ce2e 100644
  }  // namespace skgpu::graphite
 +
 +#undef kAttributes
-diff --git a/third_party/skia/src/pdf/SkPDFFont.cpp b/third_party/skia/src/pdf/SkPDFFont.cpp
-index 204a3441eb..784cb338d5 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/pdf/SkPDFFont.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/pdf/SkPDFFont.cpp
 @@ -72,6 +72,9 @@
@@ -943,8 +837,6 @@ index 204a3441eb..784cb338d5 100644
  
 +#undef from_font_units
 +#undef can_embed
-diff --git a/third_party/skia/src/pdf/SkPDFMakeCIDGlyphWidthsArray.cpp b/third_party/skia/src/pdf/SkPDFMakeCIDGlyphWidthsArray.cpp
-index 2e43baf443..beb3674978 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/pdf/SkPDFMakeCIDGlyphWidthsArray.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/pdf/SkPDFMakeCIDGlyphWidthsArray.cpp
 @@ -22,6 +22,9 @@
@@ -964,8 +856,6 @@ index 2e43baf443..beb3674978 100644
 +
 +#undef from_font_units
 +#undef can_embed
-diff --git a/third_party/skia/src/ports/SkFontHost_FreeType.cpp b/third_party/skia/src/ports/SkFontHost_FreeType.cpp
-index 91ac73a9b3..795be6b45e 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/ports/SkFontHost_FreeType.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/ports/SkFontHost_FreeType.cpp
 @@ -67,6 +67,8 @@
@@ -983,8 +873,6 @@ index 91ac73a9b3..795be6b45e 100644
  }
 +
 +#undef kSkShowTextBlitCoverage
-diff --git a/third_party/skia/src/ports/SkFontHost_FreeType_common.cpp b/third_party/skia/src/ports/SkFontHost_FreeType_common.cpp
-index a999a6198a..5ea148fb1f 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/ports/SkFontHost_FreeType_common.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/ports/SkFontHost_FreeType_common.cpp
 @@ -43,6 +43,8 @@
@@ -1002,8 +890,6 @@ index a999a6198a..5ea148fb1f 100644
  #endif
 +
 +#undef kSkShowTextBlitCoverage
-diff --git a/third_party/skia/src/ports/SkFontMgr_android_parser.cpp b/third_party/skia/src/ports/SkFontMgr_android_parser.cpp
-index 4595559927..ef5ce1490f 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/ports/SkFontMgr_android_parser.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/ports/SkFontMgr_android_parser.cpp
 @@ -25,6 +25,10 @@
@@ -1041,8 +927,6 @@ index 4595559927..ef5ce1490f 100644
 +#undef sk_XML_alloc
 +#undef start_element_handler
 +#undef end_element_handler
-diff --git a/third_party/skia/src/ports/SkTypeface_fontations.cpp b/third_party/skia/src/ports/SkTypeface_fontations.cpp
-index 6822afe8fe..4f97211207 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/ports/SkTypeface_fontations.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/ports/SkTypeface_fontations.cpp
 @@ -23,6 +23,11 @@
@@ -1066,8 +950,6 @@ index 6822afe8fe..4f97211207 100644
 +#undef make_normalized_coords
 +#undef isLCD
 +#undef isAxisAligned
-diff --git a/third_party/skia/src/sksl/SkSLGraphiteModules.cpp b/third_party/skia/src/sksl/SkSLGraphiteModules.cpp
-index fb38bce91d..a5ce134b6d 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/sksl/SkSLGraphiteModules.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/sksl/SkSLGraphiteModules.cpp
 @@ -26,6 +26,7 @@ GraphiteModules GetGraphiteModules() {
@@ -1078,8 +960,6 @@ index fb38bce91d..a5ce134b6d 100644
  }
  
  }  // namespace SkSL::Loader
-diff --git a/third_party/skia/src/sksl/codegen/SkSLMetalCodeGenerator.cpp b/third_party/skia/src/sksl/codegen/SkSLMetalCodeGenerator.cpp
-index 686a547730..5b3f1e0b3d 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/sksl/codegen/SkSLMetalCodeGenerator.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/sksl/codegen/SkSLMetalCodeGenerator.cpp
 @@ -90,6 +90,11 @@
@@ -1103,11 +983,9 @@ index 686a547730..5b3f1e0b3d 100644
 +#undef kInverse2x2
 +#undef kInverse3x3
 +#undef kInverse4x4
-diff --git a/third_party/skia/src/utils/SkCustomTypeface.cpp b/third_party/skia/src/utils/SkCustomTypeface.cpp
-index 73f9bcb2d0..7cf8b8459d 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/utils/SkCustomTypeface.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/utils/SkCustomTypeface.cpp
-@@ -48,6 +48,8 @@
+@@ -49,6 +49,8 @@
  #include <utility>
  #include <vector>
  
@@ -1116,14 +994,12 @@ index 73f9bcb2d0..7cf8b8459d 100644
  class SkArenaAlloc;
  class SkDescriptor;
  
-@@ -529,3 +531,5 @@ sk_sp<SkTypeface> SkCustomTypefaceBuilder::MakeFromStream(std::unique_ptr<SkStre
+@@ -520,3 +522,5 @@ sk_sp<SkTypeface> SkCustomTypefaceBuilder::MakeFromStream(std::unique_ptr<SkStre
                                                            const SkFontArguments&) {
      return Deserialize(stream.get());
  }
 +
 +#undef kSkShowTextBlitCoverage
-diff --git a/third_party/skia/src/utils/SkParsePath.cpp b/third_party/skia/src/utils/SkParsePath.cpp
-index 6f1c4cfdeb..2b6aff9cd9 100644
 --- a/src/3rdparty/chromium/third_party/skia/src/utils/SkParsePath.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/utils/SkParsePath.cpp
 @@ -18,6 +18,13 @@
