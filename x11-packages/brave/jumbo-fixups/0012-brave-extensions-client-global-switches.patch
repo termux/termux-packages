@@ -1,0 +1,21 @@
+Use ::switches::kComponentUpdater in brave_extensions_client.cc.
+The file is in namespace extensions, so "switches::" finds extensions::switches as soon as it
+is declared earlier in the same translation unit, as it is in a jumbo file, and
+"no member named 'kComponentUpdater' in namespace 'extensions::switches'" is reported.
+kComponentUpdater is in the global ::switches namespace (component_updater_switches.h).
+
+diff --git a/brave/common/extensions/brave_extensions_client.cc b/brave/common/extensions/brave_extensions_client.cc
+--- a/brave/common/extensions/brave_extensions_client.cc
++++ b/brave/common/extensions/brave_extensions_client.cc
+@@ -49,9 +49,9 @@
+ 
+ void BraveExtensionsClient::InitializeWebStoreUrls(
+     base::CommandLine* command_line) {
+-  if (command_line->HasSwitch(switches::kComponentUpdater)) {
++  if (command_line->HasSwitch(::switches::kComponentUpdater)) {
+     webstore_update_url_ = GURL(ParseUpdateUrlHost(
+-        command_line->GetSwitchValueASCII(switches::kComponentUpdater)));
++        command_line->GetSwitchValueASCII(::switches::kComponentUpdater)));
+   } else {
+     webstore_update_url_ = extension_urls::GetDefaultWebstoreUpdateUrl();
+   }

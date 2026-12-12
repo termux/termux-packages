@@ -1,0 +1,19 @@
+Compile components/sync/engine/data_type_registry.cc on its own instead of in a jumbo file.
+brave's chromium_src/components/sync/engine/data_type_registry.cc renames DataTypeWorker to
+BraveDataTypeWorker with a macro around the include of the original source. That only works
+when data_type_registry.h is first included inside the macro. In a jumbo file the header has
+already been included by an earlier source, so its declarations keep DataTypeWorker and the
+renamed definitions fail with "return type of out-of-line definition ... differs" and "no
+viable conversion from unique_ptr<DataTypeWorker> to unique_ptr<BraveDataTypeWorker>".
+
+diff --git a/components/sync/engine/BUILD.gn b/components/sync/engine/BUILD.gn
+--- a/components/sync/engine/BUILD.gn
++++ b/components/sync/engine/BUILD.gn
+@@ -6,6 +6,7 @@
+ import("//build/config/jumbo.gni")
+ 
+ jumbo_static_library("engine") {
++  jumbo_excluded_sources = [ "data_type_registry.cc" ]
+   sources = [
+     "active_devices_invalidation_info.cc",
+     "active_devices_invalidation_info.h",
