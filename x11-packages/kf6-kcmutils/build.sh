@@ -2,9 +2,9 @@ TERMUX_PKG_HOMEPAGE="https://invent.kde.org/frameworks/kcmutils"
 TERMUX_PKG_DESCRIPTION="Utilities for interacting with KCModules"
 TERMUX_PKG_LICENSE="LGPL-2.0-only, LGPL-3.0-only"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="6.32.0"
+TERMUX_PKG_VERSION="6.33.0"
 TERMUX_PKG_SRCURL="https://download.kde.org/stable/frameworks/${TERMUX_PKG_VERSION%.*}/kcmutils-${TERMUX_PKG_VERSION}.tar.xz"
-TERMUX_PKG_SHA256=473395787e6921d37298e191cc1718f8818f630b98bdf312583ad25606f6a09e
+TERMUX_PKG_SHA256=49772d52e36318d9de8a65eab3f55da13d49f2371cd527ef7278bbd8a493ba38
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_HOSTBUILD=true
 TERMUX_PKG_DEPENDS="kf6-kconfig, kf6-kconfigwidgets, kf6-kcoreaddons, kf6-kguiaddons, kf6-ki18n, kf6-kio, kf6-kirigami, kf6-kitemviews, kf6-kservice, kf6-kwidgetsaddons, kf6-kxmlgui, libc++, qt6-qtbase, qt6-qtdeclarative"
@@ -44,6 +44,7 @@ termux_step_host_build() {
 termux_step_post_make_install() {
 	mkdir -p "$TERMUX_PREFIX/opt/kf6/cross/lib/cmake"
 	cp -r "$TERMUX_PREFIX/lib/cmake/KF6KCMUtils" "$TERMUX_PREFIX/opt/kf6/cross/lib/cmake"
+	sed -i '/CMAKE_SIZEOF_VOID_P/,$d' "$TERMUX_PREFIX/opt/kf6/cross/lib/cmake/KF6KCMUtils/KF6KCMUtilsConfigVersion.cmake"
 	sed -e 's|_IMPORT_PREFIX "'"$TERMUX_PREFIX"'"|_IMPORT_PREFIX "'"$TERMUX_PREFIX"'/opt/kf6/cross"|' -i "$TERMUX_PREFIX/opt/kf6/cross/lib/cmake/KF6KCMUtils/KF6KCMUtilsToolingTargets.cmake"
 	sed -e 's|'"$TERMUX_PREFIX"'/lib/libexec/kf6/kcmdesktopfilegenerator|'"$TERMUX_PREFIX"'/opt/kf6/cross/lib/libexec/kf6/kcmdesktopfilegenerator|' -i "$TERMUX_PREFIX/opt/kf6/cross/lib/cmake/KF6KCMUtils/KF6KCMUtilsToolingTargets-release.cmake"
 }
