@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://litecli.com
+TERMUX_PKG_HOMEPAGE="https://litecli.com"
 TERMUX_PKG_DESCRIPTION="CLI for SQLite databases with auto-completion and syntax highlighting"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Databases"
 TERMUX_PKG_LICENSE="BSD 3-Clause"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="1.17.1"

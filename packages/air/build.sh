@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://github.com/air-verse/air
+TERMUX_PKG_HOMEPAGE="https://github.com/air-verse/air"
 TERMUX_PKG_DESCRIPTION="Live reload for Go apps - rebuilds and restarts your binary on file change"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Development"
 TERMUX_PKG_LICENSE="GPL-3.0"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="1.67.5"

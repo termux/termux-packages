@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://dbeaver.io/
+TERMUX_PKG_HOMEPAGE="https://dbeaver.io/"
 TERMUX_PKG_DESCRIPTION="Free universal database tool and SQL client (Community Edition)"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Databases"
 TERMUX_PKG_LICENSE="Apache-2.0"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="26.3.0"

@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://www.darktable.org/
+TERMUX_PKG_HOMEPAGE="https://www.darktable.org/"
 TERMUX_PKG_DESCRIPTION="Virtual lighttable and darkroom for photographers"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Multimedia"
 TERMUX_PKG_LICENSE="GPL-3.0"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="5.6.2"

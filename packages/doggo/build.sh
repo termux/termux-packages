@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://github.com/mr-karan/doggo
+TERMUX_PKG_HOMEPAGE="https://github.com/mr-karan/doggo"
 TERMUX_PKG_DESCRIPTION="Command-line DNS client for humans, supporting DoH, DoT, DoQ, and DNSCrypt"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Networking"
 TERMUX_PKG_LICENSE="GPL-3.0"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="1.4.2"

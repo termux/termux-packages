@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://httpie.io
+TERMUX_PKG_HOMEPAGE="https://httpie.io"
 TERMUX_PKG_DESCRIPTION="Modern, user-friendly command-line HTTP client for the API era"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Networking"
 TERMUX_PKG_LICENSE="BSD 3-Clause"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="3.2.4"

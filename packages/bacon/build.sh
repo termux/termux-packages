@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://dystroy.org/bacon
+TERMUX_PKG_HOMEPAGE="https://dystroy.org/bacon"
 TERMUX_PKG_DESCRIPTION="A background code checker for Rust, designed for minimal interaction"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Development"
 TERMUX_PKG_LICENSE="AGPL-3.0"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="3.26.0"

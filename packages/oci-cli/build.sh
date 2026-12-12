@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://github.com/oracle/oci-cli
+TERMUX_PKG_HOMEPAGE="https://github.com/oracle/oci-cli"
 TERMUX_PKG_DESCRIPTION="Command line interface for Oracle Cloud Infrastructure"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Cloud"
 TERMUX_PKG_LICENSE="UPL-1.0, Apache-2.0"
 TERMUX_PKG_LICENSE_FILE="LICENSE.txt"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"

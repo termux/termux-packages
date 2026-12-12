@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://mailpit.axllent.org
+TERMUX_PKG_HOMEPAGE="https://mailpit.axllent.org"
 TERMUX_PKG_DESCRIPTION="An email and SMTP testing tool with API for developers"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Networking"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="1.35.0"

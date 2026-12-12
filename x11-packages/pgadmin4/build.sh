@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://www.pgadmin.org
+TERMUX_PKG_HOMEPAGE=xhttps://www.pgadmin.org"
 TERMUX_PKG_DESCRIPTION="Feature-rich administration and development platform for PostgreSQL"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Databases"
 TERMUX_PKG_LICENSE="PostgreSQL"
 TERMUX_PKG_LICENSE_FILE="LICENSE"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"

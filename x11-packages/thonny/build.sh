@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://thonny.org
+TERMUX_PKG_HOMEPAGE="https://thonny.org"
 TERMUX_PKG_DESCRIPTION="Python IDE for beginners (Tkinter based, learning-focused)"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Development"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="5.0.1"

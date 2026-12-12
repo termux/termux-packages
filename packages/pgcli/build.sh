@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://www.pgcli.com
+TERMUX_PKG_HOMEPAGE="https://www.pgcli.com"
 TERMUX_PKG_DESCRIPTION="Postgres CLI with autocompletion and syntax highlighting"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Databases"
 TERMUX_PKG_LICENSE="BSD 3-Clause"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="4.7.1"

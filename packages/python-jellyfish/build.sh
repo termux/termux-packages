@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://codeberg.org/jpt/jellyfish
+TERMUX_PKG_HOMEPAGE="https://codeberg.org/jpt/jellyfish"
 TERMUX_PKG_DESCRIPTION="Library for approximate and phonetic matching of strings"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Python"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="1.3.0"

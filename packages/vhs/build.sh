@@ -1,5 +1,6 @@
-TERMUX_PKG_HOMEPAGE=https://github.com/charmbracelet/vhs
+TERMUX_PKG_HOMEPAGE="https://github.com/charmbracelet/vhs"
 TERMUX_PKG_DESCRIPTION="Your CLI home video recorder"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Multimedia"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="2.0.0"
