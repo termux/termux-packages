@@ -1,0 +1,72 @@
+--- a/src/gl/shim.c
++++ b/src/gl/shim.c
+@@ -16,7 +16,7 @@
+ static void* handle = NULL;
+ static bool mangoHudLoaded = false;
+ 
+-#ifdef __GLIBC__
++#if defined(__GLIBC__)
+ static inline void
+ free_indirect(char **p)
+ {
+@@ -78,6 +78,51 @@
+ 
+     return true;
+ }
++#elif defined(__ANDROID__)
++static bool load_adjacent_opengl_lib(void)
++{
++    Dl_info info = {};
++    if (!dladdr(&mangoHudLoaded, &info) || !info.dli_fname)
++    {
++        fprintf(stderr, "shim: Unable to find my own location\n");
++        return false;
++    }
++
++    char *location = realpath(info.dli_fname, NULL);
++    if (!location)
++        location = strdup(info.dli_fname);
++    if (!location)
++        return false;
++
++    char *slash = strrchr(location, '/');
++    if (slash == NULL)
++    {
++        free(location);
++        fprintf(stderr, "shim: Unable to find my own location: no directory separator\n");
++        return false;
++    }
++    *slash = '\0';
++
++    char *lib = NULL;
++    if (asprintf(&lib, "%s/libMangoHud_opengl.so", location) < 0)
++    {
++        free(location);
++        fprintf(stderr, "shim: asprintf: %s\n", strerror(errno));
++        return false;
++    }
++    free(location);
++
++    handle = dlopen(lib, RTLD_NOW | RTLD_LOCAL | RTLD_DEEPBIND);
++    if (handle == NULL)
++    {
++        fprintf(stderr, "shim: Failed to load from \"%s\": %s\n", lib, dlerror());
++        free(lib);
++        return false;
++    }
++
++    free(lib);
++    return true;
++}
+ #endif
+ 
+ // Load MangoHud after EGL/GLX functions have been intercepted
+@@ -110,7 +155,7 @@
+         }
+     }
+ 
+-#ifdef __GLIBC__
++#if defined(__GLIBC__) || defined(__ANDROID__)
+     if (load_adjacent_opengl_lib())
+     {
+         mangoHudLoaded = true;
