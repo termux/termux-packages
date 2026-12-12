@@ -1,0 +1,11 @@
+--- a/rust/serde_tombi/src/config.rs
++++ b/rust/serde_tombi/src/config.rs
+@@ -198,7 +198,7 @@
+     }
+ 
+     // 4. /etc/tombi/config.toml
+-    let mut config_path = std::path::PathBuf::from("/etc/tombi");
++    let mut config_path = std::path::PathBuf::from("@TERMUX_PREFIX@/etc/tombi");
+     config_path.push(CONFIG_TOML_FILENAME);
+     if tombi_fs::is_file(&config_path) {
+         return Some((config_path, ConfigLevel::System));
