@@ -1,0 +1,28 @@
+Disable direct display WSI on Android, where Bionic does not support
+the pthread cancellation APIs it uses.
+
+--- a/src/vulkan/meson.build
++++ b/src/vulkan/meson.build
+@@ -56,7 +56,9 @@
+   vulkan_wsi_deps += dep_wayland_client
+   vulkan_wsi_list += '-DVK_USE_PLATFORM_WAYLAND_KHR'
+ endif
+-if system_has_kms_drm and not with_platform_android
++with_vulkan_display = system_has_kms_drm and not with_platform_android and host_machine.system() != 'android'
++
++if with_vulkan_display
+   vulkan_wsi_deps += [dep_libdrm, dep_display_info]
+   vulkan_wsi_list += '-DVK_USE_PLATFORM_DISPLAY_KHR'
+ endif
+--- a/src/vulkan/wsi/meson.build
++++ b/src/vulkan/wsi/meson.build
+@@ -41,8 +41,8 @@
+   files_vulkan_wsi += files('wsi_common_metal.c', 'wsi_common_metal_layer.m')
+ endif
+ 
+-if system_has_kms_drm and not with_platform_android
++if with_vulkan_display
+   files_vulkan_wsi += files('wsi_common_display.c')
+ endif
+ 
+ wsi_entrypoints = custom_target(
