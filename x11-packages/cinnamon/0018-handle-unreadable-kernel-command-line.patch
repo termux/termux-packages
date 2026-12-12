@@ -1,0 +1,18 @@
+diff --git a/js/ui/main.js b/js/ui/main.js
+index 9ff41af..c29ae78 100644
+--- a/js/ui/main.js
++++ b/js/ui/main.js
+@@ -345,7 +345,12 @@ function start() {
+ 
+         // We only warn if software_rendering is not of the user's volition.
+         if (!cinnamon_2d && GLib.file_test("/proc/cmdline", GLib.FileTest.EXISTS)) {
+-            let content = Cinnamon.get_file_contents_utf8_sync("/proc/cmdline");
++            let content = "";
++            try {
++                content = Cinnamon.get_file_contents_utf8_sync("/proc/cmdline");
++            } catch (e) {
++                global.logWarning(`Unable to read /proc/cmdline: ${e.message}`);
++            }
+             if (content.match("boot=casper") || content.match("boot=live")) {
+                 // If we're in a live session, pretend we're using hardware rendering,
+                 // so all animations end up being enabled.
