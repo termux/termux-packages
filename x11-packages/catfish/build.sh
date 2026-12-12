@@ -1,4 +1,4 @@
-TERMUX_PKG_HOMEPAGE=https://docs.xfce.org/apps/catfish/start
+TERMUX_PKG_HOMEPAGE="https://docs.xfce.org/apps/catfish/start"
 TERMUX_PKG_DESCRIPTION="A lightweight file searching tool by XFCE"
 TERMUX_PKG_LICENSE="GPL-2.0"
 TERMUX_PKG_MAINTAINER="@CosmyBeyondStars"
@@ -9,3 +9,4 @@ TERMUX_PKG_DEPENDS="dbus, dbus-python, glib, gtk3, mlocate, python"
 TERMUX_PKG_PYTHON_COMMON_BUILD_DEPS="pexpect"
 TERMUX_PKG_SETUP_PYTHON=true
 TERMUX_PKG_AUTO_UPDATE=true
+TERMUX_PKG_UPDATE_VERSION_REGEXP='catfish-\K\d+\.\d*[02468]\.\d+'
