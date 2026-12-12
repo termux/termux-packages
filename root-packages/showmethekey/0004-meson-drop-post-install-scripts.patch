@@ -1,0 +1,33 @@
+# Remove the meson install scripts that call glib-compile-schemas and gtk4-update-icon-cache,
+# the host builder lacks gtk4-update-icon-cache and Termux triggers refresh the caches.
+
+--- a/meson.build
++++ b/meson.build
+@@ -50,27 +50,3 @@
+   'localedir': localedir,
+   'pkexec_path': pkexec_path,
+ }, section: 'Confiuration')
+-
+-# We should not compile schemas by ourselves when packaging for distributions.
+-# A simple way to detect packaging is the `DISTDIR` env, but before Meson 0.57.0
+-# does not support this and it also does not allow us to get env,
+-# so typically we use a Python script here as fallback.
+-if meson.version().version_compare('>= 0.57.0')
+-  meson.add_install_script(
+-    'glib-compile-schemas',
+-    get_option('prefix') / get_option('datadir') / 'glib-2.0' / 'schemas',
+-    skip_if_destdir: true
+-  )
+-  meson.add_install_script(
+-    'gtk4-update-icon-cache',
+-    '-f',
+-    '-t',
+-    get_option('prefix') / get_option('datadir') / 'icons' / 'hicolor',
+-    skip_if_destdir: true
+-  )
+-else
+-  meson.add_install_script(
+-    'meson_post_install.py',
+-    get_option('prefix') / get_option('datadir')
+-  )
+-endif
