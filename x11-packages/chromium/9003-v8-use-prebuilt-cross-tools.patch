@@ -1,6 +1,6 @@
 --- a/v8/BUILD.gn
 +++ b/v8/BUILD.gn
-@@ -2720,7 +2720,9 @@ template("run_torque") {
+@@ -2796,7 +2796,9 @@ template("run_torque") {
        "tools/gcmole/:*",
      ]
  
@@ -10,7 +10,7 @@
  
      if (is_msan) {
        configs = [
-@@ -2762,8 +2764,14 @@ template("run_torque") {
+@@ -2838,8 +2840,14 @@ template("run_torque") {
        ]
      }
  
@@ -26,7 +26,7 @@
                get_label_info(":torque($toolchain)", "root_out_dir") + "/torque",
                root_build_dir),
        "-o",
-@@ -2978,9 +2986,18 @@ v8_cluster_source_set("torque_generated_definitions") {
+@@ -3122,9 +3130,18 @@ v8_cluster_source_set("torque_generated_definitions") {
  action("generate_bytecode_builtins_list") {
    script = "tools/run.py"
    outputs = [ "$target_gen_dir/builtins-generated/bytecodes-builtins-list.h" ]
@@ -46,7 +46,7 @@
              get_label_info(
                      ":bytecode_builtins_list_generator($v8_generator_toolchain)",
                      "root_out_dir") + "/bytecode_builtins_list_generator",
-@@ -3009,12 +3026,16 @@ template("run_mksnapshot") {
+@@ -3231,12 +3248,16 @@ template("run_mksnapshot") {
    }
  
    action("run_mksnapshot_" + name) {
@@ -63,7 +63,7 @@
  
      if (is_msan) {
        configs = [
-@@ -3052,6 +3073,7 @@ template("run_mksnapshot") {
+@@ -3274,6 +3295,7 @@ template("run_mksnapshot") {
  
      args = []
  
@@ -71,7 +71,7 @@
      if (v8_verify_deterministic_mksnapshot) {
        # Output redirection must be the first argument to run.py. We capture
        # output when verifying snapshot determinism for debugging.
-@@ -3062,9 +3084,16 @@ template("run_mksnapshot") {
+@@ -3284,9 +3306,16 @@ template("run_mksnapshot") {
        ]
        data += [ "$root_out_dir/mksnapshot_output${suffix}.log" ]
      }
@@ -89,7 +89,7 @@
                                          "root_out_dir") + "/mksnapshot",
                           root_build_dir),
        "--turbo_instruction_scheduling",
-@@ -8457,14 +8486,22 @@ if (v8_enable_i18n_support) {
+@@ -8838,14 +8867,22 @@ if (v8_enable_i18n_support) {
  
      script = "tools/run.py"
  
