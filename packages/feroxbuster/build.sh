@@ -3,6 +3,7 @@ TERMUX_PKG_DESCRIPTION="A fast, simple, recursive content discovery tool written
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_VERSION="2.14.0"
+TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL="https://github.com/epi052/feroxbuster/archive/refs/tags/v$TERMUX_PKG_VERSION.tar.gz"
 TERMUX_PKG_SHA256=1d6cc31d5ce3bd21e8b58ef32ac5745f6684682278be4b905b229cf49990887d
 TERMUX_PKG_AUTO_UPDATE=true
