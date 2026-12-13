@@ -3,7 +3,7 @@ TERMUX_PKG_DESCRIPTION="Fast, easy to use email client"
 TERMUX_PKG_LICENSE="Apache-2.0"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_VERSION=2.26
-TERMUX_PKG_REVISION=1
+TERMUX_PKG_REVISION=2
 TERMUX_PKG_SRCURL="https://fossies.org/linux/misc/alpine-${TERMUX_PKG_VERSION}.tar.xz"
 TERMUX_PKG_SHA256=c0779c2be6c47d30554854a3e14ef5e36539502b331068851329275898a9baba
 TERMUX_PKG_DEPENDS="coreutils, libcrypt, ncurses, openssl, openssl-tool"
@@ -22,6 +22,7 @@ TERMUX_PKG_EXTRA_CONFIGURE_ARGS="
 --with-ssl-key-dir=$TERMUX_PREFIX/etc/ssl/private
 "
 TERMUX_PKG_BUILD_IN_SRC=true
+TERMUX_PKG_MAKE_PROCESSES=1
 
 termux_pkg_auto_update() {
 	local latest_version
@@ -51,7 +52,7 @@ termux_step_pre_configure() {
 
 	touch $TERMUX_PKG_SRCDIR/imap/lnxok
 
-	autoreconf -fi
+	autoreconf -fi || autoreconf -fi
 }
 
 termux_step_post_configure() {
