@@ -556,6 +556,17 @@ It can contain some additional variables:
   This variable specifies that package is platform-independent and can run
   on any device regardless of CPU architecture.
 
+- `TERMUX_PKG_GENERATE_REPOLOGY_METADATA=false`
+
+  Use this variable to keep a package and its subpackages out of the data
+  published to [repology.org](https://repology.org/).
+
+- `TERMUX_SUBPKG_GENERATE_REPOLOGY_METADATA=true` or `false`
+
+  Set this in a `*.subpackage.sh` file to include or exclude a single
+  subpackage. By default, subpackages ending in `-static`, `-data`, `-doc` or
+  `-docs` are excluded and all others are included.
+
 `TERMUX_PKG_LICENSE` should specify the license using [SPDX license identifiers](https://spdx.org/licenses/)
 or can contain values "custom" or "non-free". Multiple licenses should be
 separated by commas.
