@@ -104,15 +104,15 @@ jobs:
           esac
         }
 
+        no_build=false
         if [ "${{ github.event_name }}" != "workflow_dispatch" ]; then
           # GitHub sometimes add merge commits at the end
           # To prevent user confusion, filter them with --no-merges
           # Process tag '%ci:no-build' that may be added as line to commit message.
-          # Forces CI to cancel current build with status 'passed'
+          # Forces CI to skip building with status 'passed'
           if grep -qiP '^\s*%ci:no-build\s*$' <(git log --format="%B" -n 1 --no-merges "HEAD"); then
-            tar cf artifacts/debs-${{ matrix.target_arch }}.tar debs
-            echo "[!] Force exiting as tag '%ci:no-build' was applied to HEAD commit message."
-            exit 0
+            echo "[!] Skipping build as tag '%ci:no-build' was applied to HEAD commit message."
+            no_build=true
           fi
 
           for repo_path in $(jq --raw-output 'del(.pkg_format) | keys | .[]' repo.json); do
@@ -212,6 +212,7 @@ jobs:
           fi
         fi
         echo "skip-building=$skip_building" >> $GITHUB_OUTPUT
+        echo "no-build=$no_build" >> $GITHUB_OUTPUT
 
         free_space='false'
         if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
@@ -256,7 +257,7 @@ jobs:
         fi
 
     - name: Enable zram
-      if: ${{ steps.build-info.outputs.skip-building != 'true' }}
+      if: ${{ steps.build-info.outputs.skip-building != 'true' && steps.build-info.outputs.no-build != 'true' }}
       uses: ./.github/actions/zram
       with:
         algorithm: zstd
@@ -271,22 +272,22 @@ jobs:
         docker buildx prune -af
 
     - name: Load Docker image
-      if: ${{ steps.build-info.outputs.free-space == 'true' && steps.build-info.outputs.skip-building != 'true' }}
+      if: ${{ steps.build-info.outputs.free-space == 'true' && steps.build-info.outputs.skip-building != 'true' && steps.build-info.outputs.no-build != 'true' }}
       run: |
         ./scripts/run-docker.sh true
 
     - name: Free additional disk space (if needed)
-      if: ${{ steps.build-info.outputs.free-space == 'true' && steps.build-info.outputs.skip-building != 'true' }}
+      if: ${{ steps.build-info.outputs.free-space == 'true' && steps.build-info.outputs.skip-building != 'true' && steps.build-info.outputs.no-build != 'true' }}
       run: |
         ./scripts/free-space.sh
 
     - name: List packages that are still installed on the server
-      if: ${{ steps.build-info.outputs.free-space == 'true' && steps.build-info.outputs.skip-building != 'true' && runner.debug }}
+      if: ${{ steps.build-info.outputs.free-space == 'true' && steps.build-info.outputs.skip-building != 'true' && steps.build-info.outputs.no-build != 'true' && runner.debug }}
       run: |
         dpkg-query -W -f='${Installed-size} ${Package}\n' | sort -n
 
     - name: List directory size for debug
-      if: ${{ steps.build-info.outputs.free-space == 'true' && steps.build-info.outputs.skip-building != 'true' && runner.debug }}
+      if: ${{ steps.build-info.outputs.free-space == 'true' && steps.build-info.outputs.skip-building != 'true' && steps.build-info.outputs.no-build != 'true' && runner.debug }}
       run: |
         size() {
           echo "Directory size info for '$1':"
@@ -302,7 +303,7 @@ jobs:
         size /var/
 
     - name: Build packages
-      if: ${{ steps.build-info.outputs.skip-building != 'true' }}
+      if: ${{ steps.build-info.outputs.skip-building != 'true' && steps.build-info.outputs.no-build != 'true' }}
       run: |
         declare -a packages=()
         for repo_path in $(jq --raw-output 'del(.pkg_format) | keys | .[]' repo.json); do
@@ -321,6 +322,9 @@ jobs:
     - name: Generate build artifacts
       if: always()
       run: |
+        if [ "${{ steps.build-info.outputs.no-build }}" == "true" ]; then
+          rm -f ./built_*.txt ./deleted_*.txt
+        fi
         test -d termux-packages/output && mv termux-packages/output/* ./output/
 
         for repo in $(jq --raw-output 'del(.pkg_format) | .[].name' repo.json); do
