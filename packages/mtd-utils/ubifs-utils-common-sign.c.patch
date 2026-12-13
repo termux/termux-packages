@@ -1,0 +1,21 @@
+--- a/ubifs-utils/common/sign.c
++++ b/ubifs-utils/common/sign.c
+@@ -138,6 +138,7 @@
+ 
+ 	*cert = NULL;
+ 
++#ifndef OPENSSL_NO_ENGINE
+ 	if (!strncmp(private_key_name, "pkcs11:", 7)) {
+ 		ENGINE *e;
+ 		struct {
+@@ -177,7 +178,9 @@
+ 		}
+ 		*cert = parms.cert;
+ 		fprintf(stderr, "Using cert %p\n", *cert);
+-	} else {
++	} else
++#endif
++	{
+ 		BIO *b;
+ 
+ 		b = BIO_new_file(private_key_name, "rb");
