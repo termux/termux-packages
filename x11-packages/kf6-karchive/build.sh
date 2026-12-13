@@ -3,6 +3,7 @@ TERMUX_PKG_DESCRIPTION="Qt addon providing access to numerous types of archives 
 TERMUX_PKG_LICENSE="LGPL-2.1"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_VERSION="6.33.0"
+TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL="https://download.kde.org/stable/frameworks/${TERMUX_PKG_VERSION%.*}/karchive-${TERMUX_PKG_VERSION}.tar.xz"
 TERMUX_PKG_SHA256=0d084f20f3977f3cb94aa2cceb49204178fe65bd273ac0339e784b66cec5ef59
 TERMUX_PKG_AUTO_UPDATE=true
