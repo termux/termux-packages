@@ -1,0 +1,21 @@
+--- a/src/coap_openssl.c
++++ b/src/coap_openssl.c
+@@ -75,6 +75,18 @@
+ #include <openssl/hmac.h>
+ #include <openssl/x509v3.h>
+ 
++#ifdef OPENSSL_NO_ENGINE
++#define ENGINE_load_dynamic() ((void)0)
++#define ENGINE_by_id(id) ((ENGINE *)NULL)
++#define ENGINE_init(e) 0
++#define ENGINE_finish(e) 0
++#define ENGINE_free(e) 0
++#define ENGINE_set_default(e, f) 0
++#define ENGINE_ctrl_cmd(e, c, i, p, f, o) 0
++#define ENGINE_ctrl_cmd_string(e, c, a, o) 0
++#define ENGINE_load_private_key(e, i, u, d) ((EVP_PKEY *)NULL)
++#endif /* OPENSSL_NO_ENGINE */
++
+ #if OPENSSL_VERSION_NUMBER >= 0x30000000L
+ #ifdef __GNUC__
+ /* Ignore OpenSSL 3.0 deprecated warnings for now */
