@@ -1,0 +1,121 @@
+--- a/sslscan.c
++++ b/sslscan.c
+@@ -149,6 +149,15 @@
+     return TLS_method();
+ }
+ 
++static const char legacy_methods[5];
++#define LEGACY_METHOD(i) ((const SSL_METHOD *)&legacy_methods[i])
++
++const SSL_METHOD *TLSv1_client_method(void) { return LEGACY_METHOD(0); }
++const SSL_METHOD *TLSv1_1_client_method(void) { return LEGACY_METHOD(1); }
++const SSL_METHOD *TLSv1_2_client_method(void) { return LEGACY_METHOD(2); }
++const SSL_METHOD *TLSv1_1_method(void) { return LEGACY_METHOD(3); }
++const SSL_METHOD *TLSv1_2_method(void) { return LEGACY_METHOD(4); }
++
+ /* Callback set through SSL_set_security_callback() and SSL_CTX_set_security_callback().  Allows all weak algorithms. */
+ static int security_callback_allow_all(const SSL *s, const SSL_CTX *ctx, int op, int bits, int nid, void *other, void *ex) {
+   return 1;
+@@ -156,6 +165,8 @@
+ 
+ /* Creates an SSL_CTX using SSL_CTX_new(), sets the security level to 0, and sets the permissive security callback on it.  Free with FREE_CTX(). */
+ SSL_CTX *new_CTX(const SSL_METHOD *method) {
++  if ((const char *)method >= legacy_methods && (const char *)method < legacy_methods + sizeof(legacy_methods))
++    method = TLS_method();
+   SSL_CTX *ret = SSL_CTX_new(method);
+   SSL_CTX_set_security_level(ret, 0);
+   SSL_CTX_set_security_callback(ret, security_callback_allow_all);
+@@ -2652,14 +2663,19 @@
+ {
+     BIO_printf(bp, "%*sCertificate ID:\n", indent, "");
+     indent += 2;
++    ASN1_OCTET_STRING *nameHash = NULL;
++    ASN1_OCTET_STRING *keyHash = NULL;
++    ASN1_OBJECT *algorithm = NULL;
++    ASN1_INTEGER *serial = NULL;
++    OCSP_id_get0_info(&nameHash, &algorithm, &keyHash, &serial, a);
+     BIO_printf(bp, "%*sHash Algorithm: ", indent, "");
+-    i2a_ASN1_OBJECT(bp, a->hashAlgorithm.algorithm);
++    i2a_ASN1_OBJECT(bp, algorithm);
+     BIO_printf(bp, "\n%*sIssuer Name Hash: ", indent, "");
+-    i2a_ASN1_STRING(bp, &a->issuerNameHash, 0);
++    i2a_ASN1_STRING(bp, nameHash, 0);
+     BIO_printf(bp, "\n%*sIssuer Key Hash: ", indent, "");
+-    i2a_ASN1_STRING(bp, &a->issuerKeyHash, 0);
++    i2a_ASN1_STRING(bp, keyHash, 0);
+     BIO_printf(bp, "\n%*sSerial Number: ", indent, "");
+-    i2a_ASN1_INTEGER(bp, &a->serialNumber);
++    i2a_ASN1_INTEGER(bp, serial);
+     BIO_printf(bp, "\n");
+     return 1;
+ }
+@@ -2811,7 +2827,7 @@
+                                     // Cert Serial No. - Code adapted from OpenSSL's crypto/asn1/t_x509.c
+                                     if (!(X509_FLAG_COMPAT & X509_FLAG_NO_SERIAL))
+                                     {
+-                                        ASN1_INTEGER *bs;
++                                        const ASN1_INTEGER *bs;
+                                         BIO *bp;
+                                         BIO *xml_bp;
+                                         bp = BIO_new_fp(stdout, BIO_NOCLOSE);
+@@ -2825,7 +2841,7 @@
+                                         if (BIO_write(bp,"    Serial Number:",18) <= 0)
+                                             return(1);
+ 
+-                                        if (bs->length <= 4)
++                                        if (ASN1_STRING_length(bs) <= 4)
+                                         {
+                                             l=ASN1_INTEGER_get(bs);
+                                             if (l < 0)
+@@ -2843,7 +2859,7 @@
+                                         }
+                                         else
+                                         {
+-                                            neg=(bs->type == V_ASN1_NEG_INTEGER)?" (Negative)":"";
++                                            neg=(ASN1_STRING_type(bs) == V_ASN1_NEG_INTEGER)?" (Negative)":"";
+                                             if (BIO_printf(bp,"%1s%s","",neg) <= 0)
+                                                 return(1);
+ 
+@@ -2851,20 +2867,20 @@
+                                                 if (BIO_printf(xml_bp,"   <serial>") <= 0)
+                                                     return(1);
+ 
+-                                            for (i=0; i<bs->length; i++)
++                                            for (i=0; i<ASN1_STRING_length(bs); i++)
+                                             {
+-                                                if (BIO_printf(bp,"%02x%c",bs->data[i],
+-                                                               ((i+1 == bs->length)?'\n':':')) <= 0)
++                                                if (BIO_printf(bp,"%02x%c",ASN1_STRING_get0_data(bs)[i],
++                                                               ((i+1 == ASN1_STRING_length(bs))?'\n':':')) <= 0)
+                                                     return(1);
+                                                 if (options->xmlOutput) {
+-                                                    if (i+1 == bs->length)
++                                                    if (i+1 == ASN1_STRING_length(bs))
+                                                     {
+-                                                        if (BIO_printf(xml_bp,"%02x",bs->data[i]) <= 0)
++                                                        if (BIO_printf(xml_bp,"%02x",ASN1_STRING_get0_data(bs)[i]) <= 0)
+                                                             return(1);
+                                                     }
+                                                     else
+                                                     {
+-                                                        if (BIO_printf(xml_bp,"%02x%c",bs->data[i], ':') <= 0)
++                                                        if (BIO_printf(xml_bp,"%02x%c",ASN1_STRING_get0_data(bs)[i], ':') <= 0)
+                                                             return(1);
+                                                     }
+                                                 }
+--- a/sslscan.h
++++ b/sslscan.h
+@@ -277,13 +277,6 @@
+     ASN1_ENUMERATED *revocationReason;
+ };
+ 
+-struct ocsp_cert_id_st {
+-    X509_ALGOR hashAlgorithm;
+-    ASN1_OCTET_STRING issuerNameHash;
+-    ASN1_OCTET_STRING issuerKeyHash;
+-    ASN1_INTEGER serialNumber;
+-};
+-
+ #define BS_DEFAULT_NEW_SIZE 256 /* The starting size of the buffer when bs_new() is used. */
+ struct _bs {
+   unsigned char *buf;
