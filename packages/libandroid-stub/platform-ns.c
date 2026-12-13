@@ -10,14 +10,14 @@
 /* The same directories ld.config.txt gives the default namespace of a binary
  * below /data; everything else comes in over a namespace link. */
 #ifdef __LP64__
-#define LIBRARY_PATH "/system/lib64:/system/system_ext/lib64"
+#define LIBRARY_PATH "/system/lib64:/system/system_ext/lib64:/apex/com.android.os.statsd/lib64"
 #else
-#define LIBRARY_PATH "/system/lib:/system/system_ext/lib"
+#define LIBRARY_PATH "/system/lib:/system/system_ext/lib:/apex/com.android.os.statsd/lib"
 #endif
 
 /* A second copy of these in the process would be fatal, so they are imported
  * from the namespace we are running in rather than loaded again. */
-#define IMPORTED_LIBRARIES "libc.so:libm.so:libdl.so:liblog.so"
+#define IMPORTED_LIBRARIES "libc.so:libm.so:libdl.so:liblog.so:ld-android.so"
 
 /* As defined in bionic's <android/dlext_namespaces.h>, which the NDK does not
  * ship. Only the regular type is used here: unlike an isolated namespace it
@@ -34,6 +34,7 @@ enum {
 static const char *const linker_configs[] = {
     "/linkerconfig/ld.config.txt", /* generated at boot since Android 11 */
     "/system/etc/ld.config.txt",
+    "/system/etc/ld.config.29.txt", /* Android 10 */
 };
 
 /* The namespace API lives in the linker and is not part of the NDK, so it has
