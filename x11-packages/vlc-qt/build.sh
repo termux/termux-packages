@@ -1,15 +1,15 @@
-TERMUX_PKG_HOMEPAGE=https://www.videolan.org/
-TERMUX_PKG_DESCRIPTION="A popular libre and open source media player and multimedia engine"
+TERMUX_PKG_HOMEPAGE="https://www.videolan.org/"
+TERMUX_PKG_DESCRIPTION="Qt GUI plugin for VLC media player"
 TERMUX_PKG_LICENSE="GPL-2.0, LGPL-2.1"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_VERSION="3.0.24"
-TERMUX_PKG_REVISION=1
+TERMUX_PKG_REVISION=2
 TERMUX_PKG_SRCURL="https://download.videolan.org/pub/videolan/vlc/${TERMUX_PKG_VERSION}/vlc-${TERMUX_PKG_VERSION}.tar.xz"
 TERMUX_PKG_SHA256=e7cab503d1d7d5849b89d2cf0e1ee60d0ef6d012407791b644b9cfc0cc225fdf
-TERMUX_PKG_DEPENDS="libchromaprint, dbus, ffmpeg, fluidsynth, fontconfig, freetype, fribidi, glib, gst-plugins-base, gstreamer, harfbuzz, liba52, libandroid-shmem, libandroid-spawn, libaom, libarchive, libass, libbluray, libc++, libcaca, libcairo, libcddb, libdav1d, libdvbpsi, libdvdnav, libdvdread, libebml, libflac, libgcrypt, libgnutls, libgpg-error, libiconv, libidn, libjpeg-turbo, lua52, libmad, libmatroska, libmpeg2, libnfs, libogg, libopus, libpng, librist, librsvg, libsecret, libsoxr, libssh2, libtheora, libtwolame, libvorbis, libvpx, libx11, libx264, libx265, libxcb, libxml2, libmpg123, ncurses, opengl, pulseaudio, qt5-qtbase, qt5-qtsvg, qt5-qtx11extras, samba, taglib, xcb-util-keysyms, zlib"
-TERMUX_PKG_BUILD_DEPENDS="qt5-qtbase-cross-tools, xorgproto"
-TERMUX_PKG_CONFLICTS="vlc"
-TERMUX_PKG_REPLACES="vlc"
+TERMUX_PKG_DEPENDS="libc++, qt5-qtbase, qt5-qtsvg, qt5-qtx11extras, vlc, xcb-util-keysyms"
+TERMUX_PKG_BREAKS="vlc (<< 3.0.24-2)"
+TERMUX_PKG_REPLACES="vlc (<< 3.0.24-2)"
+TERMUX_PKG_BUILD_DEPENDS="libchromaprint, dbus, ffmpeg, fluidsynth, fontconfig, freetype, fribidi, glib, gst-plugins-base, gstreamer, harfbuzz, liba52, libandroid-shmem, libandroid-spawn, libaom, libarchive, libass, libbluray, libcaca, libcairo, libcddb, libdav1d, libdvbpsi, libdvdnav, libdvdread, libebml, libflac, libgcrypt, libgnutls, libgpg-error, libiconv, libidn, libjpeg-turbo, lua52, libmad, libmatroska, libmpeg2, libnfs, libogg, libopus, libpng, librist, librsvg, libsecret, libsoxr, libssh2, libtheora, libtwolame, libvorbis, libvpx, libx11, libx264, libx265, libxcb, libxml2, libmpg123, ncurses, opengl, pulseaudio, qt5-qtbase-cross-tools, samba, taglib, xorgproto, zlib"
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_NO_STATICSPLIT=true
@@ -96,6 +96,21 @@ termux_step_post_configure() {
 }
 
 termux_step_post_massage() {
-	# Remove unnecessary libtool files and static libraries
-	find "$TERMUX_PKG_MASSAGEDIR" -type f \( -name "*.a" -o -name "*.la" \) -exec rm {} \;
+	# Keep only the Qt GUI plugin, qvlc wrapper, and desktop/icon/metainfo assets;
+	# core binaries, libvlc, and other plugins are provided by `vlc`.
+	local _keep_dir="${TERMUX_PKG_BUILDDIR}/_vlc_qt_keep"
+	rm -rf "$_keep_dir"
+	mkdir -p "$_keep_dir"
+	local _prefix_rel="${TERMUX_PREFIX#/}"
+	local _src_root="${TERMUX_PKG_MASSAGEDIR}/${_prefix_rel}"
+	local _dst_root="${_keep_dir}/${_prefix_rel}"
+	mkdir -p "$_dst_root/bin" "$_dst_root/lib/vlc/plugins/gui" "$_dst_root/share"
+
+	cp -a "$_src_root/bin/qvlc" "$_dst_root/bin/"
+	cp -a "$_src_root/lib/vlc/plugins/gui/libqt_plugin.so" "$_dst_root/lib/vlc/plugins/gui/"
+	cp -a "$_src_root/share/applications" "$_src_root/share/icons" "$_src_root/share/metainfo" "$_dst_root/share/"
+
+	rm -rf "${TERMUX_PKG_MASSAGEDIR:?}/${_prefix_rel}"
+	mv "$_dst_root" "${TERMUX_PKG_MASSAGEDIR}/${_prefix_rel}"
+	rm -rf "$_keep_dir"
 }
