@@ -3,7 +3,7 @@ TERMUX_PKG_DESCRIPTION="Library and tooling that supports remote filesystem and 
 TERMUX_PKG_LICENSE="Apache-2.0"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_VERSION="1:0.20.0"
-TERMUX_PKG_REVISION=3
+TERMUX_PKG_REVISION=4
 TERMUX_PKG_SRCURL="https://github.com/chipsenkbeil/distant/archive/refs/tags/v${TERMUX_PKG_VERSION#*:}.tar.gz"
 TERMUX_PKG_SHA256=28044639adb3a7984a1c2e721debbaa472e6d826795c5d2f7c434c563e261007
 TERMUX_PKG_AUTO_UPDATE=true
@@ -27,6 +27,11 @@ termux_step_pre_configure() {
 	local d
 	local p=termios-0.2.2.diff
 	for d in $CARGO_HOME/registry/src/*/termios-0.2.2; do
+		patch --silent -p1 -d ${d} \
+			< "$TERMUX_PKG_BUILDER_DIR/${p}" || :
+	done
+	p=openssl-sys-0.9.71.diff
+	for d in $CARGO_HOME/registry/src/*/openssl-sys-0.9.71; do
 		patch --silent -p1 -d ${d} \
 			< "$TERMUX_PKG_BUILDER_DIR/${p}" || :
 	done
