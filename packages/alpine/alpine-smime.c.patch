@@ -1,0 +1,76 @@
+--- a/alpine/smime.c
++++ b/alpine/smime.c
+@@ -46,7 +46,7 @@
+ void     format_smime_info(int pass, BODY *body, long msgno, gf_io_t pc);
+ void     print_separator_line(int percent, int ch, gf_io_t pc);
+ void     output_cert_info(X509 *cert, gf_io_t pc);
+-void     output_X509_NAME(X509_NAME *name, gf_io_t pc);
++void     output_X509_NAME(const X509_NAME *name, gf_io_t pc);
+ void     side_by_side(STORE_S *left, STORE_S *right, gf_io_t pc);
+ STORE_S *wrap_store(STORE_S *in, int width);
+ void     smime_config_init_display(struct pine *, CONF_S **, CONF_S **);
+@@ -389,15 +389,15 @@
+     gf_puts_uline("Serial Number", spc);
+     gf_puts(NEWLINE, spc);
+ 
+-    {   ASN1_INTEGER *bs;
++    {   const ASN1_INTEGER *bs;
+ 	long l;
+ 	const char *neg;
+ 	int i;
+ 
+ 	bs = X509_get_serialNumber(cert);
+-	if (bs->length <= (int)sizeof(long)){
++	if (ASN1_STRING_length(bs) <= (int)sizeof(long)){
+ 	   l = ASN1_INTEGER_get(bs);
+-           if (bs->type == V_ASN1_NEG_INTEGER){
++           if (ASN1_STRING_type(bs) == V_ASN1_NEG_INTEGER){
+ 	      l = -l;
+ 	      neg="-";
+ 	   }
+@@ -405,10 +405,10 @@
+               neg="";
+ 	   snprintf(buf, sizeof(buf), " %s%lu (%s0x%lx)", neg, l, neg, l);
+ 	} else {
+-	    snprintf(buf, sizeof(buf), "%s", bs->type == V_ASN1_NEG_INTEGER ? "(Negative)" : "");
+-	    for (i = 0; i < bs->length; i++)
+-		 snprintf(buf + strlen(buf), sizeof(buf) - strlen(buf), "%02x%s", bs->data[i],
+-			i+1 == bs->length ? "" : ":");
++	    snprintf(buf, sizeof(buf), "%s", ASN1_STRING_type(bs) == V_ASN1_NEG_INTEGER ? "(Negative)" : "");
++	    for (i = 0; i < ASN1_STRING_length(bs); i++)
++		 snprintf(buf + strlen(buf), sizeof(buf) - strlen(buf), "%02x%s", ASN1_STRING_get0_data(bs)[i],
++			i+1 == ASN1_STRING_length(bs) ? "" : ":");
+ 	}
+     }
+     gf_puts(buf, spc);
+@@ -476,10 +476,10 @@
+     
+     if((chain = get_chain_for_cert(cert, &error, &len)) != NULL){
+        X509 *x = NULL;
+-       X509_NAME_ENTRY *e;
++       const X509_NAME_ENTRY *e;
+        int i, offset = 2;
+        char space[256];
+-       X509_NAME *subject;
++       const X509_NAME *subject;
+ 
+        for(i = 0; i < offset; i++) space[i] = ' ';
+ 
+@@ -544,7 +544,7 @@
+ 
+ 
+ void
+-output_X509_NAME(X509_NAME *name, gf_io_t pc)
++output_X509_NAME(const X509_NAME *name, gf_io_t pc)
+ {
+     int i, c;
+     char buf[256];
+@@ -552,7 +552,7 @@
+     c = X509_NAME_entry_count(name);
+     
+     for(i=c-1; i>=0; i--){
+-    	X509_NAME_ENTRY *e;
++    	const X509_NAME_ENTRY *e;
+ 	
+     	e = X509_NAME_get_entry(name,i);
+ 	if(!e)
