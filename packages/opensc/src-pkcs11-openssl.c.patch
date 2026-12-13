@@ -1,0 +1,17 @@
+--- a/src/pkcs11/openssl.c
++++ b/src/pkcs11/openssl.c
+@@ -518,10 +518,10 @@
+ 			octet = d2i_ASN1_OCTET_STRING(NULL, &p, (long)pubkey_len);
+ 		}
+ 		if (group && octet) {
+-			reverse(octet->data, octet->length);
+-			Y = BN_bin2bn(octet->data, octet->length / 2, NULL);
+-			X = BN_bin2bn((const unsigned char*)octet->data +
+-					octet->length / 2, octet->length / 2, NULL);
++			reverse((unsigned char *)ASN1_STRING_get0_data(octet), ASN1_STRING_length(octet));
++			Y = BN_bin2bn(ASN1_STRING_get0_data(octet), ASN1_STRING_length(octet) / 2, NULL);
++			X = BN_bin2bn(ASN1_STRING_get0_data(octet) +
++					ASN1_STRING_length(octet) / 2, ASN1_STRING_length(octet) / 2, NULL);
+ 			ASN1_OCTET_STRING_free(octet);
+ 			P = EC_POINT_new(group);
+ 			if (P && X && Y)
