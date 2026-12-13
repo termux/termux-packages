@@ -14,6 +14,7 @@ TERMUX_PKG_GIT_BRANCH=$TERMUX_PKG_VERSION
 TERMUX_PKG_DEPENDS="glib, gtk3, gtkmm3, libatkmm-1.6, libc++, libcairomm-1.0, libcurl, libevent, libglibmm-2.4, libpangomm-1.4, libpsl, libsigc++-2.0, miniupnpc, natpmpc, openssl"
 TERMUX_PKG_CONFLICTS="transmission"
 TERMUX_PKG_REPLACES="transmission"
+TERMUX_PKG_PROVIDES="transmission"
 TERMUX_PKG_SUGGESTS="jackett"
 TERMUX_PKG_EXTRA_CONFIGURE_ARGS="
 -DENABLE_GTK=ON
