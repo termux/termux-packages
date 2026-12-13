@@ -1,0 +1,48 @@
+--- a/stone.c
++++ b/stone.c
+@@ -7432,9 +7432,9 @@
+ 	for (i=0; !done && i < (int)sk_GENERAL_NAME_num(ialt); i++) {
+ 	    GENERAL_NAME *gen = sk_GENERAL_NAME_value(ialt, i);
+ 	    if (gen->type == GEN_DNS && gen->d.ia5) {
+-		int len = gen->d.ia5->length;
++		int len = ASN1_STRING_length(gen->d.ia5);
+ 		if (len > LONGSTRMAX) len = LONGSTRMAX;
+-		strncpy(name, (char*)gen->d.ia5->data, len);
++		strncpy(name, (const char*)ASN1_STRING_get0_data(gen->d.ia5), len);
+ 		name[len] = '\0';
+ 		if (hostcmp(name, host) == 0) {
+ 		    if (Debug > 4)
+@@ -9364,25 +9364,25 @@
+ 	opts->off |= SSL_OP_ALL;
+ #ifndef OPENSSL_NO_TLS1
+     } else if (!strcmp(argv[argi], "tls1")) {
+-	if (isserver) opts->meth = TLSv1_server_method();
+-	else opts->meth = TLSv1_client_method();
++	if (isserver) opts->meth = TLS_server_method();
++	else opts->meth = TLS_client_method();
+ #endif
+ #ifndef OPENSSL_NO_TLS1_2
+     } else if (!strcmp(argv[argi], "tls1.2")) {
+-	if (isserver) opts->meth = TLSv1_2_server_method();
+-	else opts->meth = TLSv1_2_client_method();
++	if (isserver) opts->meth = TLS_server_method();
++	else opts->meth = TLS_client_method();
+ #endif
+ #ifndef OPENSSL_NO_TLS1_1
+     } else if (!strcmp(argv[argi], "tls1.1")) {
+-	if (isserver) opts->meth = TLSv1_1_server_method();
+-	else opts->meth = TLSv1_1_client_method();
++	if (isserver) opts->meth = TLS_server_method();
++	else opts->meth = TLS_client_method();
+ #endif
+-#ifndef OPENSSL_NO_SSL3
++#if !defined(OPENSSL_NO_SSL3) && OPENSSL_VERSION_NUMBER < 0x40000000L
+     } else if (!strcmp(argv[argi], "ssl3")) {
+ 	if (isserver) opts->meth = SSLv3_server_method();
+ 	else opts->meth = SSLv3_client_method();
+ #endif
+-#ifndef OPENSSL_NO_SSL2
++#if !defined(OPENSSL_NO_SSL2) && OPENSSL_VERSION_NUMBER < 0x40000000L
+     } else if (!strcmp(argv[argi], "ssl2")) {
+ 	if (isserver) opts->meth = SSLv2_server_method();
+ 	else opts->meth = SSLv2_client_method();
