@@ -3,6 +3,7 @@ TERMUX_PKG_DESCRIPTION="UnifiedPush client components"
 TERMUX_PKG_LICENSE="LGPL-2.0-or-later"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_VERSION="26.12.0"
+TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL="https://download.kde.org/stable/release-service/${TERMUX_PKG_VERSION}/src/kunifiedpush-${TERMUX_PKG_VERSION}.tar.xz"
 TERMUX_PKG_SHA256=d882e16ee5cf6dadacb089cb503a517c6c3b2975a95c5141bb3a03ba6bdf94e1
 TERMUX_PKG_AUTO_UPDATE=true
