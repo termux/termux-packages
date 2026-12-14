@@ -4,6 +4,7 @@ TERMUX_PKG_LICENSE="GPL-3.0, Apache-2.0"
 TERMUX_PKG_LICENSE_FILE="LICENSE-GPL, LICENSE-APACHE"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="1.32.0"
+TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL="https://github.com/zed-industries/zed/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
 TERMUX_PKG_SHA256=e011acdfa4f10180e0b06c5de4e10da30da773d58d13dc27a8da97e723935bcb
 TERMUX_PKG_DEPENDS="alsa-lib, fontconfig, freetype, libwayland, libx11, libxcb, libxkbcommon, openssl, vulkan-loader-generic, zlib"
