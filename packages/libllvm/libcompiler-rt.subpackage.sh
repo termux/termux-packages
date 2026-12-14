@@ -7,7 +7,7 @@ include/sanitizer/
 include/xray/
 lib/clang/*/bin/asan_device_setup
 lib/clang/*/bin/hwasan_symbolize
-lib/clang/*/lib/linux/
+lib/clang/*/lib/*-unknown-linux-*/
 lib/clang/*/share/asan_ignorelist.txt
 lib/clang/*/share/cfi_ignorelist.txt
 lib/clang/*/share/hwasan_ignorelist.txt
@@ -21,7 +21,10 @@ TERMUX_SUBPKG_CONFLICTS="libllvm (<< 21.1.3), ndk-multilib (<< 23b-6)"
 
 termux_step_create_subpkg_debscripts() {
 	local RT_OPT_DIR="$TERMUX_PREFIX/opt/ndk-multilib/cross-compiler-rt"
-	local RT_PATH="$TERMUX_PREFIX/lib/clang/${TERMUX_PKG_VERSION%%.*}/lib/linux"
+	local RT_TRIPLE="${CCTERMUX_HOST_PLATFORM/-/-unknown-}"
+	# compiler-rt normalizes armv7a targets to armv7a-unknown-linux-androideabi<api>
+	test "$TERMUX_ARCH" == "arm" && RT_TRIPLE="armv7a-unknown-linux-androideabi${TERMUX_PKG_API_LEVEL}"
+	local RT_PATH="$TERMUX_PREFIX/lib/clang/${TERMUX_PKG_VERSION%%.*}/lib/${RT_TRIPLE}"
 
 	cat <<- EOF > ./triggers
 	interest-noawait $RT_OPT_DIR
