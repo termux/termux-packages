@@ -3,6 +3,7 @@ TERMUX_PKG_DESCRIPTION="A client for matrix, the decentralized communication pro
 TERMUX_PKG_LICENSE="GPL-2.0-or-later, LGPL-2.0-or-later"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_VERSION="26.12.0"
+TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL="https://download.kde.org/stable/release-service/${TERMUX_PKG_VERSION}/src/neochat-${TERMUX_PKG_VERSION}.tar.xz"
 TERMUX_PKG_SHA256=61fc4dbcb9334dc34629b2cc4b2b17cbef6d321f694d069c6e6d858a505afbe0
 TERMUX_PKG_AUTO_UPDATE=true
