@@ -3,6 +3,7 @@ TERMUX_PKG_DESCRIPTION="A tool to install, manage and use Progressive Web Apps (
 TERMUX_PKG_LICENSE="MPL-2.0"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_VERSION="2.21.0"
+TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL="https://github.com/filips123/PWAsForFirefox/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
 TERMUX_PKG_SHA256=de88cb61365d529c517de4fc41fe0e39a3635454b43ae9127ec936f9d6227b2d
 TERMUX_PKG_DEPENDS="firefox"
