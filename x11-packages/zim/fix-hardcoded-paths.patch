@@ -1,0 +1,51 @@
+diff --git a/tests/config.py b/tests/config.py
+index 61eff65b..b56ad1b8 100644
+--- a/tests/config.py
++++ b/tests/config.py
+@@ -158,8 +158,8 @@ class TestXDGDirs(tests.TestCase):
+ 				self.assertEqual(adapt_from_oldfs(getattr(zim.config.basedirs, k)), LocalFolder(v))
+ 
+ 			for k, v in (
+-				('XDG_DATA_DIRS', '/usr/share:/usr/local/share'),
+-				('XDG_CONFIG_DIRS', '/etc/xdg'),
++				('XDG_DATA_DIRS', '@TERMUX_PREFIX@/share'),
++				('XDG_CONFIG_DIRS', '@TERMUX_PREFIX@/etc/xdg'),
+ 			):
+ 				self.assertEqual(
+ 					list(map(adapt_from_oldfs, getattr(zim.config.basedirs, k))),
+diff --git a/zim/config/basedirs.py b/zim/config/basedirs.py
+index de5eb6c9..7e4d8456 100644
+--- a/zim/config/basedirs.py
++++ b/zim/config/basedirs.py
+@@ -101,15 +101,15 @@ def set_basedirs(_ignore_test=False):
+ 
+ 		XDG_TEMPLATES_DIR = _get_environ_folder(os.environ.get('XDG_TEMPLATES_DIR'), APPDATA + r'\zim\file_templates')
+ 	else:
+-		XDG_DATA_HOME = _get_environ_folder(os.environ.get('XDG_DATA_HOME'), '~/.local/share/')
++		XDG_DATA_HOME = _get_environ_folder(os.environ.get('XDG_DATA_HOME'), '@TERMUX_PREFIX@/share/')
+ 
+ 		XDG_DATA_DIRS = \
+-			_split_environ_dir_list(os.environ.get('XDG_DATA_DIRS'), ('/usr/share/', '/usr/local/share/'))
++			_split_environ_dir_list(os.environ.get('XDG_DATA_DIRS'), ('@TERMUX_PREFIX@/share/'))
+ 
+ 		XDG_CONFIG_HOME = _get_environ_folder(os.environ.get('XDG_CONFIG_HOME'), '~/.config/')
+ 
+ 		XDG_CONFIG_DIRS = \
+-			_split_environ_dir_list(os.environ.get('XDG_CONFIG_DIRS'), ('/etc/xdg/',))
++			_split_environ_dir_list(os.environ.get('XDG_CONFIG_DIRS'), ('@TERMUX_PREFIX@/etc/xdg/',))
+ 
+ 		XDG_CACHE_HOME = _get_environ_folder(os.environ.get('XDG_CACHE_HOME'), '~/.cache')
+ 
+diff --git a/zim/plugins/attachmentbrowser/thumbnailer.py b/zim/plugins/attachmentbrowser/thumbnailer.py
+index 0821c2a5..76e072d7 100644
+--- a/zim/plugins/attachmentbrowser/thumbnailer.py
++++ b/zim/plugins/attachmentbrowser/thumbnailer.py
+@@ -392,7 +392,7 @@ class ThumbnailManager(object):
+ #			logger.debug('  trying Gnome-Thumbnailer')
+ #			#print infile_p1
+ #			size=str(w)+'x'+str(h)
+-#			cmd = ('/usr/bin/gnome-video-thumbnailer, size, '-trim','+repage','-resize',size+'>')
++#			cmd = ('@TERMUX_PREFIX@/bin/gnome-video-thumbnailer, size, '-trim','+repage','-resize',size+'>')
+ #			#print cmd
+ #			pdftopng = Application(cmd)
+ #			pdftopng.run((infile, outfile))
