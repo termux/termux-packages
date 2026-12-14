@@ -1,0 +1,36 @@
+--- a/src/Mayaqua/3rdparty/oqs-provider/oqsprov/oqs_sig.c
++++ b/src/Mayaqua/3rdparty/oqs-provider/oqsprov/oqs_sig.c
+@@ -660,15 +660,9 @@
+             }
+ 
+             if (i == 0) {
+-                compsig->sig1->data = OPENSSL_memdup(buf, oqs_sig_len);
+-                compsig->sig1->length = oqs_sig_len;
+-                compsig->sig1->flags =
+-                    8; // set as 8 to not check for unused bits
++                ASN1_BIT_STRING_set1(compsig->sig1, buf, oqs_sig_len, 0);
+             } else {
+-                compsig->sig2->data = OPENSSL_memdup(buf, oqs_sig_len);
+-                compsig->sig2->length = oqs_sig_len;
+-                compsig->sig2->flags =
+-                    8; // set as 8 to not check for unused bits
++                ASN1_BIT_STRING_set1(compsig->sig2, buf, oqs_sig_len, 0);
+             }
+ 
+             OPENSSL_free(buf);
+@@ -882,11 +876,11 @@
+         // verify
+         for (i = 0; i < oqsxkey->numkeys; i++) {
+             if (i == 0) {
+-                buf = compsig->sig1->data;
+-                buf_len = compsig->sig1->length;
++                buf = ASN1_STRING_get0_data(compsig->sig1);
++                buf_len = ASN1_STRING_get_length(compsig->sig1);
+             } else {
+-                buf = compsig->sig2->data;
+-                buf_len = compsig->sig2->length;
++                buf = ASN1_STRING_get0_data(compsig->sig2);
++                buf_len = ASN1_STRING_get_length(compsig->sig2);
+             }
+ 
+             char *name;

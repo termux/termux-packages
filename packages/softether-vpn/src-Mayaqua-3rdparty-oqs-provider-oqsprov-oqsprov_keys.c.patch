@@ -1,0 +1,55 @@
+--- a/src/Mayaqua/3rdparty/oqs-provider/oqsprov/oqsprov_keys.c
++++ b/src/Mayaqua/3rdparty/oqs-provider/oqsprov/oqsprov_keys.c
+@@ -1188,8 +1188,8 @@
+                 aType =
+                     sk_ASN1_TYPE_pop(sk); // this remove in FILO order, but we
+                                           // need this in the opposite order
+-                buf = aType->value.sequence->data;
+-                buflen = aType->value.sequence->length;
++                buf = ASN1_STRING_get0_data(aType->value.sequence);
++                buflen = ASN1_STRING_get_length(aType->value.sequence);
+                 aux += buflen;
+                 memcpy(concat_key + plen - 1 - aux, buf,
+                        buflen); // fill concat_key starting at the end
+@@ -1265,8 +1265,8 @@
+                     ERR_raise(ERR_LIB_USER, OQSPROV_R_INVALID_ENCODING);
+                     return NULL;
+                 }
+-                buflen = aType->value.sequence->length;
+-                const unsigned char *buf2 = aType->value.sequence->data;
++                buflen = ASN1_STRING_get_length(aType->value.sequence);
++                const unsigned char *buf2 = ASN1_STRING_get0_data(aType->value.sequence);
+ 
+                 p8inf_internal =
+                     d2i_PKCS8_PRIV_KEY_INFO(&p8inf_internal, &buf2, buflen);
+@@ -1297,7 +1297,7 @@
+                             OSSL_PARAM params[3];
+                             int include_pub = 1;
+                             const unsigned char *buf3 =
+-                                aType->value.sequence->data;
++                                ASN1_STRING_get0_data(aType->value.sequence);
+                             unsigned char *buf4, *buf5;
+ 
+                             if (buflen != nids_sig[j].kex_length_secret +
+@@ -1314,7 +1314,7 @@
+                             ec_pkey = EVP_PKEY_new();
+                             d2i_PrivateKey(
+                                 EVP_PKEY_EC, &ec_pkey, &buf3,
+-                                aType->value.sequence->length); // create
++                                ASN1_STRING_get_length(aType->value.sequence)); // create
+                                                                 // a new
+                                                                 // EVP_PKEY
+                                                                 // using
+@@ -1382,9 +1382,9 @@
+                     (keytype == EVP_PKEY_ED448)) {
+                     ASN1_OCTET_STRING *ed_octet = NULL;
+                     ed_octet = d2i_ASN1_OCTET_STRING(&ed_octet, &buf, buflen);
+-                    aux += ed_octet->length;
+-                    memcpy(concat_key + plen - 1 - aux, ed_octet->data,
+-                           ed_octet->length);
++                    aux += ASN1_STRING_get_length(ed_octet);
++                    memcpy(concat_key + plen - 1 - aux, ASN1_STRING_get0_data(ed_octet),
++                           ASN1_STRING_get_length(ed_octet));
+                     nid = 1; // setting to non zero value so the key is not
+                              // copied again
+                     ASN1_OCTET_STRING_free(ed_octet);
