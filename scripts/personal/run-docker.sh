@@ -42,7 +42,7 @@ TERMUX_DOCKER_RUN_EXTRA_ARGS+=" --volume $HOME/termux-apt-repo:/apt:ro"
 TERMUX_DOCKER_RUN_EXTRA_ARGS+=" --volume $PWD/output/_builder/${CONTAINER_NAME}/home:/home/builder/"
 TERMUX_DOCKER_RUN_EXTRA_ARGS+=" --volume $PWD/scripts/personal/lib/${TERMUX_BUILDER_IMAGE_NAME//\//_}/lib:/home/builder/lib"
 TERMUX_DOCKER_RUN_EXTRA_ARGS+=" --volume $PWD/output/_builder/${CONTAINER_NAME}/data:/data"
-TERMUX_DOCKER_RUN_EXTRA_ARGS+=" --tmpfs /tmp"
+TERMUX_DOCKER_RUN_EXTRA_ARGS+=" --tmpfs /tmp:exec"
 
 env \
 	CONTAINER_NAME="$CONTAINER_NAME" \
