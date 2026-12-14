@@ -3,6 +3,7 @@ TERMUX_PKG_DESCRIPTION="A bittorrent command line client and server"
 TERMUX_PKG_LICENSE="Apache-2.0"
 TERMUX_PKG_MAINTAINER="DevGitPit <106362593+DevGitPit@users.noreply.github.com>"
 TERMUX_PKG_VERSION="9.1.0"
+TERMUX_PKG_REVISION=1
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_UPDATE_TAG_TYPE="latest-release-tag"
 TERMUX_PKG_SRCURL="https://github.com/ikatson/rqbit/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
