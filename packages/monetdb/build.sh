@@ -3,6 +3,7 @@ TERMUX_PKG_DESCRIPTION="A high-performance database kernel for query-intensive a
 TERMUX_PKG_LICENSE="MPL-2.0"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_VERSION="11.55.11"
+TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL="https://www.monetdb.org/downloads/sources/archive/MonetDB-${TERMUX_PKG_VERSION}.tar.xz"
 TERMUX_PKG_SHA256=a078e6b2a97c5a586703875d95155e7dcd1145799d66eee8baa516beb7db46bb
 TERMUX_PKG_AUTO_UPDATE=true
