@@ -1,0 +1,13 @@
+Needed for compilation on 32-bit targets as they have a max of 4GiB - 1. So use a saner default of 2GiB
+
+--- a/pulldown-cmark-mdcat/src/render/mermaid.rs  2026-12-14 19:33:11.967573906 +0000
++++ b/pulldown-cmark-mdcat/src/render/mermaid.rs  2026-12-14 19:33:55.597344881 +0000
+@@ -298,7 +298,7 @@
+             let files = crate::resources::svg::system_font_files();
+             let limits = NativeFontLimits {
+                 max_bytes: 512 * 1024 * 1024,
+-                max_system_scan_bytes: 8 * 1024 * 1024 * 1024,
++                max_system_scan_bytes: 2 * 1024 * 1024 * 1024,
+                 ..NativeFontLimits::default()
+             };
+             let mut options = NativeFontOptions::default().with_limits(limits);

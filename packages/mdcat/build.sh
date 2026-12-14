@@ -3,6 +3,7 @@ TERMUX_PKG_DESCRIPTION="Fancy cat for Markdown: syntax highlighting, images, mat
 TERMUX_PKG_LICENSE="MPL-2.0"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="2.21.0"
+TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL="https://github.com/BIRSAx2/mdcat/archive/refs/tags/mdcat-${TERMUX_PKG_VERSION}.tar.gz"
 TERMUX_PKG_SHA256=4063603fe1c7fc913c78dff37c03d58dd4fdc4c2681388e7a9b089fb4866a767
 TERMUX_PKG_DEPENDS="libcurl"
