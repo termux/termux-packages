@@ -1,0 +1,11 @@
+--- a/src/Utils.cpp
++++ b/src/Utils.cpp
+@@ -128,7 +128,7 @@
+     sEmailAddr += "@";
+     sEmailAddr += sHostName;
+ 
+-    X509_NAME* pName = X509_get_subject_name(pCert.get());
++    X509_NAME* pName = (X509_NAME*)X509_get_subject_name(pCert.get());
+     X509_NAME_add_entry_by_txt(pName, "OU", MBSTRING_ASC,
+                                (unsigned char*)pLogName, -1, -1, 0);
+     X509_NAME_add_entry_by_txt(pName, "CN", MBSTRING_ASC,
