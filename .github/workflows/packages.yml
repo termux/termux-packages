@@ -104,13 +104,20 @@ jobs:
           esac
         }
 
+        # Pull requests are checked out as a merge commit, so look at the PR branch side only
+        # to avoid picking a newer commit from the base branch.
+        head_ref="HEAD"
+        if [ "${{ github.event_name }}" == "pull_request" ]; then
+          head_ref="HEAD^2"
+        fi
+
         no_build=false
         if [ "${{ github.event_name }}" != "workflow_dispatch" ]; then
           # GitHub sometimes add merge commits at the end
           # To prevent user confusion, filter them with --no-merges
           # Process tag '%ci:no-build' that may be added as line to commit message.
           # Forces CI to skip building with status 'passed'
-          if grep -qiP '^\s*%ci:no-build\s*$' <(git log --format="%B" -n 1 --no-merges "HEAD"); then
+          if grep -qiP '^\s*%ci:no-build\s*$' <(git log --format="%B" -n 1 --no-merges "$head_ref"); then
             echo "[!] Skipping build as tag '%ci:no-build' was applied to HEAD commit message."
             no_build=true
           fi
@@ -218,7 +225,7 @@ jobs:
         if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
           free_space=${{ github.event.inputs.free-space }}
         else
-          if grep -qiP '^\s*%ci:free-disk\s*$' <(git log --format="%B" -n 1 --no-merges "HEAD"); then
+          if grep -qiP '^\s*%ci:free-disk\s*$' <(git log --format="%B" -n 1 --no-merges "$head_ref"); then
             free_space=true
           fi
         fi
@@ -404,18 +411,25 @@ jobs:
     steps:
     - name: Clone repository
       uses: actions/checkout@v7
+      with:
+        fetch-depth: 2
     - name: Get *.deb files
       uses: actions/download-artifact@v8
       with:
         path: ./
     - name: Check packages using Packages.bz2
       run: |
+        head_ref="HEAD"
+        if [ "${{ github.event_name }}" == "pull_request" ]; then
+          head_ref="HEAD^2"
+        fi
+
         if [ "${{ github.event_name }}" != "workflow_dispatch" ]; then
           # GitHub sometimes add merge commits at the end
           # To prevent user confusion, filter them with --no-merges
           # Process tag '%ci:no-build' that may be added as line to commit message.
           # Forces CI to cancel current build with status 'passed'
-          if grep -qiP '^\s*%ci:no-build\s*$' <(git log --format="%B" -n 1 --no-merges "HEAD"); then
+          if grep -qiP '^\s*%ci:no-build\s*$' <(git log --format="%B" -n 1 --no-merges "$head_ref"); then
             echo "[!] Force exiting as tag '%ci:no-build' was applied to HEAD commit message."
             exit 0
           fi
