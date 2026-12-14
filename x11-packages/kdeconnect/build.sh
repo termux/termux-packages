@@ -3,6 +3,7 @@ TERMUX_PKG_DESCRIPTION="Adds communication between KDE and your smartphone"
 TERMUX_PKG_LICENSE="GPL-2.0-or-later"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_VERSION="26.12.0"
+TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL="https://download.kde.org/stable/release-service/${TERMUX_PKG_VERSION}/src/kdeconnect-kde-${TERMUX_PKG_VERSION}.tar.xz"
 TERMUX_PKG_SHA256=8f0ee42ffd11885735bc0bb58efab56d82f0aa6a466fdc6fd60fed24cd30d245
 TERMUX_PKG_AUTO_UPDATE=true
