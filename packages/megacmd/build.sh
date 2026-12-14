@@ -6,6 +6,7 @@ TERMUX_PKG_VERSION=(
 	"2.8.1"
 	"2b7be711a558bcd02823fc75e8560b08d64dc1e7"
 )
+TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL=(
 	"https://github.com/meganz/MEGAcmd/archive/refs/tags/${TERMUX_PKG_VERSION[0]}_Linux.tar.gz"
 	"https://github.com/meganz/sdk/archive/${TERMUX_PKG_VERSION[1]}.tar.gz"
