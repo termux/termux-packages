@@ -3,6 +3,7 @@ TERMUX_PKG_DESCRIPTION="An integrated language service for Typst"
 TERMUX_PKG_LICENSE="Apache-2.0"
 TERMUX_PKG_MAINTAINER="Joshua Kahn <tom@termux.dev>"
 TERMUX_PKG_VERSION="0.15.14"
+TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL="https://github.com/Myriad-Dreamin/tinymist/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
 TERMUX_PKG_SHA256=e6ed9d6482e73dac7a2c865ca4b1adc8e5e9d5249e23d5fd6fe0ef90bf48f852
 TERMUX_PKG_DEPENDS="openssl"
