@@ -2,9 +2,9 @@ TERMUX_PKG_HOMEPAGE=https://github.com/digitalocean/doctl
 TERMUX_PKG_DESCRIPTION="The official command line interface for the DigitalOcean API"
 TERMUX_PKG_LICENSE="Apache-2.0"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
-TERMUX_PKG_VERSION="2.17.0"
+TERMUX_PKG_VERSION="2.18.0"
 TERMUX_PKG_SRCURL="https://github.com/digitalocean/doctl/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=23635f5a9840f8d4bdad1246bfc48373ac3c038526450ef46e00edfae4f7c3ee
+TERMUX_PKG_SHA256=ab4598f170c3979e08fc1143979a6ba6a0c78b70d6bcd23a6eaa3b4fc7e064a2
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_BUILD_IN_SRC=true
 
