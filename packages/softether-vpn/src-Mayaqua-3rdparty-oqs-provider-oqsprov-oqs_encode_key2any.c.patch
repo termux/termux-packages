@@ -1,0 +1,221 @@
+--- a/src/Mayaqua/3rdparty/oqs-provider/oqsprov/oqs_encode_key2any.c
++++ b/src/Mayaqua/3rdparty/oqs-provider/oqsprov/oqs_encode_key2any.c
+@@ -26,6 +26,26 @@
+ #include "oqs_endecoder_local.h"
+ #include "oqs_prov.h"
+ 
++static int oqs_i2d_octets(const unsigned char *d, size_t len, unsigned char **out) {
++    int ret = -1;
++    ASN1_OCTET_STRING *s = ASN1_OCTET_STRING_new();
++
++    if (s != NULL && ASN1_STRING_set1_data(s, d, len))
++        ret = i2d_ASN1_OCTET_STRING(s, out);
++    ASN1_STRING_clear_free(s);
++    return ret;
++}
++
++static int oqs_i2d_bits(const unsigned char *d, size_t len, unsigned char **out) {
++    int ret = -1;
++    ASN1_BIT_STRING *s = ASN1_BIT_STRING_new();
++
++    if (s != NULL && ASN1_BIT_STRING_set1(s, d, len, 0))
++        ret = i2d_ASN1_BIT_STRING(s, out);
++    ASN1_STRING_clear_free(s);
++    return ret;
++}
++
+ #ifdef NDEBUG
+ #define OQS_ENC_PRINTF(a)
+ #define OQS_ENC_PRINTF2(a, b)
+@@ -488,7 +508,6 @@
+     const OQSX_KEY *oqsxkey = vxkey;
+     unsigned char *keyblob, *buf;
+     int keybloblen, nid, buflen = 0;
+-    ASN1_OCTET_STRING oct;
+     STACK_OF(ASN1_TYPE) *sk = NULL;
+     int ret = 0;
+ 
+@@ -527,19 +546,15 @@
+             buf = OPENSSL_secure_malloc(buflen);
+             memcpy(buf, oqsxkey->comp_pubkey[i], buflen);
+ 
+-            oct.data = buf;
+-            oct.length = buflen;
+-            oct.flags = 8;
+-            templen[i] = i2d_ASN1_BIT_STRING(&oct, &temp[i]);
+-            ASN1_STRING_set(aString[i], temp[i], templen[i]);
++            templen[i] = oqs_i2d_bits(buf, buflen, &temp[i]);
++            ASN1_STRING_set1_data(aString[i], temp[i], templen[i]);
+             ASN1_TYPE_set1(aType[i], V_ASN1_SEQUENCE, aString[i]);
+ 
+             if (!sk_ASN1_TYPE_push(sk, aType[i])) {
+                 for (int j = 0; j <= i; j++) {
+-                    OPENSSL_cleanse(aString[j]->data, aString[j]->length);
++                    OPENSSL_cleanse((void *)ASN1_STRING_get0_data(aString[j]), ASN1_STRING_get_length(aString[j]));
+                     ASN1_BIT_STRING_free(aString[j]);
+-                    OPENSSL_cleanse(aType[j]->value.sequence->data,
+-                                    aType[j]->value.sequence->length);
++                    OPENSSL_cleanse((void *)ASN1_STRING_get0_data(aType[j]->value.sequence), ASN1_STRING_get_length(aType[j]->value.sequence));
+                     OPENSSL_clear_free(temp[j], templen[j]);
+                 }
+ 
+@@ -556,10 +571,9 @@
+         keybloblen = i2d_ASN1_SEQUENCE_ANY(sk, pder);
+ 
+         for (i = 0; i < oqsxkey->numkeys; i++) {
+-            OPENSSL_cleanse(aString[i]->data, aString[i]->length);
++            OPENSSL_cleanse((void *)ASN1_STRING_get0_data(aString[i]), ASN1_STRING_get_length(aString[i]));
+             ASN1_BIT_STRING_free(aString[i]);
+-            OPENSSL_cleanse(aType[i]->value.sequence->data,
+-                            aType[i]->value.sequence->length);
++            OPENSSL_cleanse((void *)ASN1_STRING_get0_data(aType[i]->value.sequence), ASN1_STRING_get_length(aType[i]->value.sequence));
+             OPENSSL_clear_free(temp[i], templen[i]);
+         }
+ 
+@@ -577,7 +591,6 @@
+     OQSX_KEY *oqsxkey = (OQSX_KEY *)vxkey;
+     unsigned char *buf = NULL;
+     uint32_t buflen = 0, privkeylen = 0;
+-    ASN1_OCTET_STRING oct;
+     int keybloblen, nid;
+     STACK_OF(ASN1_TYPE) *sk = NULL;
+     char *name;
+@@ -645,14 +658,7 @@
+         }
+ #endif
+ 
+-        oct.data = buf;
+-        oct.length = buflen;
+-        // more logical:
+-        // oct.data = oqsxkey->privkey;
+-        // oct.length = oqsxkey->privkeylen;
+-        oct.flags = 0;
+-
+-        keybloblen = i2d_ASN1_OCTET_STRING(&oct, pder);
++        keybloblen = oqs_i2d_octets(buf, buflen, pder);
+         if (keybloblen < 0) {
+             ERR_raise(ERR_LIB_USER, ERR_R_MALLOC_FAILURE);
+             keybloblen = 0; // signal error
+@@ -694,10 +700,9 @@
+             if ((name = get_cmpname(OBJ_sn2nid(oqsxkey->tls_name), i)) ==
+                 NULL) {
+                 for (int j = 0; j <= i; j++) {
+-                    OPENSSL_cleanse(aString[j]->data, aString[j]->length);
++                    OPENSSL_cleanse((void *)ASN1_STRING_get0_data(aString[j]), ASN1_STRING_get_length(aString[j]));
+                     ASN1_OCTET_STRING_free(aString[j]);
+-                    OPENSSL_cleanse(aType[j]->value.sequence->data,
+-                                    aType[j]->value.sequence->length);
++                    OPENSSL_cleanse((void *)ASN1_STRING_get0_data(aType[j]->value.sequence), ASN1_STRING_get_length(aType[j]->value.sequence));
+                     if (j < i)
+                         OPENSSL_clear_free(temp[j], templen[j]);
+                 }
+@@ -727,11 +732,9 @@
+                     OPENSSL_free(enc_len);
+                     if (buflen > oqsxkey->privkeylen_cmp[i]) {
+                         for (int j = 0; j <= i; j++) {
+-                            OPENSSL_cleanse(aString[j]->data,
+-                                            aString[j]->length);
++                            OPENSSL_cleanse((void *)ASN1_STRING_get0_data(aString[j]), ASN1_STRING_get_length(aString[j]));
+                             ASN1_OCTET_STRING_free(aString[j]);
+-                            OPENSSL_cleanse(aType[j]->value.sequence->data,
+-                                            aType[j]->value.sequence->length);
++                            OPENSSL_cleanse((void *)ASN1_STRING_get0_data(aType[j]->value.sequence), ASN1_STRING_get_length(aType[j]->value.sequence));
+                             if (j < i)
+                                 OPENSSL_clear_free(temp[j], templen[j]);
+                         }
+@@ -759,10 +762,9 @@
+             buf = OPENSSL_secure_malloc(buflen);
+             if (buf == NULL) {
+                 for (int j = 0; j <= i; j++) {
+-                    OPENSSL_cleanse(aString[j]->data, aString[j]->length);
++                    OPENSSL_cleanse((void *)ASN1_STRING_get0_data(aString[j]), ASN1_STRING_get_length(aString[j]));
+                     ASN1_OCTET_STRING_free(aString[j]);
+-                    OPENSSL_cleanse(aType[j]->value.sequence->data,
+-                                    aType[j]->value.sequence->length);
++                    OPENSSL_cleanse((void *)ASN1_STRING_get0_data(aType[j]->value.sequence), ASN1_STRING_get_length(aType[j]->value.sequence));
+                     if (j < i)
+                         OPENSSL_clear_free(temp[j], templen[j]);
+                 }
+@@ -803,18 +805,13 @@
+                 pval = NULL;
+             }
+             if (nid == EVP_PKEY_ED25519 || nid == EVP_PKEY_ED448) {
+-                oct.data = buf;
+-                oct.length = buflen;
+-                oct.flags = 0;
+                 ed_internal = NULL;
+-
+-                ed_internallen = i2d_ASN1_OCTET_STRING(&oct, &ed_internal);
++                ed_internallen = oqs_i2d_octets(buf, buflen, &ed_internal);
+                 if (ed_internallen < 0) {
+                     for (int j = 0; j <= i; j++) {
+-                        OPENSSL_cleanse(aString[j]->data, aString[j]->length);
++                        OPENSSL_cleanse((void *)ASN1_STRING_get0_data(aString[j]), ASN1_STRING_get_length(aString[j]));
+                         ASN1_OCTET_STRING_free(aString[j]);
+-                        OPENSSL_cleanse(aType[j]->value.sequence->data,
+-                                        aType[j]->value.sequence->length);
++                        OPENSSL_cleanse((void *)ASN1_STRING_get0_data(aType[j]->value.sequence), ASN1_STRING_get_length(aType[j]->value.sequence));
+                         OPENSSL_clear_free(temp[j], templen[j]);
+                     }
+ 
+@@ -837,10 +834,9 @@
+                                      version, pval, ed_internal,
+                                      ed_internallen)) {
+                     for (int j = 0; j <= i; j++) {
+-                        OPENSSL_cleanse(aString[j]->data, aString[j]->length);
++                        OPENSSL_cleanse((void *)ASN1_STRING_get0_data(aString[j]), ASN1_STRING_get_length(aString[j]));
+                         ASN1_OCTET_STRING_free(aString[j]);
+-                        OPENSSL_cleanse(aType[j]->value.sequence->data,
+-                                        aType[j]->value.sequence->length);
++                        OPENSSL_cleanse((void *)ASN1_STRING_get0_data(aType[j]->value.sequence), ASN1_STRING_get_length(aType[j]->value.sequence));
+                         OPENSSL_clear_free(temp[j], templen[j]);
+                     }
+ 
+@@ -861,10 +857,9 @@
+                 if (!PKCS8_pkey_set0(p8inf_internal, OBJ_nid2obj(nid), 0,
+                                      version, pval, buf, buflen)) {
+                     for (int j = 0; j <= i; j++) {
+-                        OPENSSL_cleanse(aString[j]->data, aString[j]->length);
++                        OPENSSL_cleanse((void *)ASN1_STRING_get0_data(aString[j]), ASN1_STRING_get_length(aString[j]));
+                         ASN1_OCTET_STRING_free(aString[j]);
+-                        OPENSSL_cleanse(aType[j]->value.sequence->data,
+-                                        aType[j]->value.sequence->length);
++                        OPENSSL_cleanse((void *)ASN1_STRING_get0_data(aType[j]->value.sequence), ASN1_STRING_get_length(aType[j]->value.sequence));
+                         OPENSSL_clear_free(temp[j], templen[j]);
+                     }
+ 
+@@ -887,7 +882,7 @@
+                 i2d_PKCS8_PRIV_KEY_INFO(p8inf_internal,
+                                         &temp[i]); // create the privkey info
+                                                    // for each individual key
+-            ASN1_STRING_set(aString[i], temp[i],
++            ASN1_STRING_set1_data(aString[i], temp[i],
+                             templen[i]); // add privkey info as ASN1_STRING
+             ASN1_TYPE_set1(aType[i], V_ASN1_SEQUENCE,
+                            aString[i]); // add the ASN1_STRING into a ANS1_TYPE
+@@ -895,10 +890,9 @@
+ 
+             if (!sk_ASN1_TYPE_push(sk, aType[i])) {
+                 for (int j = 0; j <= i; j++) {
+-                    OPENSSL_cleanse(aString[j]->data, aString[j]->length);
++                    OPENSSL_cleanse((void *)ASN1_STRING_get0_data(aString[j]), ASN1_STRING_get_length(aString[j]));
+                     ASN1_OCTET_STRING_free(aString[j]);
+-                    OPENSSL_cleanse(aType[j]->value.sequence->data,
+-                                    aType[j]->value.sequence->length);
++                    OPENSSL_cleanse((void *)ASN1_STRING_get0_data(aType[j]->value.sequence), ASN1_STRING_get_length(aType[j]->value.sequence));
+                     OPENSSL_clear_free(temp[j], templen[j]);
+                 }
+ 
+@@ -937,10 +931,9 @@
+         keybloblen = i2d_ASN1_SEQUENCE_ANY(sk, pder);
+ 
+         for (i = 0; i < oqsxkey->numkeys; i++) {
+-            OPENSSL_cleanse(aString[i]->data, aString[i]->length);
++            OPENSSL_cleanse((void *)ASN1_STRING_get0_data(aString[i]), ASN1_STRING_get_length(aString[i]));
+             ASN1_OCTET_STRING_free(aString[i]);
+-            OPENSSL_cleanse(aType[i]->value.sequence->data,
+-                            aType[i]->value.sequence->length);
++            OPENSSL_cleanse((void *)ASN1_STRING_get0_data(aType[i]->value.sequence), ASN1_STRING_get_length(aType[i]->value.sequence));
+             OPENSSL_clear_free(temp[i], templen[i]);
+         }
+ 

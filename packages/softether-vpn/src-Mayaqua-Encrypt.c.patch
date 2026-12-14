@@ -1,0 +1,102 @@
+--- a/src/Mayaqua/Encrypt.c
++++ b/src/Mayaqua/Encrypt.c
+@@ -1796,19 +1796,14 @@
+ 
+ 	// Set the Serial Number
+ 	s = X509_get_serialNumber(x509);
+-	OPENSSL_free(s->data);
+ 	if (serial == NULL)
+ 	{
+-		char zero = 0;
+-		s->data = OPENSSL_malloc(sizeof(char));
+-		Copy(s->data, &zero, sizeof(char));
+-		s->length = sizeof(char);
++		unsigned char zero = 0;
++		ASN1_STRING_set1_data(s, &zero, sizeof(zero));
+ 	}
+ 	else
+ 	{
+-		s->data = OPENSSL_malloc(serial->size);
+-		Copy(s->data, serial->data, serial->size);
+-		s->length = serial->size;
++		ASN1_STRING_set1_data(s, serial->data, serial->size);
+ 	}
+ 
+ 	/*
+@@ -1939,19 +1934,14 @@
+ 
+ 	// Set a Serial Number
+ 	s = X509_get_serialNumber(x509);
+-	OPENSSL_free(s->data);
+ 	if (serial == NULL)
+ 	{
+-		char zero = 0;
+-		s->data = OPENSSL_malloc(sizeof(char));
+-		Copy(s->data, &zero, sizeof(char));
+-		s->length = sizeof(char);
++		unsigned char zero = 0;
++		ASN1_STRING_set1_data(s, &zero, sizeof(zero));
+ 	}
+ 	else
+ 	{
+-		s->data = OPENSSL_malloc(serial->size);
+-		Copy(s->data, serial->data, serial->size);
+-		s->length = serial->size;
++		ASN1_STRING_set1_data(s, serial->data, serial->size);
+ 	}
+ 
+ 	// Extensions
+@@ -2180,13 +2170,10 @@
+ 		return false;
+ 	}
+ 	t = (ASN1_TIME *)asn1_time;
+-	if (t->data == NULL || t->length < sizeof(tmp))
++	if (ASN1_UTCTIME_set_string(t, tmp) == 0)
+ 	{
+-		t->data = OPENSSL_malloc(sizeof(tmp));
++		return false;
+ 	}
+-	StrCpy((char *)t->data, t->length, tmp);
+-	t->length = StrLen(tmp);
+-	t->type = V_ASN1_UTCTIME;
+ 
+ 	return true;
+ }
+@@ -2235,12 +2222,12 @@
+ 	}
+ 
+ 	t = (ASN1_TIME *)asn1_time;
+-	if (StrToSystem(s, (char *)t->data) == false)
++	if (StrToSystem(s, (char *)ASN1_STRING_get0_data(t)) == false)
+ 	{
+ 		return false;
+ 	}
+ 
+-	if (t->type == V_ASN1_GENERALIZEDTIME)
++	if (ASN1_STRING_type(t) == V_ASN1_GENERALIZEDTIME)
+ 	{
+ 		LocalToSystem(s, s);
+ 	}
+@@ -2831,11 +2818,11 @@
+ 	{
+ 		return NULL;
+ 	}
+-	if (data->type == V_ASN1_BMPSTRING)
++	if (ASN1_STRING_type(data) == V_ASN1_BMPSTRING)
+ 	{
+ 		unicode = true;
+ 	}
+-	if (data->type == V_ASN1_UTF8STRING || data->type == V_ASN1_T61STRING)
++	if (ASN1_STRING_type(data) == V_ASN1_UTF8STRING || ASN1_STRING_type(data) == V_ASN1_T61STRING)
+ 	{
+ 		is_utf_8 = true;
+ 	}
+@@ -3742,7 +3729,7 @@
+ 
+ 	// Get the Serial Number
+ 	s = X509_get_serialNumber(x509);
+-	x->serial = NewXSerial(s->data, s->length);
++	x->serial = NewXSerial((void *)ASN1_STRING_get0_data(s), ASN1_STRING_get_length(s));
+ 	if (x->serial == NULL)
+ 	{
+ 		char zero = 0;
