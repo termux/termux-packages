@@ -3,6 +3,7 @@ TERMUX_PKG_DESCRIPTION="A library and command-line tools to create, extract, and
 TERMUX_PKG_LICENSE="GPL-3.0"
 TERMUX_PKG_MAINTAINER="@xingguangcuican6666"
 TERMUX_PKG_VERSION="1.14.5"
+TERMUX_PKG_REVISION=1
 
 TERMUX_PKG_SRCURL="https://github.com/ebiggers/wimlib/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
 TERMUX_PKG_SHA256=5f9416b3750c29d6ad35a2fc3bd6697807566ee287b28e004b0111c3787b1ce2
