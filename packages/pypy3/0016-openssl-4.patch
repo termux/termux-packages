@@ -1,0 +1,78 @@
+--- a/lib_pypy/_cffi_ssl/_cffi_src/openssl/asn1.py
++++ b/lib_pypy/_cffi_ssl/_cffi_src/openssl/asn1.py
+@@ -112,4 +112,12 @@
+ """
+ 
+ CUSTOMIZATIONS = """
++#if OPENSSL_VERSION_NUMBER >= 0x40000000L
++struct asn1_string_st {
++    int length;
++    int type;
++    unsigned char *data;
++    long flags;
++};
++#endif
+ """
+--- a/lib_pypy/_cffi_ssl/_cffi_src/openssl/engine.py
++++ b/lib_pypy/_cffi_ssl/_cffi_src/openssl/engine.py
+@@ -5,6 +5,9 @@
+ from __future__ import absolute_import, division, print_function
+ 
+ INCLUDES = """
++#if OPENSSL_VERSION_NUMBER >= 0x40000000L
++#define OPENSSL_ENGINE_STUBS
++#endif
+ #include <openssl/engine.h>
+ """
+ 
+@@ -28,7 +31,9 @@
+ """
+ 
+ CUSTOMIZATIONS = """
+-#ifdef OPENSSL_NO_ENGINE
++#if OPENSSL_VERSION_NUMBER >= 0x40000000L
++static const long Cryptography_HAS_ENGINE = 0;
++#elif defined(OPENSSL_NO_ENGINE)
+ static const long Cryptography_HAS_ENGINE = 0;
+ 
+ ENGINE *(*ENGINE_by_id)(const char *) = NULL;
+--- a/lib_pypy/_cffi_ssl/_cffi_src/openssl/ssl.py
++++ b/lib_pypy/_cffi_ssl/_cffi_src/openssl/ssl.py
+@@ -577,6 +577,25 @@
+ """
+ 
+ CUSTOMIZATIONS = """
++#if OPENSSL_VERSION_NUMBER >= 0x40000000L
++#define Cryptography_REMOVED_METHOD(name) \
++    static const SSL_METHOD *name(void) { return NULL; }
++Cryptography_REMOVED_METHOD(SSLv3_method)
++Cryptography_REMOVED_METHOD(SSLv3_server_method)
++Cryptography_REMOVED_METHOD(SSLv3_client_method)
++Cryptography_REMOVED_METHOD(TLSv1_method)
++Cryptography_REMOVED_METHOD(TLSv1_server_method)
++Cryptography_REMOVED_METHOD(TLSv1_client_method)
++Cryptography_REMOVED_METHOD(TLSv1_1_method)
++Cryptography_REMOVED_METHOD(TLSv1_1_server_method)
++Cryptography_REMOVED_METHOD(TLSv1_1_client_method)
++Cryptography_REMOVED_METHOD(TLSv1_2_method)
++Cryptography_REMOVED_METHOD(TLSv1_2_server_method)
++Cryptography_REMOVED_METHOD(TLSv1_2_client_method)
++Cryptography_REMOVED_METHOD(DTLSv1_method)
++Cryptography_REMOVED_METHOD(DTLSv1_server_method)
++Cryptography_REMOVED_METHOD(DTLSv1_client_method)
++#endif
+ #if CRYPTOGRAPHY_OPENSSL_LESS_THAN_102
+ #error Python 3.7 requires OpenSSL >= 1.0.2
+ #endif
+--- a/lib_pypy/_cffi_ssl/_cffi_src/openssl/x509_vfy.py
++++ b/lib_pypy/_cffi_ssl/_cffi_src/openssl/x509_vfy.py
+@@ -34,7 +34,8 @@
+ typedef ... X509_VERIFY_PARAM;
+ typedef ... X509_STORE_CTX;
+ 
+-typedef int (*X509_STORE_CTX_get_issuer_fn)(X509 **, X509_STORE_CTX *, X509 *);
++typedef int (*X509_STORE_CTX_get_issuer_fn)(X509 **, X509_STORE_CTX *,
++                                            const X509 *);
+ 
+ /* While these are defined in the source as ints, they're tagged here
+    as longs, just in case they ever grow to large, such as what we saw
