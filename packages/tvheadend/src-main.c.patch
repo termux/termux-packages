@@ -1,0 +1,18 @@
+--- a/src/main.c
++++ b/src/main.c
+@@ -1347,6 +1347,7 @@
+     unlink(opt_pidpath);
+     
+   /* OpenSSL - welcome to the "cleanup" hell */
++#if OPENSSL_VERSION_NUMBER < 0x30000000L
+   ENGINE_cleanup();
+   RAND_cleanup();
+   CRYPTO_cleanup_all_ex_data();
+@@ -1357,6 +1358,7 @@
+ #endif
+   ERR_remove_state(0);
+   ERR_free_strings();
++#endif
+ #if !defined(OPENSSL_NO_COMP) && OPENSSL_VERSION_NUMBER < 0x1010006f
+   sk_SSL_COMP_free(SSL_COMP_get_compression_methods());
+ #endif
