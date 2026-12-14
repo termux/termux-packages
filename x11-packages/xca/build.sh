@@ -3,6 +3,7 @@ TERMUX_PKG_DESCRIPTION="X Certificate and Key management"
 TERMUX_PKG_LICENSE="BSD 3-Clause"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_VERSION="2.9.0"
+TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL="https://github.com/chris2511/xca/releases/download/RELEASE.${TERMUX_PKG_VERSION}/xca-${TERMUX_PKG_VERSION}.tar.gz"
 TERMUX_PKG_SHA256=c8a956f6f0660356b725cb06ef5835dfb36526043a4f8c1cfe7674bb7bdd6c5c
 TERMUX_PKG_DEPENDS="desktop-file-utils, gtk-update-icon-cache, qt6-qttools"
