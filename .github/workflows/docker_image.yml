@@ -25,7 +25,7 @@ on:
 
 jobs:
   update:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     permissions:
       contents: read
       packages: write
@@ -52,6 +52,11 @@ jobs:
           echo "Skipping building Docker image: last successful build was done on $LAST_TIMESTAMP (< $IMAGE_MIN_INTERVAL_DAYS days)"
           echo "skip-build=true" >> "$GITHUB_OUTPUT"
         fi
+
+    - name: Install Podman
+      if: ${{ steps.skip-build.outputs.skip-build != 'true' }}
+      run: |
+        sudo apt-get install -y podman-docker
 
     - name: Build
       if: ${{ steps.skip-build.outputs.skip-build != 'true' }}
