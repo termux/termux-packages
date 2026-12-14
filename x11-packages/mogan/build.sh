@@ -3,6 +3,7 @@ TERMUX_PKG_DESCRIPTION="A structure editor forked from GNU TeXmacs"
 TERMUX_PKG_LICENSE="GPL-3.0"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_VERSION="2026.3.12"
+TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL="https://github.com/XmacsLabs/mogan/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
 TERMUX_PKG_SHA256=34ba99c105cbb7da870a74c054faf13982be5cb1b6f034ee86a28f39db01c16e
 TERMUX_PKG_DEPENDS="dbus, fontconfig, freetype, ghostscript, libandroid-complex-math, libandroid-execinfo, libandroid-spawn, libandroid-wordexp, libc++, libcurl, libexpat, libffi, libiconv, libjpeg-turbo, libpng, libx11, libxkbcommon, libxml2, mupdf, openssl, otf-noto-sans-cjk, qt6-qtbase, qt6-qtdeclarative, qt6-qtnetworkauth, qt6-qtsvg, zlib"
