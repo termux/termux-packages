@@ -1,0 +1,22 @@
+The end of a partially reserved sandbox is outside of a 39-bit address space, so
+reading or writing empty buffers fails with EFAULT. Keep the empty backing
+store buffer inside the reservation.
+
+--- a/v8/src/sandbox/sandbox.cc
++++ b/v8/src/sandbox/sandbox.cc
+@@ -435,7 +435,14 @@ void Sandbox::FinishInitialization() {
+ void Sandbox::InitializeConstants() {
+   // Place the empty backing store buffer at the end of the sandbox, so that any
+   // accidental access to it will most likely hit a guard page.
+-  constants_.set_empty_backing_store_buffer(end_ - 1);
++  Address end = end_;
++  if (is_partially_reserved()) {
++    end = reservation_base_ + reservation_size_;
++    size_t allocation_granularity = address_space_->allocation_granularity();
++    CHECK(address_space_->AllocateGuardRegion(end - allocation_granularity,
++                                              allocation_granularity));
++  }
++  constants_.set_empty_backing_store_buffer(end - 1);
+ }
+ 
+ void Sandbox::TearDown() {
