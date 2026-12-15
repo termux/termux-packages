@@ -1,7 +1,7 @@
---- ./configure	2021-07-15 02:25:34.000000000 +0530
-+++ ./configure.mod	2021-07-25 17:40:51.831883002 +0530
-@@ -239,8 +239,7 @@
-       BUILD_EXTRA_LDFLAGS="$BUILD_EXTRA_LDFLAGS $(get_opt_value $OPT)"
+--- a/configure
++++ b/configure
+@@ -273,8 +273,7 @@
+       BUILD_EXTRA_LDFLAGS="$BUILD_EXTRA_LDFLAGS "${OPT#*=}""
        ;;
      *)
 -      echo "unknown option $OPT"
@@ -9,13 +9,13 @@
 +      echo "WARNING: unknown option $OPT"
        ;;
    esac
-   shift
-@@ -487,7 +486,7 @@
- 
+ done
+@@ -608,7 +607,7 @@
+ #####################################################################
  # Checking CC version...
  # Intel C++ Compilers (no autoselect, use CC=/some/binary ./configure)
 -cc_vendor=
 +cc_vendor=clang
+ cc_fail=
  if test "$(basename $CC)" = "icc" || test "$(basename $CC)" = "ecc"; then
    start_check "$CC version"
-   cc_vendor=intel
