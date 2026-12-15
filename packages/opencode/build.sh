@@ -3,6 +3,7 @@ TERMUX_PKG_DESCRIPTION="The open source AI coding agent"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="2.5.1"
+TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL="https://github.com/anomalyco/opencode/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
 TERMUX_PKG_SHA256=b1caaf0d861e96c3e40bbb1063ed12c80d2042062d89899f53b9e2e2f5cd3aa7
 TERMUX_PKG_AUTO_UPDATE=true
@@ -148,6 +149,7 @@ termux_step_make() {
 	chunk="$(grep -rl 'function getCurrentNodeAssetTarget' node_modules/.bun/@opentui+core@*/node_modules/@opentui/core/chunk-bun-*.js)"
 	[[ "$(printf '%s\n' "$chunk" | wc -l)" == 1 ]] || termux_error_exit "Unexpected opentui loader chunks: $chunk"
 	patch -p1 "$chunk" -i "$TERMUX_PKG_BUILDER_DIR/opentui-loader-android.diff"
+	patch -p1 "$chunk" -i "$TERMUX_PKG_BUILDER_DIR/opentui-android-tagged-pointers.diff"
 
 	cd packages/cli
 	OPENCODE_TARGET="linux-${_ARCH}-android" \
