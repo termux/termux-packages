@@ -1,0 +1,20 @@
+--- a/chunk.js
++++ b/chunk.js
+@@ -2788,7 +2788,7 @@ function toSafeNumberPointer(pointer) {
+     throw new Error(POINTER_NEGATIVE);
+   }
+   if (pointer > BigInt(Number.MAX_SAFE_INTEGER)) {
+-    throw new Error(POINTER_UNSAFE);
++    return pointer;
+   }
+   return Number(pointer);
+ }
+@@ -4554,7 +4554,7 @@ function toBigIntPointer2(pointer) {
+   return typeof pointer === "bigint" ? pointer : BigInt(pointer);
+ }
+ function toBunPointer2(pointer) {
+-  return typeof pointer === "bigint" ? Number(pointer) : pointer;
++  return typeof pointer === "bigint" && pointer <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(pointer) : pointer;
+ }
+ var ptr2 = backend2.ptr;
+ var toArrayBuffer2 = backend2.toArrayBuffer;
