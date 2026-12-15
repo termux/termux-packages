@@ -1,19 +1,19 @@
 diff --git a/packages/cli/script/build.ts b/packages/cli/script/build.ts
 --- a/packages/cli/script/build.ts
 +++ b/packages/cli/script/build.ts
-@@ -1,7 +1,7 @@
- #!/usr/bin/env bun
+@@ -2,7 +2,7 @@
  
  import { $ } from "bun"
+ import { createHash } from "node:crypto"
 -import { mkdir, rm } from "fs/promises"
 +import { copyFile, mkdir, rm } from "fs/promises"
  import path from "path"
  import { Script } from "@opencode/script"
  import { embed } from "@opencode/script/highlights"
-@@ -33,11 +33,12 @@
- const solidPlugin = createSolidTransformPlugin()
+@@ -39,11 +39,12 @@ const solidPlugin = createSolidTransformPlugin()
  const highlights = Script.preview ? undefined : embed(process.env.OPENCODE_RELEASE_NOTES)
  const releaseAssets = new Map<string, Promise<Map<string, string>>>()
+ const modelsSnapshot = modelsSnapshotPlugin(await bundledModelsSnapshot())
 +const installDir = process.env.OPENCODE_INSTALL_DIR
  
  const allTargets: {
@@ -24,7 +24,7 @@ diff --git a/packages/cli/script/build.ts b/packages/cli/script/build.ts
    avx2?: false
  }[] = [
    { os: "linux", arch: "arm64" },
-@@ -46,6 +47,8 @@
+@@ -52,6 +53,8 @@ const allTargets: {
    { os: "linux", arch: "arm64", abi: "musl" },
    { os: "linux", arch: "x64", abi: "musl" },
    { os: "linux", arch: "x64", abi: "musl", avx2: false },
@@ -33,13 +33,12 @@ diff --git a/packages/cli/script/build.ts b/packages/cli/script/build.ts
    { os: "darwin", arch: "arm64" },
    { os: "darwin", arch: "x64" },
    { os: "darwin", arch: "x64", avx2: false },
-@@ -139,19 +142,26 @@
-       )
+@@ -172,11 +175,17 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
      },
    }
+   const parcelWatcherPackage = `@parcel/watcher-${item.os}-${item.arch}${item.os === "linux" ? `-${item.abi ?? "glibc"}` : ""}`
 +  const android = item.abi === "android"
 +  if (android && !installDir) throw new Error("OPENCODE_INSTALL_DIR is required for android targets")
-   const parcelWatcherPackage = `@parcel/watcher-${item.os}-${item.arch}${item.os === "linux" ? `-${item.abi ?? "glibc"}` : ""}`
    const parcelWatcherPlugin: BunPlugin = {
      name: "parcel-watcher-binding",
      setup(build) {
@@ -53,6 +52,16 @@ diff --git a/packages/cli/script/build.ts b/packages/cli/script/build.ts
          loader: "js",
        }))
      },
+@@ -184,7 +193,7 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
+   // The machine link's Iroh binding: this target's native package is embedded, and a target with none (Intel Macs)
+   // gets `undefined`, which the server takes as Iroh being unavailable.
+   const irohPackage =
+-    item.os === "darwin" && item.arch === "x64"
++    (item.os === "darwin" && item.arch === "x64") || android
+       ? undefined
+       : `@number0/iroh-${item.os}-${item.arch}${item.os === "linux" ? `-${item.abi === "musl" ? "musl" : "gnu"}` : item.os === "win32" ? "-msvc" : ""}`
+   const irohBindingPlugin: BunPlugin = {
+@@ -198,7 +207,8 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
    }
    const target = targetName(item)
    const name = target.replace(binary, "cli")
@@ -61,8 +70,8 @@ diff --git a/packages/cli/script/build.ts b/packages/cli/script/build.ts
 +  const libDir = path.join(outdir, name, "lib")
    console.log(`building ${name}`)
    const result = await Bun.build({
-     entrypoints: ["./src/index.ts"],
-@@ -167,26 +177,30 @@
+     entrypoints: ["./src/index.ts", "./src/photon-worker.ts", "./src/claude-folder-worker.ts"],
+@@ -218,26 +228,30 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
      external: ["node-gyp"],
      format: "esm",
      minify: true,
@@ -111,7 +120,7 @@ diff --git a/packages/cli/script/build.ts b/packages/cli/script/build.ts
      define: {
        OPENCODE_VERSION: `'${Script.version}'`,
        OPENCODE_CLI_NAME: "'opencode'",
-@@ -195,8 +209,10 @@
+@@ -246,8 +260,10 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
        ...(highlights ? { OPENCODE_RELEASE_HIGHLIGHTS: JSON.stringify(highlights) } : {}),
        OPENCODE_LIBC: item.os === "linux" ? `'${item.abi ?? "glibc"}'` : "undefined",
        // FFF_LIBC selects the fff native lib variant: "musl" or "gnu".
@@ -124,17 +133,18 @@ diff --git a/packages/cli/script/build.ts b/packages/cli/script/build.ts
      },
    })
  
-@@ -205,7 +221,8 @@
+@@ -256,7 +272,9 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
      process.exit(1)
    }
    verifySimulationGraph(simulationInputs)
 -  await NativeArch.verify(path.join(outdir, name, "bin", item.os === "win32" ? `${binary}.exe` : binary), item.arch)
 +  if (android && item.arch === "arm64") await copyFile(resolveParcelWatcherAndroid(), path.join(libDir, "watcher.node"))
-+  if (!android) await NativeArch.verify(path.join(outdir, name, "bin", item.os === "win32" ? `${binary}.exe` : binary), item.arch)
++  if (!android)
++    await NativeArch.verify(path.join(outdir, name, "bin", item.os === "win32" ? `${binary}.exe` : binary), item.arch)
  
    await Bun.write(
      path.join(outdir, name, "package.json"),
-@@ -306,3 +323,15 @@
+@@ -376,3 +394,15 @@ function targetName(item: (typeof allTargets)[number]) {
      .filter(Boolean)
      .join("-")
  }
@@ -153,7 +163,7 @@ diff --git a/packages/cli/script/build.ts b/packages/cli/script/build.ts
 diff --git a/packages/cli/script/opencode-pty.ts b/packages/cli/script/opencode-pty.ts
 --- a/packages/cli/script/opencode-pty.ts
 +++ b/packages/cli/script/opencode-pty.ts
-@@ -12,7 +12,7 @@
+@@ -12,7 +12,7 @@ export type OpencodePtyAsset = {
  type Target = {
    readonly platform: string
    readonly arch: string
@@ -162,8 +172,8 @@ diff --git a/packages/cli/script/opencode-pty.ts b/packages/cli/script/opencode-
  }
  
  const core = createRequire(path.resolve(import.meta.dirname, "../../core/package.json"))
-@@ -22,7 +22,8 @@
-   if (target.platform !== "darwin" && target.platform !== "linux") return undefined
+@@ -22,7 +22,8 @@ export async function resolveOpencodePty(target: Target): Promise<OpencodePtyAss
+   if (target.platform !== "darwin" && target.platform !== "linux" && target.platform !== "win32") return undefined
    if (target.arch !== "arm64" && target.arch !== "x64") return undefined
  
 -  const suffix = [target.platform, target.arch, target.platform === "linux" ? (target.libc ?? "glibc") : undefined]

@@ -1,10 +1,10 @@
-TERMUX_PKG_HOMEPAGE=https://opencode.ai
+TERMUX_PKG_HOMEPAGE="https://opencode.ai"
 TERMUX_PKG_DESCRIPTION="The open source AI coding agent"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
-TERMUX_PKG_VERSION="2.0.29"
+TERMUX_PKG_VERSION="2.5.1"
 TERMUX_PKG_SRCURL="https://github.com/anomalyco/opencode/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=3d88f662bce9bee4b0af1cf7528f752039dceb4062811c5eae046649ce1dec2d
+TERMUX_PKG_SHA256=b1caaf0d861e96c3e40bbb1063ed12c80d2042062d89899f53b9e2e2f5cd3aa7
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_DEPENDS="bun, libc++, ripgrep"
 TERMUX_PKG_RECOMMENDS="git"
@@ -13,8 +13,6 @@ TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_HAS_DEBUG=false
 TERMUX_PKG_ON_DEVICE_BUILD_NOT_SUPPORTED=true
 
-# Downloads a dependency whose version is pinned in opencode's package.json
-# and unpacks it into $TERMUX_PKG_SRCDIR/<name>.
 __fetch_dep() {
 	local name="$1" repo="$2" version="$3"
 	local tarball="$TERMUX_PKG_CACHEDIR/$name-$version.tar.gz"
@@ -28,53 +26,60 @@ __fetch_dep() {
 termux_step_post_get_source() {
 	__fetch_dep opentui anomalyco/opentui \
 		"$(jq -r '.workspaces.catalog["@opentui/core"]' package.json)"
-	__fetch_dep opencode-pty anomalyco/opencode-pty \
-		"$(jq -r '.dependencies["@opencode-ai/pty"]' packages/cli/package.json)"
 	__fetch_dep bun-pty sursaone/bun-pty \
 		"$(jq -r '.dependencies["bun-pty"]' packages/core/package.json)"
 
-	rm -f "$TERMUX_PKG_SRCDIR/opencode-pty/rust-toolchain.toml"
+	rm -f "$TERMUX_PKG_SRCDIR/packages/process-daemon/rust-toolchain.toml"
 }
 
 termux_step_pre_configure() {
-	# opentui's build.zig and libc file format target zig <= 0.16; zig 0.17 renamed
-	# std.builtin.OptimizeMode fields and libc file keys, so pin the older toolchain.
-	TERMUX_ZIG_VERSION=0.16.0
-
 	case "$TERMUX_ARCH" in
 		aarch64) _ARCH=arm64; _PTY_LIB=librust_pty_arm64.so ;;
 		x86_64) _ARCH=x64; _PTY_LIB=librust_pty.so ;;
 		*) termux_error_exit "Unsupported architecture: $TERMUX_ARCH" ;;
 	esac
 	_INSTALL_DIR="$TERMUX_PREFIX/lib/opencode"
-	_ZIG_LIBC_FILE="$TERMUX_PKG_TMPDIR/android-libc.txt"
 }
 
-__build_libopentui() {
-	termux_setup_zig
-
-	local src="$TERMUX_PKG_SRCDIR/opentui/packages/native"
+__write_libc_file() {
+	local file="$1" zig_minor="$2"
 	local sysroot="$NDK/toolchains/llvm/prebuilt/linux-x86_64/sysroot"
 	local crt="$sysroot/usr/lib/$TERMUX_HOST_PLATFORM/$TERMUX_PKG_API_LEVEL"
 
 	[[ -f "$crt/crtbegin_dynamic.o" ]] || termux_error_exit "No NDK crt files in $crt"
 
+	{
+		echo "include_dir=$sysroot/usr/include"
+		echo "sys_include_dir=$sysroot/usr/include/$TERMUX_HOST_PLATFORM"
+		echo "crt_dir=$crt"
+		echo "msvc_lib_dir="
+		echo "kernel32_lib_dir="
+		if [[ "$zig_minor" == "0.17" ]]; then
+			echo "cc_dir=$crt"
+			echo "darwin_sdk_dir="
+		else
+			echo "gcc_dir="
+		fi
+	} > "$file"
+}
+
+__build_libopentui() {
+	# opentui 0.9.x requires zig 0.17.1 (see minimum_zig_version in its build.zig.zon).
+	TERMUX_ZIG_VERSION=0.17.1 termux_setup_zig
+
+	local src="$TERMUX_PKG_SRCDIR/opentui/packages/native"
+	local libc_file="$TERMUX_PKG_TMPDIR/android-libc-zig017.txt"
+
+	__write_libc_file "$libc_file" 0.17
+
 	cd "$src"
 	sh scripts/prepare-zig-deps.sh
 
-	cat > "$_ZIG_LIBC_FILE" <<-EOF
-		include_dir=$sysroot/usr/include
-		sys_include_dir=$sysroot/usr/include/$TERMUX_HOST_PLATFORM
-		crt_dir=$crt
-		msvc_lib_dir=
-		kernel32_lib_dir=
-		gcc_dir=
-	EOF
-
-	# The API level in the target selects emulated TLS (API < 29) and makes
-	# zig cc define __ANDROID_MIN_SDK_VERSION__.
+	# Keeps zig 0.17's translate-c from using the host's glibc headers.
+	ZIG_LIBC="$libc_file" \
+	NIX_CFLAGS_COMPILE=" " \
 	ANDROID_NDK_HOME="$NDK" \
-		zig build --libc "$_ZIG_LIBC_FILE" \
+		zig build --libc "$libc_file" \
 		-Dlibrary-target="$TERMUX_HOST_PLATFORM.$TERMUX_PKG_API_LEVEL" \
 		-Doptimize=ReleaseSafe
 
@@ -83,20 +88,23 @@ __build_libopentui() {
 }
 
 __build_rust_natives() {
-	termux_setup_zig
+	# The pinned Ghostty revision that opencode-pty builds needs zig 0.16.
+	TERMUX_ZIG_VERSION=0.16.0 termux_setup_zig
 	termux_setup_rust
+
+	local libc_file="$TERMUX_PKG_TMPDIR/android-libc-zig016.txt"
+	__write_libc_file "$libc_file" 0.16
 
 	: "${CARGO_HOME:=$HOME/.cargo}"
 	export CARGO_HOME
 
-	local pty="$TERMUX_PKG_SRCDIR/opencode-pty"
+	local pty="$TERMUX_PKG_SRCDIR/packages/process-daemon"
 	local bun_pty="$TERMUX_PKG_SRCDIR/bun-pty/rust-pty"
 
 	(
 		export ANDROID_NDK_HOME="$NDK"
-		# opencode-pty builds ghostty-vt with zig; see opencode-pty-android.patch.
 		export ZIG_ANDROID_API_LEVEL="$TERMUX_PKG_API_LEVEL"
-		export ZIG_LIBC_FILE="$_ZIG_LIBC_FILE"
+		export ZIG_LIBC_FILE="$libc_file"
 		cd "$pty"
 		cargo build --release --target "$CARGO_TARGET_NAME"
 		cd "$bun_pty"
@@ -109,7 +117,6 @@ __build_rust_natives() {
 	[[ -f "$_RUST_PTY_LIB" ]] || termux_error_exit "librust_pty.so was not built"
 }
 
-# Replaces the glibc/musl binary shipped in node_modules with the Android build.
 __swap_native() {
 	local pattern="$1" replacement="$2" found
 	found="$(find node_modules/.bun -path "$pattern" -type f)"
@@ -131,10 +138,10 @@ termux_step_make() {
 
 	bun install \
 		--filter '@opencode/cli' --filter '@opencode/app' \
-		--os='*' --cpu='*' --ignore-scripts
+		--os='*' --cpu='*' --libc='*' --ignore-scripts
 
 	__swap_native "*/@opentui/core-linux-${_ARCH}-musl/libopentui.so" "$_LIBOPENTUI"
-	__swap_native "*/@opencode-ai/pty-linux-${_ARCH}-musl/bin/opencode-pty" "$_PTY_BIN"
+	__swap_native "*/@opencode/pty-linux-${_ARCH}-musl/bin/opencode-pty" "$_PTY_BIN"
 	__swap_native "*/bun-pty/rust-pty/target/release/${_PTY_LIB}" "$_RUST_PTY_LIB"
 
 	local chunk
@@ -143,7 +150,8 @@ termux_step_make() {
 	patch -p1 "$chunk" -i "$TERMUX_PKG_BUILDER_DIR/opentui-loader-android.diff"
 
 	cd packages/cli
-	bun run script/build.ts --target="opencode-linux-${_ARCH}-android" --skip-install
+	OPENCODE_TARGET="linux-${_ARCH}-android" \
+		bun run script/build.ts --skip-install --skip-ripgrep
 }
 
 termux_step_make_install() {
@@ -160,6 +168,7 @@ termux_step_make_install() {
 	cat > "$TERMUX_PREFIX/bin/opencode" <<-SCRIPT
 		#!$TERMUX_PREFIX/bin/sh
 		export OPENCODE_DISABLE_AUTOUPDATE=1
+		export OPENCODE_PTY_SOCKET_DIR="\${OPENCODE_PTY_SOCKET_DIR:-\${TMPDIR:-$TERMUX_PREFIX/tmp}}"
 		exec "$TERMUX_PREFIX/bin/bun" --smol --no-install --no-env-file --no-warnings \\
 			--config="$_INSTALL_DIR/bunfig.toml" \\
 			--user-agent="opencode/latest/$TERMUX_PKG_VERSION/cli" \\
