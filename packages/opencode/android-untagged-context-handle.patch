@@ -1,0 +1,44 @@
+Allocate the native context handle from mmap on Android.
+Bionic malloc returns top-byte tagged pointers, which exceed Number.
+MAX_SAFE_INTEGER and make bun:ffi throw on context creation.
+
+diff --git a/opentui/packages/native/src/context-abi.zig b/opentui/packages/native/src/context-abi.zig
+index 1d8dcae..262ed3b 100644
+--- a/opentui/packages/native/src/context-abi.zig
++++ b/opentui/packages/native/src/context-abi.zig
+@@ -38,6 +38,8 @@ pub const ContextHandle = struct {
+     edit_event_callback: c.ot_edit_event_callback = null,
+ };
+ 
++const handle_allocator = if (builtin.abi.isAndroid()) std.heap.page_allocator else std.heap.c_allocator;
++
+ pub fn ot_context_abi_version() callconv(.c) u32 {
+     return c.OT_CONTEXT_ABI_VERSION;
+ }
+@@ -66,7 +68,7 @@ fn createContext(
+         if (reserved != 0) return c.OT_INVALID_ARGUMENT;
+     }
+ 
+-    const handle = std.heap.c_allocator.create(ContextHandle) catch return c.OT_OUT_OF_MEMORY;
++    const handle = handle_allocator.create(ContextHandle) catch return c.OT_OUT_OF_MEMORY;
+     handle.* = .{
+         // Keep allocator and I/O userdata at stable addresses without installing
+         // process-wide signal handlers or borrowing legacy global state.
+@@ -82,7 +84,7 @@ fn createContext(
+     }) catch |err| {
+         handle.io_threaded.deinit();
+         _ = handle.gpa.deinit();
+-        std.heap.c_allocator.destroy(handle);
++        handle_allocator.destroy(handle);
+         return switch (err) {
+             error.OutOfMemory => c.OT_OUT_OF_MEMORY,
+             else => c.OT_INTERNAL_ERROR,
+@@ -107,7 +109,7 @@ pub fn ot_context_destroy(context: ?*ContextHandle) callconv(.c) c.ot_status {
+     handle.io_threaded.deinit();
+     // Safety builds log each leak, which fails the test that leaked.
+     _ = handle.gpa.deinit();
+-    std.heap.c_allocator.destroy(handle);
++    handle_allocator.destroy(handle);
+     return c.OT_OK;
+ }
+ 
