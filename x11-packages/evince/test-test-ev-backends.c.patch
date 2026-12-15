@@ -1,0 +1,23 @@
+Fix the build of the test program on non-glibc libcs such as bionic.
+
+The condition "defined (__GLIBC__) && __GLIBC_PREREQ (2, 33)" does not
+short-circuit in the preprocessor: without glibc headers __GLIBC_PREREQ is not
+defined as a macro and "__GLIBC_PREREQ (2, 33)" is a preprocessor error. Nest
+the check so the macro is only parsed when __GLIBC__ is defined.
+
+--- a/test/test-ev-backends.c
++++ b/test/test-ev-backends.c
+@@ -19,10 +19,12 @@
+ 
+ #include "ev-test-utils.h"
+ 
+-#if defined (__GLIBC__) && __GLIBC_PREREQ (2, 33)
++#ifdef __GLIBC__
++#if __GLIBC_PREREQ (2, 33)
+ #include <malloc.h>
+ #define HAVE_MALLINFO2 1
+ #endif
++#endif
+ 
+ #define RED   0xff0000
+ #define GREEN 0x00ff00
