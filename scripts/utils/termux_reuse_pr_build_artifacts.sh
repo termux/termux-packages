@@ -39,7 +39,7 @@ ci_artifact_url() {
 		-H "Authorization: token ${GITHUB_TOKEN}" \
 		-H "Accept: application/vnd.github.v3+json" \
 		"https://api.github.com/repos/termux/termux-packages/actions/runs/${1}/artifacts" \
-		| jq -r '[.artifacts[]? | select(.name | startswith("debs-'"${TARGET_ARCH}"'")) | .archive_download_url][0] // error' \
+		| jq -r '[.artifacts[]? | select(.name | startswith("debs-'"${TARGET_ARCH}"'"))] | sort_by(.created_at) | last | .archive_download_url // error' \
 	|| return $?
 }
 
