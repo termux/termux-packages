@@ -2,10 +2,9 @@ TERMUX_PKG_HOMEPAGE=https://tsduck.io/
 TERMUX_PKG_DESCRIPTION="An extensible toolkit for MPEG transport streams"
 TERMUX_PKG_LICENSE="BSD 2-Clause"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="3.45.4798"
-TERMUX_PKG_REVISION=2
+TERMUX_PKG_VERSION="3.46.5001"
 TERMUX_PKG_SRCURL="https://github.com/tsduck/tsduck/archive/refs/tags/v$(sed 's/\./-/2' <<< "$TERMUX_PKG_VERSION").tar.gz"
-TERMUX_PKG_SHA256=a35845430fff1385cf1cda9645bbfd0ec887ed440137fc6c26863c624c24eb63
+TERMUX_PKG_SHA256=17be97da3e64d7777bdb25927930eedb502865163d70bc2cbe83074f01a7ffcf
 TERMUX_PKG_DEPENDS="libandroid-glob, libc++, libcurl, libedit"
 TERMUX_PKG_HOSTBUILD=true
 TERMUX_PKG_BUILD_IN_SRC=true
@@ -44,8 +43,8 @@ termux_step_post_get_source() {
 }
 
 termux_step_host_build() {
-	find $TERMUX_PKG_SRCDIR -mindepth 1 -maxdepth 1 -exec cp -a \{\} ./ \;
-	make -j $TERMUX_PKG_MAKE_PROCESSES \
+	find "$TERMUX_PKG_SRCDIR" -mindepth 1 -maxdepth 1 -exec cp -a \{\} ./ \;
+	make -j "$TERMUX_PKG_MAKE_PROCESSES" \
 		NOCURL=1 \
 		NODEKTEC=1 \
 		NOEDITLINE=1 \
