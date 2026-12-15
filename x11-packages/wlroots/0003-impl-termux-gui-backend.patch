@@ -389,10 +389,10 @@
  
  	size_t tranches_len =
  		feedback->tranches.size / sizeof(struct wlr_linux_dmabuf_feedback_v1_tranche);
-@@ -943,8 +947,10 @@ static bool set_default_feedback(struct wlr_linux_dmabuf_v1 *linux_dmabuf,
- 
- error_formats:
- 	wlr_drm_format_set_finish(&formats);
+@@ -946,8 +950,10 @@ error_formats:
+ 	if (main_device_fd >= 0) {
+ 		close(main_device_fd);
+ 	}
 +#ifndef __TERMUX__
  error_compiled:
  	compiled_feedback_destroy(compiled);
@@ -400,7 +400,7 @@
  	return false;
  }
  
-@@ -1062,6 +1068,7 @@ void wlr_linux_dmabuf_feedback_v1_finish(struct wlr_linux_dmabuf_feedback_v1 *fe
+@@ -1065,6 +1071,7 @@ void wlr_linux_dmabuf_feedback_v1_finish(struct wlr_linux_dmabuf_feedback_v1 *fe
  	wl_array_release(&feedback->tranches);
  }
  
@@ -408,7 +408,7 @@
  static bool devid_from_fd(int fd, dev_t *devid) {
  	struct stat stat;
  	if (fstat(fd, &stat) != 0) {
-@@ -1071,6 +1078,7 @@ static bool devid_from_fd(int fd, dev_t *devid) {
+@@ -1074,6 +1081,7 @@ static bool devid_from_fd(int fd, dev_t *devid) {
  	*devid = stat.st_rdev;
  	return true;
  }
@@ -416,7 +416,7 @@
  
  static bool is_secondary_drm_backend(struct wlr_backend *backend) {
  #if WLR_HAS_DRM_BACKEND
-@@ -1089,6 +1097,7 @@ bool wlr_linux_dmabuf_feedback_v1_init_with_options(struct wlr_linux_dmabuf_feed
+@@ -1092,6 +1100,7 @@ bool wlr_linux_dmabuf_feedback_v1_init_with_options(struct wlr_linux_dmabuf_feed
  
  	*feedback = (struct wlr_linux_dmabuf_feedback_v1){0};
  
@@ -424,7 +424,7 @@
  	int renderer_drm_fd = wlr_renderer_get_drm_fd(options->main_renderer);
  	if (renderer_drm_fd < 0) {
  		wlr_log(WLR_ERROR, "Failed to get renderer DRM FD");
-@@ -1098,6 +1107,9 @@ bool wlr_linux_dmabuf_feedback_v1_init_with_options(struct wlr_linux_dmabuf_feed
+@@ -1101,6 +1110,9 @@ bool wlr_linux_dmabuf_feedback_v1_init_with_options(struct wlr_linux_dmabuf_feed
  	if (!devid_from_fd(renderer_drm_fd, &renderer_dev)) {
  		goto error;
  	}
@@ -434,7 +434,7 @@
  
  	feedback->main_device = renderer_dev;
  
-@@ -1125,6 +1137,7 @@ bool wlr_linux_dmabuf_feedback_v1_init_with_options(struct wlr_linux_dmabuf_feed
+@@ -1128,6 +1140,7 @@ bool wlr_linux_dmabuf_feedback_v1_init_with_options(struct wlr_linux_dmabuf_feed
  		}
  	} else if (options->scanout_primary_output != NULL &&
  			!is_secondary_drm_backend(options->scanout_primary_output->backend)) {
@@ -442,7 +442,7 @@
  		int backend_drm_fd = wlr_backend_get_drm_fd(options->scanout_primary_output->backend);
  		if (backend_drm_fd < 0) {
  			wlr_log(WLR_ERROR, "Failed to get backend DRM FD");
-@@ -1134,6 +1147,9 @@ bool wlr_linux_dmabuf_feedback_v1_init_with_options(struct wlr_linux_dmabuf_feed
+@@ -1137,6 +1150,9 @@ bool wlr_linux_dmabuf_feedback_v1_init_with_options(struct wlr_linux_dmabuf_feed
  		if (!devid_from_fd(backend_drm_fd, &backend_dev)) {
  			goto error;
  		}
