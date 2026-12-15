@@ -1,17 +1,16 @@
-diff --git a/opencode-pty/build.rs b/opencode-pty/build.rs
-index 27dfb57..34c82ca 100644
---- a/opencode-pty/build.rs
-+++ b/opencode-pty/build.rs
-@@ -7,6 +7,8 @@ fn main() {
-     println!("cargo:rerun-if-changed=ghostty-revision");
+diff --git a/packages/process-daemon/build.rs b/packages/process-daemon/build.rs
+--- a/packages/process-daemon/build.rs
++++ b/packages/process-daemon/build.rs
+@@ -8,6 +8,8 @@ fn main() {
      println!("cargo:rerun-if-changed=src/ghostty/ffi.rs");
      println!("cargo:rerun-if-env-changed=GHOSTTY_SOURCE_DIR");
+     println!("cargo:rerun-if-env-changed=OPENCODE_ZIG_CPU");
 +    println!("cargo:rerun-if-env-changed=ZIG_ANDROID_API_LEVEL");
 +    println!("cargo:rerun-if-env-changed=ZIG_LIBC_FILE");
  
      let revision = include_str!("ghostty-revision").trim();
      assert_eq!(
-@@ -104,13 +106,24 @@ fn main() {
+@@ -110,13 +112,24 @@ fn main() {
              "aarch64-unknown-linux-gnu" => "aarch64-linux-gnu",
              "x86_64-unknown-linux-musl" => "x86_64-linux-musl",
              "aarch64-unknown-linux-musl" => "aarch64-linux-musl",
@@ -36,20 +35,3 @@ index 27dfb57..34c82ca 100644
      }
      run(&mut build);
  
-diff --git a/opencode-pty/src/daemon.rs b/opencode-pty/src/daemon.rs
-index 4062ed2..f197ab1 100644
---- a/opencode-pty/src/daemon.rs
-+++ b/opencode-pty/src/daemon.rs
-@@ -350,7 +350,11 @@ mod unix {
- 
-     // Sockets stay in /tmp so their paths fit sun_path; temp cleaners skip sockets.
-     fn socket_root() -> PathBuf {
--        PathBuf::from("/tmp").join(format!(
-+        let base = std::env::var_os("TMPDIR")
-+            .map(PathBuf::from)
-+            .filter(|dir| dir.is_absolute())
-+            .unwrap_or_else(|| PathBuf::from("/tmp"));
-+        base.join(format!(
-             "opencode-pty-{}",
-             nix::unistd::Uid::effective().as_raw()
-         ))
