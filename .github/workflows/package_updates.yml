@@ -89,6 +89,10 @@ jobs:
           GIT_COMMIT_PACKAGES: "false"
           GIT_PUSH_PACKAGES: "false"
         run: |
+          if grep -qiP '^\s*%ci:no-build\s*$' <(git log --format="%B" -n 1 --no-merges "HEAD"); then
+            echo "[!] Skipping as tag '%ci:no-build' was applied to HEAD commit message."
+            exit 0
+          fi
           readarray -t packages < ./built-packages.txt
           if [ -n "${packages[*]}" ]; then
             ./scripts/bin/update-packages "${packages[@]}"
