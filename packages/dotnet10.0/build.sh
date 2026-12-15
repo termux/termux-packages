@@ -3,7 +3,7 @@ TERMUX_PKG_DESCRIPTION=".NET 10.0"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_VERSION="10.0.16"
-TERMUX_PKG_REVISION=1
+TERMUX_PKG_REVISION=2
 _DOTNET_SDK_VERSION="10.0.116"
 TERMUX_PKG_SRCURL="git+https://github.com/dotnet/dotnet"
 TERMUX_PKG_GIT_BRANCH="v${_DOTNET_SDK_VERSION}"
@@ -388,6 +388,16 @@ termux_step_post_make_install() {
 	unset ANDROID_NDK_ROOT CONFIG CROSSCOMPILE ROOTFS_DIR
 	unset EXTRA_CFLAGS EXTRA_CXXFLAGS EXTRA_LDFLAGS
 	unset arch
+
+	local _openssl_native="${TERMUX_PREFIX}/lib/dotnet/shared/Microsoft.NETCore.App/${TERMUX_PKG_VERSION}/libSystem.Security.Cryptography.Native.OpenSsl.so"
+	local _lib _soname
+	for _lib in libcrypto.so libssl.so; do
+		_soname=$("$READELF" -d "${TERMUX_PREFIX}/lib/${_lib}" | sed -ne "s|.*SONAME.*\[\(.*\)\].*|\1|p")
+		if [[ -z "${_soname}" ]]; then
+			termux_error_exit "Could not determine SONAME for ${TERMUX_PREFIX}/lib/${_lib}"
+		fi
+		patchelf --add-needed "${_soname}" "${_openssl_native}"
+	done
 }
 
 termux_step_post_massage() {
