@@ -6,6 +6,6 @@
          import os
 -        LD = os.getenv("CODON_PYTHON", default="libpython." + dlext())
 +        LD = os.getenv("CODON_PYTHON", default="@TERMUX_PREFIX@/lib/libpython3.so")
-         py_handle = dlopen(LD, RTLD_LOCAL | RTLD_NOW)
+         # Native Python extensions resolve CPython symbols from the global namespace.
+         py_handle = dlopen(LD, RTLD_GLOBAL | RTLD_NOW)
  
-     init_handles_dlopen(py_handle)

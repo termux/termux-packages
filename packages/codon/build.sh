@@ -2,7 +2,7 @@ TERMUX_PKG_HOMEPAGE=https://github.com/exaloop/codon
 TERMUX_PKG_DESCRIPTION="A high-performance, zero-overhead, extensible Python compiler using LLVM"
 TERMUX_PKG_LICENSE="Apache-2.0"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION=0.20.8
+TERMUX_PKG_VERSION="0.20.9"
 _LLVM_VERSION=20.1.7
 TERMUX_PKG_SRCURL=(
 	"https://github.com/exaloop/codon/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
@@ -10,8 +10,8 @@ TERMUX_PKG_SRCURL=(
 	"https://github.com/exaloop/llvm-project/archive/refs/tags/codon-${_LLVM_VERSION}.tar.gz"
 )
 TERMUX_PKG_SHA256=(
-	1089487d1ff65a01b607a7c0e28356920e916d8e7297f5417ea1d465d729486d
-	523e59e9cd9dc55c08eccf478214968aa1c71f93455ae502c2658c08040e7672
+	aed0a096ca997b897c293b1cabbd6be4fca9b63cebd19ee5377e17935aa9fc60
+	0ef21145d26bb16e0667af95e227f5dbb40503be9ab75e8996768dc62a469d46
 	d0f613f3e63b1f1f1c8c75822bf2b83caed48e8973c35d13bf4148d343bc8645
 )
 TERMUX_PKG_DEPENDS="libc++, libxml2, zlib, zstd"
