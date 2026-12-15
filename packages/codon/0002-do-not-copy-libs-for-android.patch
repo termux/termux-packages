@@ -1,6 +1,6 @@
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -168,6 +168,8 @@ elseif(DEFINED ENV{CODON_SYSTEM_LIBRARIES})
+@@ -169,6 +169,8 @@ elseif(DEFINED ENV{CODON_SYSTEM_LIBRARIES})
    add_library(libgfortran SHARED IMPORTED)
    set_target_properties(libgfortran PROPERTIES IMPORTED_LOCATION ${copied_libgfortran})
    target_link_libraries(codonrt PRIVATE libgfortran)
@@ -9,7 +9,7 @@
  else()
    message(FATAL_ERROR "Set 'CODON_SYSTEM_LIBRARIES' to the directory containing system libraries.")
  endif()
-@@ -695,13 +697,7 @@ else()
+@@ -697,13 +699,7 @@ else()
      COMMAND
        ${CMAKE_COMMAND} -E copy
        "${CMAKE_BINARY_DIR}/libomp${CMAKE_SHARED_LIBRARY_SUFFIX}"
@@ -24,7 +24,7 @@
  endif()
  add_dependencies(libs codonrt codonc)
  
-@@ -869,15 +865,6 @@ if(WIN32)
+@@ -871,15 +867,6 @@ if(WIN32)
  endif()
  if(NOT WIN32)
    install(FILES ${CMAKE_BINARY_DIR}/libomp${CMAKE_SHARED_LIBRARY_SUFFIX} DESTINATION lib/codon)
