@@ -1,0 +1,117 @@
+--- a/src/runtime/src/native/libs/System.Security.Cryptography.Native/openssl.c
++++ b/src/runtime/src/native/libs/System.Security.Cryptography.Native/openssl.c
+@@ -1056,6 +1056,13 @@ int32_t CryptoNative_BioSeek(BIO* bio, int32_t ofs)
+     return BIO_seek(bio, ofs);
+ }
+ 
++#ifdef FEATURE_DISTRO_AGNOSTIC_SSL
++static void local_sk_X509_freefunc_thunk(OPENSSL_sk_freefunc freefunc_arg, void* ptr)
++{
++    freefunc_arg(ptr);
++}
++#endif
++
+ /*
+ Function:
+ NewX509Stack
+@@ -1069,7 +1076,19 @@ A STACK_OF(X509*) with no comparator.
+ STACK_OF(X509) * CryptoNative_NewX509Stack(void)
+ {
+     ERR_clear_error();
++
++#ifdef FEATURE_DISTRO_AGNOSTIC_SSL
++    OPENSSL_STACK* sk = OPENSSL_sk_new_null();
++
++    if (API_EXISTS(OPENSSL_sk_set_thunks))
++    {
++        OPENSSL_sk_set_thunks(sk, local_sk_X509_freefunc_thunk);
++    }
++
++    return (STACK_OF(X509)*)sk;
++#else
+     return sk_X509_new_null();
++#endif
+ }
+ 
+ /*
+--- a/src/runtime/src/native/libs/System.Security.Cryptography.Native/opensslshim.h
++++ b/src/runtime/src/native/libs/System.Security.Cryptography.Native/opensslshim.h
+@@ -37,6 +37,7 @@
+ 
+ #include "pal_crypto_config.h"
+ #include "pal_compiler.h"
++#define OPENSSL_VERSION_4_0_RTM 0x40000000L
+ #define OPENSSL_VERSION_3_0_RTM 0x30000000L
+ #define OPENSSL_VERSION_1_1_1_RTM 0x10101000L
+ #define OPENSSL_VERSION_1_1_0_RTM 0x10100000L
+@@ -173,6 +174,10 @@ const SSL_CIPHER* SSL_CIPHER_find(SSL *ssl, const unsigned char *ptr);
+ #include "osslcompat_111.h"
+ #endif
+ 
++#if OPENSSL_VERSION_NUMBER < OPENSSL_VERSION_4_0_RTM
++#include "osslcompat_40.h"
++#endif
++
+ #if !HAVE_OPENSSL_ALPN
+ #undef HAVE_OPENSSL_ALPN
+ #define HAVE_OPENSSL_ALPN 1
+@@ -556,6 +561,7 @@ extern bool g_libSslUses32BitTime;
+     RENAMED_FUNCTION(OPENSSL_sk_pop, sk_pop) \
+     RENAMED_FUNCTION(OPENSSL_sk_pop_free, sk_pop_free) \
+     RENAMED_FUNCTION(OPENSSL_sk_push, sk_push) \
++    LIGHTUP_FUNCTION(OPENSSL_sk_set_thunks) \
+     RENAMED_FUNCTION(OPENSSL_sk_value, sk_value) \
+     FALLBACK_FUNCTION(OpenSSL_version_num) \
+     LIGHTUP_FUNCTION(OSSL_LIB_CTX_free) \
+@@ -1113,6 +1119,7 @@ extern TYPEOF(OPENSSL_gmtime)* OPENSSL_gmtime_ptr;
+ #define OPENSSL_sk_pop OPENSSL_sk_pop_ptr
+ #define OPENSSL_sk_pop_free OPENSSL_sk_pop_free_ptr
+ #define OPENSSL_sk_push OPENSSL_sk_push_ptr
++#define OPENSSL_sk_set_thunks OPENSSL_sk_set_thunks_ptr
+ #define OPENSSL_sk_value OPENSSL_sk_value_ptr
+ #define OpenSSL_version_num OpenSSL_version_num_ptr
+ #define OSSL_LIB_CTX_free OSSL_LIB_CTX_free_ptr
+--- /dev/null
++++ b/src/runtime/src/native/libs/System.Security.Cryptography.Native/osslcompat_40.h
+@@ -0,0 +1,12 @@
++// Licensed to the .NET Foundation under one or more agreements.
++// The .NET Foundation licenses this file to you under the MIT license.
++
++// Function prototypes unique to OpenSSL 4.0
++
++#pragma once
++#include "pal_types.h"
++
++typedef void (*OPENSSL_sk_freefunc)(void *);
++typedef void (*OPENSSL_sk_freefunc_thunk)(OPENSSL_sk_freefunc, void *);
++
++OPENSSL_STACK *OPENSSL_sk_set_thunks(OPENSSL_STACK *st, OPENSSL_sk_freefunc_thunk f_thunk);
+--- a/src/runtime/src/native/libs/System.Security.Cryptography.Native/pal_x509.c
++++ b/src/runtime/src/native/libs/System.Security.Cryptography.Native/pal_x509.c
+@@ -10,6 +10,8 @@
+ #include <string.h>
+ #include <unistd.h>
+ 
++#include "openssl.h"
++
+ c_static_assert(PAL_X509_V_OK == X509_V_OK);
+ c_static_assert(PAL_X509_V_ERR_UNABLE_TO_GET_ISSUER_CERT == X509_V_ERR_UNABLE_TO_GET_ISSUER_CERT);
+ c_static_assert(PAL_X509_V_ERR_UNABLE_TO_GET_CRL == X509_V_ERR_UNABLE_TO_GET_CRL);
+@@ -611,7 +613,7 @@ int32_t CryptoNative_X509StackAddDirectoryStore(X509Stack* stack, char* storePat
+     if (storeDir != NULL)
+     {
+         X509* cert;
+-        X509Stack* tmpStack = sk_X509_new_null();
++        X509Stack* tmpStack = CryptoNative_NewX509Stack();
+ 
+         if (tmpStack == NULL)
+         {
+@@ -1333,7 +1335,7 @@ int32_t CryptoNative_X509DecodeOcspToExpiration(const uint8_t* buf, int32_t len,
+ 
+     if (store != NULL)
+     {
+-        bag = sk_X509_new_null();
++        bag = CryptoNative_NewX509Stack();
+     }
+ 
+     if (bag != NULL)
