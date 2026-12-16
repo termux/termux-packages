@@ -1,15 +1,15 @@
---- ./Xext/shm_old.c	2023-02-07 03:16:51.000000000 +0200
-+++ ./Xext/shm.c	2023-02-21 10:35:54.199460924 +0200
-@@ -60,6 +60,7 @@
+--- a/Xext/shm.c
++++ b/Xext/shm.c
+@@ -61,6 +61,7 @@ in this Software without prior written authorization from The Open Group.
+ #include <X11/Xfuncproto.h>
  #include <sys/mman.h>
  #include "protocol-versions.h"
- #include "busfault.h"
 +#include <linux/ioctl.h>
  
  /* Needed for Solaris cross-zone shared memory extension */
  #ifdef HAVE_SHMCTL64
-@@ -1142,6 +1143,20 @@
-     FreeResource (shmdesc->resource, RT_NONE);
+@@ -1143,6 +1144,20 @@ ShmBusfaultNotify(void *context)
+     FreeResource (shmdesc->resource, X11_RESTYPE_NONE);
  }
  
 +static int 
@@ -29,7 +29,7 @@
  static int
  ProcShmAttachFd(ClientPtr client)
  {
-@@ -1161,7 +1176,7 @@
+@@ -1162,7 +1177,7 @@ ProcShmAttachFd(ClientPtr client)
      if (fd < 0)
          return BadMatch;
  
@@ -38,7 +38,7 @@
          close(fd);
          return BadMatch;
      }
-@@ -1257,6 +1272,28 @@
+@@ -1258,6 +1273,28 @@ shm_tmpfile(void)
      return -1;
  }
  
@@ -67,7 +67,7 @@
  static int
  ProcShmCreateSegment(ClientPtr client)
  {
-@@ -1276,13 +1313,9 @@
+@@ -1277,13 +1314,9 @@ ProcShmCreateSegment(ClientPtr client)
          client->errorValue = stuff->readOnly;
          return BadValue;
      }

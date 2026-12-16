@@ -2,7 +2,7 @@
 
 --- a/hw/xwayland/meson.build
 +++ b/hw/xwayland/meson.build
-@@ -15,6 +15,8 @@ srcs = [
+@@ -19,6 +19,8 @@ srcs = [
      'xwayland-screen.h',
      'xwayland-shm.c',
      'xwayland-shm.h',
@@ -11,74 +11,66 @@
      'xwayland-types.h',
      'xwayland-output.c',
      'xwayland-output.h',
-@@ -51,6 +53,7 @@ xwayland_shell_xml = join_paths(protodir, 'staging', 'xwayland-shell', 'xwayland
- tearing_xml = join_paths(protodir, 'staging', 'tearing-control', 'tearing-control-v1.xml')
- fractional_scale_xml = join_paths(protodir, 'staging', 'fractional-scale', 'fractional-scale-v1.xml')
- syncobj_xml = join_paths(protodir, 'staging', 'linux-drm-syncobj', 'linux-drm-syncobj-v1.xml')
-+text_input_xml = join_paths(protodir, 'unstable', 'text-input', 'text-input-unstable-v3.xml')
+@@ -57,6 +59,7 @@ fractional_scale_xml = protodir / 'staging' / 'fractional-scale' / 'fractional-s
+ syncobj_xml = protodir / 'staging' / 'linux-drm-syncobj' / 'linux-drm-syncobj-v1.xml'
+ system_bell_xml = protodir / 'staging' / 'xdg-system-bell' / 'xdg-system-bell-v1.xml'
+ primary_selection_xml = protodir / 'unstable' / 'primary-selection' / 'primary-selection-unstable-v1.xml'
++text_input_xml = protodir / 'unstable' / 'text-input' / 'text-input-unstable-v3.xml'
+ 
+ proto_xml = [
+     relative_xml,
+@@ -76,6 +79,7 @@ proto_xml = [
+     syncobj_xml,
+     system_bell_xml,
+     primary_selection_xml,
++    text_input_xml,
+ ]
  
  client_header = generator(scanner,
-     output : '@BASENAME@-client-protocol.h',
-@@ -82,6 +85,7 @@ srcs += client_header.process(xwayland_shell_xml)
- srcs += client_header.process(tearing_xml)
- srcs += client_header.process(fractional_scale_xml)
- srcs += client_header.process(syncobj_xml)
-+srcs += client_header.process(text_input_xml)
- srcs += code.process(relative_xml)
- srcs += code.process(pointer_xml)
- srcs += code.process(gestures_xml)
-@@ -97,6 +101,7 @@ srcs += code.process(xwayland_shell_xml)
- srcs += code.process(tearing_xml)
- srcs += code.process(fractional_scale_xml)
- srcs += code.process(syncobj_xml)
-+srcs += code.process(text_input_xml)
- 
- if build_ei
-     xwayland_dep += libei_dep
 --- a/hw/xwayland/xwayland-input.c
 +++ b/hw/xwayland/xwayland-input.c
-@@ -44,6 +44,7 @@
- #include "xwayland-input.h"
+@@ -45,6 +45,7 @@
  #include "xwayland-window.h"
  #include "xwayland-screen.h"
+ #include "xwayland-selection.h"
 +#include "xwayland-text-input.h"
  
  #ifdef XWL_HAS_EI
  #include "xwayland-xtest.h"
-@@ -55,6 +56,7 @@
- #include "pointer-gestures-unstable-v1-client-protocol.h"
+@@ -57,6 +58,7 @@
  #include "xwayland-keyboard-grab-unstable-v1-client-protocol.h"
  #include "keyboard-shortcuts-inhibit-unstable-v1-client-protocol.h"
+ #include "xdg-system-bell-v1-client-protocol.h"
 +#include "text-input-unstable-v3-client-protocol.h"
  
  #define SCROLL_AXIS_HORIZ 2
  #define SCROLL_AXIS_VERT 3
-@@ -1990,6 +1992,8 @@ create_input_device(struct xwl_screen *xwl_screen, uint32_t id, uint32_t version
- 
+@@ -2206,6 +2208,8 @@ create_input_device(struct xwl_screen *xwl_screen, uint32_t id, uint32_t version
      xorg_list_init(&xwl_seat->touches);
      xorg_list_init(&xwl_seat->sync_pending);
-+
+ 
 +    xwl_text_input_seat_init(xwl_seat);
++
+     if (xwl_screen->clipboard)
+         xwl_selection_init(xwl_seat);
  }
+@@ -2250,6 +2254,7 @@ xwl_seat_destroy(struct xwl_seat *xwl_seat)
+         xwl_seat_remove_slave_devices(xwl_seat);
  
- void
-@@ -2010,6 +2014,7 @@ xwl_seat_destroy(struct xwl_seat *xwl_seat)
-     }
- 
-     release_tablet_manager_seat(xwl_seat);
+     release_tablet_manager_seat(xwl_seat, disable_x_devices);
 +    xwl_text_input_seat_release(xwl_seat);
  
-     release_grab(xwl_seat);
-     wl_seat_destroy(xwl_seat->seat);
-@@ -3166,6 +3171,8 @@ input_handler(void *data, struct wl_registry *registry, uint32_t id,
+     xwl_seat_cleanup_master_devices(xwl_seat, disable_x_devices);
+ 
+@@ -3421,6 +3426,8 @@ input_handler(void *data, struct wl_registry *registry, uint32_t id,
          init_keyboard_grab(xwl_screen, id, version);
      } else if (strcmp(interface, zwp_keyboard_shortcuts_inhibit_manager_v1_interface.name) == 0) {
          init_keyboard_shortcuts_inhibit(xwl_screen, id, version);
 +    } else if (strcmp(interface, zwp_text_input_manager_v3_interface.name) == 0) {
 +        xwl_text_input_manager_init(xwl_screen, id, version);
-     }
- }
- 
+     } else if (strcmp(interface, xdg_system_bell_v1_interface.name) == 0) {
+         init_system_bell(xwl_screen, id, version);
+     } else if (strcmp(interface, wl_fixes_interface.name) == 0) {
 --- a/hw/xwayland/xwayland-input.h
 +++ b/hw/xwayland/xwayland-input.h
 @@ -72,6 +72,8 @@ struct xwl_seat {
@@ -92,7 +84,7 @@
      uint32_t id;
 --- a/hw/xwayland/xwayland-screen.h
 +++ b/hw/xwayland/xwayland-screen.h
-@@ -109,6 +109,7 @@ struct xwl_screen {
+@@ -118,6 +118,7 @@ struct xwl_screen {
      struct zwp_xwayland_keyboard_grab_manager_v1 *wp_grab;
      struct zwp_keyboard_shortcuts_inhibit_manager_v1 *shortcuts_inhibit_manager;
      struct zwp_keyboard_shortcuts_inhibitor_v1 *shortcuts_inhibit;
