@@ -1,0 +1,18 @@
+--- a/src/net.cpp
++++ b/src/net.cpp
+@@ -5,9 +5,12 @@
+     auto params = get_params();
+     should_reset = false;
+     fs::path net_dir(NETDIR);
+-    if (fs::exists(net_dir) && fs::is_directory(net_dir)) {
+-        for (const auto& entry : fs::directory_iterator(net_dir)) {
+-            if (fs::is_directory(entry.status())) {
++    std::error_code ec;
++    if (fs::exists(net_dir, ec) && !ec && fs::is_directory(net_dir, ec) && !ec) {
++        for (fs::directory_iterator it(net_dir, ec), end; !ec && it != end; it.increment(ec)) {
++            const auto& entry = *it;
++            std::error_code status_ec;
++            if (fs::is_directory(entry.status(status_ec)) && !status_ec) {
+                 auto val = entry.path().filename().string();
+                 if (val == "lo")
+                     continue;
