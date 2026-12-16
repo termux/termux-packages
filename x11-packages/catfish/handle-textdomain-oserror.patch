@@ -1,0 +1,16 @@
+--- a/bin/catfish
++++ b/bin/catfish
+@@ -22,8 +22,11 @@ import sys
+ PREFIX = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
+ 
+ import locale
+-locale.textdomain('catfish')
+-locale.bindtextdomain('catfish', os.path.join(PREFIX, 'share/locale'))
++try:
++    locale.textdomain('catfish')
++    locale.bindtextdomain('catfish', os.path.join(PREFIX, 'share/locale'))
++except OSError:
++    pass
+ 
+ import gi
+ gi.require_version('Gtk', '3.0')
