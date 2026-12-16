@@ -1,6 +1,6 @@
 --- a/Cargo.lock
 +++ b/Cargo.lock
-@@ -2315,6 +2315,16 @@ dependencies = [
+@@ -2279,6 +2279,16 @@ dependencies = [
   "windows-sys 0.59.0",
  ]
  
@@ -17,7 +17,7 @@
  [[package]]
  name = "fs_extra"
  version = "1.3.0"
-@@ -4387,6 +4397,7 @@ dependencies = [
+@@ -4335,6 +4345,7 @@ dependencies = [
   "dhat",
   "flate2",
   "fs-err",
@@ -96,7 +96,7 @@
  
 --- a/turbopack/crates/turbo-tasks-fetch/src/client.rs
 +++ b/turbopack/crates/turbo-tasks-fetch/src/client.rs
-@@ -85,7 +85,7 @@ impl FetchClientConfig {
+@@ -114,7 +114,7 @@ impl FetchClientConfig {
          let mut builder = reqwest::Client::builder()
              .connect_timeout(self.connect_timeout)
              .timeout(self.timeout);
@@ -105,9 +105,9 @@
          {
              use std::sync::Once;
              static ONCE: Once = Once::new();
-@@ -112,6 +112,84 @@ impl FetchClientConfig {
-                 },
-             ))
+@@ -129,6 +129,84 @@ impl FetchClientConfig {
+         {
+             builder = builder.tls_backend_native();
          }
 +        #[cfg(target_os = "android")]
 +        {
@@ -187,10 +187,10 @@
 +            // No Termux, No Env Var. Do nothing. 
 +            // reqwest will automatically use Android System Certs via JNI.
 +        }
-         builder.build()
+         builder
      }
  }
-@@ -361,6 +439,32 @@ fn parse_cache_control(headers: &reqwest::header::HeaderMap) -> Option<u64> {
+@@ -378,6 +456,32 @@ fn parse_cache_control(headers: &reqwest::header::HeaderMap) -> Option<u64> {
      max_age
  }
  
