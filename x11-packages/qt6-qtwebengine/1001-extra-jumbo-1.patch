@@ -9,8 +9,6 @@ Enable jumbo build for the following template(s):
 
 - //third_party/protobuf/proto_library.gni -> template("proto_library")
 
-diff --git a/net/dns/BUILD.gn b/net/dns/BUILD.gn
-index 2a70752c12..90de6526db 100644
 --- a/src/3rdparty/chromium/net/dns/BUILD.gn
 +++ b/src/3rdparty/chromium/net/dns/BUILD.gn
 @@ -2,13 +2,14 @@
@@ -29,8 +27,6 @@ index 2a70752c12..90de6526db 100644
    # Due to circular dependencies, should only be depended on through //net.
    visibility = [
      "//net",
-diff --git a/net/dns/host_resolver_cache.cc b/net/dns/host_resolver_cache.cc
-index aafaa6c982..8fd2cef493 100644
 --- a/src/3rdparty/chromium/net/dns/host_resolver_cache.cc
 +++ b/src/3rdparty/chromium/net/dns/host_resolver_cache.cc
 @@ -24,6 +24,8 @@
@@ -48,8 +44,6 @@ index aafaa6c982..8fd2cef493 100644
  }  // namespace net
 +
 +#undef kSecureKey
-diff --git a/net/dns/host_resolver_dns_task.cc b/net/dns/host_resolver_dns_task.cc
-index 7a32ae4337..297ae52941 100644
 --- a/src/3rdparty/chromium/net/dns/host_resolver_dns_task.cc
 +++ b/src/3rdparty/chromium/net/dns/host_resolver_dns_task.cc
 @@ -25,6 +25,8 @@
@@ -67,8 +61,6 @@ index 7a32ae4337..297ae52941 100644
  }  // namespace net
 +
 +#undef NetLogResults
-diff --git a/net/dns/host_resolver_internal_result.cc b/net/dns/host_resolver_internal_result.cc
-index afaf662c21..1eb3d38512 100644
 --- a/src/3rdparty/chromium/net/dns/host_resolver_internal_result.cc
 +++ b/src/3rdparty/chromium/net/dns/host_resolver_internal_result.cc
 @@ -27,6 +27,9 @@
@@ -88,8 +80,6 @@ index afaf662c21..1eb3d38512 100644
 +
 +#undef EndpointMetadataPairToValue
 +#undef EndpointMetadataPairFromValue
-diff --git a/net/third_party/quiche/BUILD.gn b/net/third_party/quiche/BUILD.gn
-index 9226811477..7a457be377 100644
 --- a/src/3rdparty/chromium/net/third_party/quiche/BUILD.gn
 +++ b/src/3rdparty/chromium/net/third_party/quiche/BUILD.gn
 @@ -24,6 +24,7 @@
@@ -109,8 +99,6 @@ index 9226811477..7a457be377 100644
    sources = [
                "overrides/quiche_platform_impl/quiche_bug_tracker_impl.h",
                "overrides/quiche_platform_impl/quiche_client_stats_impl.h",
-diff --git a/net/third_party/quiche/src/quiche/http2/core/spdy_framer.cc b/net/third_party/quiche/src/quiche/http2/core/spdy_framer.cc
-index 9f400c43e6..faf49e76a2 100644
 --- a/src/3rdparty/chromium/net/third_party/quiche/src/quiche/http2/core/spdy_framer.cc
 +++ b/src/3rdparty/chromium/net/third_party/quiche/src/quiche/http2/core/spdy_framer.cc
 @@ -41,6 +41,8 @@ uint32_t PackStreamDependencyValues(bool exclusive,
@@ -128,8 +116,6 @@ index 9f400c43e6..faf49e76a2 100644
  }  // namespace spdy
 +
 +#undef kPadLengthFieldSize
-diff --git a/net/third_party/quiche/src/quiche/http2/core/spdy_protocol.cc b/net/third_party/quiche/src/quiche/http2/core/spdy_protocol.cc
-index 018b8c9c55..d7ad72591d 100644
 --- a/src/3rdparty/chromium/net/third_party/quiche/src/quiche/http2/core/spdy_protocol.cc
 +++ b/src/3rdparty/chromium/net/third_party/quiche/src/quiche/http2/core/spdy_protocol.cc
 @@ -20,6 +20,8 @@
@@ -147,8 +133,6 @@ index 018b8c9c55..d7ad72591d 100644
  }  // namespace spdy
 +
 +#undef kPadLengthFieldSize
-diff --git a/net/third_party/quiche/src/quiche/oblivious_http/oblivious_http_gateway.cc b/net/third_party/quiche/src/quiche/oblivious_http/oblivious_http_gateway.cc
-index e788369a0e..8412cb66d3 100644
 --- a/src/3rdparty/chromium/net/third_party/quiche/src/quiche/oblivious_http/oblivious_http_gateway.cc
 +++ b/src/3rdparty/chromium/net/third_party/quiche/src/quiche/oblivious_http/oblivious_http_gateway.cc
 @@ -13,6 +13,8 @@
@@ -166,8 +150,6 @@ index e788369a0e..8412cb66d3 100644
  }  // namespace quiche
 +
 +#undef kFinalChunkIndicator
-diff --git a/net/third_party/quiche/src/quiche/quic/core/congestion_control/bbr2_sender.cc b/net/third_party/quiche/src/quiche/quic/core/congestion_control/bbr2_sender.cc
-index 21134ac65e..5ae6d819e7 100644
 --- a/src/3rdparty/chromium/net/third_party/quiche/src/quiche/quic/core/congestion_control/bbr2_sender.cc
 +++ b/src/3rdparty/chromium/net/third_party/quiche/src/quiche/quic/core/congestion_control/bbr2_sender.cc
 @@ -23,6 +23,8 @@
@@ -185,8 +167,6 @@ index 21134ac65e..5ae6d819e7 100644
  }  // namespace quic
 +
 +#undef kMaxModeChangesPerCongestionEvent
-diff --git a/net/third_party/quiche/src/quiche/quic/core/congestion_control/bbr_sender.cc b/net/third_party/quiche/src/quiche/quic/core/congestion_control/bbr_sender.cc
-index 34bb0689a3..01ca5ab92f 100644
 --- a/src/3rdparty/chromium/net/third_party/quiche/src/quiche/quic/core/congestion_control/bbr_sender.cc
 +++ b/src/3rdparty/chromium/net/third_party/quiche/src/quiche/quic/core/congestion_control/bbr_sender.cc
 @@ -19,6 +19,8 @@
@@ -204,8 +184,6 @@ index 34bb0689a3..01ca5ab92f 100644
  }  // namespace quic
 +
 +#undef kDefaultMinimumCongestionWindow
-diff --git a/net/third_party/quiche/src/quiche/quic/core/congestion_control/tcp_cubic_sender_bytes.cc b/net/third_party/quiche/src/quiche/quic/core/congestion_control/tcp_cubic_sender_bytes.cc
-index 610bce71cb..6a0ad1c616 100644
 --- a/src/3rdparty/chromium/net/third_party/quiche/src/quiche/quic/core/congestion_control/tcp_cubic_sender_bytes.cc
 +++ b/src/3rdparty/chromium/net/third_party/quiche/src/quiche/quic/core/congestion_control/tcp_cubic_sender_bytes.cc
 @@ -16,6 +16,8 @@
@@ -223,8 +201,6 @@ index 610bce71cb..6a0ad1c616 100644
  }  // namespace quic
 +
 +#undef kDefaultMinimumCongestionWindow
-diff --git a/net/third_party/quiche/src/quiche/quic/core/crypto/aes_128_gcm_12_decrypter.cc b/net/third_party/quiche/src/quiche/quic/core/crypto/aes_128_gcm_12_decrypter.cc
-index 7842508b1e..4b83776968 100644
 --- a/src/3rdparty/chromium/net/third_party/quiche/src/quiche/quic/core/crypto/aes_128_gcm_12_decrypter.cc
 +++ b/src/3rdparty/chromium/net/third_party/quiche/src/quiche/quic/core/crypto/aes_128_gcm_12_decrypter.cc
 @@ -7,6 +7,9 @@
@@ -244,8 +220,6 @@ index 7842508b1e..4b83776968 100644
 +
 +#undef kKeySize
 +#undef kNonceSize
-diff --git a/net/third_party/quiche/src/quiche/quic/core/crypto/aes_128_gcm_12_encrypter.cc b/net/third_party/quiche/src/quiche/quic/core/crypto/aes_128_gcm_12_encrypter.cc
-index 36275a24d1..32a032e347 100644
 --- a/src/3rdparty/chromium/net/third_party/quiche/src/quiche/quic/core/crypto/aes_128_gcm_12_encrypter.cc
 +++ b/src/3rdparty/chromium/net/third_party/quiche/src/quiche/quic/core/crypto/aes_128_gcm_12_encrypter.cc
 @@ -6,6 +6,9 @@
@@ -265,8 +239,6 @@ index 36275a24d1..32a032e347 100644
 +
 +#undef kKeySize
 +#undef kNonceSize
-diff --git a/net/third_party/quiche/src/quiche/quic/core/crypto/aes_128_gcm_decrypter.cc b/net/third_party/quiche/src/quiche/quic/core/crypto/aes_128_gcm_decrypter.cc
-index de3e6dec28..11bb0389af 100644
 --- a/src/3rdparty/chromium/net/third_party/quiche/src/quiche/quic/core/crypto/aes_128_gcm_decrypter.cc
 +++ b/src/3rdparty/chromium/net/third_party/quiche/src/quiche/quic/core/crypto/aes_128_gcm_decrypter.cc
 @@ -9,6 +9,9 @@
@@ -286,8 +258,6 @@ index de3e6dec28..11bb0389af 100644
 +
 +#undef kKeySize
 +#undef kNonceSize
-diff --git a/net/third_party/quiche/src/quiche/quic/core/crypto/aes_128_gcm_encrypter.cc b/net/third_party/quiche/src/quiche/quic/core/crypto/aes_128_gcm_encrypter.cc
-index 101888fefa..4986886028 100644
 --- a/src/3rdparty/chromium/net/third_party/quiche/src/quiche/quic/core/crypto/aes_128_gcm_encrypter.cc
 +++ b/src/3rdparty/chromium/net/third_party/quiche/src/quiche/quic/core/crypto/aes_128_gcm_encrypter.cc
 @@ -6,6 +6,9 @@
@@ -307,8 +277,6 @@ index 101888fefa..4986886028 100644
 +
 +#undef kKeySize
 +#undef kNonceSize
-diff --git a/net/third_party/quiche/src/quiche/quic/core/crypto/aes_256_gcm_decrypter.cc b/net/third_party/quiche/src/quiche/quic/core/crypto/aes_256_gcm_decrypter.cc
-index 8aa15f1fca..ff4408366d 100644
 --- a/src/3rdparty/chromium/net/third_party/quiche/src/quiche/quic/core/crypto/aes_256_gcm_decrypter.cc
 +++ b/src/3rdparty/chromium/net/third_party/quiche/src/quiche/quic/core/crypto/aes_256_gcm_decrypter.cc
 @@ -9,6 +9,9 @@
@@ -328,8 +296,6 @@ index 8aa15f1fca..ff4408366d 100644
 +
 +#undef kKeySize
 +#undef kNonceSize
-diff --git a/net/third_party/quiche/src/quiche/quic/core/crypto/aes_256_gcm_encrypter.cc b/net/third_party/quiche/src/quiche/quic/core/crypto/aes_256_gcm_encrypter.cc
-index 27cb3831be..449847172e 100644
 --- a/src/3rdparty/chromium/net/third_party/quiche/src/quiche/quic/core/crypto/aes_256_gcm_encrypter.cc
 +++ b/src/3rdparty/chromium/net/third_party/quiche/src/quiche/quic/core/crypto/aes_256_gcm_encrypter.cc
 @@ -6,6 +6,9 @@
@@ -349,8 +315,6 @@ index 27cb3831be..449847172e 100644
 +
 +#undef kKeySize
 +#undef kNonceSize
-diff --git a/net/third_party/quiche/src/quiche/quic/core/crypto/chacha20_poly1305_decrypter.cc b/net/third_party/quiche/src/quiche/quic/core/crypto/chacha20_poly1305_decrypter.cc
-index 9ec7f86eca..57610af09b 100644
 --- a/src/3rdparty/chromium/net/third_party/quiche/src/quiche/quic/core/crypto/chacha20_poly1305_decrypter.cc
 +++ b/src/3rdparty/chromium/net/third_party/quiche/src/quiche/quic/core/crypto/chacha20_poly1305_decrypter.cc
 @@ -7,6 +7,9 @@
@@ -370,8 +334,6 @@ index 9ec7f86eca..57610af09b 100644
 +
 +#undef kKeySize
 +#undef kNonceSize
-diff --git a/net/third_party/quiche/src/quiche/quic/core/crypto/chacha20_poly1305_encrypter.cc b/net/third_party/quiche/src/quiche/quic/core/crypto/chacha20_poly1305_encrypter.cc
-index fca4b85d4a..6f962fcbfd 100644
 --- a/src/3rdparty/chromium/net/third_party/quiche/src/quiche/quic/core/crypto/chacha20_poly1305_encrypter.cc
 +++ b/src/3rdparty/chromium/net/third_party/quiche/src/quiche/quic/core/crypto/chacha20_poly1305_encrypter.cc
 @@ -8,6 +8,9 @@
@@ -391,8 +353,6 @@ index fca4b85d4a..6f962fcbfd 100644
 +
 +#undef kKeySize
 +#undef kNonceSize
-diff --git a/net/third_party/quiche/src/quiche/quic/core/crypto/chacha20_poly1305_tls_decrypter.cc b/net/third_party/quiche/src/quiche/quic/core/crypto/chacha20_poly1305_tls_decrypter.cc
-index 623304d7e2..b0308c573d 100644
 --- a/src/3rdparty/chromium/net/third_party/quiche/src/quiche/quic/core/crypto/chacha20_poly1305_tls_decrypter.cc
 +++ b/src/3rdparty/chromium/net/third_party/quiche/src/quiche/quic/core/crypto/chacha20_poly1305_tls_decrypter.cc
 @@ -9,6 +9,9 @@
@@ -412,8 +372,6 @@ index 623304d7e2..b0308c573d 100644
 +
 +#undef kKeySize
 +#undef kNonceSize
-diff --git a/net/third_party/quiche/src/quiche/quic/core/crypto/chacha20_poly1305_tls_encrypter.cc b/net/third_party/quiche/src/quiche/quic/core/crypto/chacha20_poly1305_tls_encrypter.cc
-index e47242b998..59c942ff44 100644
 --- a/src/3rdparty/chromium/net/third_party/quiche/src/quiche/quic/core/crypto/chacha20_poly1305_tls_encrypter.cc
 +++ b/src/3rdparty/chromium/net/third_party/quiche/src/quiche/quic/core/crypto/chacha20_poly1305_tls_encrypter.cc
 @@ -8,6 +8,9 @@
@@ -433,8 +391,6 @@ index e47242b998..59c942ff44 100644
 +
 +#undef kKeySize
 +#undef kNonceSize
-diff --git a/net/third_party/quiche/src/quiche/quic/core/crypto/crypto_secret_boxer.cc b/net/third_party/quiche/src/quiche/quic/core/crypto/crypto_secret_boxer.cc
-index bdc87e0594..af6cb33b0b 100644
 --- a/src/3rdparty/chromium/net/third_party/quiche/src/quiche/quic/core/crypto/crypto_secret_boxer.cc
 +++ b/src/3rdparty/chromium/net/third_party/quiche/src/quiche/quic/core/crypto/crypto_secret_boxer.cc
 @@ -17,6 +17,8 @@
@@ -452,8 +408,6 @@ index bdc87e0594..af6cb33b0b 100644
  }  // namespace quic
 +
 +#undef kAEAD
-diff --git a/net/third_party/quiche/src/quiche/quic/core/http/web_transport_http3.cc b/net/third_party/quiche/src/quiche/quic/core/http/web_transport_http3.cc
-index e2d1466589..3d4b16e4ce 100644
 --- a/src/3rdparty/chromium/net/third_party/quiche/src/quiche/quic/core/http/web_transport_http3.cc
 +++ b/src/3rdparty/chromium/net/third_party/quiche/src/quiche/quic/core/http/web_transport_http3.cc
 @@ -507,3 +507,5 @@ void WebTransportHttp3::MaybeSetSubprotocolFromResponseHeaders(
@@ -462,8 +416,6 @@ index e2d1466589..3d4b16e4ce 100644
  }  // namespace quic
 +
 +#undef ENDPOINT
-diff --git a/net/third_party/quiche/src/quiche/quic/core/quic_stream.cc b/net/third_party/quiche/src/quiche/quic/core/quic_stream.cc
-index 63e4253524..8dbff1af7b 100644
 --- a/src/3rdparty/chromium/net/third_party/quiche/src/quiche/quic/core/quic_stream.cc
 +++ b/src/3rdparty/chromium/net/third_party/quiche/src/quiche/quic/core/quic_stream.cc
 @@ -1676,3 +1676,5 @@ QuicByteCount QuicStream::CalculateSendWindowSize() const {
@@ -472,8 +424,6 @@ index 63e4253524..8dbff1af7b 100644
  }  // namespace quic
 +
 +#undef ENDPOINT
-diff --git a/net/third_party/quiche/src/quiche/quic/core/quic_stream_id_manager.cc b/net/third_party/quiche/src/quiche/quic/core/quic_stream_id_manager.cc
-index 0129beaec4..e3f0d88d57 100644
 --- a/src/3rdparty/chromium/net/third_party/quiche/src/quiche/quic/core/quic_stream_id_manager.cc
 +++ b/src/3rdparty/chromium/net/third_party/quiche/src/quiche/quic/core/quic_stream_id_manager.cc
 @@ -244,3 +244,5 @@ QuicStreamCount QuicStreamIdManager::available_incoming_streams() const {
@@ -482,8 +432,6 @@ index 0129beaec4..e3f0d88d57 100644
  }  // namespace quic
 +
 +#undef ENDPOINT
-diff --git a/net/third_party/quiche/src/quiche/quic/core/quic_stream_send_buffer_inlining.cc b/net/third_party/quiche/src/quiche/quic/core/quic_stream_send_buffer_inlining.cc
-index bd4924e44a..d775d98c9a 100644
 --- a/src/3rdparty/chromium/net/third_party/quiche/src/quiche/quic/core/quic_stream_send_buffer_inlining.cc
 +++ b/src/3rdparty/chromium/net/third_party/quiche/src/quiche/quic/core/quic_stream_send_buffer_inlining.cc
 @@ -22,6 +22,8 @@
@@ -501,8 +449,6 @@ index bd4924e44a..d775d98c9a 100644
  }  // namespace quic
 +
 +#undef CompareOffset
-diff --git a/net/third_party/quiche/src/quiche/quic/core/tls_handshaker.cc b/net/third_party/quiche/src/quiche/quic/core/tls_handshaker.cc
-index 91f3b59e86..edcf9c1e8d 100644
 --- a/src/3rdparty/chromium/net/third_party/quiche/src/quiche/quic/core/tls_handshaker.cc
 +++ b/src/3rdparty/chromium/net/third_party/quiche/src/quiche/quic/core/tls_handshaker.cc
 @@ -435,3 +435,5 @@ void TlsHandshaker::MessageCallback(bool is_write, int /*version*/,
@@ -511,8 +457,6 @@ index 91f3b59e86..edcf9c1e8d 100644
  }  // namespace quic
 +
 +#undef ENDPOINT
-diff --git a/services/network/public/cpp/BUILD.gn b/services/network/public/cpp/BUILD.gn
-index fe9023744b..a631d3e52a 100644
 --- a/src/3rdparty/chromium/services/network/public/cpp/BUILD.gn
 +++ b/src/3rdparty/chromium/services/network/public/cpp/BUILD.gn
 @@ -385,7 +385,7 @@ component("is_potentially_trustworthy") {
@@ -524,8 +468,6 @@ index fe9023744b..a631d3e52a 100644
    sources = [
      "client_hints.cc",
      "client_hints.h",
-diff --git a/third_party/leveldatabase/BUILD.gn b/third_party/leveldatabase/BUILD.gn
-index db16e21024..dbf02f0dee 100644
 --- a/src/3rdparty/chromium/third_party/leveldatabase/BUILD.gn
 +++ b/src/3rdparty/chromium/third_party/leveldatabase/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -545,8 +487,6 @@ index db16e21024..dbf02f0dee 100644
    sources = leveldb_sources
  
    configs -= [ "//build/config/compiler:chromium_code" ]
-diff --git a/third_party/protobuf/proto_library.gni b/third_party/protobuf/proto_library.gni
-index 6e045fd600..b1f07ccc3f 100644
 --- a/src/3rdparty/chromium/third_party/protobuf/proto_library.gni
 +++ b/src/3rdparty/chromium/third_party/protobuf/proto_library.gni
 @@ -139,6 +139,7 @@ import("//build_overrides/protobuf.gni")
