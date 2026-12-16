@@ -3,10 +3,9 @@ TERMUX_PKG_DESCRIPTION="Chromium web browser (Host tools)"
 TERMUX_PKG_LICENSE="BSD 3-Clause"
 TERMUX_PKG_MAINTAINER="@licy183"
 TERMUX_PKG_GENERATE_REPOLOGY_METADATA=false
-TERMUX_PKG_VERSION="159.0.8154.58"
-TERMUX_PKG_REVISION=1
+TERMUX_PKG_VERSION="159.0.8154.107"
 TERMUX_PKG_SRCURL="https://github.com/chromium-linux-tarballs/chromium-tarballs/releases/download/$TERMUX_PKG_VERSION/chromium-$TERMUX_PKG_VERSION-linux.tar.xz"
-TERMUX_PKG_SHA256=14785ef091598166f20dcd3b787f0e945929db56150010febecc5c7fdf5349c6
+TERMUX_PKG_SHA256=393c87b5e5d2d7c4a4ee6c2f69bdb744ae4b08c5edce2b66c206028010f1eff7
 TERMUX_PKG_DEPENDS="atk, cups, dbus, fontconfig, gtk3, krb5, libc++, libevdev, libxkbcommon, libminizip, libnss, libx11, mesa, openssl, pango, pipewire, pulseaudio, zlib"
 TERMUX_PKG_BUILD_DEPENDS="libffi-static"
 # Chromium doesn't support i686 on Linux.
