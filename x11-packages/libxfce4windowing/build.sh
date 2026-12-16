@@ -20,6 +20,20 @@ TERMUX_PKG_EXTRA_CONFIGURE_ARGS="
 XDT_GEN_VISIBILITY=${TERMUX_PREFIX}/bin/xdt-gen-visibility
 "
 
+termux_pkg_auto_update() {
+	local latest_version
+	latest_version="$(termux_repology_api_get_latest_version "${TERMUX_PKG_NAME}")"
+	if [[ "${latest_version}" == "null" ]]; then
+		echo "INFO: Already up to date."
+		return 0
+	fi
+	if (( $(cut -d. -f2 <<< "${latest_version}") % 2 )); then
+		echo "INFO: ${latest_version} is a development release, skipping."
+		return 0
+	fi
+	termux_pkg_upgrade_version "${latest_version}"
+}
+
 termux_step_pre_configure() {
 	termux_setup_gir
 	termux_setup_wayland_cross_pkg_config_wrapper
