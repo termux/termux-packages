@@ -11,8 +11,6 @@ Enable jumbo build for the following component(s)/source_set(s):
 - //sql:sql
 - //url:url
 
-diff --git a/crypto/BUILD.gn b/crypto/BUILD.gn
-index fc0fec6413..f04943a602 100644
 --- a/src/3rdparty/chromium/crypto/BUILD.gn
 +++ b/src/3rdparty/chromium/crypto/BUILD.gn
 @@ -3,6 +3,7 @@
@@ -32,8 +30,6 @@ index fc0fec6413..f04943a602 100644
    output_name = "crcrypto"  # Avoid colliding with OpenSSL's libcrypto.
    sources = [
      "aead.cc",
-diff --git a/crypto/unexportable_key.cc b/crypto/unexportable_key.cc
-index 88fba4f13e..cb0bd640e6 100644
 --- a/src/3rdparty/chromium/crypto/unexportable_key.cc
 +++ b/src/3rdparty/chromium/crypto/unexportable_key.cc
 @@ -7,6 +7,8 @@
@@ -51,8 +47,6 @@ index 88fba4f13e..cb0bd640e6 100644
  }  // namespace crypto
 +
 +#undef g_mock_provider
-diff --git a/crypto/user_verifying_key.cc b/crypto/user_verifying_key.cc
-index 279a7a1431..668fd49c77 100644
 --- a/src/3rdparty/chromium/crypto/user_verifying_key.cc
 +++ b/src/3rdparty/chromium/crypto/user_verifying_key.cc
 @@ -6,6 +6,8 @@
@@ -70,8 +64,6 @@ index 279a7a1431..668fd49c77 100644
  }  // namespace crypto
 +
 +#undef g_mock_provider
-diff --git a/dbus/BUILD.gn b/dbus/BUILD.gn
-index 5cca90ac7c..105d4c4ce0 100644
 --- a/src/3rdparty/chromium/dbus/BUILD.gn
 +++ b/src/3rdparty/chromium/dbus/BUILD.gn
 @@ -3,13 +3,14 @@
@@ -90,8 +82,6 @@ index 5cca90ac7c..105d4c4ce0 100644
    sources = [
      "bus.cc",
      "bus.h",
-diff --git a/gin/BUILD.gn b/gin/BUILD.gn
-index 56db2cc80e..87caf78852 100644
 --- a/src/3rdparty/chromium/gin/BUILD.gn
 +++ b/src/3rdparty/chromium/gin/BUILD.gn
 @@ -6,11 +6,12 @@ if (is_android) {
@@ -118,8 +108,6 @@ index 56db2cc80e..87caf78852 100644
  
    if (use_partition_alloc) {
      sources += [
-diff --git a/gin/per_isolate_data.cc b/gin/per_isolate_data.cc
-index 9670f9f904..9b61b4b6e0 100644
 --- a/src/3rdparty/chromium/gin/per_isolate_data.cc
 +++ b/src/3rdparty/chromium/gin/per_isolate_data.cc
 @@ -41,7 +41,7 @@ namespace gin {
@@ -131,8 +119,6 @@ index 9670f9f904..9b61b4b6e0 100644
      IsolateHolder::AccessMode access_mode,
      scoped_refptr<base::SingleThreadTaskRunner> task_runner,
      scoped_refptr<base::SingleThreadTaskRunner> user_visible_task_runner,
-diff --git a/google_apis/BUILD.gn b/google_apis/BUILD.gn
-index 6ae1463300..603f8218f5 100644
 --- a/src/3rdparty/chromium/google_apis/BUILD.gn
 +++ b/src/3rdparty/chromium/google_apis/BUILD.gn
 @@ -5,6 +5,7 @@
@@ -152,8 +138,6 @@ index 6ae1463300..603f8218f5 100644
    sources = [
      "api_key_cache.cc",
      "api_key_cache.h",
-diff --git a/google_apis/gaia/oauth2_access_token_fetcher_impl.cc b/google_apis/gaia/oauth2_access_token_fetcher_impl.cc
-index 71335cb638..c553ccb52c 100644
 --- a/src/3rdparty/chromium/google_apis/gaia/oauth2_access_token_fetcher_impl.cc
 +++ b/src/3rdparty/chromium/google_apis/gaia/oauth2_access_token_fetcher_impl.cc
 @@ -27,6 +27,9 @@
@@ -173,8 +157,6 @@ index 71335cb638..c553ccb52c 100644
 +
 +#undef kAccessTokenKey
 +#undef kExpiresInKey
-diff --git a/google_apis/gaia/oauth2_mint_token_flow.cc b/google_apis/gaia/oauth2_mint_token_flow.cc
-index 9b4fa1f80f..0240babb84 100644
 --- a/src/3rdparty/chromium/google_apis/gaia/oauth2_mint_token_flow.cc
 +++ b/src/3rdparty/chromium/google_apis/gaia/oauth2_mint_token_flow.cc
 @@ -38,6 +38,9 @@
@@ -194,8 +176,6 @@ index 9b4fa1f80f..0240babb84 100644
 +
 +#undef kAccessTokenKey
 +#undef kExpiresInKey
-diff --git a/google_apis/gcm/BUILD.gn b/google_apis/gcm/BUILD.gn
-index b207dd6ac4..457389d1ec 100644
 --- a/src/3rdparty/chromium/google_apis/gcm/BUILD.gn
 +++ b/src/3rdparty/chromium/google_apis/gcm/BUILD.gn
 @@ -2,10 +2,11 @@
@@ -211,8 +191,6 @@ index b207dd6ac4..457389d1ec 100644
    sources = [
      "base/gcm_constants.cc",
      "base/gcm_constants.h",
-diff --git a/google_apis/gcm/engine/instance_id_delete_token_request_handler.cc b/google_apis/gcm/engine/instance_id_delete_token_request_handler.cc
-index 787a63648d..a791ec85d8 100644
 --- a/src/3rdparty/chromium/google_apis/gcm/engine/instance_id_delete_token_request_handler.cc
 +++ b/src/3rdparty/chromium/google_apis/gcm/engine/instance_id_delete_token_request_handler.cc
 @@ -10,6 +10,13 @@
@@ -240,8 +218,6 @@ index 787a63648d..a791ec85d8 100644
 +#undef kScopeKey
 +#undef kExtraScopeKey
 +#undef kTokenPrefix
-diff --git a/google_apis/gcm/engine/unregistration_request.cc b/google_apis/gcm/engine/unregistration_request.cc
-index c9a605d451..26c759fcad 100644
 --- a/src/3rdparty/chromium/google_apis/gcm/engine/unregistration_request.cc
 +++ b/src/3rdparty/chromium/google_apis/gcm/engine/unregistration_request.cc
 @@ -25,6 +25,19 @@
@@ -281,8 +257,6 @@ index c9a605d451..26c759fcad 100644
 +#undef kInternalServerError
 +#undef kDeviceRegistrationError
 +#undef GetStatusFromError
-diff --git a/headless/BUILD.gn b/headless/BUILD.gn
-index c2a7626bbd..1c0a1ab531 100644
 --- a/src/3rdparty/chromium/headless/BUILD.gn
 +++ b/src/3rdparty/chromium/headless/BUILD.gn
 @@ -4,6 +4,7 @@
@@ -302,8 +276,6 @@ index c2a7626bbd..1c0a1ab531 100644
    sources = [
      "lib/browser/command_line_handler.cc",
      "lib/browser/command_line_handler.h",
-diff --git a/ipc/BUILD.gn b/ipc/BUILD.gn
-index 1182e91c01..987cf574d0 100644
 --- a/src/3rdparty/chromium/ipc/BUILD.gn
 +++ b/src/3rdparty/chromium/ipc/BUILD.gn
 @@ -4,13 +4,14 @@
@@ -331,8 +303,6 @@ index 1182e91c01..987cf574d0 100644
    sources = [
      "ipc_message.cc",
      "ipc_message.h",
-diff --git a/ipc/ipc_sync_channel.cc b/ipc/ipc_sync_channel.cc
-index 5fc172df36..264a8b71df 100644
 --- a/src/3rdparty/chromium/ipc/ipc_sync_channel.cc
 +++ b/src/3rdparty/chromium/ipc/ipc_sync_channel.cc
 @@ -30,6 +30,8 @@
@@ -350,8 +320,6 @@ index 5fc172df36..264a8b71df 100644
  }  // namespace IPC
 +
 +#undef OnEventReady
-diff --git a/sql/BUILD.gn b/sql/BUILD.gn
-index 4684b58a0f..b822b1830d 100644
 --- a/src/3rdparty/chromium/sql/BUILD.gn
 +++ b/src/3rdparty/chromium/sql/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -371,8 +339,6 @@ index 4684b58a0f..b822b1830d 100644
    sources = [
      "database.cc",
      "database.h",
-diff --git a/url/BUILD.gn b/url/BUILD.gn
-index aa2c64db7f..34a6b57985 100644
 --- a/src/3rdparty/chromium/url/BUILD.gn
 +++ b/src/3rdparty/chromium/url/BUILD.gn
 @@ -3,6 +3,7 @@

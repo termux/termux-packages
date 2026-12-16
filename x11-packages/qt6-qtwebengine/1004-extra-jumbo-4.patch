@@ -6,8 +6,6 @@ Enable jumbo build for the following template(s):
 
 - //skia/BUILD.gn -> template("skia_source_set")
 
-diff --git a/skia/BUILD.gn b/skia/BUILD.gn
-index 48edd7108d..03977bc989 100644
 --- a/src/3rdparty/chromium/skia/BUILD.gn
 +++ b/src/3rdparty/chromium/skia/BUILD.gn
 @@ -6,6 +6,7 @@ import("//build/buildflag_header.gni")
@@ -317,7 +315,7 @@ index 48edd7108d..03977bc989 100644
  ///////////////////////////////////////////////////////////////////////////////
  
  namespace {
-@@ -1325,3 +1327,5 @@ std::unique_ptr<SkScalerContext> SkScalerContext::MakeEmpty(
+@@ -1340,3 +1342,5 @@ std::unique_ptr<SkScalerContext> SkScalerContext::MakeEmpty(
  
  
  
@@ -403,7 +401,7 @@ index 48edd7108d..03977bc989 100644
 +#undef next_id
 --- a/src/3rdparty/chromium/third_party/skia/src/gpu/ganesh/Device.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/gpu/ganesh/Device.cpp
-@@ -1462,3 +1462,5 @@ void Device::drawSlug(SkCanvas* canvas, const sktext::gpu::Slug* slug, const SkP
+@@ -1430,3 +1430,5 @@ void Device::drawSlug(SkCanvas* canvas, const sktext::gpu::Slug* slug, const SkP
  }
  
  }  // namespace skgpu::ganesh
@@ -641,7 +639,7 @@ index 48edd7108d..03977bc989 100644
 +#undef VK_CALL
 --- a/src/3rdparty/chromium/third_party/skia/src/gpu/ganesh/vk/GrVkGpu.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/gpu/ganesh/vk/GrVkGpu.cpp
-@@ -2766,3 +2766,6 @@ void GrVkGpu::storeVkPipelineCacheData(size_t maxSize) {
+@@ -2774,3 +2774,6 @@ void GrVkGpu::storeVkPipelineCacheData(size_t maxSize) {
      this->resourceProvider().storePipelineCacheData(maxSize);
      fHasNewVkPipelineCacheData = false;
  }
@@ -675,7 +673,7 @@ index 48edd7108d..03977bc989 100644
 +#undef ASSERT_SINGLE_OWNER
 --- a/src/3rdparty/chromium/third_party/skia/src/gpu/graphite/Device.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/gpu/graphite/Device.cpp
-@@ -2246,3 +2246,5 @@ bool Device::drawBlurredRRect(const SkRRect& rrect, const SkPaint& paint, float
+@@ -2255,3 +2255,5 @@ bool Device::drawBlurredRRect(const SkRRect& rrect, const SkPaint& paint, float
  }
  
  } // namespace skgpu::graphite
@@ -691,7 +689,7 @@ index 48edd7108d..03977bc989 100644
 +#undef ASSERT_SINGLE_OWNER
 --- a/src/3rdparty/chromium/third_party/skia/src/gpu/graphite/Recorder.cpp
 +++ b/src/3rdparty/chromium/third_party/skia/src/gpu/graphite/Recorder.cpp
-@@ -67,6 +67,8 @@
+@@ -68,6 +68,8 @@
  
  enum SkColorType : int;
  
@@ -700,7 +698,7 @@ index 48edd7108d..03977bc989 100644
  namespace skgpu::graphite {
  
  #define ASSERT_SINGLE_OWNER SKGPU_ASSERT_SINGLE_OWNER(this->singleOwner())
-@@ -623,3 +625,7 @@ void RecorderPriv::issueFlushToken() {
+@@ -624,3 +626,7 @@ void RecorderPriv::issueFlushToken() {
  
  
  } // namespace skgpu::graphite
