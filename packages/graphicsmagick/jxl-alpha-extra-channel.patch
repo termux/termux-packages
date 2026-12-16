@@ -1,0 +1,17 @@
+Set num_extra_channels together with alpha_bits: libjxl rejects alpha_bits
+without an extra channel, which made every JXL write fail.
+
+--- a/coders/jxl.c
++++ b/coders/jxl.c
+@@ -1418,7 +1418,10 @@ static unsigned int WriteJXLImage(const ImageInfo *image_info,Image *image)
+                         basic_info.num_color_channels > 1 ? "s" : "");
+ 
+   if (!characteristics.opaque)
+-    basic_info.alpha_bits=basic_info.bits_per_sample;
++    {
++      basic_info.alpha_bits=basic_info.bits_per_sample;
++      basic_info.num_extra_channels=1;
++    }
+ 
+   /*
+     Set the feature level of the JPEG XL codestream. Valid values are 5 and
