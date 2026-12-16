@@ -1,0 +1,73 @@
+Fix complex(4) calls to C functions on AArch64 Linux.
+
+The ABI there passes float complex as two floats, not as a vector, so the
+imaginary part was lost. Use the same type as on macOS ARM.
+
+https://github.com/lfortran/lfortran/pull/20821
+
+--- a/src/libasr/utils.h
++++ b/src/libasr/utils.h
+@@ -20,6 +20,14 @@ enum Platform {
+ 
+ std::string pf2s(Platform);
+ Platform get_platform();
++
++inline bool complex4_is_hfa(Platform platform) {
++#if defined(__aarch64__)
++    return platform == Platform::macOS_ARM || platform == Platform::Linux;
++#else
++    return platform == Platform::macOS_ARM;
++#endif
++}
+ // The kind of the real type that is C `long double` on the target given by
+ // its triple, or on the host when the triple is empty or not recognized
+ int get_c_long_double_kind(const std::string &target_triple);
+--- a/src/libasr/codegen/llvm_utils.cpp
++++ b/src/libasr/codegen/llvm_utils.cpp
+@@ -1220,7 +1220,7 @@ namespace LCompilers {
+                                 // type_fx2 is i64
+                                 llvm::Type* type_fx2 = llvm::Type::getInt64Ty(context);
+                                 type = type_fx2;
+-                            } else if (compiler_options.platform == Platform::macOS_ARM) {
++                            } else if (complex4_is_hfa(compiler_options.platform)) {
+                                 // type_fx2 is [2 x float]
+                                 llvm::Type* type_fx2 = llvm::ArrayType::get(llvm::Type::getFloatTy(context), 2);
+                                 type = type_fx2;
+@@ -1891,7 +1891,7 @@ namespace LCompilers {
+             if (compiler_options.platform == Platform::Windows) {
+                 // i64
+                 return llvm::Type::getInt64Ty(context);
+-            } else if (compiler_options.platform == Platform::macOS_ARM) {
++            } else if (complex4_is_hfa(compiler_options.platform)) {
+                 // {float, float}
+                 return getComplexType(a_kind);
+             }
+@@ -2099,7 +2099,7 @@ namespace LCompilers {
+             tmp = builder->CreateBitCast(p_fx2, complex_type_4->getPointerTo());
+             // Convert {float,float}* to {float,float}
+             tmp = CreateLoad2(complex_type_4, tmp);
+-        } else if (compiler_options.platform == Platform::macOS_ARM) {
++        } else if (complex4_is_hfa(compiler_options.platform)) {
+             // pass - already {float, float}
+         } else {
+             // tmp is <2 x float>, convert to {float, float}
+--- a/src/libasr/codegen/asr_to_llvm.cpp
++++ b/src/libasr/codegen/asr_to_llvm.cpp
+@@ -15134,7 +15134,7 @@ public:
+                             tmp = builder->CreateBitCast(tmp, type_fx2p);
+                             // Then convert i64* -> i64
+                             tmp = llvm_utils->CreateLoad2(llvm::Type::getInt64Ty(context), tmp);
+-                        } else if (compiler_options.platform == Platform::macOS_ARM) {
++                        } else if (complex4_is_hfa(compiler_options.platform)) {
+                             // Pass by value
+ 
+                             tmp = llvm_utils->CreateLoad2(complex_val_type, tmp);
+@@ -31511,7 +31511,7 @@ public:
+             if (compiler_options.platform == Platform::Windows) {
+                 // ptr is {float, float}*, type_fx2 is i64
+                 type_fx2 = llvm::Type::getInt64Ty(context);
+-            } else if (compiler_options.platform == Platform::macOS_ARM) {
++            } else if (complex4_is_hfa(compiler_options.platform)) {
+                 // ptr is {float, float}*, type_fx2 is [2 x float]
+                 type_fx2 = llvm::ArrayType::get(llvm::Type::getFloatTy(context), 2);
+             } else {
