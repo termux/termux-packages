@@ -1,6 +1,6 @@
 --- a/os/utils.c
 +++ b/os/utils.c
-@@ -227,7 +227,7 @@ OsSignal(int sig, OsSigHandlerPtr handler)
+@@ -228,7 +228,7 @@ OsSignal(int sig, OsSigHandlerPtr handler)
   * server at a time.  This keeps the servers from stomping on each other
   * if the user forgets to give them different display numbers.
   */
@@ -9,7 +9,7 @@
  #define LOCK_TMP_PREFIX "/.tX"
  #define LOCK_PREFIX "/.X"
  #define LOCK_SUFFIX "-lock"
-@@ -319,7 +319,7 @@ LockServer(void)
+@@ -320,7 +320,7 @@ LockServer(void)
      i = 0;
      haslock = 0;
      while ((!haslock) && (i++ < 3)) {
@@ -18,7 +18,7 @@
          if (haslock) {
              /*
               * We're done.
-@@ -1343,10 +1343,6 @@ Popen(const char *command, const char *type)
+@@ -1485,10 +1485,6 @@ Popen(const char *command, const char *type)
  #endif
          return NULL;
      case 0:                    /* child */
@@ -29,7 +29,7 @@
          if (*type == 'r') {
              if (pdes[1] != 1) {
                  /* stdout */
-@@ -1363,7 +1359,7 @@ Popen(const char *command, const char *type)
+@@ -1505,7 +1501,7 @@ Popen(const char *command, const char *type)
              }
              close(pdes[1]);
          }
@@ -38,7 +38,7 @@
          _exit(127);
      }
  
-@@ -1395,22 +1395,9 @@ void *
+@@ -1550,22 +1546,9 @@ void *
  Fopen(const char *file, const char *type)
  {
      FILE *iop;
@@ -61,7 +61,7 @@
      return iop;
  }
  
-@@ -1483,7 +1466,7 @@ Win32TempDir(void)
+@@ -1640,7 +1623,7 @@ Win32TempDir(void)
      else if (getenv("TMP") != NULL)
          return getenv("TMP");
      else
@@ -70,7 +70,7 @@
  }
  
  int
-@@ -1533,64 +1516,7 @@ System(const char *cmdline)
+@@ -1690,64 +1673,7 @@ System(const char *cmdline)
  Bool
  PrivsElevated(void)
  {
