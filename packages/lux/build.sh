@@ -1,25 +1,21 @@
-TERMUX_PKG_HOMEPAGE=https://github.com/iawia002/lux
-TERMUX_PKG_DESCRIPTION="CLI tool to download videos from various websites"
+TERMUX_PKG_HOMEPAGE=https://github.com/carc3lt1/lux-carc
+TERMUX_PKG_DESCRIPTION="Spanish-syntax programming language compiling to WebAssembly with explicit capabilities"
 TERMUX_PKG_LICENSE="MIT"
-TERMUX_PKG_MAINTAINER="@flosnvjx"
-TERMUX_PKG_VERSION="0.24.1"
-TERMUX_PKG_REVISION=3
-TERMUX_PKG_SRCURL="https://github.com/iawia002/lux/archive/refs/tags/v$TERMUX_PKG_VERSION.tar.gz"
-TERMUX_PKG_SHA256=69d4fe58c588cc6957b8682795210cd8154170ac51af83520c6b1334901c6d3d
-TERMUX_PKG_RECOMMENDS="ffmpeg"
-TERMUX_PKG_SUGGESTS="aria2"
-TERMUX_PKG_BUILD_IN_SRC=true
+TERMUX_PKG_MAINTAINER="@carc3lt1"
+TERMUX_PKG_VERSION="5.0.4"
+TERMUX_PKG_SRCURL=https://github.com/carc3lt1/lux-carc/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz
+TERMUX_PKG_SHA256=55439c0e641fcbe40f48126bae1eddd4e34b5d30b5552d4b508be2afd64e9fa0
 TERMUX_PKG_AUTO_UPDATE=true
+TERMUX_PKG_BUILD_IN_SRC=true
+
+termux_step_pre_configure() {
+	termux_setup_rust
+}
 
 termux_step_make() {
-	termux_setup_golang
-	mkdir bin
-	# https://github.com/iawia002/lux/issues/1340
-	# https://github.com/iawia002/lux/blob/348ae97219784a32dd3c4721ad0cbc2584ee7b46/.goreleaser.yml#L10
-	go build -o ./bin -trimpath -ldflags "-s -w -X github.com/iawia002/lux/app.version=v${TERMUX_PKG_VERSION}"
+	cargo build --jobs "$TERMUX_PKG_MAKE_PROCESSES" --target "$CARGO_TARGET_NAME" --release --locked
 }
 
 termux_step_make_install() {
-	install -Dm700 -t $TERMUX_PREFIX/bin bin/*
-	install -Dm600 -t $TERMUX_PREFIX/share/doc/$TERMUX_PKG_NAME README.*
+	install -Dm700 -t "$TERMUX_PREFIX/bin" "target/${CARGO_TARGET_NAME}/release/lux"
 }
