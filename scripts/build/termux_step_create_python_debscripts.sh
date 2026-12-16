@@ -80,7 +80,8 @@ termux_step_create_python_debscripts() {
 		# the non-PyPi local package files with a different software with the same name,
 		# or the same package of an incorrect version, from PyPi.
 		# this is particularly important for the 'nala' package, for example.
-		if [[ " $(tr ' ' '\n' <<<"${_package_python_deps}" | sed "s/'//g; s/</ /g; s/>/ /g; s/=/ /g" | awk '{printf $1 " "}')" =~ " ${_package_name//python-/} " ]]; then
+		local normalized_package_name="$(tr 'A-Z_.' 'a-z--' <<<"${_package_name//python-/}")"
+		if [[ " $(tr ' ' '\n' <<<"${_package_python_deps}" | sed "s/'//g; s/</ /g; s/>/ /g; s/=/ /g" | awk '{printf $1 " "}' | tr 'A-Z_.' 'a-z--')" =~ " ${normalized_package_name} " ]]; then
 			upgrade_flag=""
 		fi
 
