@@ -1,0 +1,16 @@
+Termux ships xdg-open as xdg-utils-xdg-open.
+Applied by build.sh to electron-log after bun install.
+
+--- a/NodeExternalApi.js
++++ b/NodeExternalApi.js
+@@ -182,8 +182,8 @@
+    * @param {Function} [logFunction]
+    */
+   openUrl(url, logFunction = console.error) { // eslint-disable-line no-console
+-    const startMap = { darwin: 'open', win32: 'start', linux: 'xdg-open' };
+-    const start = startMap[process.platform] || 'xdg-open';
++    const startMap = { darwin: 'open', win32: 'start', linux: 'xdg-utils-xdg-open' };
++    const start = startMap[process.platform] || 'xdg-utils-xdg-open';
+     childProcess.exec(`${start} ${url}`, {}, (err) => {
+       if (err) {
+         logFunction(err);
