@@ -1,0 +1,16 @@
+--- a/meson.build
++++ b/meson.build
+@@ -6,12 +6,7 @@ gnome = import('gnome')
+ i18n = import('i18n')
+ python = import('python')
+ 
+-python3_required_modules = ['dbus', 'gi', 'pexpect']
+-
+-python3 = python.find_installation(
+-  'python3',
+-  modules: python3_required_modules,
+-)
++python3 = python.find_installation('python3')
+ 
+ if not python3.language_version().version_compare('>= 3.7')
+   error('Python 3.7 or newer is required.')
