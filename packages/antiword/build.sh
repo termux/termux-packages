@@ -1,13 +1,12 @@
-TERMUX_PKG_HOMEPAGE=https://en.m.wikipedia.org/wiki/Antiword
+TERMUX_PKG_HOMEPAGE=https://github.com/grobian/antiword
 TERMUX_PKG_DESCRIPTION="A free MS Word reader"
 TERMUX_PKG_LICENSE="GPL-2.0"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION=0.37
-TERMUX_PKG_REVISION=4
-TERMUX_PKG_SRCURL="https://github.com/rsdoiel/antiword/archive/refs/tags/${TERMUX_PKG_VERSION}.tar.gz"
-#TERMUX_PKG_SRCURL=http://www.winfield.demon.nl/linux/antiword-$TERMUX_PKG_VERSION.tar.gz
-TERMUX_PKG_SHA256=9cdb4845d119a407bd59f53a355d70b195d08da09e32d07b950c644864348619
+TERMUX_PKG_VERSION=0.38.2
+TERMUX_PKG_SRCURL="https://github.com/grobian/antiword/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
+TERMUX_PKG_SHA256=65a0321bf0fef37f76b52b3f95babeb5936476fe9d040d06bc52f497f97e4dca
 TERMUX_PKG_AUTO_UPDATE=false
 TERMUX_PKG_BUILD_IN_SRC=true
+TERMUX_PKG_EXTRA_MAKE_ARGS="PREFIX=${TERMUX_PREFIX}"
 TERMUX_PKG_MAKE_INSTALL_TARGET="global_install"
 TERMUX_PKG_RM_AFTER_INSTALL="bin/kantiword"
