@@ -1,0 +1,165 @@
+diff --git a/codex-rs/app-server-daemon/src/backend/pid.rs b/codex-rs/app-server-daemon/src/backend/pid.rs
+index 97738dd..41d5c73 100644
+--- a/codex-rs/app-server-daemon/src/backend/pid.rs
++++ b/codex-rs/app-server-daemon/src/backend/pid.rs
+@@ -616,7 +616,7 @@ async fn process_matches_record(record: &PidRecord) -> Result<bool> {
+     }
+ 
+     let details = async {
+-        #[cfg(any(target_os = "linux", target_os = "macos"))]
++        #[cfg(any(target_os = "linux", target_os = "macos", target_os = "android"))]
+         if let Some(expected) = &record.process_identity {
+             return expected.matches_process(record.pid).await;
+         }
+diff --git a/codex-rs/app-server-daemon/src/backend/pid_identity.rs b/codex-rs/app-server-daemon/src/backend/pid_identity.rs
+index ea631a3..d457223 100644
+--- a/codex-rs/app-server-daemon/src/backend/pid_identity.rs
++++ b/codex-rs/app-server-daemon/src/backend/pid_identity.rs
+@@ -1,9 +1,9 @@
+ //! Native process identities and zombie state, independent of locale and timezone.
+ //! Boot IDs prevent records surviving reboot from matching reused process identifiers.
+ 
+-#[cfg(any(target_os = "linux", target_os = "macos", test))]
++#[cfg(any(target_os = "linux", target_os = "macos", target_os = "android", test))]
+ use anyhow::Context;
+-#[cfg(any(target_os = "linux", target_os = "macos", test))]
++#[cfg(any(target_os = "linux", target_os = "macos", target_os = "android", test))]
+ use anyhow::Result;
+ use serde::Deserialize;
+ use serde::Serialize;
+@@ -28,7 +28,7 @@ pub(super) enum ProcessIdentity {
+     },
+ }
+ 
+-#[cfg(any(target_os = "linux", target_os = "macos"))]
++#[cfg(any(target_os = "linux", target_os = "macos", target_os = "android"))]
+ impl ProcessIdentity {
+     pub(super) async fn matches_process(&self, pid: u32) -> Result<(bool, bool)> {
+         // A different boot proves staleness even when the reused PID is inaccessible.
+@@ -193,7 +193,7 @@ async fn read_boot_id() -> Result<String> {
+         .to_owned())
+ }
+ 
+-#[cfg(target_os = "linux")]
++#[cfg(any(target_os = "linux", target_os = "android"))]
+ pub(super) async fn read_process_details(pid: u32) -> Result<(bool, ProcessIdentity)> {
+     let stat = tokio::fs::read(format!("/proc/{pid}/stat"))
+         .await
+@@ -208,7 +208,7 @@ pub(super) async fn read_process_details(pid: u32) -> Result<(bool, ProcessIdent
+     ))
+ }
+ 
+-#[cfg(target_os = "linux")]
++#[cfg(any(target_os = "linux", target_os = "android"))]
+ async fn read_boot_id() -> Result<String> {
+     let boot_id = tokio::fs::read_to_string("/proc/sys/kernel/random/boot_id")
+         .await
+@@ -218,7 +218,7 @@ async fn read_boot_id() -> Result<String> {
+     Ok(boot_id.to_owned())
+ }
+ 
+-#[cfg(any(target_os = "linux", test))]
++#[cfg(any(target_os = "linux", target_os = "android", test))]
+ fn parse_stat(stat: &[u8]) -> Result<(String, u64)> {
+     // comm (field 2) can contain spaces and closing parentheses. The final ')'
+     // terminates it; splitting the whole line on whitespace miscounts fields.
+diff --git a/codex-rs/app-server-daemon/src/backend/pid_start.rs b/codex-rs/app-server-daemon/src/backend/pid_start.rs
+index 4d1df7d..c7ba756 100644
+--- a/codex-rs/app-server-daemon/src/backend/pid_start.rs
++++ b/codex-rs/app-server-daemon/src/backend/pid_start.rs
+@@ -242,14 +242,14 @@ impl PidBackend {
+         let started = std::time::Instant::now();
+         let record = async {
+             let start_time = read_process_start_time(pid).await;
+-            #[cfg(any(target_os = "linux", target_os = "macos"))]
++            #[cfg(any(target_os = "linux", target_os = "macos", target_os = "android"))]
+             let details = super::identity::read_process_details(pid).await.ok();
+-            #[cfg(not(any(target_os = "linux", target_os = "macos")))]
++            #[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "android")))]
+             let details = None;
+             // BusyBox ps may reject our arguments. Only a live /proc identity
+             // can substitute for the legacy timestamp, which ps never returns empty.
+             let process_start_time =
+-                if cfg!(target_os = "linux") && matches!(details, Some((false, _))) {
++                if cfg!(any(target_os = "linux", target_os = "android")) && matches!(details, Some((false, _))) {
+                     start_time.unwrap_or_default()
+                 } else {
+                     start_time?
+diff --git a/codex-rs/app-server-daemon/src/lib.rs b/codex-rs/app-server-daemon/src/lib.rs
+index fecc94a..36d70f9 100644
+--- a/codex-rs/app-server-daemon/src/lib.rs
++++ b/codex-rs/app-server-daemon/src/lib.rs
+@@ -328,6 +328,7 @@ pub async fn ensure_updates_allowed() -> Result<()> {
+ pub async fn update(
+     http_client_factory: codex_http_client::HttpClientFactory,
+ ) -> Result<UpdateOutput> {
++    anyhow::ensure!(!cfg!(target_os = "android"), "update codex with pkg instead");
+     ensure_supported_platform()?;
+     #[cfg(windows)]
+     backend::windows::ensure_not_elevated()?;
+@@ -1039,6 +1040,9 @@ impl Daemon {
+     }
+ 
+     async fn ensure_managed_updater(&self, settings: &DaemonSettings) -> Result<bool> {
++        if cfg!(target_os = "android") {
++            return Ok(false);
++        }
+         let updater = backend::pid_update_loop_backend(self.backend_paths(settings));
+         let allowed = if settings.auto_update_enabled {
+             crate::update_policy::allowed(self).await
+diff --git a/codex-rs/app-server-daemon/src/managed_install.rs b/codex-rs/app-server-daemon/src/managed_install.rs
+index 45e44dd..0ba478a 100644
+--- a/codex-rs/app-server-daemon/src/managed_install.rs
++++ b/codex-rs/app-server-daemon/src/managed_install.rs
+@@ -42,6 +42,10 @@ pub(crate) fn package_root(codex_home: &Path) -> PathBuf {
+ 
+ /// Resolve both packaged and legacy binaries without requiring a valid install.
+ pub(crate) fn managed_codex_bin(codex_home: &Path) -> PathBuf {
++    #[cfg(target_os = "android")]
++    if let Ok(exe) = std::env::current_exe() {
++        return exe;
++    }
+     let root = package_root(codex_home);
+     let current = root.join("current");
+     let packaged = current.join("bin").join(managed_codex_file_name());
+diff --git a/codex-rs/app-server-daemon/src/prepare_install.rs b/codex-rs/app-server-daemon/src/prepare_install.rs
+index 31670c3..f664dfc 100644
+--- a/codex-rs/app-server-daemon/src/prepare_install.rs
++++ b/codex-rs/app-server-daemon/src/prepare_install.rs
+@@ -28,6 +28,10 @@ pub struct InstallRequest {
+ 
+ /// Prepare a missing package while the caller holds the daemon operation lock.
+ pub(super) async fn prepare(daemon: &Daemon, settings: &DaemonSettings) -> Result<()> {
++    // APT owns the Android binaries; there is no standalone package to prepare.
++    if cfg!(target_os = "android") {
++        return daemon.ensure_managed_codex_bin();
++    }
+     let source = InstallContext::current().package_layout.as_ref();
+     // Keep package replacement state out of the CLI dispatcher's async stack frame.
+     Box::pin(prepare_from_package(
+@@ -47,6 +51,7 @@ pub(super) async fn prepare(daemon: &Daemon, settings: &DaemonSettings) -> Resul
+ pub async fn update_from_cli(
+     confirm: impl FnOnce(&InstallRequest) -> Result<bool>,
+ ) -> Result<Option<crate::UpdateOutput>> {
++    anyhow::ensure!(!cfg!(target_os = "android"), "update codex with pkg instead");
+     crate::ensure_supported_platform()?;
+     #[cfg(windows)]
+     crate::backend::windows::ensure_not_elevated()?;
+diff --git a/codex-rs/uds/src/daemon_directory.rs b/codex-rs/uds/src/daemon_directory.rs
+index 90c3c10..b7c2a0b 100644
+--- a/codex-rs/uds/src/daemon_directory.rs
++++ b/codex-rs/uds/src/daemon_directory.rs
+@@ -12,8 +12,12 @@ use std::path::PathBuf;
+ /// Returns the fixed executor-local directory that every sandbox must hide.
+ pub fn shared_daemon_socket_directory() -> io::Result<PathBuf> {
+     // Resolve the system alias /tmp -> /private/tmp on macOS.
+-    let temporary_root = fs::canonicalize("/tmp")?;
+     let uid = unsafe { libc::geteuid() };
++    // Short name, no uid: with the 64-char socket name this must fit in sun_path.
++    if cfg!(target_os = "android") {
++        return Ok(PathBuf::from("@TERMUX_PREFIX@/tmp/codex"));
++    }
++    let temporary_root = fs::canonicalize("/tmp")?;
+     Ok(temporary_root.join(format!("codex-daemon-{uid}")))
+ }
+ 

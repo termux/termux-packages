@@ -1,0 +1,65 @@
+diff --git a/codex-rs/app-server-daemon/src/managed_install.rs b/codex-rs/app-server-daemon/src/managed_install.rs
+index 0ba478a..6c86461 100644
+--- a/codex-rs/app-server-daemon/src/managed_install.rs
++++ b/codex-rs/app-server-daemon/src/managed_install.rs
+@@ -43,7 +43,7 @@ pub(crate) fn package_root(codex_home: &Path) -> PathBuf {
+ /// Resolve both packaged and legacy binaries without requiring a valid install.
+ pub(crate) fn managed_codex_bin(codex_home: &Path) -> PathBuf {
+     #[cfg(target_os = "android")]
+-    if let Ok(exe) = std::env::current_exe() {
++    if let Ok(exe) = codex_install_context::current_exe() {
+         return exe;
+     }
+     let root = package_root(codex_home);
+diff --git a/codex-rs/install-context/src/lib.rs b/codex-rs/install-context/src/lib.rs
+index d89cb04..7178597 100644
+--- a/codex-rs/install-context/src/lib.rs
++++ b/codex-rs/install-context/src/lib.rs
+@@ -20,6 +20,29 @@ const RESOURCES_DIRNAME: &str = "codex-resources";
+ const STANDALONE_PACKAGES_DIRNAME: &str = "standalone";
+ static INSTALL_CONTEXT: OnceLock<InstallContext> = OnceLock::new();
+ 
++/// Like `std::env::current_exe`, but aware of termux-exec.
++///
++/// When termux-exec runs a binary through the linker, `/proc/self/exe` points
++/// at `/apex/com.android.runtime/bin/linker64`, so helper binaries installed
++/// next to codex are not found. termux-exec exports the real path in
++/// `TERMUX_EXEC__PROC_SELF_EXE`; use it only when `current_exe` resolved to the linker.
++pub fn current_exe() -> std::io::Result<PathBuf> {
++    let exe = std::env::current_exe()?;
++    #[cfg(target_os = "android")]
++    if exe
++        .file_name()
++        .and_then(OsStr::to_str)
++        .is_some_and(|name| name.starts_with("linker"))
++        && let Some(real) = std::env::var_os("TERMUX_EXEC__PROC_SELF_EXE")
++    {
++        let real = PathBuf::from(real);
++        if real.is_absolute() && real.is_file() {
++            return Ok(real);
++        }
++    }
++    Ok(exe)
++}
++
+ #[derive(Clone, Copy, Debug, Eq, PartialEq)]
+ pub enum StandalonePlatform {
+     Unix,
+@@ -119,7 +142,7 @@ impl InstallContext {
+ 
+     pub fn current() -> &'static Self {
+         INSTALL_CONTEXT.get_or_init(|| {
+-            let current_exe = std::env::current_exe().ok();
++            let current_exe = current_exe().ok();
+             let method_override = if std::env::var_os("CODEX_MANAGED_BY_VITE_PLUS").is_some() {
+                 Some(InstallMethod::VitePlus)
+             } else if std::env::var_os("CODEX_MANAGED_BY_PNPM").is_some() {
+@@ -176,7 +199,7 @@ impl InstallContext {
+         // prefer the one packed under codex-resources
+         self.bundled_resource(CODE_MODE_HOST_EXECUTABLE_NAME)
+             .map_or_else(
+-                || self.code_mode_host_program_from_exe(std::env::current_exe().ok().as_deref()),
++                || self.code_mode_host_program_from_exe(current_exe().ok().as_deref()),
+                 AbsolutePathBuf::into_path_buf,
+             )
+     }
