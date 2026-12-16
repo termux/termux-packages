@@ -52,10 +52,14 @@ esac
 
 $PREFIX/bin/termux-patch-texlive
 
+echo "[*] Updating ls-R database with mktexlsr"
+mktexlsr
+
 echo "[*] Generating format pdflatex with fmtutil"
 fmtutil-sys --quiet --byfmt pdflatex
 
-echo "[*] Running updmap"
+echo "[*] Syncing and running updmap"
+yes 2>/dev/null | updmap-sys --syncwithtrees
 updmap-sys --quiet
 
 if command texlinks; then
