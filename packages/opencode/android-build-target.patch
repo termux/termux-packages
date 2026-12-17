@@ -33,7 +33,7 @@ diff --git a/packages/cli/script/build.ts b/packages/cli/script/build.ts
    { os: "darwin", arch: "arm64" },
    { os: "darwin", arch: "x64" },
    { os: "darwin", arch: "x64", avx2: false },
-@@ -172,11 +175,17 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
+@@ -173,11 +176,17 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
      },
    }
    const parcelWatcherPackage = `@parcel/watcher-${item.os}-${item.arch}${item.os === "linux" ? `-${item.abi ?? "glibc"}` : ""}`
@@ -52,7 +52,7 @@ diff --git a/packages/cli/script/build.ts b/packages/cli/script/build.ts
          loader: "js",
        }))
      },
-@@ -184,7 +193,7 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
+@@ -185,7 +194,7 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
    // The machine link's Iroh binding: this target's native package is embedded, and a target with none (Intel Macs)
    // gets `undefined`, which the server takes as Iroh being unavailable.
    const irohPackage =
@@ -61,7 +61,7 @@ diff --git a/packages/cli/script/build.ts b/packages/cli/script/build.ts
        ? undefined
        : `@number0/iroh-${item.os}-${item.arch}${item.os === "linux" ? `-${item.abi === "musl" ? "musl" : "gnu"}` : item.os === "win32" ? "-msvc" : ""}`
    const irohBindingPlugin: BunPlugin = {
-@@ -198,7 +207,8 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
+@@ -199,7 +208,8 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
    }
    const target = targetName(item)
    const name = target.replace(binary, "cli")
@@ -71,7 +71,7 @@ diff --git a/packages/cli/script/build.ts b/packages/cli/script/build.ts
    console.log(`building ${name}`)
    const result = await Bun.build({
      entrypoints: ["./src/index.ts", "./src/photon-worker.ts", "./src/claude-folder-worker.ts"],
-@@ -218,26 +228,30 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
+@@ -219,26 +229,30 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
      external: ["node-gyp"],
      format: "esm",
      minify: true,
@@ -120,7 +120,7 @@ diff --git a/packages/cli/script/build.ts b/packages/cli/script/build.ts
      define: {
        OPENCODE_VERSION: `'${Script.version}'`,
        OPENCODE_CLI_NAME: "'opencode'",
-@@ -246,8 +260,10 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
+@@ -247,8 +261,10 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
        ...(highlights ? { OPENCODE_RELEASE_HIGHLIGHTS: JSON.stringify(highlights) } : {}),
        OPENCODE_LIBC: item.os === "linux" ? `'${item.abi ?? "glibc"}'` : "undefined",
        // FFF_LIBC selects the fff native lib variant: "musl" or "gnu".
@@ -133,18 +133,24 @@ diff --git a/packages/cli/script/build.ts b/packages/cli/script/build.ts
      },
    })
  
-@@ -256,7 +272,9 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
-     process.exit(1)
-   }
-   verifySimulationGraph(simulationInputs)
--  await NativeArch.verify(path.join(outdir, name, "bin", item.os === "win32" ? `${binary}.exe` : binary), item.arch)
-+  if (android && item.arch === "arm64") await copyFile(resolveParcelWatcherAndroid(), path.join(libDir, "watcher.node"))
+@@ -260,10 +276,12 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
+   const executableName = item.os === "win32" ? `${binary}.exe` : binary
+   const binDir = path.join(outdir, name, "bin")
+   // Bun writes external chunk *.map files alongside the compiled binary when splitting + sourcemap are enabled on dev.
+-  for (const file of new Bun.Glob("*.map").scanSync({ cwd: binDir })) {
+-    await rm(path.join(binDir, file), { force: true })
+-  }
+-  await NativeArch.verify(path.join(binDir, executableName), item.arch)
 +  if (!android)
-+    await NativeArch.verify(path.join(outdir, name, "bin", item.os === "win32" ? `${binary}.exe` : binary), item.arch)
++    for (const file of new Bun.Glob("*.map").scanSync({ cwd: binDir })) {
++      await rm(path.join(binDir, file), { force: true })
++    }
++  if (android && item.arch === "arm64") await copyFile(resolveParcelWatcherAndroid(), path.join(libDir, "watcher.node"))
++  if (!android) await NativeArch.verify(path.join(binDir, executableName), item.arch)
  
    await Bun.write(
      path.join(outdir, name, "package.json"),
-@@ -376,3 +394,15 @@ function targetName(item: (typeof allTargets)[number]) {
+@@ -384,3 +402,15 @@ function targetName(item: (typeof allTargets)[number]) {
      .filter(Boolean)
      .join("-")
  }

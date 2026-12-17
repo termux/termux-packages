@@ -3,10 +3,9 @@ TERMUX_PKG_DESCRIPTION="The open source AI coding agent"
 TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="AI"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
-TERMUX_PKG_VERSION="2.5.1"
-TERMUX_PKG_REVISION=3
+TERMUX_PKG_VERSION="2.6.0"
 TERMUX_PKG_SRCURL="https://github.com/anomalyco/opencode/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=b1caaf0d861e96c3e40bbb1063ed12c80d2042062d89899f53b9e2e2f5cd3aa7
+TERMUX_PKG_SHA256=633e6328aa6fcf8a8cce628564f8f4f904557029dae74ec5c09aaab9e4383fbc
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_DEPENDS="bun, libc++, ripgrep"
 TERMUX_PKG_RECOMMENDS="git"
@@ -32,6 +31,7 @@ termux_step_post_get_source() {
 		"$(jq -r '.dependencies["bun-pty"]' packages/core/package.json)"
 
 	rm -f "$TERMUX_PKG_SRCDIR/packages/process-daemon/rust-toolchain.toml"
+	rm -f "$TERMUX_PKG_SRCDIR/packages/desktop/rust-toolchain.toml"
 }
 
 termux_step_pre_configure() {
@@ -128,12 +128,44 @@ __swap_native() {
 	cp -f "$replacement" "$found"
 }
 
+__build_web_ui() {
+	local desktop="$TERMUX_PKG_SRCDIR/packages/desktop"
+	local tools="$TERMUX_PKG_CACHEDIR/web-ui-tools"
+	local pwsh_version=7.7.1
+	local pwsh_tarball="$TERMUX_PKG_CACHEDIR/powershell-$pwsh_version-linux-x64.tar.gz"
+	local wasm_bindgen_version
+	wasm_bindgen_version="$(grep -A1 '^name = "wasm-bindgen"$' "$desktop/Cargo.lock" | sed -n 's/^version = "\(.*\)"$/\1/p')"
+	[[ -n "$wasm_bindgen_version" ]] || termux_error_exit "Could not determine the wasm-bindgen version from Cargo.lock"
+
+	termux_download \
+		"https://github.com/PowerShell/PowerShell/releases/download/v$pwsh_version/powershell-$pwsh_version-linux-x64.tar.gz" \
+		"$pwsh_tarball" \
+		a65a8c81e51dbc4d4f492c737b0a0c635444107748bfb470b04819932dde79eb
+	rm -rf "$tools/pwsh"
+	mkdir -p "$tools/pwsh"
+	tar xf "$pwsh_tarball" -C "$tools/pwsh"
+	chmod 0755 "$tools/pwsh/pwsh"
+
+	local host_env=(env -i HOME="$HOME"
+		PATH="$HOME/.cargo/bin:$tools/bin:$tools/pwsh:$(dirname "$(command -v bun)"):/usr/bin:/bin")
+	"${host_env[@]}" rustup target add wasm32-unknown-unknown
+	"${host_env[@]}" cargo install wasm-bindgen-cli --version "$wasm_bindgen_version" --locked --root "$tools"
+
+	(
+		cd "$desktop"
+		"${host_env[@]}" pwsh scripts/web.ps1 -NoServe
+	)
+	_WEB_DIR="$desktop/target/web"
+	[[ -f "$_WEB_DIR/app_bg.wasm" ]] || termux_error_exit "Web UI was not built"
+}
+
 termux_step_make() {
 	__build_libopentui
 	__build_rust_natives
 
 	cd "$TERMUX_PKG_SRCDIR"
 	termux_setup_bun
+	__build_web_ui
 
 	export OPENCODE_VERSION="$TERMUX_PKG_VERSION"
 	export OPENCODE_CHANNEL="latest"
@@ -155,6 +187,7 @@ termux_step_make() {
 
 	cd packages/cli
 	OPENCODE_TARGET="linux-${_ARCH}-android" \
+	OPENCODE_WEB_DIR="$_WEB_DIR" \
 		bun run script/build.ts --skip-install --skip-ripgrep
 }
 
