@@ -3,10 +3,9 @@ TERMUX_PKG_DESCRIPTION="The open source AI coding agent"
 TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="AI"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
-TERMUX_PKG_VERSION="2.5.1"
-TERMUX_PKG_REVISION=3
+TERMUX_PKG_VERSION="2.6.0"
 TERMUX_PKG_SRCURL="https://github.com/anomalyco/opencode/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=b1caaf0d861e96c3e40bbb1063ed12c80d2042062d89899f53b9e2e2f5cd3aa7
+TERMUX_PKG_SHA256=633e6328aa6fcf8a8cce628564f8f4f904557029dae74ec5c09aaab9e4383fbc
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_DEPENDS="bun, libc++, ripgrep"
 TERMUX_PKG_RECOMMENDS="git"
@@ -155,7 +154,7 @@ termux_step_make() {
 
 	cd packages/cli
 	OPENCODE_TARGET="linux-${_ARCH}-android" \
-		bun run script/build.ts --skip-install --skip-ripgrep
+		bun run script/build.ts --skip-install --skip-ripgrep --skip-web-ui
 }
 
 termux_step_make_install() {
