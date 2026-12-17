@@ -14,7 +14,7 @@ diff --git a/opentui/packages/native/build.zig b/opentui/packages/native/build.z
          },
          else => {},
      }
-@@ -489,6 +491,41 @@ fn ghosttyVtAvailable(target: std.Build.
+@@ -489,6 +491,41 @@ fn ghosttyVtAvailable(target: std.Build.ResolvedTarget) bool {
      };
  }
  
@@ -106,7 +106,7 @@ diff --git a/opentui/packages/native/build.zig b/opentui/packages/native/build.z
 diff --git a/opentui/packages/native/src/clipboard/host.zig b/opentui/packages/native/src/clipboard/host.zig
 --- a/opentui/packages/native/src/clipboard/host.zig
 +++ b/opentui/packages/native/src/clipboard/host.zig
-@@ -103,6 +103,11 @@ extern "c" fn pthread_tryjoin_np(thread:
+@@ -105,6 +105,11 @@ extern "c" fn pthread_tryjoin_np(thread: std.Thread.Handle, result: ?*?*anyopaqu
  extern "c" fn pthread_peekjoin_np(thread: std.Thread.Handle, result: ?*?*anyopaque) c_int;
  
  fn tryJoinThread(thread: std.Thread) bool {
