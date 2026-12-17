@@ -2,9 +2,11 @@ TERMUX_PKG_HOMEPAGE=https://libcxx.llvm.org/
 TERMUX_PKG_DESCRIPTION="C++ Standard Library"
 TERMUX_PKG_LICENSE="NCSA"
 TERMUX_PKG_MAINTAINER="@termux"
+TERMUX_PKG_PADDED_PREFIX=true
 # Version should be equal to TERMUX_NDK_{VERSION_NUM,REVISION} in
 # scripts/properties.sh
 TERMUX_PKG_VERSION=30
+TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL="https://dl.google.com/android/repository/android-ndk-r${TERMUX_PKG_VERSION}-linux.zip"
 TERMUX_PKG_SHA256=753611f410d002cfcd3f3dc2ef49aad532089d3180b436c060a90bf0fcb64df2
 TERMUX_PKG_AUTO_UPDATE=false
