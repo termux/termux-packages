@@ -1,0 +1,149 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Twaik Yont <9674930+twaik@users.noreply.github.com>
+Date: Wed, 16 Dec 2026 09:41:54 +0200
+Subject: [PATCH 2/3] Added: Support installing bootstrap in secondary users by
+ rewriting the padded prefix to the real data dir
+
+---
+ .../java/com/termux/app/TermuxInstaller.java  | 30 +++++++++++++---
+ .../termux/shared/termux/TermuxConstants.java | 36 +++++++++++++++----
+ 2 files changed, 55 insertions(+), 11 deletions(-)
+
+diff --git a/app/src/main/java/com/termux/app/TermuxInstaller.java b/app/src/main/java/com/termux/app/TermuxInstaller.java
+index b1414999..015dea34 100644
+--- a/app/src/main/java/com/termux/app/TermuxInstaller.java
++++ b/app/src/main/java/com/termux/app/TermuxInstaller.java
+@@ -25,10 +25,13 @@ import com.termux.shared.termux.shell.command.environment.TermuxShellEnvironment
+ 
+ import java.io.BufferedReader;
+ import java.io.ByteArrayInputStream;
++import java.io.ByteArrayOutputStream;
+ import java.io.File;
+ import java.io.FileOutputStream;
+ import java.io.InputStreamReader;
++import java.nio.charset.StandardCharsets;
+ import java.util.ArrayList;
++import java.util.Arrays;
+ import java.util.List;
+ import java.util.zip.ZipEntry;
+ import java.util.zip.ZipInputStream;
+@@ -73,7 +76,7 @@ final class TermuxInstaller {
+ 
+         // Termux can only be run as the primary user (device owner) since only that
+         // account has the expected file system paths. Verify that:
+-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && !PackageUtils.isCurrentUserThePrimaryUser(activity)) {
++        if (false) {
+             bootstrapErrorMessage = activity.getString(R.string.bootstrap_error_not_primary_user_message,
+                 MarkdownUtils.getMarkdownCodeForString(TERMUX_PREFIX_DIR_PATH, false));
+             Logger.logError(LOG_TAG, "isFilesDirectoryAccessible: " + isFilesDirectoryAccessible);
+@@ -167,7 +170,8 @@ final class TermuxInstaller {
+                                     String[] parts = line.split("←");
+                                     if (parts.length != 2)
+                                         throw new RuntimeException("Malformed symlink line: " + line);
+-                                    String oldPath = parts[0];
++                                    String oldPath = parts[0].replace(TermuxConstants.TERMUX_PACKAGES_APP_DATA_DIR_PLACEHOLDER,
++                                        TermuxConstants.TERMUX_PACKAGES_APP_DATA_DIR_REPLACEMENT);
+                                     String newPath = TERMUX_STAGING_PREFIX_DIR_PATH + "/" + parts[1];
+                                     symlinks.add(Pair.create(oldPath, newPath));
+ 
+@@ -189,10 +193,12 @@ final class TermuxInstaller {
+                                 }
+ 
+                                 if (!isDirectory) {
++                                    ByteArrayOutputStream entryBytes = new ByteArrayOutputStream();
++                                    int readBytes;
++                                    while ((readBytes = zipInput.read(buffer)) != -1)
++                                        entryBytes.write(buffer, 0, readBytes);
+                                     try (FileOutputStream outStream = new FileOutputStream(targetFile)) {
+-                                        int readBytes;
+-                                        while ((readBytes = zipInput.read(buffer)) != -1)
+-                                            outStream.write(buffer, 0, readBytes);
++                                        outStream.write(replaceAppDataDirPlaceholder(entryBytes.toByteArray()));
+                                     }
+                                     if (zipEntryName.startsWith("bin/") || zipEntryName.startsWith("libexec") ||
+                                         zipEntryName.startsWith("lib/apt/apt-helper") || zipEntryName.startsWith("lib/apt/methods")) {
+@@ -239,6 +245,20 @@ final class TermuxInstaller {
+         }.start();
+     }
+ 
++    private static byte[] replaceAppDataDirPlaceholder(byte[] data) {
++        byte[] from = TermuxConstants.TERMUX_PACKAGES_APP_DATA_DIR_PLACEHOLDER.getBytes(StandardCharsets.UTF_8);
++        byte[] to = TermuxConstants.TERMUX_PACKAGES_APP_DATA_DIR_REPLACEMENT.getBytes(StandardCharsets.UTF_8);
++        if (Arrays.equals(from, to)) return data;
++        outer:
++        for (int i = 0; i <= data.length - from.length; i++) {
++            for (int j = 0; j < from.length; j++)
++                if (data[i + j] != from[j]) continue outer;
++            System.arraycopy(to, 0, data, i, to.length);
++            i += from.length - 1;
++        }
++        return data;
++    }
++
+     public static void showBootstrapErrorDialog(Activity activity, Runnable whenDone, String message) {
+         Logger.logErrorExtended(LOG_TAG, "Bootstrap Error:\n" + message);
+ 
+diff --git a/termux-shared/src/main/java/com/termux/shared/termux/TermuxConstants.java b/termux-shared/src/main/java/com/termux/shared/termux/TermuxConstants.java
+index 534936ff..5d2253b3 100644
+--- a/termux-shared/src/main/java/com/termux/shared/termux/TermuxConstants.java
++++ b/termux-shared/src/main/java/com/termux/shared/termux/TermuxConstants.java
+@@ -578,10 +578,34 @@ public final class TermuxConstants {
+ 
+     /** Termux app internal private app data directory path */
+     @SuppressLint("SdCardPath")
+-    public static final String TERMUX_INTERNAL_PRIVATE_APP_DATA_DIR_PATH = "/data/data/" + TERMUX_PACKAGE_NAME; // Default: "/data/data/com.termux"
++    public static final String TERMUX_INTERNAL_PRIVATE_APP_DATA_DIR_PATH = getAppDataDirPath(); // Default: "/data/data/com.termux"
+     /** Termux app internal private app data directory */
+     public static final File TERMUX_INTERNAL_PRIVATE_APP_DATA_DIR = new File(TERMUX_INTERNAL_PRIVATE_APP_DATA_DIR_PATH);
+ 
++    /** Length of {@link #TERMUX_PACKAGES_APP_DATA_DIR_PLACEHOLDER}, `TERMUX_APP__DATA_DIR___PADDED_LEN` in termux-packages */
++    public static final int TERMUX_PACKAGES_APP_DATA_DIR_PADDED_LEN = 40;
++    /** App data directory path as compiled into bootstrap and package files, padded with `/` */
++    @SuppressLint("SdCardPath")
++    public static final String TERMUX_PACKAGES_APP_DATA_DIR_PLACEHOLDER = getPaddedAppDataDirPath("/data/data/" + TERMUX_PACKAGE_NAME);
++    /** {@link #TERMUX_INTERNAL_PRIVATE_APP_DATA_DIR_PATH} padded with `/` to the placeholder length */
++    public static final String TERMUX_PACKAGES_APP_DATA_DIR_REPLACEMENT = getPaddedAppDataDirPath(TERMUX_INTERNAL_PRIVATE_APP_DATA_DIR_PATH);
++
++    @SuppressLint("SdCardPath")
++    private static String getAppDataDirPath() {
++        int userId = android.os.Process.myUid() / 100000;
++        return userId == 0 ? "/data/data/" + TERMUX_PACKAGE_NAME : "/data/user/" + userId + "/" + TERMUX_PACKAGE_NAME;
++    }
++
++    private static String getPaddedAppDataDirPath(String path) {
++        StringBuilder padded = new StringBuilder(path.substring(0, path.length() - TERMUX_PACKAGE_NAME.length()));
++        while (padded.length() + TERMUX_PACKAGE_NAME.length() < TERMUX_PACKAGES_APP_DATA_DIR_PADDED_LEN)
++            padded.append('/');
++        padded.append(TERMUX_PACKAGE_NAME);
++        if (padded.length() != TERMUX_PACKAGES_APP_DATA_DIR_PADDED_LEN)
++            throw new IllegalStateException("App data directory path too long: " + path);
++        return padded.toString();
++    }
++
+ 
+ 
+     /** Termux app Files directory path */
+@@ -689,11 +713,6 @@ public final class TermuxConstants {
+     public static final File TERMUX_APPS_DIR = new File(TERMUX_APPS_DIR_PATH);
+ 
+ 
+-    /** Termux app $PREFIX directory path ignored sub file paths to consider it empty */
+-    public static final List<String> TERMUX_PREFIX_DIR_IGNORED_SUB_FILES_PATHS_TO_CONSIDER_AS_EMPTY = Arrays.asList(
+-        TermuxConstants.TERMUX_TMP_PREFIX_DIR_PATH, TermuxConstants.TERMUX_ENV_TEMP_FILE_PATH, TermuxConstants.TERMUX_ENV_FILE_PATH);
+-
+-
+ 
+     /*
+      * Termux app and plugin preferences and properties file paths.
+@@ -787,6 +806,11 @@ public final class TermuxConstants {
+     public static final String TERMUX_ENV_TEMP_FILE_PATH = TERMUX_CONFIG_PREFIX_DIR_PATH + "/termux.env.tmp"; // Default: "/data/data/com.termux/files/usr/etc/termux/termux.env.tmp"
+ 
+ 
++    /** Termux app $PREFIX directory path ignored sub file paths to consider it empty */
++    public static final List<String> TERMUX_PREFIX_DIR_IGNORED_SUB_FILES_PATHS_TO_CONSIDER_AS_EMPTY = Arrays.asList(
++        TermuxConstants.TERMUX_TMP_PREFIX_DIR_PATH, TermuxConstants.TERMUX_ENV_TEMP_FILE_PATH, TermuxConstants.TERMUX_ENV_FILE_PATH);
++
++
+ 
+ 
+     /*
