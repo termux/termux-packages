@@ -3,9 +3,9 @@ TERMUX_PKG_DESCRIPTION="The official command line interface for the DigitalOcean
 TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Cloud"
 TERMUX_PKG_LICENSE="Apache-2.0"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
-TERMUX_PKG_VERSION="2.18.0"
+TERMUX_PKG_VERSION="2.19.0"
 TERMUX_PKG_SRCURL="https://github.com/digitalocean/doctl/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=ab4598f170c3979e08fc1143979a6ba6a0c78b70d6bcd23a6eaa3b4fc7e064a2
+TERMUX_PKG_SHA256=4e8e21a7705d2f193dd6235d83fa2bc449057e04769f6076546e1c174a75ceb3
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_BUILD_IN_SRC=true
 
