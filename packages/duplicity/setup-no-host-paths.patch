@@ -1,0 +1,17 @@
+Do not add host /usr/local and /usr include/lib paths when cross-compiling.
+
+--- a/setup.py
++++ b/setup.py
+@@ -83,12 +83,6 @@ if os.environ.get("READTHEDOCS", None) is None:
+             )
+         )
+ 
+-    # add standard locs
+-    incdir_list.append("/usr/local/include")
+-    libdir_list.append("/usr/local/lib")
+-    incdir_list.append("/usr/include")
+-    libdir_list.append("/usr/lib")
+-
+     # build the librsync extension
+     ext_modules = [
+         Extension(
