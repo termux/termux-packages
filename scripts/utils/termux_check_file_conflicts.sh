@@ -98,7 +98,10 @@ termux_package_skips_platform_independent_check() {
 		script="$dir/$package/build.sh"
 		if [[ ! -f "$script" ]]; then
 			script="$(compgen -G "$dir/*/$package.subpackage.sh" | head -n 1 || true)"
-			[[ -n "$script" ]] && script="$(dirname "$script")/build.sh"
+			if [[ -n "$script" ]]; then
+				grep -qE '^TERMUX_SUBPKG_SKIP_PLATFORM_INDEPENDENT_CHECK=("true"|true)$' "$script" && return 0
+				script="$(dirname "$script")/build.sh"
+			fi
 		fi
 		if [[ -f "$script" ]]; then
 			grep -qE '^TERMUX_PKG_SKIP_PLATFORM_INDEPENDENT_CHECK=("true"|true)$' "$script"
@@ -115,7 +118,8 @@ termux_package_skips_platform_independent_check() {
 
 # Checks that platform independent (*_all.deb) packages have identical contents,
 # ignoring modification times, on every architecture they were built for.
-# Packages with TERMUX_PKG_SKIP_PLATFORM_INDEPENDENT_CHECK=true in build.sh are skipped.
+# Packages with TERMUX_PKG_SKIP_PLATFORM_INDEPENDENT_CHECK=true in build.sh, and subpackages
+# with TERMUX_SUBPKG_SKIP_PLATFORM_INDEPENDENT_CHECK=true in their *.subpackage.sh, are skipped.
 # BY_ARCH_DIR holds one directory per architecture, each with a debs/ directory.
 termux_check_platform_independent() {
 	local by_arch_dir="$1" work_dir arch_dir arch deb name reference
