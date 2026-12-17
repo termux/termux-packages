@@ -1,0 +1,16 @@
+Android 11 GWP-ASan can return 8-byte aligned malloc() blocks, but QArrayData
+data placement assumes 16-byte aligned blocks and writes past the allocation.
+
+--- a/src/corelib/tools/qarraydata.cpp
++++ b/src/corelib/tools/qarraydata.cpp
+@@ -176,8 +176,8 @@ allocateHelper(QArrayData **dptr, qsizetype objectSize, qsizetype alignment, qsi
+         return {};
+ 
+     void *data = nullptr;
+-    void *mem = ::malloc(size_t(allocSize));
+-    if (Q_LIKELY(mem)) {
++    void *mem = nullptr;
++    if (Q_LIKELY(::posix_memalign(&mem, alignof(AlignedQArrayData), size_t(allocSize)) == 0)) {
+         *dptr = new (mem) QArrayData{1, {}, capacity};
+         // find where offset should point to so that data() is aligned to alignment bytes
+         data = QTypedArrayData<void>::dataStart(*dptr, alignment);
