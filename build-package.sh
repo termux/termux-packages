@@ -736,6 +736,19 @@ for (( i=0; i < ${#PACKAGE_LIST[@]}; i++ )); do
 			termux_error_exit "No build.sh script at package dir $TERMUX_PKG_BUILDER_DIR!"
 		fi
 
+		# TODO: Remove after the transition period, once all packages are
+		# built with the padded prefix. Until then only packages with the
+		# exact line 'TERMUX_PKG_PADDED_PREFIX=true' in build.sh get it, so
+		# the rest of the repo builds unchanged. It is read before build.sh
+		# is sourced, as build.sh expands $TERMUX_PREFIX at source time.
+		TERMUX_PKG_PADDED_PREFIX=false
+		grep -qx 'TERMUX_PKG_PADDED_PREFIX=true' "$TERMUX_PKG_BUILDER_SCRIPT" && TERMUX_PKG_PADDED_PREFIX=true
+		if [[ "$TERMUX_PKG_PADDED_PREFIX" != "${_TERMUX_PROPERTIES_PADDED_PREFIX:-false}" ]]; then
+			_TERMUX_PROPERTIES_PADDED_PREFIX="$TERMUX_PKG_PADDED_PREFIX"
+			# shellcheck source=scripts/properties.sh
+			source "$TERMUX_SCRIPTDIR/scripts/properties.sh"
+		fi
+
 		termux_step_setup_variables
 		termux_step_handle_buildarch
 
