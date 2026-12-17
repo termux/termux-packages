@@ -1,0 +1,356 @@
+Install packages into the data dir of the current Android user.
+
+Packages are built with the Termux data dir padded with '/' to a fixed
+length, e.g. "/data/data///////com.termux". The app rewrites that string
+in the bootstrap, dpkg included, to the real data dir of the user
+(e.g. "/data/user/10/////com.termux"), padded with '/' to the same
+length, so binaries keep their layout.
+
+When dpkg detects that it was rewritten, it applies the same rewrite to
+everything it installs: file contents, symlink targets and maintainer
+scripts. Files are unpacked through a root directory under the admin
+dir, in which "data/data/<package>" is a symlink to the real data dir.
+Paths in the database are stored with repeated '/' collapsed.
+
+--- a/lib/dpkg/dbdir.c
++++ b/lib/dpkg/dbdir.c
+@@ -51,6 +51,8 @@ dpkg_db_new_dir(void)
+ 	env = getenv("DPKG_ADMINDIR");
+ 	if (env)
+ 		dir = m_strdup(env);
++	else if (termux_datadir_rewrite_active())
++		dir = m_strdup(ADMINDIR);
+ 	else
+ 		dir = dpkg_fsys_get_path(ADMINDIR);
+ 
+--- a/lib/dpkg/fsys-dir.c
++++ b/lib/dpkg/fsys-dir.c
+@@ -21,7 +21,10 @@
+ #include <config.h>
+ #include <compat.h>
+ 
++#include <sys/stat.h>
+ #include <stdlib.h>
++#include <string.h>
++#include <unistd.h>
+ 
+ #include <dpkg/dpkg.h>
+ #include <dpkg/string.h>
+@@ -30,6 +33,100 @@
+ 
+ static char *fsys_dir;
+ 
++/*
++ * The Termux data dir is built in as a placeholder padded with '/' to a
++ * fixed length (e.g. "/data/data///////com.termux"). On install, the app
++ * rewrites it in the dpkg binary in place to the real data dir of the
++ * Android user, padded with '/' to the same length. termux_datadir holds
++ * that rewritten value, while the placeholder is assembled at runtime so
++ * that it does not exist as a literal in the binary and is not rewritten.
++ * The volatile qualifiers keep the compiler from folding them back into
++ * constants.
++ */
++static const char *volatile termux_datadir = TERMUX_APP_DATA_DIR;
++static volatile char termux_slash = '/';
++static char *termux_placeholder;
++
++static const char *
++termux_datadir_placeholder(void)
++{
++	size_t len, pkglen, i;
++
++	if (termux_placeholder)
++		return termux_placeholder;
++
++	len = strlen(termux_datadir);
++	pkglen = strlen(TERMUX_APP_PACKAGE_NAME);
++	termux_placeholder = m_malloc(len + 1);
++	strcpy(termux_placeholder, "/data/data/");
++	for (i = strlen(termux_placeholder); i < len - pkglen; i++)
++		termux_placeholder[i] = termux_slash;
++	strcpy(termux_placeholder + len - pkglen, TERMUX_APP_PACKAGE_NAME);
++
++	return termux_placeholder;
++}
++
++/*
++ * Whether the binary was rewritten to a data dir other than the
++ * placeholder, i.e. installed packages must be rewritten too.
++ */
++int
++termux_datadir_rewrite_active(void)
++{
++	return strcmp(termux_datadir, termux_datadir_placeholder()) != 0;
++}
++
++/*
++ * Replace every placeholder occurrence in buf with the real data dir.
++ * Both have the same length, so offsets and sizes are preserved.
++ */
++void
++termux_datadir_rewrite(char *buf, size_t len)
++{
++	const char *placeholder = termux_datadir_placeholder();
++	size_t plen = strlen(placeholder);
++	char *end = buf + len;
++
++	if (!termux_datadir_rewrite_active())
++		return;
++
++	while ((buf = memmem(buf, end - buf, placeholder, plen))) {
++		memcpy(buf, termux_datadir, plen);
++		buf += plen;
++	}
++}
++
++/*
++ * Package archives contain paths under the placeholder, which collapses
++ * to "/data/data/<package>". Use "<admindir>/root" as the filesystem root
++ * with "data/data/<package>" in it symlinked to the real data dir, so
++ * that unpacked files end up in the data dir of the current user.
++ */
++static char *
++termux_fsys_new_dir(void)
++{
++	char *root = str_fmt("%s/root", ADMINDIR);
++	char *datadir = m_strdup(termux_datadir);
++	char *link, *s, *d;
++
++	for (s = d = datadir; *s; s++)
++		if (*s != '/' || d == datadir || d[-1] != '/')
++			*d++ = *s;
++	*d = '\0';
++
++	link = str_fmt("%s/data/data", root);
++	mkdir(root, 0700);
++	mkdir(str_fmt("%s/data", root), 0700);
++	mkdir(link, 0700);
++	free(link);
++	link = str_fmt("%s/data/data/%s", root, TERMUX_APP_PACKAGE_NAME);
++	symlink(datadir, link);
++	free(link);
++	free(datadir);
++
++	return root;
++}
++
+ /**
+  * Allocate the default on-disk filesystem root directory.
+  *
+@@ -45,7 +142,9 @@ dpkg_fsys_new_dir(void)
+ 	char *dir;
+ 
+ 	env = getenv("DPKG_ROOT");
+-	if (env == NULL) {
++	if (env == NULL && termux_datadir_rewrite_active()) {
++		dir = termux_fsys_new_dir();
++	} else if (env == NULL) {
+ 		dir = m_strdup("");
+ 	} else {
+ 		dir = m_strdup(env);
+--- a/lib/dpkg/fsys-hash.c
++++ b/lib/dpkg/fsys-hash.c
+@@ -79,6 +79,20 @@ fsys_hash_find_node(const char *name, enum fsys_hash_find_flags flags)
+ 	 * leading slash. */
+ 	name = path_skip_slash_dotslash(name);
+ 
++	/* Padded paths are stored with repeated '/' collapsed. */
++	if (strstr(name, "//")) {
++		char *collapsed = nfmalloc(strlen(name) + 1);
++		char *d = collapsed;
++		const char *s;
++
++		for (s = name; *s; s++)
++			if (*s != '/' || d == collapsed || d[-1] != '/')
++				*d++ = *s;
++		*d = '\0';
++		name = collapsed;
++		flags &= ~FHFF_NO_COPY;
++	}
++
+ 	pointerp = bins + (str_fnv_hash(name) % (BINS));
+ 	while (*pointerp) {
+ 		/* XXX: This should not be needed, but it has been a constant
+--- a/lib/dpkg/fsys.h
++++ b/lib/dpkg/fsys.h
+@@ -209,6 +209,9 @@ const char *dpkg_fsys_set_dir(const char *dir);
+ const char *dpkg_fsys_get_dir(void);
+ char *dpkg_fsys_get_path(const char *pathpart);
+ 
++int termux_datadir_rewrite_active(void);
++void termux_datadir_rewrite(char *buf, size_t len);
++
+ DPKG_END_DECLS
+ 
+ #endif /* LIBDPKG_FSYS_H */
+--- a/src/main/archives.c
++++ b/src/main/archives.c
+@@ -33,6 +33,7 @@
+ #include <string.h>
+ #include <time.h>
+ #include <fcntl.h>
++#include <md5.h>
+ #include <unistd.h>
+ #include <stdint.h>
+ #include <stdlib.h>
+@@ -348,6 +349,59 @@ does_replace(struct pkginfo *new_pkg, struct pkgbin *new_pkgbin,
+   return false;
+ }
+ 
++/*
++ * Like fd_fd_copy_and_md5(), but rewrites the placeholder in the data.
++ * The last bytes of each block are kept back and carried over to the
++ * next one, so that a placeholder split between two blocks is still
++ * found. The hash is taken over the rewritten data, matching the file
++ * on disk.
++ */
++static int
++termux_fd_fd_copy_rewrite_and_md5(int fd_in, int fd_out, char *hash, off_t size)
++{
++  char buf[DPKG_BUFFER_SIZE + 256];
++  size_t keep = 0, plen = 64;
++  unsigned char digest[16];
++  MD5_CTX ctx;
++  int i;
++
++  MD5Init(&ctx);
++  while (size > 0 || keep > 0) {
++    size_t want = size > DPKG_BUFFER_SIZE ? DPKG_BUFFER_SIZE : (size_t)size;
++    size_t total, emit;
++    ssize_t n = 0;
++
++    if (want > 0) {
++      n = fd_read(fd_in, buf + keep, want);
++      if (n < 0)
++        return -1;
++      if ((size_t)n != want) {
++        errno = EIO;
++        return -1;
++      }
++      size -= n;
++    }
++    total = keep + n;
++    termux_datadir_rewrite(buf, total);
++    emit = (size > 0 && total > plen) ? total - plen : total;
++    if (size > 0 && total <= plen)
++      emit = 0;
++    MD5Update(&ctx, (unsigned char *)buf, emit);
++    if (fd_write(fd_out, buf, emit) < 0)
++      return -1;
++    keep = total - emit;
++    memmove(buf, buf + emit, keep);
++    if (size == 0 && keep == 0)
++      break;
++  }
++  MD5Final(digest, &ctx);
++  for (i = 0; i < 16; i++)
++    sprintf(hash + i * 2, "%02x", digest[i]);
++  hash[MD5HASHLEN] = '\0';
++
++  return 0;
++}
++
+ static void
+ tarobject_extract(struct tarcontext *tc, struct tar_entry *te,
+                   const char *path, struct file_stat *st,
+@@ -379,6 +433,11 @@ tarobject_extract(struct tarcontext *tc, struct tar_entry *te,
+     fd_allocate_size(fd, 0, te->size);
+ 
+     newhash = nfmalloc(MD5HASHLEN + 1);
++    if (termux_datadir_rewrite_active()) {
++      if (termux_fd_fd_copy_rewrite_and_md5(tc->backendpipe, fd, newhash, te->size) < 0)
++        ohshite(_("cannot copy extracted data for '%.255s' to '%.255s'"),
++                te->name, fnamenewvb.buf);
++    } else
+     if (fd_fd_copy_and_md5(tc->backendpipe, fd, newhash, te->size, &err) < 0)
+       ohshit(_("cannot copy extracted data for '%.255s' to '%.255s': %s"),
+              te->name, fnamenewvb.buf, err.str);
+@@ -441,6 +500,7 @@ tarobject_extract(struct tarcontext *tc, struct tar_entry *te,
+     break;
+   case TAR_FILETYPE_SYMLINK:
+     /* We've already checked for an existing directory. */
++    termux_datadir_rewrite(te->linkname, strlen(te->linkname));
+     if (symlink(te->linkname, path))
+       ohshite(_("error creating symbolic link '%.255s'"), te->name);
+     debug(dbg_eachfiledetail, "tarobject symlink creating");
+--- a/src/main/main.c
++++ b/src/main/main.c
+@@ -751,7 +751,8 @@ int main(int argc, const char *const *argv) {
+   /* Always set environment, to avoid possible security risks. */
+   if (setenv("DPKG_ADMINDIR", dpkg_db_get_dir(), 1) < 0)
+     ohshite(_("unable to setenv for subprocesses"));
+-  if (setenv("DPKG_ROOT", dpkg_fsys_get_dir(), 1) < 0)
++  if (!termux_datadir_rewrite_active() &&
++      setenv("DPKG_ROOT", dpkg_fsys_get_dir(), 1) < 0)
+     ohshite(_("unable to setenv for subprocesses"));
+   force_string = get_force_string();
+   if (setenv("DPKG_FORCE", force_string, 1) < 0)
+--- a/src/main/script.c
++++ b/src/main/script.c
+@@ -96,7 +96,7 @@ setexecute(const char *path, struct stat *stab)
+ static const char *
+ maintscript_pre_exec(struct command *cmd)
+ {
+-	const char *instdir = dpkg_fsys_get_dir();
++	const char *instdir = termux_datadir_rewrite_active() ? "" : dpkg_fsys_get_dir();
+ 	const char *admindir = dpkg_db_get_dir();
+ 	const char *changedir;
+ 	size_t instdirlen = strlen(instdir);
+--- a/src/main/unpack.c
++++ b/src/main/unpack.c
+@@ -48,6 +48,8 @@
+ #include <dpkg/path.h>
+ #include <dpkg/command.h>
+ #include <dpkg/buffer.h>
++#include <dpkg/fdio.h>
++#include <dpkg/file.h>
+ #include <dpkg/subproc.h>
+ #include <dpkg/dir.h>
+ #include <dpkg/tarfn.h>
+@@ -159,6 +161,37 @@ deb_verify(const char *filename)
+   }
+ }
+ 
++/* Maintainer scripts get the same rewrite as the package files. */
++static void
++termux_rewrite_control_scripts(char *cidir, char *cidirrest)
++{
++  static const char *const scripts[] = {
++    PREINSTFILE, POSTINSTFILE, PRERMFILE, POSTRMFILE, "config", NULL
++  };
++  const char *const *script;
++
++  if (!termux_datadir_rewrite_active())
++    return;
++
++  for (script = scripts; *script; script++) {
++    struct varbuf vb = VARBUF_INIT;
++    struct dpkg_error err;
++    int fd;
++
++    strcpy(cidirrest, *script);
++    if (file_slurp(cidir, &vb, &err) < 0) {
++      dpkg_error_destroy(&err);
++      continue;
++    }
++    termux_datadir_rewrite(vb.buf, vb.used);
++    fd = open(cidir, O_WRONLY | O_TRUNC);
++    if (fd < 0 || fd_write(fd, vb.buf, vb.used) < 0 || close(fd) < 0)
++      ohshite(_("unable to rewrite '%.255s'"), cidir);
++    varbuf_destroy(&vb);
++  }
++  cidirrest[0] = '\0';
++}
++
+ static char *
+ get_control_dir(char *cidir)
+ {
+@@ -1261,6 +1294,8 @@ void process_archive(const char *filename) {
+   }
+   subproc_reap(pid, BACKEND " --control", 0);
+ 
++  termux_rewrite_control_scripts(cidir, cidirrest);
++
+   /* We want to guarantee the extracted files are on the disk, so that the
+    * subsequent renames to the info database do not end up with old or zero
+    * length files in case of a system crash. As neither dpkg-deb nor tar do
