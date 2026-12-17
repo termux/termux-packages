@@ -1,0 +1,95 @@
+--- a/libs/extc/process_stubs.c
++++ b/libs/extc/process_stubs.c
+@@ -364,7 +364,7 @@
+ 	char **argv;
+ 	if (isRaw) {
+ 		argv = (char**)alloc_private(sizeof(char*)*4);
+-		argv[0] = "/bin/sh";
++		argv[0] = "@TERMUX_PREFIX@/bin/sh";
+ 		argv[1] = "-c";
+ 		argv[2] = val_string(cmd);
+ 		argv[3] = NULL;
+--- a/std/cpp/_std/sys/ssl/Certificate.hx
++++ b/std/cpp/_std/sys/ssl/Certificate.hx
+@@ -61,7 +61,8 @@
+ 					"/etc/ssl/ca-bundle.pem", // OpenSUSE
+ 					"/etc/pki/tls/cacert.pem", // OpenELEC
+ 					"/etc/ssl/certs", // SLES10/SLES11
+-					"/system/etc/security/cacerts" // Android
++					"/system/etc/security/cacerts", // Android
++					"@TERMUX_PREFIX@/etc/tls/cert.pem" // Termux
+ 				];
+ 			case "BSD":
+ 				defPaths = [
+@@ -70,7 +71,7 @@
+ 					"/etc/openssl/certs/ca-certificates.crt", // NetBSD
+ 				];
+ 			case "Android":
+-				defPaths = ["/system/etc/security/cacerts"];
++				defPaths = ["/system/etc/security/cacerts", "@TERMUX_PREFIX@/etc/tls/cert.pem"];
+ 			default:
+ 		}
+ 		if (defPaths != null) {
+--- a/std/eval/_std/sys/ssl/Mbedtls.hx
++++ b/std/eval/_std/sys/ssl/Mbedtls.hx
+@@ -37,7 +37,8 @@
+ 					"/etc/ssl/ca-bundle.pem", // OpenSUSE
+ 					"/etc/pki/tls/cacert.pem", // OpenELEC
+ 					"/etc/ssl/certs", // SLES10/SLES11
+-					"/system/etc/security/cacerts" // Android
++					"/system/etc/security/cacerts", // Android
++					"@TERMUX_PREFIX@/etc/tls/cert.pem" // Termux
+ 				];
+ 			case "BSD":
+ 				[
+@@ -46,7 +47,7 @@
+ 					"/etc/openssl/certs/ca-certificates.crt", // NetBSD
+ 				];
+ 			case "Android":
+-				["/system/etc/security/cacerts"];
++				["/system/etc/security/cacerts", "@TERMUX_PREFIX@/etc/tls/cert.pem"];
+ 			default:
+ 				[];
+ 		}
+--- a/std/hl/_std/sys/ssl/Certificate.hx
++++ b/std/hl/_std/sys/ssl/Certificate.hx
+@@ -64,7 +64,8 @@
+ 					"/etc/ssl/ca-bundle.pem", // OpenSUSE
+ 					"/etc/pki/tls/cacert.pem", // OpenELEC
+ 					"/etc/ssl/certs", // SLES10/SLES11
+-					"/system/etc/security/cacerts" // Android
++					"/system/etc/security/cacerts", // Android
++					"@TERMUX_PREFIX@/etc/tls/cert.pem" // Termux
+ 				];
+ 			case "BSD":
+ 				defPaths = [
+@@ -73,7 +74,7 @@
+ 					"/etc/openssl/certs/ca-certificates.crt", // NetBSD
+ 				];
+ 			case "Android":
+-				defPaths = ["/system/etc/security/cacerts"];
++				defPaths = ["/system/etc/security/cacerts", "@TERMUX_PREFIX@/etc/tls/cert.pem"];
+ 			default:
+ 		}
+ 		if (defPaths != null) {
+--- a/std/neko/_std/sys/ssl/Certificate.hx
++++ b/std/neko/_std/sys/ssl/Certificate.hx
+@@ -59,7 +59,8 @@
+ 					"/etc/ssl/ca-bundle.pem", // OpenSUSE
+ 					"/etc/pki/tls/cacert.pem", // OpenELEC
+ 					"/etc/ssl/certs", // SLES10/SLES11
+-					"/system/etc/security/cacerts" // Android
++					"/system/etc/security/cacerts", // Android
++					"@TERMUX_PREFIX@/etc/tls/cert.pem" // Termux
+ 				];
+ 			case "BSD":
+ 				defPaths = [
+@@ -68,7 +69,7 @@
+ 					"/etc/openssl/certs/ca-certificates.crt", // NetBSD
+ 				];
+ 			case "Android":
+-				defPaths = ["/system/etc/security/cacerts"];
++				defPaths = ["/system/etc/security/cacerts", "@TERMUX_PREFIX@/etc/tls/cert.pem"];
+ 			default:
+ 		}
+ 		if (defPaths != null) {

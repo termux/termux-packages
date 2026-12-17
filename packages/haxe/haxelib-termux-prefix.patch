@@ -1,0 +1,40 @@
+--- a/extra/haxelib_src/src/haxelib/client/Main.hx
++++ b/extra/haxelib_src/src/haxelib/client/Main.hx
+@@ -1130,7 +1130,7 @@
+ 
+ 		if (!IS_WINDOWS) {
+ 			// on unixes, try to read system-wide config
+-			rep = try File.getContent("/etc/.haxelib").trim() catch (_:Dynamic) null;
++			rep = try File.getContent("@TERMUX_PREFIX@/etc/.haxelib").trim() catch (_:Dynamic) null;
+ 			if (rep == null)
+ 				throw "This is the first time you are running haxelib. Please run `haxelib setup` first";
+ 		} else {
+@@ -1157,10 +1157,10 @@
+ 		if (IS_WINDOWS)
+ 			return getWindowsDefaultGlobalRepositoryPath();
+ 
+-		return if (FileSystem.exists("/usr/share/haxe")) // for Debian
+-			'/usr/share/haxe/$REPNAME'
++		return if (FileSystem.exists("@TERMUX_PREFIX@/share/haxe")) // for Debian
++			'@TERMUX_PREFIX@/share/haxe/$REPNAME'
+ 		else if (Sys.systemName() == "Mac") // for newer OSX, where /usr/lib is not writable
+ 			'/usr/local/lib/haxe/$REPNAME'
+ 		else
+-			'/usr/lib/haxe/$REPNAME'; // for other unixes
++			'@TERMUX_PREFIX@/lib/haxe/$REPNAME'; // for other unixes
+ 	}
+--- a/extra/haxelib_src/src/legacyhaxelib/Main.hx
++++ b/extra/haxelib_src/src/legacyhaxelib/Main.hx
+@@ -557,10 +557,10 @@
+ 		var rep = try
+ 			sys.io.File.getContent(config_file)
+ 		catch( e : Dynamic ) try
+-			sys.io.File.getContent("/etc/.haxelib")
++			sys.io.File.getContent("@TERMUX_PREFIX@/etc/.haxelib")
+ 		catch( e : Dynamic ) {
+ 			if( setup ) {
+-				(win ? haxepath : "/usr/lib/haxe/")+REPNAME;
++				(win ? haxepath : "@TERMUX_PREFIX@/lib/haxe/")+REPNAME;
+ 			} else if( win ) {
+ 				// Windows have a default directory (no need for setup)
+ 				if( haxepath == null )

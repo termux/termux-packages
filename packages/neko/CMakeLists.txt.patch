@@ -1,0 +1,14 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -380,7 +380,10 @@
+ # compilers
+ # nekoc, nekoml, nekotools, and test.n
+ 
+-if (CMAKE_HOST_WIN32)
++if (HOST_NEKO_BIN)
++	set(set_neko_env "")
++	set(neko_exec NEKOPATH=${HOST_NEKO_BIN} ${HOST_NEKO_BIN}/neko)
++elseif (CMAKE_HOST_WIN32)
+ 	set(set_neko_env set NEKOPATH=${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
+ 	set(neko_exec $<TARGET_FILE:nekovm>)
+ else()
