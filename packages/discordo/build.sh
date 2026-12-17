@@ -47,6 +47,7 @@ termux_pkg_auto_update() {
 	response="$(curl -sL \
 		-H "X-GitHub-Api-Version: 2026-03-10" \
 		-H "Accept: application/vnd.github+json" \
+		-H "Authorization: token ${GITHUB_TOKEN}" \
 		"https://api.github.com/repos/ayn2op/discordo/commits/HEAD"
 	)"
 
@@ -62,8 +63,8 @@ termux_pkg_auto_update() {
 			echo "Date: $latest_commit_date"
 			echo "SHA:  $latest_commit_sha"
 			jq . <<< "$response"
-			return
 		} | tee "${GITHUB_STEP_SUMMARY:-/dev/null}" >&2
+		return
 	fi
 
 	# Massage the date into shape.
