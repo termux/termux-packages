@@ -37,7 +37,7 @@ pkg_declares_relation_to() {
 	local -a fields
 	local field relations
 	if [[ -z "${pkg_relations_cache[$pkg]+x}" ]]; then
-		for dir in packages root-packages x11-packages; do
+		for dir in packages root-packages x11-packages nightly-packages; do
 			if [[ -f "$dir/$pkg/build.sh" ]]; then
 				: "${TERMUX_PKG_MAKE_PROCESSES:=$(nproc)}"
 				arch=$(pkg_arch_for_build_sh "$dir/$pkg/build.sh")

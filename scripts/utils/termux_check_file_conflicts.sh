@@ -94,7 +94,7 @@ termux_deb_fingerprint() {
 
 termux_package_skips_platform_independent_check() {
 	local package="$1" dir script
-	for dir in packages root-packages x11-packages; do
+	for dir in packages root-packages x11-packages nightly-packages; do
 		script="$dir/$package/build.sh"
 		if [[ ! -f "$script" ]]; then
 			script="$(compgen -G "$dir/*/$package.subpackage.sh" | head -n 1 || true)"

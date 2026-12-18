@@ -58,7 +58,7 @@ jobs:
 
           files = json.loads(gh_api(["--paginate", f"repos/{repo}/pulls/{pr_number}/files"]).stdout)
 
-          build_sh_re = re.compile(r"^(?:packages|x11-packages|root-packages|disabled-packages)/[^/]+/build\.sh$")
+          build_sh_re = re.compile(r"^(?:packages|x11-packages|root-packages|nightly-packages|disabled-packages)/[^/]+/build\.sh$")
           added = [f for f in files if f["status"] == "added" and build_sh_re.match(f["filename"])]
 
           flagged = []

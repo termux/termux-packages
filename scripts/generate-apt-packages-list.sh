@@ -85,7 +85,7 @@ for arch in "aarch64" "arm" "i686" "x86_64"; do
 							done
 							if [[ "$subpkg_excluded" != true ]]; then
 								case "${TERMUX_SUBPKG_REPO:-}" in
-									main|x11|root) repo_name="termux-$TERMUX_SUBPKG_REPO" ;;
+									main|x11|root|nightly) repo_name="termux-$TERMUX_SUBPKG_REPO" ;;
 								esac
 								echo "$(basename "$subpkg" .subpackage.sh) $repo_name $APT_VERSION false"
 							fi

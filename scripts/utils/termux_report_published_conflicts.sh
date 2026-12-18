@@ -31,7 +31,7 @@ pkg_dir() {
 	# Prints the package's (or its parent's, if a subpackage) directory path,
 	# or nothing if it can't be found.
 	local pkg="$1" dir
-	for dir in packages root-packages x11-packages; do
+	for dir in packages root-packages x11-packages nightly-packages; do
 		[[ -f "$dir/$pkg/build.sh" ]] && { echo "$dir/$pkg"; return; }
 		compgen -G "$dir/*/$pkg.subpackage.sh" > /dev/null && {
 			dirname "$(compgen -G "$dir/*/$pkg.subpackage.sh" | head -n1)"

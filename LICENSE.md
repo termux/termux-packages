@@ -8,5 +8,5 @@ python are licensed under the same license as python).
 # License for the build infrastructure
 
 For build infrastructure outside the `packages/`, `x11-packages/`,
-`root-packages/`, and `disabled-packages/` folders the license is
+`root-packages/`, `nightly-packages/`, and `disabled-packages/` folders the license is
 [Apache License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0).

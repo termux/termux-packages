@@ -166,6 +166,13 @@ Remember that Termux is designed primarily for non-root use and we may
 remove functionality requiring root from packages if it interfere with
 non-root usage or cause build time issues.
 
+Nightly and development builds of packages are handled in a dedicated
+[apt repository](https://packages-cf.termux.dev/apt/termux-nightly/) whose build
+recipes you can find in [nightly-packages directory](/nightly-packages).
+It is not enabled by default. To use it, run `pkg install nightly-repo`.
+Packages there may be unstable, and they can depend only on packages from the
+main repository.
+
 Packages that do not comply with this policy may be requested in User Repository:
 https://github.com/termux-user-repository/tur
 

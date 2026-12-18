@@ -60,7 +60,7 @@ jobs:
               # True if version is not older than target, by dpkg rules (the epoch of version is ignored).
               return subprocess.run(["dpkg", "--compare-versions", version.split(":", 1)[-1], "ge", target], capture_output=True).returncode == 0
 
-          build_sh_re = re.compile(r"^(?:packages|x11-packages|root-packages)/([^/]+)/build\.sh$")
+          build_sh_re = re.compile(r"^(?:packages|x11-packages|root-packages|nightly-packages)/([^/]+)/build\.sh$")
           version_re = re.compile(r"^\+TERMUX_PKG_VERSION=[\"'(]*([^\"'\s]+)[\"']?\s*$", re.M)
 
           # 1. Find packages whose TERMUX_PKG_VERSION is changed by the pull request.
