@@ -1,4 +1,4 @@
-TERMUX_PKG_HOMEPAGE=https://www.libreoffice.org/
+TERMUX_PKG_HOMEPAGE="https://www.libreoffice.org/"
 TERMUX_PKG_DESCRIPTION="Free and open source cross-platform office suite"
 TERMUX_PKG_LICENSE="MPL-2.0, LGPL-3.0"
 TERMUX_PKG_MAINTAINER="@termux"
