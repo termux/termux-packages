@@ -186,8 +186,8 @@ termux_step_make() {
 	fi
 
 	local _jobs="$TERMUX_PKG_MAKE_PROCESSES"
-	# x86_64 OOMs on CI: drop LTO and debuginfo, and cap parallel rustc jobs.
-	if [[ "${TERMUX_ARCH}" == "x86_64" ]]; then
+	# Reduce memory usage on CI: drop LTO and debuginfo, and cap rustc jobs.
+	if [[ "${TERMUX_ARCH}" == "x86_64" || "${TERMUX_ARCH}" == "aarch64" ]]; then
 		export CARGO_PROFILE_RELEASE_LTO=off
 		export CARGO_PROFILE_RELEASE_DEBUG=0
 		_jobs=2
