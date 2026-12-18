@@ -1,0 +1,31 @@
+--- a/crates/fnox-client/src/path.rs
++++ b/crates/fnox-client/src/path.rs
+@@ -248,7 +248,7 @@
+ #[cfg(not(target_vendor = "apple"))]
+ fn default_tmpdir() -> PathBuf {
+     if cfg!(target_os = "android") {
+-        PathBuf::from("/data/local/tmp")
++        PathBuf::from("@TERMUX_PREFIX@/tmp")
+     } else if cfg!(windows) {
+         std::env::temp_dir()
+     } else {
+@@ -315,7 +315,7 @@
+     }
+ 
+     let digest = blake3::hash(base.to_string_lossy().as_bytes()).to_hex();
+-    PathBuf::from("/tmp")
++    PathBuf::from("@TERMUX_PREFIX@/tmp")
+         .join(format!("fnox-{}", rt.euid))
+         .join(&digest[..8])
+         .join("fnox")
+--- a/src/daemon.rs
++++ b/src/daemon.rs
+@@ -2251,7 +2251,7 @@
+         RuntimeEnv::from_process()
+             .tmpdir
+             .join(format!("fnox-{uid}")),
+-        PathBuf::from("/tmp").join(format!("fnox-{uid}")),
++        PathBuf::from("@TERMUX_PREFIX@/tmp").join(format!("fnox-{uid}")),
+     ];
+     let create_error =
+         |e: std::io::Error| FnoxError::Config(format!("Failed to create daemon runtime dir: {e}"));

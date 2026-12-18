@@ -1,0 +1,71 @@
+--- a/crates/fnox-client/src/peer.rs
++++ b/crates/fnox-client/src/peer.rs
+@@ -7,7 +7,7 @@
+ /// Checks that the process on the other end of the socket `fd` runs as the
+ /// current effective user.
+ pub fn verify_peer(fd: RawFd) -> io::Result<()> {
+-    #[cfg(target_os = "linux")]
++    #[cfg(any(target_os = "linux", target_os = "android"))]
+     {
+         let mut cred = libc::ucred {
+             pid: 0,
+@@ -43,6 +43,7 @@
+     }
+     #[cfg(not(any(
+         target_os = "linux",
++        target_os = "android",
+         target_os = "macos",
+         target_os = "freebsd",
+         target_os = "openbsd"
+@@ -58,6 +59,7 @@
+ 
+ #[cfg(any(
+     target_os = "linux",
++    target_os = "android",
+     target_os = "macos",
+     target_os = "freebsd",
+     target_os = "openbsd"
+@@ -71,6 +73,7 @@
+ 
+ #[cfg(any(
+     target_os = "linux",
++    target_os = "android",
+     target_os = "macos",
+     target_os = "freebsd",
+     target_os = "openbsd"
+--- a/crates/fnox-client/src/lib.rs
++++ b/crates/fnox-client/src/lib.rs
+@@ -83,6 +83,7 @@
+ pub const fn platform_supported() -> bool {
+     cfg!(any(
+         target_os = "linux",
++        target_os = "android",
+         target_os = "macos",
+         target_os = "freebsd",
+         target_os = "openbsd",
+--- a/src/daemon.rs
++++ b/src/daemon.rs
+@@ -891,6 +891,7 @@
+ pub async fn serve(cli: &Cli, idle_timeout: Duration, user_socket: Option<bool>) -> Result<()> {
+     #[cfg(not(any(
+         target_os = "linux",
++        target_os = "android",
+         target_os = "macos",
+         target_os = "freebsd",
+         target_os = "openbsd",
+@@ -910,6 +911,7 @@
+         unix,
+         not(any(
+             target_os = "linux",
++            target_os = "android",
+             target_os = "macos",
+             target_os = "freebsd",
+             target_os = "openbsd"
+@@ -925,6 +927,7 @@
+ 
+     #[cfg(any(
+         target_os = "linux",
++        target_os = "android",
+         target_os = "macos",
+         target_os = "freebsd",
+         target_os = "openbsd",
