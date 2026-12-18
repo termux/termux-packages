@@ -92,6 +92,10 @@ source "$TERMUX_SCRIPTDIR/scripts/build/termux_step_setup_cgct_environment.sh"
 # shellcheck source=scripts/build/setup/termux_setup_capnp.sh
 source "$TERMUX_SCRIPTDIR/scripts/build/setup/termux_setup_capnp.sh"
 
+# Utility function for setting up cargo auditable.
+# shellcheck source=scripts/build/setup/termux_setup_cargo_auditable.sh
+source "$TERMUX_SCRIPTDIR/scripts/build/setup/termux_setup_cargo_auditable.sh"
+
 # Utility function for setting up Cargo C-ABI helpers.
 # shellcheck source=scripts/build/setup/termux_setup_cargo_c.sh
 source "$TERMUX_SCRIPTDIR/scripts/build/setup/termux_setup_cargo_c.sh"
