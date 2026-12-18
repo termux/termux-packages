@@ -4,10 +4,9 @@ TERMUX_PKG_LICENSE="PHP-3.01"
 TERMUX_PKG_LICENSE_FILE=LICENSE
 TERMUX_PKG_MAINTAINER="@termux"
 # Please revbump php-* extensions along with "minor" bump (e.g. 8.1.x to 8.2.0)
-TERMUX_PKG_VERSION="8.5.13"
-TERMUX_PKG_REVISION=1
+TERMUX_PKG_VERSION="8.5.14"
 TERMUX_PKG_SRCURL="https://github.com/php/php-src/archive/refs/tags/php-${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=2ca41e53ffb89b448e134a428a421ed7415450e7fb0063ff405690337fdc6bd9
+TERMUX_PKG_SHA256=d0adc061d393462c185bdea1cb597ae96670b7e18bb4968da0d7be0910fd8292
 # Build native php for phar to build (see pear-Makefile.frag.patch):
 TERMUX_PKG_HOSTBUILD=true
 # Build the native php without xml support as we only need phar:
