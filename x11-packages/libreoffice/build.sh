@@ -119,6 +119,32 @@ TERMUX_PKG_EXTRA_CONFIGURE_ARGS="
 --with-build-platform-configure-options=--disable-python
 "
 
+termux_pkg_auto_update() {
+	local branch branches latest_version=""
+	# we are doing this because repology keep reporting the version that doesn't exist in
+	# https://download.documentfoundation.org/libreoffice/src
+	# mostly because it report versions from what other distributions are shipping
+	branches="$(
+		curl -fsSL --retry 5 https://download.documentfoundation.org/libreoffice/stable/ |
+			grep -oP 'href="\K[0-9]+(\.[0-9]+)+(?=/")' |
+			sort -rV || true
+	)"
+	for branch in ${branches}; do
+		latest_version="$(
+			curl -fsSL --retry 5 "https://download.documentfoundation.org/libreoffice/src/${branch}/" 2>/dev/null |
+				grep -oP 'href="libreoffice-\K[0-9]+(\.[0-9]+)+(?=\.tar\.xz")' |
+				sort -rV | head -n1 || true
+		)"
+		[[ -n "${latest_version}" ]] && break
+	done
+
+	if [[ -z "$latest_version" ]]; then
+		echo "WARN: Unable to get the latest version." >&2
+		return
+	fi
+	termux_pkg_upgrade_version "${latest_version}"
+}
+
 termux_step_pre_configure() {
 	export KF6INC="$TERMUX_PREFIX/include"
 	export KF6LIB="$TERMUX_PREFIX/lib"
