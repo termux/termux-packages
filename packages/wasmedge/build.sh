@@ -3,10 +3,10 @@ TERMUX_PKG_DESCRIPTION="A lightweight, high-performance, and extensible WebAssem
 TERMUX_PKG_LICENSE="Apache-2.0"
 TERMUX_PKG_LICENSE_FILE="LICENSE, LICENSE.spdx"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="0.18.2"
+TERMUX_PKG_VERSION="0.19.0"
 # Use source tarball from release assets to get VERSION file for proper version number
 TERMUX_PKG_SRCURL="https://github.com/WasmEdge/WasmEdge/releases/download/${TERMUX_PKG_VERSION}/WasmEdge-${TERMUX_PKG_VERSION}-src.tar.gz"
-TERMUX_PKG_SHA256=952fa2b46225c44e5f41791f8b1341b93fe363c866e71a4ea0f7dfe052a73d8c
+TERMUX_PKG_SHA256=df6ba6556abe7bd7290ea9e4e9c581bfd3908a125b74ce19a9a561eb1e1e5e2c
 TERMUX_PKG_DEPENDS="fmt, libc++, libspdlog"
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_EXTRA_CONFIGURE_ARGS="
