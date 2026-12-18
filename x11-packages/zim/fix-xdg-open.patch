@@ -1,0 +1,53 @@
+diff --git a/data/manual/Help/Default_Applications.txt b/data/manual/Help/Default_Applications.txt
+index ea58b3ad..0eb79fb8 100644
+--- a/data/manual/Help/Default_Applications.txt
++++ b/data/manual/Help/Default_Applications.txt
+@@ -50,7 +50,7 @@ When the user adds a new application zim creates a new ''.desktop'' file in the
+ 
+ Zim uses the XDG MimeInfo spec or the ''mimetypes'' module to determine file types. As an extension for URL and URI schemes the "''x-scheme-handler/''" mimetype is used. So "''x-scheme-handler/http''" is used to configure the webbrowser, "''x-scheme-handler/mailto''" for the email client, etc.
+ 
+-If no default application is found, zim uses operating system-specific fallbacks. For files and email this mean calling "''os.startfile()''" on Windows, the "''open''" command on OSX, and the "''xdg-open''" and "''xdg-email''" commands on Linux and unix other systems. For URLs the "''webbrowser''" module is used as generic fallback. The "''webbrowser''" module is also used for files and email when e.g. the "''xdg-open''" or "''xdg-email''" commands are not found. (The ''webbrowser'' module does not only check specific browsers but also tries system APIs that handle files as well.)
++If no default application is found, zim uses operating system-specific fallbacks. For files and email this mean calling "''os.startfile()''" on Windows, the "''open''" command on OSX, and the "''xdg-utils-xdg-open''" and "''xdg-email''" commands on Linux and unix other systems. For URLs the "''webbrowser''" module is used as generic fallback. The "''webbrowser''" module is also used for files and email when e.g. the "''xdg-utils-xdg-open''" or "''xdg-email''" commands are not found. (The ''webbrowser'' module does not only check specific browsers but also tries system APIs that handle files as well.)
+ 
+ So on Windows, zim uses the XDG system to store application preferences, even though this is not the native system on windows. The fallback is an API (''os.startfile()'') that uses applications known to the Windows registry. As a result zim will just use the default installed applications on Windows, but this can be overruled by installing Desktop Entry files.
+ 
+diff --git a/zim/gui/applications.py b/zim/gui/applications.py
+index 98f75b07..fc9848be 100644
+--- a/zim/gui/applications.py
++++ b/zim/gui/applications.py
+@@ -422,7 +422,7 @@ class ApplicationManager(object):
+ 		elif sys.platform == 'darwin':
+ 			app = Application('open')
+ 		else: # linux and friends
+-			app = Application('xdg-open')
++			app = Application('xdg-utils-xdg-open')
+ 
+ 		if app.tryexec():
+ 			return app
+@@ -456,7 +456,7 @@ class ApplicationManager(object):
+ 	def get_fallback_webbrowser(klass):
+ 		# Don't use mimetype lookup here, this is a fallback
+ 		# should handle all URL types
+-		# The webbrowser module knows about utils like xdg-open
++		# The webbrowser module knows about utils like xdg-utils-xdg-open
+ 		# so will find the right thing to do one way or the other
+ 		return WebBrowser()
+ 
+@@ -639,7 +639,7 @@ def open_url(widget, url):
+ 	if url.startswith('file:/'):
+ 		# Special case, force to browser (and not use open_file())
+ 		# even though the result may be the same if the browser is
+-		# dispatched through xdg-open, gnome-open, ...)
++		# dispatched through xdg-utils-xdg-open, gnome-open, ...)
+ 		_open_with_webbrowser(widget, url)
+ 	elif url.startswith('outlook:') and hasattr(os, 'startfile'):
+ 		# Special case for outlook folder paths on windows
+@@ -716,7 +716,7 @@ def edit_file(widget, file, istextfile=None):
+ 	'''
+ 	## FIXME force using real text editor, even when file has not
+ 	## text mimetype. This now goes wrong when editing e.g. a html
+-	## template when the editor is "xdg-open" on linux or default
++	## template when the editor is "xdg-utils-xdg-open" on linux or default
+ 	## os.startfile() on windows...
+ 
+ 	if not file.exists():
