@@ -1,0 +1,33 @@
+--- a/share/completion/man
++++ b/share/completion/man
+@@ -119,7 +119,7 @@
+ 
+         [ "$manpath" ] ||
+         manpath=$(manpath 2>/dev/null) ||
+-        manpath=${MANPATH:-/usr/man:/usr/share/man:/usr/local/man:/usr/local/share/man}
++        manpath=${MANPATH:-@TERMUX_PREFIX@/share/man}
+         IFS=:
+         manpath=($manpath)
+         IFS=
+--- a/share/completion/ssh
++++ b/share/completion/ssh
+@@ -275,7 +275,7 @@
+                 esac
+         done <(sed -e 's/#.*//' -e 's/[Hh][Oo][Ss][Tt][[:blank:]]*=/host /' "$config" 2>/dev/null)
+         # currently, we always read known-hosts files from the default location
+-        for file in /etc/ssh/ssh_known_hosts ~/.ssh/known_hosts; do
++        for file in @TERMUX_PREFIX@/etc/ssh/ssh_known_hosts ~/.ssh/known_hosts; do
+                 if ! [ -r "$file" ]; then
+                         continue
+                 fi
+--- a/share/completion/sv
++++ b/share/completion/sv
+@@ -37,7 +37,7 @@
+                 if $needcmd; then
+                         complete -- $commands
+                 else
+-                        typeset svdir="${SVDIR:-/var/service}"
++                        typeset svdir="${SVDIR:-@TERMUX_PREFIX@/var/service}"
+                         svdir="${svdir%/}"
+                         typeset svc
+                         for svc in "${svdir}/"*; do
