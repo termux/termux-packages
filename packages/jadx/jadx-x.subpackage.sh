@@ -1,5 +1,5 @@
 TERMUX_SUBPKG_DESCRIPTION="Dex to Java decompiler GUI"
 TERMUX_SUBPKG_INCLUDE="bin/jadx-gui"
-TERMUX_SUBPKG_DEPENDS="openjdk-21-x"
+TERMUX_SUBPKG_DEPENDS="openjdk-21-x | openjdk-25-x | openjdk-17-x"
 TERMUX_SUBPKG_PLATFORM_INDEPENDENT=true
 
