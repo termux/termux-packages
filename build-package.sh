@@ -72,6 +72,11 @@ export TERMUX_REPO_PKG_FORMAT
 # shellcheck source=scripts/build/termux_error_exit.sh
 source "$TERMUX_SCRIPTDIR/scripts/build/termux_error_exit.sh"
 
+# Shared helper for mirror:// resolution, https:// fallback rewriting, and git mirrors.
+# shellcheck source=scripts/build/get_source/termux_resolve_mirror_urls.sh
+source "$TERMUX_SCRIPTDIR/scripts/build/get_source/termux_resolve_mirror_urls.sh"
+termux_export_git_mirrors
+
 # Utility function to download a resource with an expected checksum.
 # shellcheck source=scripts/build/termux_download.sh
 source "$TERMUX_SCRIPTDIR/scripts/build/termux_download.sh"

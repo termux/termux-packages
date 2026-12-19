@@ -36,6 +36,8 @@ export TERMUX_PACKAGE_LIBRARY=bionic
 mkdir -p "$TERMUX_PKG_TMPDIR"
 
 # Build tools.
+. "$TERMUX_SCRIPTDIR"/scripts/build/get_source/termux_resolve_mirror_urls.sh
+termux_export_git_mirrors
 . "$TERMUX_SCRIPTDIR"/scripts/build/termux_download.sh
 (. "$TERMUX_SCRIPTDIR"/scripts/build/setup/termux_setup_cargo_c.sh
 	termux_setup_cargo_c
