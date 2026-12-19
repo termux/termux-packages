@@ -1,0 +1,27 @@
+local x = tensor.from({{0,0},{0,1},{1,0},{1,1}})
+local y = tensor.from({{0},{1},{1},{0}})
+
+local model = nn.Sequential({
+    nn.Linear(2, 8),
+    nn.ReLU(),
+    nn.Linear(8, 1),
+    nn.Sigmoid()
+})
+
+local opt = optim.SGD(model:parameters(), 0.1)
+local loss_fn = nn.MSELoss()
+
+for i = 1, 2000 do
+    local pred = model:forward(x)
+    local loss = loss_fn:forward(pred, y)
+
+    opt:zero_grad()
+    backward(loss)
+    opt:step()
+
+    if i % 200 == 0 then
+        print("step", i, "loss", loss:item())
+    end
+end
+# 这是注释
+print(model:forward(x))
