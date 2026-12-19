@@ -1,8 +1,6 @@
-diff --git a/setup/build.py b/setup/build.py
-index 4442431..5221ff0 100644
 --- a/setup/build.py
-+++ b/setup/build.py
-@@ -529,7 +529,7 @@ class Build(Command):
++++ w/setup/build.py
+@@ -533,7 +533,7 @@ class Build(Command):
                  self.build_pyqt_extension(ext, sbf)
  
          if opts.only in {'all', 'headless'}:
@@ -11,10 +9,8 @@ index 4442431..5221ff0 100644
  
      def dest(self, ext, env):
          return os.path.join(self.output_dir, getattr(ext, 'name', ext)) + env.dest_ext
-diff --git a/setup/build_environment.py b/setup/build_environment.py
-index 76e8b81..13a58ca 100644
 --- a/setup/build_environment.py
-+++ b/setup/build_environment.py
++++ w/setup/build_environment.py
 @@ -9,6 +9,7 @@ import os
  import re
  import shutil
@@ -26,7 +22,7 @@ index 76e8b81..13a58ca 100644
 @@ -18,10 +19,19 @@ NMAKE = RC = msvc = MT = win_inc = win_lib = win_cc = win_ld = None
  
  @lru_cache(maxsize=2)
- def pyqt_sip_abi_version():
+ def pyqt_bindings_dir() -> str | None:
 -    import PyQt6
 +    try:
 +        import PyQt6
@@ -35,17 +31,17 @@ index 76e8b81..13a58ca 100644
  
 +    candidate_paths = []
      if getattr(PyQt6, '__file__', None):
--        bindings_path = os.path.join(os.path.dirname(PyQt6.__file__), 'bindings', 'QtCore', 'QtCore.toml')
-+        candidate_paths.append(os.path.join(os.path.dirname(PyQt6.__file__), 'bindings', 'QtCore', 'QtCore.toml'))
+-        ans = os.path.join(os.path.dirname(PyQt6.__file__), 'bindings')
++        candidate_paths.append(os.path.join(os.path.dirname(PyQt6.__file__), 'bindings'))
 +    termux_prefix = os.environ.get('TERMUX_PREFIX', '/data/data/com.termux/files/usr')
 +    for pyver in [f'python{sys.version_info.major}.{sys.version_info.minor}', 'python3.14']:
-+        candidate_paths.append(os.path.join(termux_prefix, 'lib', pyver, 'site-packages', 'PyQt6', 'bindings', 'QtCore', 'QtCore.toml'))
++        candidate_paths.append(os.path.join(termux_prefix, 'lib', pyver, 'site-packages', 'PyQt6', 'bindings'))
 +
-+    for bindings_path in candidate_paths:
-         if os.path.exists(bindings_path):
-             with open(bindings_path) as f:
-                 raw = f.read()
-@@ -127,8 +137,8 @@ freetype_lib_dirs = []
++    for ans in candidate_paths:
+         if os.path.isdir(ans):
+             return ans
+     return None
+@@ -137,8 +147,8 @@ freetype_lib_dirs = []
  freetype_libs = []
  freetype_inc_dirs = []
  
@@ -56,7 +52,7 @@ index 76e8b81..13a58ca 100644
  
  usb_library = 'usb' if isfreebsd else 'usb-1.0'
  
-@@ -156,7 +166,9 @@ uchardet_inc_dirs, uchardet_lib_dirs, uchardet_libs = [], [], ['uchardet']
+@@ -164,7 +174,9 @@ uchardet_inc_dirs, uchardet_lib_dirs, uchardet_libs = [], [], ['uchardet']
  openssl_inc_dirs, openssl_lib_dirs = [], []
  
  piper_inc_dirs, piper_lib_dirs, piper_libs = [], [], []
@@ -66,7 +62,7 @@ index 76e8b81..13a58ca 100644
  
  ICU = sw = ''
  
-@@ -225,37 +237,37 @@ elif ismacos:
+@@ -231,37 +243,37 @@ elif ismacos:
      libjxl_lib_dirs = [sw_lib_dir]
      libjxl_libs = ['jxl', 'jxl_threads', 'jxl_cms']
  else:
@@ -122,11 +118,9 @@ index 76e8b81..13a58ca 100644
              if lib and lib not in ffmpeg_lib_dirs:
                  ffmpeg_lib_dirs.append(lib)
  
-diff --git a/setup/extensions.json b/setup/extensions.json
-index 26066d2..cacc22a 100644
 --- a/setup/extensions.json
-+++ b/setup/extensions.json
-@@ -101,7 +103,9 @@
++++ w/setup/extensions.json
+@@ -96,7 +96,9 @@
          "name": "lzx",
          "sources": "calibre/utils/lzx/lzxmodule.c calibre/utils/lzx/compressor.c calibre/utils/lzx/lzxd.c calibre/utils/lzx/lzc.c calibre/utils/lzx/lzxc.c",
          "inc_dirs": "calibre/utils/lzx",
@@ -137,7 +131,7 @@ index 26066d2..cacc22a 100644
      },
      {
          "name": "freetype",
-@@ -142,7 +146,9 @@
+@@ -141,7 +143,9 @@
  		"needs_c++": "17",
          "libraries": "!piper_libs",
          "lib_dirs": "!piper_lib_dirs",
@@ -148,7 +142,7 @@ index 26066d2..cacc22a 100644
      },
      {
          "name": "seq2seq",
-@@ -151,7 +157,9 @@
+@@ -150,7 +154,9 @@
          "needs_c++": "17",
          "libraries": "!onnx_libs",
          "lib_dirs": "!onnx_lib_dirs",
@@ -159,10 +153,8 @@ index 26066d2..cacc22a 100644
      },
      {
          "name": "html_as_json",
-diff --git a/setup/install.py b/setup/install.py
-index 3888603..915cd2f 100644
 --- a/setup/install.py
-+++ b/setup/install.py
++++ w/setup/install.py
 @@ -142,7 +142,7 @@ class Develop(Command):
              raise SystemExit(1)
          # Ensure any config files created as a side effect of importing calibre
@@ -181,11 +173,9 @@ index 3888603..915cd2f 100644
  
      def add_options(self, parser):
          parser.add_option('--prefix', help='Installation prefix.')
-diff --git a/setup/resources.py b/setup/resources.py
-index 6f5794d..d969590 100644
 --- a/setup/resources.py
-+++ b/setup/resources.py
-@@ -116,7 +116,7 @@ class RapydScript(Command):  # {{{
++++ w/setup/resources.py
+@@ -123,7 +123,7 @@ class RapydScript(Command):  # {{{
  
  class Resources(Command):  # {{{
      description = 'Compile various needed calibre resources'
@@ -194,10 +184,8 @@ index 6f5794d..d969590 100644
      SYSTEM_CAMOUFOX_PATH = os.path.join(Command.RESOURCES, 'system-camoufox.json')
  
      def add_options(self, parser):
-diff --git a/setup/translations.py b/setup/translations.py
-index d66d7f0..10c1236 100644
 --- a/setup/translations.py
-+++ b/setup/translations.py
++++ w/setup/translations.py
 @@ -27,6 +27,16 @@ from setup import Command, __appname__, __version__, build_cache_dir, dump_json,
  from setup.iso_codes import iso_data
  from setup.parallel_build import batched_parallel_jobs
@@ -215,7 +203,7 @@ index d66d7f0..10c1236 100644
  
  def serialize_msgid(text):
      """Serialize a string in the format used by msgid in GNU POT files."""
-@@ -433,7 +443,7 @@ class Translations(POT):  # {{{
+@@ -489,7 +499,7 @@ class Translations(POT):  # {{{
              if ln in lcdata:
                  ld = lcdata[ln]
                  lcdest = self.j(self.d(dest), 'lcdata.calibre_msgpack')
@@ -224,7 +212,7 @@ index d66d7f0..10c1236 100644
  
                  with open(lcdest, 'wb') as lcf:
                      lcf.write(msgpack_dumps(ld))
-@@ -524,7 +534,7 @@ class Translations(POT):  # {{{
+@@ -580,7 +590,7 @@ class Translations(POT):  # {{{
          except OSError as err:
              if err.errno != errno.EEXIST:
                  raise
@@ -233,7 +221,7 @@ index d66d7f0..10c1236 100644
  
          with open(dest, 'wb') as f:
              f.write(msgpack_dumps(stats))
-@@ -905,7 +915,7 @@ class ISO639(Command):  # {{{
+@@ -961,7 +971,7 @@ class ISO639(Command):  # {{{
              nm[base_name] = threeb
  
          x = {'by_2': by_2, 'by_3': by_3, 'codes2': codes2, 'codes3': codes3, '2to3': m2to3, '3to2': m3to2, 'name_map': nm}
@@ -242,7 +230,7 @@ index d66d7f0..10c1236 100644
  
          with open(dest, 'wb') as f:
              f.write(msgpack_dumps(x))
-@@ -945,7 +955,7 @@ class ISO3166(ISO639):  # {{{
+@@ -1001,7 +1011,7 @@ class ISO3166(ISO639):  # {{{
              if three:
                  three_map[str(three)] = two
          x = {'names': name_map, 'codes': frozenset(codes), 'three_map': three_map}
@@ -251,10 +239,8 @@ index d66d7f0..10c1236 100644
  
          with open(dest, 'wb') as f:
              f.write(msgpack_dumps(x))
-diff --git a/src/calibre/utils/localization.py b/src/calibre/utils/localization.py
-index 38e5c3b..2baa272 100644
 --- a/src/calibre/utils/localization.py
-+++ b/src/calibre/utils/localization.py
++++ w/src/calibre/utils/localization.py
 @@ -8,7 +8,36 @@ import re
  from typing import TYPE_CHECKING, Any, NotRequired, TypedDict, overload
  

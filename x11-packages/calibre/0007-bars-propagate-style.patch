@@ -1,6 +1,6 @@
 --- a/src/calibre/gui2/bars.py
 +++ b/src/calibre/gui2/bars.py
-@@ -167,6 +167,8 @@
+@@ -180,6 +180,8 @@ class ToolBar(QToolBar):  # {{{
          QToolBar.resizeEvent(self, a0)
          style = self.get_text_style()
          self.setToolButtonStyle(style)
@@ -9,16 +9,16 @@
          if self.showing_donate:
              donate_button = self.donate_button
              assert donate_button is not None
-@@ -244,6 +246,8 @@
-             self.all_widgets.append(ch)
+@@ -260,6 +262,8 @@ class ToolBar(QToolBar):  # {{{
          if hasattr(ch, 'setAutoRaise'):  # is a QToolButton or similar
+             ch = cast('QToolButton', ch)
              ch.setAutoRaise(True)
 +            if hasattr(ch, 'setToolButtonStyle'):
 +                ch.setToolButtonStyle(self.get_text_style())
              m = ac.menu()
              if m is not None:
                  if menu_mode is not None:
-@@ -825,6 +829,8 @@
+@@ -850,6 +854,8 @@ class BarsManager(QObject):
          for bar in self.bars:
              bar.setIconSize(QSize(sz, sz))
              bar.setToolButtonStyle(style)
