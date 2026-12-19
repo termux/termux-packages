@@ -1,0 +1,17 @@
+diff --git a/compiler-rt/lib/builtins/CMakeLists.txt b/compiler-rt/lib/builtins/CMakeLists.txt
+--- a/compiler-rt/lib/builtins/CMakeLists.txt
++++ b/compiler-rt/lib/builtins/CMakeLists.txt
+@@ -700,6 +700,13 @@
+   ${arm_Thumb1_VFPv2_SP_SOURCES}
+   ${arm_Thumb1_icache_SOURCES}
+ )
++# VFP helper assembly needs FP registers usable: build it softfp+vfpv3-d16
++# even though the arm target flags are -mfloat-abi=soft (the __ARM_FP
++# configure check runs with CMAKE_C_FLAGS, where the Android target
++# default is softfp, so these sources are kept but fail to assemble
++# under soft).
++set_source_files_properties(${arm_Thumb1_VFPv2_DP_SOURCES} ${arm_Thumb1_VFPv2_SP_SOURCES} ${arm_Thumb1_SjLj_EH_SOURCES}
++  PROPERTIES COMPILE_FLAGS "-mfpu=vfpv3-d16 -mfloat-abi=softfp")
+ 
+ # base functionality for Arm Targets prior to Arm v7-a and Armv6-m such as v6,
+ # v5t, v4t
