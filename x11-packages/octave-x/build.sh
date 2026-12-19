@@ -12,6 +12,7 @@ TERMUX_PKG_RECOMMENDS="gnuplot, less"
 TERMUX_PKG_BREAKS="octave-static, octave-x-static"
 TERMUX_PKG_CONFLICTS="octave, octave-static, octave-x-static"
 TERMUX_PKG_REPLACES="octave-static, octave-x-static"
+TERMUX_PKG_PROVIDES="octave"
 TERMUX_PKG_NO_STATICSPLIT=true
 TERMUX_PKG_BUILD_IN_SRC=true
 # gl_cv_cc_visibility=no prevents error about no '-fvisibility=hidden'
