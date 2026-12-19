@@ -1,20 +1,18 @@
-#!/data/data/com.termux/files/usr/bin/bash
-#
-# build.sh - ZML 解释器 Termux 构建脚本
-set -e
+TERMUX_PKG_HOMEPAGE=https://github.com/eppa74/ZML
+TERMUX_PKG_DESCRIPTION="ZML (Zinc Machine Language) - a lightweight scripting language with tensor and neural network support"
+TERMUX_PKG_LICENSE="MIT"
+TERMUX_PKG_MAINTAINER="@eppa74"
+TERMUX_PKG_VERSION=0.1.0
+TERMUX_PKG_SRCURL=https://github.com/eppa74/ZML/archive/refs/tags/0.1.0.tar.gz
+TERMUX_PKG_SHA256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+TERMUX_PKG_DEPENDS="libc++"
+TERMUX_PKG_BUILD_IN_SRC=true
 
-TERMUX_PKG_NAME="zml"
+termux_step_make() {
+	$CXX $CXXFLAGS -std=c++17 -pthread zinc_ml.cpp -o zinc_ml $LDFLAGS
+}
 
-# 进入源码目录（Termux 构建时会把整个包目录复制到构建环境）
-cd "$TERMUX_PKG_SRCDIR"
-
-# 编译解释器
-clang++ zinc_ml.cpp -O2 -std=c++17 -pthread -o zinc_ml
-
-# 安装二进制到 $PREFIX/bin
-mkdir -p "$TERMUX_PKG_DESTDIR/$PREFIX/bin"
-cp zinc_ml "$TERMUX_PKG_DESTDIR/$PREFIX/bin/zinc_ml"
-
-# 安装示例脚本到 $PREFIX/share/zml（可选）
-mkdir -p "$TERMUX_PKG_DESTDIR/$PREFIX/share/zml"
-cp xor.zml "$TERMUX_PKG_DESTDIR/$PREFIX/share/zml/" 2>/dev/null || true
+termux_step_make_install() {
+	install -Dm755 zinc_ml "$PREFIX/bin/zinc_ml"
+	install -Dm644 xor.zml "$PREFIX/share/zml/xor.zml"
+}
