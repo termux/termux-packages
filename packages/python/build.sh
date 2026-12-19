@@ -6,16 +6,15 @@ TERMUX_PKG_LICENSE_FILE="LICENSE"
 TERMUX_PKG_MAINTAINER="Yaksh Bariya <thunder-coding@termux.dev>"
 # Revbump tk after updating
 TERMUX_PKG_VERSION=(
-	"3.14.10"
+	"3.14.11"
 	"f358ab52bf2932ad55b1a72a29c9762169e6ac47"
 )
-TERMUX_PKG_REVISION=3
 TERMUX_PKG_SRCURL=(
 	"https://www.python.org/ftp/python/${TERMUX_PKG_VERSION[0]}/Python-${TERMUX_PKG_VERSION[0]}.tar.xz"
 	"https://salsa.debian.org/cpython-team/python3-defaults/-/archive/${TERMUX_PKG_VERSION[1]}/python3-defaults-${TERMUX_PKG_VERSION[1]}.tar.gz"
 )
 TERMUX_PKG_SHA256=(
-	de414a57119abef52784d8993e341d53aed635fc2b05c2607d9f98a2c5b72032
+	700b6544c39dab58dcde2d9358e77a3408995aa1bf9fa6eb51105432fe4e6335
 	3b7a76c144d39f5c4a2c7789fd4beb3266980c2e667ad36167e1e7a357c684b0
 )
 TERMUX_PKG_AUTO_UPDATE=false
