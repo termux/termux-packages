@@ -185,13 +185,10 @@ termux_step_make() {
 		export CARGO_TARGET_${env_name}_RUSTFLAGS+=" -C link-arg=$($CC -print-libgcc-file-name)"
 	fi
 
-	local _jobs="$TERMUX_PKG_MAKE_PROCESSES"
-	# x86_64 OOMs on CI: drop LTO and debuginfo, and cap parallel rustc jobs.
-	if [[ "${TERMUX_ARCH}" == "x86_64" ]]; then
-		export CARGO_PROFILE_RELEASE_LTO=off
-		export CARGO_PROFILE_RELEASE_DEBUG=0
-		_jobs=2
-	fi
+	# Reduce memory usage on CI: drop LTO and debuginfo, and cap rustc jobs.
+	export CARGO_PROFILE_RELEASE_LTO=off
+	export CARGO_PROFILE_RELEASE_DEBUG=0
+	local _jobs=2
 
 	local _release_opt="--release"
 	if [ "$TERMUX_DEBUG_BUILD" = "true" ]; then
