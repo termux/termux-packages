@@ -10,6 +10,10 @@ TERMUX_PKG_DEPENDS="openjdk-21 | openjdk-25 | openjdk-17"
 TERMUX_PKG_PLATFORM_INDEPENDENT=true
 TERMUX_PKG_BUILD_IN_SRC=true
 
+termux_step_pre_configure() {
+	sed -i '/^jar {/a\    preserveFileTimestamps = false\n    reproducibleFileOrder = true' Procyon.Decompiler/build.gradle
+}
+
 termux_step_make() {
 	./gradlew build -x test -x javadoc
 }
