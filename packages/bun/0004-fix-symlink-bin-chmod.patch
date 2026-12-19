@@ -1,8 +1,10 @@
-diff --git a/src/install/bin.rs b/src/install/bin.rs
-index 89f41fa..035eae2 100644
+On Android, lchmod on a symlink may fail or fail to mark the target executable
+when linking binaries from Bun's package cache. Fall back to resolving the
+symlink target and calling chmod if it resides inside Bun's cache directory.
+
 --- a/src/install/bin.rs
 +++ b/src/install/bin.rs
-@@ -1034,7 +1034,36 @@ impl<'a> Linker<'a> {
+@@ -914,7 +914,34 @@ impl<'a> Linker<'a> {
      fn make_executable(abs_target: &ZStr, target_stat: &sys::Stat) {
          let mode = exec_mode();
          if (target_stat.st_mode as Mode) & 0o777 != mode {
@@ -13,10 +15,9 @@ index 89f41fa..035eae2 100644
 +                    let mut real_target_buf = path::path_buffer_pool::get();
 +                    if let Ok(real_target) = sys::realpath(abs_target, &mut *real_target_buf) {
 +                        let cache_dir = sys::fetch_cache_directory_path();
-+                        let mut real_cache_buf = path::path_buffer_pool::get();
-+                        let cache_dir_z = resolve_path::z(&cache_dir, &mut *real_cache_buf);
++                        let cache_dir_z = Path::from(cache_dir.as_slice());
 +                        let mut resolved_cache_buf = path::path_buffer_pool::get();
-+                        if let Ok(real_cache) = sys::realpath(cache_dir_z, &mut *resolved_cache_buf) {
++                        if let Ok(real_cache) = sys::realpath(&cache_dir_z, &mut *resolved_cache_buf) {
 +                            let is_inside_cache = if real_cache.ends_with(&[SEP]) {
 +                                real_target.starts_with(real_cache)
 +                            } else {
@@ -25,9 +26,8 @@ index 89f41fa..035eae2 100644
 +                                        || real_target.get(real_cache.len()) == Some(&SEP))
 +                            };
 +                            if is_inside_cache {
-+                                let mut real_target_z_buf = path::path_buffer_pool::get();
-+                                let real_target_z = resolve_path::z(real_target, &mut *real_target_z_buf);
-+                                let _ = sys::chmod(real_target_z, mode);
++                                let real_target_z = Path::from(real_target);
++                                let _ = sys::chmod(&real_target_z, mode);
 +                            }
 +                        }
 +                    }
