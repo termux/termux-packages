@@ -1,8 +1,6 @@
-diff --git a/config_host.mk.in b/config_host.mk.in
-index 67440ae00..127ed1bff 100644
 --- a/config_host.mk.in
 +++ b/config_host.mk.in
-@@ -67,6 +67,7 @@ export CCACHE_DEPEND_MODE=@CCACHE_DEPEND_MODE@
+@@ -68,6 +68,7 @@ export CCACHE_DEPEND_MODE=@CCACHE_DEPEND_MODE@
  export CDR_CFLAGS=$(gb_SPACE)@CDR_CFLAGS@
  export CDR_LIBS=$(gb_SPACE)@CDR_LIBS@
  @x_CFLAGS@ export CFLAGS=@CFLAGS@
@@ -10,11 +8,10 @@ index 67440ae00..127ed1bff 100644
  export CLANG_USE_LD=@CLANG_USE_LD@
  export CLANGDIR=@CLANGDIR@
  export CLANGLIBDIR=@CLANGLIBDIR@
-diff --git a/configure.ac b/configure.ac
-index bdb216524..cf74134ba 100644
+
 --- a/configure.ac
 +++ b/configure.ac
-@@ -1400,7 +1400,7 @@ AC_SUBST(SDKDIRNAME)
+@@ -1411,7 +1411,7 @@ AC_SUBST(SDKDIRNAME)
  AC_SUBST(PTHREAD_CFLAGS)
  AC_SUBST(PTHREAD_LIBS)
  
@@ -23,7 +20,7 @@ index bdb216524..cf74134ba 100644
  # By default use the ones specified by our build system,
  # but explicit override is possible.
  AC_MSG_CHECKING(for explicit AFLAGS)
-@@ -1419,6 +1419,14 @@ else
+@@ -1430,6 +1430,14 @@ else
      AC_MSG_RESULT(no)
      x_CFLAGS=[\#]
  fi
@@ -38,7 +35,7 @@ index bdb216524..cf74134ba 100644
  AC_MSG_CHECKING(for explicit CXXFLAGS)
  if test -n "$CXXFLAGS"; then
      AC_MSG_RESULT([$CXXFLAGS])
-@@ -1453,12 +1461,14 @@ else
+@@ -1464,12 +1472,14 @@ else
  fi
  AC_SUBST(AFLAGS)
  AC_SUBST(CFLAGS)
@@ -53,7 +50,7 @@ index bdb216524..cf74134ba 100644
  AC_SUBST(x_CXXFLAGS)
  AC_SUBST(x_OBJCFLAGS)
  AC_SUBST(x_OBJCXXFLAGS)
-@@ -6260,11 +6270,12 @@ if test "$cross_compiling" = "yes"; then
+@@ -6271,11 +6281,12 @@ if test "$cross_compiling" = "yes"; then
      test -d config_build && cp -p config_build/*.h CONF-FOR-BUILD/config_host 2>/dev/null
      (
      unset COM USING_X11 OS CPUNAME
@@ -67,7 +64,7 @@ index bdb216524..cf74134ba 100644
      if test -n "$CC_FOR_BUILD"; then
          export CC="$CC_FOR_BUILD"
          CC_BASE=`first_arg_basename "$CC"`
-@@ -6274,6 +6285,10 @@ if test "$cross_compiling" = "yes"; then
+@@ -6285,6 +6296,10 @@ if test "$cross_compiling" = "yes"; then
          CXX_BASE=`first_arg_basename "$CXX"`
      fi
      test -n "$PKG_CONFIG_FOR_BUILD" && export PKG_CONFIG="$PKG_CONFIG_FOR_BUILD"
@@ -78,7 +75,7 @@ index bdb216524..cf74134ba 100644
      cd CONF-FOR-BUILD
  
      # Handle host configuration, which affects the cross-toolset too
-@@ -6347,6 +6362,7 @@ if test "$cross_compiling" = "yes"; then
+@@ -6358,6 +6373,7 @@ if test "$cross_compiling" = "yes"; then
          --without-tls \
          --without-webdav \
          --without-x \
