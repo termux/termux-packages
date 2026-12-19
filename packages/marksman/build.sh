@@ -2,18 +2,17 @@ TERMUX_PKG_HOMEPAGE="https://github.com/artempyanykh/marksman"
 TERMUX_PKG_DESCRIPTION="LSP language server for editing Markdown files"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Joshua Kahn <tom@termux.dev>"
-TERMUX_PKG_VERSION="2026.02.08"
-TERMUX_PKG_REVISION=2
+TERMUX_PKG_VERSION="2026.12.18"
 TERMUX_PKG_SRCURL="https://github.com/artempyanykh/marksman/archive/refs/tags/${TERMUX_PKG_VERSION//\./-}.tar.gz"
-TERMUX_PKG_SHA256=a3ba5f8ef5be5d7ede2ec5ae9f303d2d776f476734ff66254be8e6df0e0f090e
-TERMUX_PKG_DEPENDS="dotnet-host, dotnet-runtime-9.0"
+TERMUX_PKG_SHA256=234d1fff8744a552c91bd1de3f4bb7ed06fb01af7e5396e5531e6aae71210c83
+TERMUX_PKG_DEPENDS="dotnet-host, dotnet-runtime-10.0"
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_EXCLUDED_ARCHES="arm"
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_UPDATE_VERSION_SED_REGEXP="s/-/./g"
 
 termux_step_pre_configure() {
-	TERMUX_DOTNET_VERSION=9.0
+	TERMUX_DOTNET_VERSION=10.0
 	termux_setup_dotnet
 
 	local patch="$TERMUX_PKG_BUILDER_DIR/version.diff"
