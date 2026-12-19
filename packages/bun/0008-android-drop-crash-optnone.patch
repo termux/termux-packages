@@ -1,0 +1,16 @@
+WebKit marks WTFCrashWithInfo with optnone for breakpoint-friendly crashes.
+With ThinLTO on NDK clang, lld imports it next to minsize and the verifier
+aborts: "Attributes 'minsize and optnone' are incompatible!". Drop optnone
+on Android so the link succeeds.
+
+--- a/vendor/WebKit/Source/WTF/wtf/Assertions.h
++++ b/vendor/WebKit/Source/WTF/wtf/Assertions.h
+@@ -1144,7 +1144,7 @@
+ 
+ inline void WTFCrashWithInfo(int, const char*, const char*)
+ // optnone prevents inlining so a breakpoint here sees the crash site in its arguments; it costs ~3.6 MB, so GTK/WPE production builds skip it.
+-#if COMPILER(CLANG) && (ENABLE(DEVELOPER_MODE) || !(PLATFORM(GTK) || PLATFORM(WPE)))
++#if COMPILER(CLANG) && !OS(ANDROID) && (ENABLE(DEVELOPER_MODE) || !(PLATFORM(GTK) || PLATFORM(WPE)))
+     __attribute__((optnone))
+ #endif
+ {
