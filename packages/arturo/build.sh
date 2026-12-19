@@ -2,11 +2,10 @@ TERMUX_PKG_HOMEPAGE=https://arturo-lang.io
 TERMUX_PKG_DESCRIPTION="Simple, expressive & portable programming language for efficient scripting"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Komo @mbekkomo"
-TERMUX_PKG_VERSION=0.10.0
-TERMUX_PKG_REVISION=2
+TERMUX_PKG_VERSION=0.11.1
 TERMUX_PKG_SRCURL="https://github.com/arturo-lang/arturo/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=408646496895753608ad9dc6ddfbfa25921c03c4c7356f2832a9a63f4a7dc351
-TERMUX_PKG_DEPENDS="libgmp, libmpfr, libandroid-glob, libsqlite, openssl, pcre"
+TERMUX_PKG_SHA256=dbe6db93e58ae264e5b9636341a5674b27fba6ddf98925ab2a192d7744577d94
+TERMUX_PKG_DEPENDS="libgmp, libmpfr, libsqlite, pcre"
 TERMUX_PKG_EXCLUDED_ARCHES="arm, i686"
 TERMUX_PKG_BUILD_IN_SRC=true
 
@@ -24,7 +23,8 @@ termux_step_pre_configure() {
 		--clang.exe:"${TERMUX_HOST_PLATFORM}-clang"
 		--clang.linkerexe:"${TERMUX_HOST_PLATFORM}-clang"
 		--passC:"$CPPFLAGS $CFLAGS  -Wno-incompatible-function-pointer-types"
-		--passL:"$LDFLAGS -landroid-glob"
+		--passL:"$LDFLAGS"
+		-d:SYSTEM_PCRE
 		-d:NOWEBVIEW
 		-d:NODIALOGS
 		-d:NOCLIPBOARD
@@ -35,7 +35,7 @@ termux_step_pre_configure() {
 
 termux_step_make() {
 	termux_setup_nim
-	nim build.nims build --mode full --log --release
+	nim build.nims build --gmp --log --release
 }
 
 termux_step_make_install() {
