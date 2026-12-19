@@ -1,0 +1,22 @@
+diff --git a/Makefile b/Makefile
+index 8504e42f1..d9cceaf1f 100644
+--- a/Makefile
++++ b/Makefile
+@@ -10,7 +10,7 @@
+ #
+ .SUFFIXES : .ml .mli .cmo .cmi .cmx .mly
+ 
+-INSTALL_DIR=/usr/local
++INSTALL_DIR=@TERMUX_PREFIX@
+ INSTALL_BIN_DIR=$(INSTALL_DIR)/bin
+ INSTALL_LIB_DIR=$(INSTALL_DIR)/lib/haxe
+ INSTALL_STD_DIR=$(INSTALL_DIR)/share/haxe/std
+@@ -85,7 +85,7 @@ quickcpp: build_src build_pass_4 copy_haxetoolkit
+ CPP_OS := $(shell uname)
+ ifeq ($(CPP_OS),Linux)
+ copy_haxetoolkit:
+-	sudo cp haxe /usr/bin/haxe
++	cp haxe @TERMUX_PREFIX@/bin/haxe
+ else
+ copy_haxetoolkit: /cygdrive/c/HaxeToolkit/haxe/haxe.exe
+ /cygdrive/c/HaxeToolkit/haxe/haxe.exe:haxe.exe
