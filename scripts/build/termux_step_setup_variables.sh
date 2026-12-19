@@ -157,6 +157,7 @@ termux_step_setup_variables() {
 	TERMUX_PKG_NO_STATICSPLIT=false
 	TERMUX_PKG_STATICSPLIT_EXTRA_PATTERNS=""
 	TERMUX_PKG_PACKAGEDIR=$TERMUX_TOPDIR/$TERMUX_PKG_NAME/package
+	TERMUX_PKG_PADDED_PREFIX=false
 	TERMUX_PKG_PLATFORM_INDEPENDENT=false
 	TERMUX_PKG_PRE_DEPENDS=""
 	TERMUX_PKG_PROVIDES="" #https://www.debian.org/doc/debian-policy/#virtual-packages-provides

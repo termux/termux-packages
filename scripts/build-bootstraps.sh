@@ -14,6 +14,7 @@ set -e
 
 export TERMUX_SCRIPTDIR=$(realpath "$(dirname "$(realpath "$0")")/../")
 : "${TERMUX_TOPDIR:="$HOME/.termux-build"}"
+TERMUX_PKG_PADDED_PREFIX=true
 . "${TERMUX_SCRIPTDIR}"/scripts/properties.sh
 . "${TERMUX_SCRIPTDIR}"/scripts/build/termux_step_handle_buildarch.sh
 

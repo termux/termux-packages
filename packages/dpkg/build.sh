@@ -2,8 +2,9 @@ TERMUX_PKG_HOMEPAGE=https://packages.debian.org/dpkg
 TERMUX_PKG_DESCRIPTION="Debian package management system"
 TERMUX_PKG_LICENSE="GPL-2.0"
 TERMUX_PKG_MAINTAINER="@termux"
+TERMUX_PKG_PADDED_PREFIX=true
 TERMUX_PKG_VERSION="1.22.6"
-TERMUX_PKG_REVISION=5
+TERMUX_PKG_REVISION=6
 # old tarball are removed in https://mirrors.kernel.org/debian/pool/main/d/dpkg/dpkg_${TERMUX_PKG_VERSION}.tar.xz
 TERMUX_PKG_SRCURL="git+https://salsa.debian.org/dpkg-team/dpkg.git"
 TERMUX_PKG_GIT_BRANCH="${TERMUX_PKG_VERSION}"
@@ -78,6 +79,7 @@ termux_step_pre_configure() {
 		patch -p1 -i "${TERMUX_PKG_BUILDER_DIR}"/configure.diff
 	)
 	export TAR=tar # To make sure dpkg tries to use "tar" instead of e.g. "gnutar" (which happens when building on OS X)
+	CPPFLAGS+=" -DTERMUX_APP_DATA_DIR=\\\"${TERMUX_APP__DATA_DIR}\\\" -DTERMUX_APP_PACKAGE_NAME=\\\"${TERMUX_APP__PACKAGE_NAME}\\\""
 	perl -p -i -e "s/TERMUX_ARCH/$TERMUX_ARCH/" $TERMUX_PKG_SRCDIR/configure
 	sed -i 's/$req_vars = \$arch_vars.$varname./if ($varname eq "DEB_HOST_ARCH_CPU" or $varname eq "DEB_HOST_ARCH"){ print("'$TERMUX_ARCH'");exit; }; $req_vars = $arch_vars{$varname}/' scripts/dpkg-architecture.pl
 }
