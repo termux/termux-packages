@@ -13,6 +13,7 @@ TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_AUTO_UPDATE=true
 
 termux_step_pre_configure() {
+	sed -i "s|<jar destfile=|<jar modificationtime=\"${SOURCE_DATE_EPOCH}000\" destfile=|" build.xml
 	mkdir -p lib
 	ln -sf $TERMUX_PREFIX/share/java/commons-lang3.jar lib/
 	ln -sf $TERMUX_PREFIX/share/java/bcprov.jar lib/

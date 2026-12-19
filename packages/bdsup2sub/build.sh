@@ -23,7 +23,10 @@ termux_step_make() {
 	cd src
 	javac -encoding UTF-8 -source 1.8 -target 1.8 $(find . -name "*.java")
 	rm -f "${_BUILD_JARFILE}"
-	jar cfm "${_BUILD_JARFILE}" Manifest.txt $(find . -name "*.class")
+	find . -name "*.class" | LC_ALL=C sort > "$TERMUX_PKG_TMPDIR/classes.list"
+	jar --create --file "${_BUILD_JARFILE}" --manifest Manifest.txt \
+		--date="$(date -u -d "@$SOURCE_DATE_EPOCH" +%FT%TZ)" \
+		"@$TERMUX_PKG_TMPDIR/classes.list"
 }
 
 termux_step_make_install() {

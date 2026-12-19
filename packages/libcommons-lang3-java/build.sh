@@ -16,7 +16,10 @@ termux_step_make() {
 	javac -encoding UTF-8 -source 1.8 -target 1.8 $(find . -name "*.java")
 	_BUILD_JARFILE="$TERMUX_PKG_BUILDDIR/commons-lang3.jar"
 	rm -f "$_BUILD_JARFILE"
-	jar cf "$_BUILD_JARFILE" $(find . -name "*.class")
+	find . -name "*.class" | LC_ALL=C sort > "$TERMUX_PKG_TMPDIR/classes.list"
+	jar --create --file "$_BUILD_JARFILE" \
+		--date="$(date -u -d "@$SOURCE_DATE_EPOCH" +%FT%TZ)" \
+		"@$TERMUX_PKG_TMPDIR/classes.list"
 }
 
 termux_step_make_install() {
