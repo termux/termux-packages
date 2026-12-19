@@ -1,0 +1,40 @@
+Fix popup attachment with libc++
+
+Avoid using std::any_cast to retrieve the xdg_popup role, as libc++
+RTTI comparison can fail across shared modules loaded with RTLD_LOCAL.
+
+Retrieve the popup through Qt's platform native interface instead,
+preventing Plasma context menus from causing a Wayland protocol error.
+
+Related URLs:
+* https://bugs.kde.org/show_bug.cgi?id=479679
+* https://github.com/llvm/llvm-project/issues/36746
+* https://github.com/freebsd/freebsd-ports/pull/431
+
+--- a/src/qwaylandlayersurface.cpp
++++ b/src/qwaylandlayersurface.cpp
+@@ -16,6 +16,7 @@
+ #include <QtWaylandClient/private/qwaylandwindow_p.h>
+ 
+ #include <QGuiApplication>
++#include <qpa/qplatformnativeinterface.h>
+ 
+ namespace LayerShellQt
+ {
+@@ -119,10 +120,13 @@ void QWaylandLayerSurface::zwlr_layer_surface_v1_configure(uint32_t serial, uint
+ 
+ void QWaylandLayerSurface::attachPopup(QtWaylandClient::QWaylandShellSurface *popup)
+ {
+-    std::any anyRole = popup->surfaceRole();
++    auto *nativeInterface = QGuiApplication::platformNativeInterface();
++    void *role = nativeInterface
++        ? nativeInterface->nativeResourceForWindow("xdg_popup", popup->window()->window())
++        : nullptr;
+ 
+-    if (auto role = std::any_cast<::xdg_popup *>(&anyRole)) {
+-        get_popup(*role);
++    if (role) {
++        get_popup(static_cast<::xdg_popup *>(role));
+     } else {
+         qCWarning(LAYERSHELLQT) << "Cannot attach popup of unknown type";
+     }

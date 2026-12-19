@@ -3,6 +3,7 @@ TERMUX_PKG_DESCRIPTION="The LXQt notification daemon"
 TERMUX_PKG_LICENSE="LGPL-2.1"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_VERSION="2.5.0"
+TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL="https://github.com/lxqt/lxqt-notificationd/releases/download/${TERMUX_PKG_VERSION}/lxqt-notificationd-${TERMUX_PKG_VERSION}.tar.xz"
 TERMUX_PKG_SHA256=d45a21024aad071e0b364c50a7e78b3fbb3f5145dd58a4762b50fde905d0ba2a
 TERMUX_PKG_DEPENDS="kf6-kwindowsystem, layer-shell-qt, libc++, liblxqt, libqtxdg, qt6-qtbase"
