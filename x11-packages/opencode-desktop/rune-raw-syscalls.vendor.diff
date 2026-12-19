@@ -1,0 +1,49 @@
+# Rune on android: libc has no dup3/sync_file_range,
+# so call the raw syscalls instead.
+# Applied by build.sh to the Rune git checkout, before the cfg swap.
+
+diff --git a/crates/rune-core/src/handoff.rs b/crates/rune-core/src/handoff.rs
+index d14d36d56f..3a23dfdcba 100644
+--- a/crates/rune-core/src/handoff.rs
++++ b/crates/rune-core/src/handoff.rs
+@@ -417,7 +417,7 @@ fn redirect_fd_to_devnull(target_fd: libc::c_int, cloexec: bool) -> bool {
+             };
+         }
+         let rc = loop {
+-            let r = libc::dup3(devnull, target_fd, dup_flags);
++            let r = libc::syscall(libc::SYS_dup3, devnull, target_fd, dup_flags) as libc::c_int;
+             if r < 0 && io::Error::last_os_error().raw_os_error() == Some(libc::EINTR) {
+                 continue;
+             }
+diff --git a/crates/rune-shell/src/handoff/stage_warm.rs b/crates/rune-shell/src/handoff/stage_warm.rs
+index d951ccacaa..9fe8b34210 100644
+--- a/crates/rune-shell/src/handoff/stage_warm.rs
++++ b/crates/rune-shell/src/handoff/stage_warm.rs
+@@ -210,7 +210,7 @@ fn redirect_fd_to_devnull(target_fd: libc::c_int) -> bool {
+             };
+         }
+         let rc = loop {
+-            let r = libc::dup3(devnull, target_fd, libc::O_CLOEXEC);
++            let r = libc::syscall(libc::SYS_dup3, devnull, target_fd, libc::O_CLOEXEC) as libc::c_int;
+             if r < 0 && std::io::Error::last_os_error().raw_os_error() == Some(libc::EINTR) {
+                 continue;
+             }
+diff --git a/crates/rune-update/src/linux/appimage.rs b/crates/rune-update/src/linux/appimage.rs
+index 96fdb0f225..06d6fc35ef 100644
+--- a/crates/rune-update/src/linux/appimage.rs
++++ b/crates/rune-update/src/linux/appimage.rs
+@@ -50,11 +50,12 @@ pub fn sync_file_range_write(file: &File, offset: u64, len: u64) {
+     // SAFETY: `file.as_raw_fd()` is a valid open descriptor and `SYNC_FILE_RANGE_WRITE` is a
+     // non-blocking kernel writeback hint that does not alter ownership or memory safety.
+     unsafe {
+-        let _ = libc::sync_file_range(
++        let _ = libc::syscall(
++            libc::SYS_sync_file_range,
+             file.as_raw_fd(),
+             offset as libc::off64_t,
+             len as libc::off64_t,
+-            libc::SYNC_FILE_RANGE_WRITE,
++            2 as libc::c_uint,
+         );
+     }
+ }

@@ -1,0 +1,108 @@
+# Rune on android: libc lacks RTMGRP_*, PF_*, RUSAGE_THREAD, getloadavg
+# and SysV shm; use literals and stubs (X11 shm falls back to plain frames).
+# Applied by build.sh to the Rune git checkout, before the cfg swap.
+
+diff --git a/crates/rune-devtools/src/tooling/perf_warn/runq.rs b/crates/rune-devtools/src/tooling/perf_warn/runq.rs
+index b67b19a250..6d9fbf5e22 100644
+--- a/crates/rune-devtools/src/tooling/perf_warn/runq.rs
++++ b/crates/rune-devtools/src/tooling/perf_warn/runq.rs
+@@ -33,7 +33,7 @@ thread_local! {
+         if let Some((at, busy)) = *cache && at.elapsed() < Duration::from_secs(5) { return busy }
+         let mut load = [0f64; 1];
+         // SAFETY: `load` is a live, writable array of the one sample asked for.
+-        let got = unsafe { libc::getloadavg(load.as_mut_ptr(), 1) };
++        let got = unsafe { -1_i32 };
+         let cores = std::thread::available_parallelism().map_or(1, usize::from) as f64;
+         let busy = got == 1 && load[0] >= cores;
+         *cache = Some((crate::time::now(), busy));
+@@ -53,7 +53,7 @@ thread_local! {
+     {
+         major_page_faults_with(|ptr| {
+             // SAFETY: `ptr` points to a valid writable `libc::rusage` buffer.
+-            unsafe { libc::getrusage(libc::RUSAGE_THREAD, ptr) }
++            unsafe { libc::getrusage(1, ptr) }
+         })
+     }
+     #[cfg(not(any(target_os = "linux", target_os = "freebsd", target_os = "openbsd")))]
+diff --git a/crates/rune-host/src/platform/cpu_frames/x11/shm.rs b/crates/rune-host/src/platform/cpu_frames/x11/shm.rs
+index b42ce8aacf..64f051ef48 100644
+--- a/crates/rune-host/src/platform/cpu_frames/x11/shm.rs
++++ b/crates/rune-host/src/platform/cpu_frames/x11/shm.rs
+@@ -410,14 +410,14 @@ impl ShmSegment {
+ 
+         // SAFETY: `IPC_PRIVATE` creates a new private SysV shared memory segment of `len` bytes
+         // accessible only to the owning user (`0o600`). A negative return indicates failure.
+-        let shmid = unsafe { libc::shmget(libc::IPC_PRIVATE, len, libc::IPC_CREAT | 0o600) };
++        let shmid = unsafe { -1 as libc::c_int };
+         if shmid < 0 {
+             return Err(ShmCreateError::LocalAllocFailed);
+         }
+         let mut guard = ShmidGuard::new(shmid, |id| {
+             // SAFETY: `id` was returned by a successful `libc::shmget` and has not yet been
+             // marked with `IPC_RMID`. Passing null `buf` is specified by POSIX for `IPC_RMID`.
+-            unsafe { libc::shmctl(id, libc::IPC_RMID, std::ptr::null_mut()) == 0 }
++            unsafe { { let _ = id; false } }
+         });
+         let Ok(shmid_u32) = u32::try_from(shmid) else {
+             return Err(ShmCreateError::LocalAllocFailed);
+@@ -425,7 +425,7 @@ impl ShmSegment {
+ 
+         // SAFETY: `shmid` is a valid segment created above; a null `shmaddr` asks the kernel to
+         // choose a page-aligned mapping address.
+-        let raw = unsafe { libc::shmat(shmid, std::ptr::null(), 0) };
++        let raw = unsafe { std::ptr::null_mut::<libc::c_void>() };
+         if raw.addr() == usize::MAX || raw.is_null() {
+             return Err(ShmCreateError::LocalAllocFailed);
+         }
+@@ -501,7 +501,7 @@ impl Drop for ShmSegment {
+         // SAFETY: `self.ptr` was returned by a successful `libc::shmat` and has not been detached
+         // yet; no slice borrowed from `self` outlives `Drop`.
+         unsafe {
+-            libc::shmdt(self.ptr.as_ptr().cast::<libc::c_void>().cast_const());
++            let _ = &self.ptr;
+         }
+     }
+ }
+diff --git a/crates/rune-host/src/platform/image_pages/linux.rs b/crates/rune-host/src/platform/image_pages/linux.rs
+index 5c3a82f67f..eb30c32879 100644
+--- a/crates/rune-host/src/platform/image_pages/linux.rs
++++ b/crates/rune-host/src/platform/image_pages/linux.rs
+@@ -162,7 +162,7 @@ impl Config {
+     let mut exec = Runs::new();
+     let mut sections = Runs::new();
+     for load in &found.loads {
+-        if load.len == 0 || load.flags & libc::PF_R == 0 || load.flags & libc::PF_W != 0 {
++        if load.len == 0 || load.flags & 4 == 0 || load.flags & 2 != 0 {
+             continue;
+         }
+         let run = (
+@@ -170,7 +170,7 @@ impl Config {
+             (load.at % page + load.len).div_ceil(page) as u32,
+         );
+         #[cfg(any(target_arch = "x86_64", target_arch = "aarch64"))]
+-        if load.flags & libc::PF_X != 0 {
++        if load.flags & 1 != 0 {
+             exec.push(run);
+         }
+         sections.push(run);
+diff --git a/crates/rune-host/src/platform/network/linux.rs b/crates/rune-host/src/platform/network/linux.rs
+index fab3835ddc..48281ab3d9 100644
+--- a/crates/rune-host/src/platform/network/linux.rs
++++ b/crates/rune-host/src/platform/network/linux.rs
+@@ -166,11 +166,11 @@ fn open_netlink_route_socket() -> Option<OwnedFd> {
+     let mut addr: libc::sockaddr_nl = unsafe { std::mem::zeroed() };
+     addr.nl_family = libc::AF_NETLINK as libc::sa_family_t;
+     addr.nl_pid = 0;
+-    addr.nl_groups = (libc::RTMGRP_LINK
+-        | libc::RTMGRP_IPV4_ROUTE
+-        | libc::RTMGRP_IPV6_ROUTE
+-        | libc::RTMGRP_IPV4_IFADDR
+-        | libc::RTMGRP_IPV6_IFADDR) as u32;
++    addr.nl_groups = (0x1
++        | 0x40
++        | 0x400
++        | 0x10
++        | 0x100) as u32;
+     // SAFETY: `addr` is a properly initialized `sockaddr_nl` and `sock.0` is our open netlink fd.
+     let rc = unsafe {
+         libc::bind(

@@ -1,0 +1,31 @@
+# rune-update: win_install and win_install::resources must also exist
+# for the linux host build (win-install is a build-dependency), so drop
+# the android exclusion from both.
+# Applied by build.sh to the Rune git checkout, before the cfg swap.
+
+diff --git a/crates/rune-update/src/lib.rs b/crates/rune-update/src/lib.rs
+index e6b816d397..63f6f5088d 100644
+--- a/crates/rune-update/src/lib.rs
++++ b/crates/rune-update/src/lib.rs
+@@ -112,7 +112,7 @@ pub mod windows;
+ #[cfg(all(windows, feature = "authenticode"))]
+ pub mod authenticode;
+ 
+-#[cfg(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")))]
++#[cfg(not(any(target_arch = "wasm32", target_os = "ios")))]
+ pub mod win_install;
+ 
+ #[cfg(any(
+diff --git a/crates/rune-update/src/win_install/mod.rs b/crates/rune-update/src/win_install/mod.rs
+index 968cb6feec..9a41585549 100644
+--- a/crates/rune-update/src/win_install/mod.rs
++++ b/crates/rune-update/src/win_install/mod.rs
+@@ -49,7 +49,7 @@
+ pub mod product;
+ #[cfg(all(
+     feature = "win-resources",
+-    not(any(target_arch = "wasm32", target_os = "android", target_os = "ios"))
++    not(any(target_arch = "wasm32", target_os = "ios"))
+ ))]
+ pub mod resources;
+ 
