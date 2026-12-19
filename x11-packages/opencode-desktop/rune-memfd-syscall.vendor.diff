@@ -1,0 +1,56 @@
+# Rune on android: bionic only has memfd_create from API 30, so the
+# direct libc::memfd_create calls fail to link; use the raw syscall.
+# Applied by build.sh to the Rune git checkout, before the cfg swap.
+
+diff --git a/crates/rune-host/src/platform/cpu_frames/wayland.rs b/crates/rune-host/src/platform/cpu_frames/wayland.rs
+index 03490599ba..b865c885c8 100644
+--- a/crates/rune-host/src/platform/cpu_frames/wayland.rs
++++ b/crates/rune-host/src/platform/cpu_frames/wayland.rs
+@@ -511,7 +511,7 @@ unsafe impl Send for Pool {}
+ /// An unnamed memory file of `len` bytes.
+ fn memory_file(len: usize) -> Option<OwnedFd> {
+     // SAFETY: a new descriptor, owned from here on.
+-    let fd = unsafe { libc::memfd_create(c"rune-frame".as_ptr(), libc::MFD_CLOEXEC) };
++    let fd = unsafe { libc::syscall(libc::SYS_memfd_create, c"rune-frame".as_ptr(), libc::MFD_CLOEXEC) as libc::c_int };
+     if fd < 0 { return None; }
+     // SAFETY: `fd` was just made and nothing else owns it.
+     let fd = unsafe { OwnedFd::from_raw_fd(fd) };
+diff --git a/crates/rune-host/src/platform/layer_shell/outside.rs b/crates/rune-host/src/platform/layer_shell/outside.rs
+index 80203fd201..a52cd49897 100644
+--- a/crates/rune-host/src/platform/layer_shell/outside.rs
++++ b/crates/rune-host/src/platform/layer_shell/outside.rs
+@@ -249,7 +249,7 @@ impl State {
+ fn create_transparent_shm_fd() -> Option<OwnedFd> {
+     let name = c"rune-outside-catcher";
+     // SAFETY: `memfd_create` creates a fresh anonymous close-on-exec memory fd.
+-    let raw = unsafe { libc::memfd_create(name.as_ptr(), libc::MFD_CLOEXEC) };
++    let raw = unsafe { libc::syscall(libc::SYS_memfd_create, name.as_ptr(), libc::MFD_CLOEXEC) as libc::c_int };
+     if raw < 0 {
+         return None;
+     }
+diff --git a/crates/rune-host/src/platform/wayland/drag_source/icon.rs b/crates/rune-host/src/platform/wayland/drag_source/icon.rs
+index d5c5ff31d3..c43de62e41 100644
+--- a/crates/rune-host/src/platform/wayland/drag_source/icon.rs
++++ b/crates/rune-host/src/platform/wayland/drag_source/icon.rs
+@@ -233,7 +233,7 @@ impl PreparedIcon {
+         }
+         let name = c"rune-drag-icon";
+         // SAFETY: `memfd_create` creates a fresh anonymous close-on-exec memory fd.
+-        let raw = unsafe { libc::memfd_create(name.as_ptr(), libc::MFD_CLOEXEC) };
++        let raw = unsafe { libc::syscall(libc::SYS_memfd_create, name.as_ptr(), libc::MFD_CLOEXEC) as libc::c_int };
+         if raw < 0 {
+             return None;
+         }
+diff --git a/crates/rune-window/src/unix/wayland/shm.rs b/crates/rune-window/src/unix/wayland/shm.rs
+index 17b40dabf1..965a3b3e17 100644
+--- a/crates/rune-window/src/unix/wayland/shm.rs
++++ b/crates/rune-window/src/unix/wayland/shm.rs
+@@ -146,7 +146,7 @@ fn open_anonymous_fd() -> io::Result<OwnedFd> {
+     {
+         let name = c"rune-window-shm";
+         // SAFETY: `name` is a valid static C string; `MFD_CLOEXEC` is a valid `memfd_create` flag.
+-        let raw = unsafe { libc::memfd_create(name.as_ptr(), libc::MFD_CLOEXEC) };
++        let raw = unsafe { libc::syscall(libc::SYS_memfd_create, name.as_ptr(), libc::MFD_CLOEXEC) as libc::c_int };
+         if raw >= 0 {
+             // SAFETY: `raw` is a fresh owned file descriptor returned by `memfd_create`.
+             return Ok(unsafe { OwnedFd::from_raw_fd(raw) });
