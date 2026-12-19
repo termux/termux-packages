@@ -1,9 +1,8 @@
-diff -uNr cronie-1.5.7/src/cron.c cronie-1.5.7.mod/src/cron.c
---- cronie-1.5.7/src/cron.c	2021-01-22 11:29:39.000000000 +0000
-+++ cronie-1.5.7.mod/src/cron.c	2021-05-03 18:37:15.040789324 +0000
-@@ -188,7 +188,9 @@
+--- a/src/cron.c
++++ b/src/cron.c
+@@ -209,7 +209,9 @@ static void usage(void) {
  	fprintf(stderr, " -p         permit any crontab\n");
- 	fprintf(stderr, " -P         inherit PATH from environment instead of using default value");
+ 	fprintf(stderr, " -P         inherit PATH from environment instead of using default value\n");
  	fprintf(stderr, "            of \"%s\"\n", _PATH_STDPATH);
 +#ifndef __ANDROID__
  	fprintf(stderr, " -c         enable clustering support\n");
@@ -11,7 +10,7 @@ diff -uNr cronie-1.5.7/src/cron.c cronie-1.5.7.mod/src/cron.c
  	fprintf(stderr, " -s         log into syslog instead of sending mails\n");
  	fprintf(stderr, " -V         print version and exit\n");
  	fprintf(stderr, " -x <flag>  print debug information\n");
-@@ -699,7 +701,11 @@
+@@ -722,7 +724,11 @@ static void sigchld_reaper(void) {
  static void parse_args(int argc, char *argv[]) {
  	int argch;
  
@@ -24,7 +23,7 @@ diff -uNr cronie-1.5.7/src/cron.c cronie-1.5.7.mod/src/cron.c
  		switch (argch) {
  			case 'x':
  				if (!set_debug_flags(optarg))
-@@ -724,9 +730,11 @@
+@@ -747,9 +753,11 @@ static void parse_args(int argc, char *argv[]) {
  			case 'm':
  				strncpy(MailCmd, optarg, MAX_COMMAND);
  				break;
@@ -36,30 +35,29 @@ diff -uNr cronie-1.5.7/src/cron.c cronie-1.5.7.mod/src/cron.c
  			case 'V':
  				puts(PACKAGE_STRING);
  				exit(EXIT_SUCCESS);
-diff -uNr cronie-1.5.7/src/crontab.c cronie-1.5.7.mod/src/crontab.c
---- cronie-1.5.7/src/crontab.c	2021-03-19 10:15:42.000000000 +0000
-+++ cronie-1.5.7.mod/src/crontab.c	2021-05-03 18:40:24.992789931 +0000
-@@ -81,15 +81,15 @@
+--- a/src/crontab.c
++++ b/src/crontab.c
+@@ -81,15 +81,15 @@ static const char *Options[] = {
  };
  
  # ifdef WITH_SELINUX
--static const char *getoptargs = "u:lerisncx:VT";
-+static const char *getoptargs = "lerisx:VT";
+-static const char *getoptargs = "u:lerisnbcx:VT";
++static const char *getoptargs = "lerisbx:VT";
  # else
--static const char *getoptargs = "u:lerincx:VT";
-+static const char *getoptargs = "lerix:VT";
+-static const char *getoptargs = "u:lerinbcx:VT";
++static const char *getoptargs = "leribx:VT";
  # endif
  #else
  # ifdef WITH_SELINUX
--static const char *getoptargs = "u:lerisncVT";
-+static const char *getoptargs = "lerisVT";
+-static const char *getoptargs = "u:lerisncbVT";
++static const char *getoptargs = "lerisbVT";
  # else
--static const char *getoptargs = "u:lerincVT";
-+static const char *getoptargs = "leriVT";
+-static const char *getoptargs = "u:lerincbVT";
++static const char *getoptargs = "leribVT";
  # endif
  #endif
  #ifdef WITH_SELINUX
-@@ -127,13 +127,10 @@
+@@ -128,13 +128,10 @@ static void usage(const char *msg) {
  	fprintf(stderr, " %s -n [hostname]\n", ProgramName);
  	fprintf(stderr, "\n");
  	fprintf(stderr, "Options:\n");
@@ -70,10 +68,10 @@ diff -uNr cronie-1.5.7/src/crontab.c cronie-1.5.7.mod/src/crontab.c
  	fprintf(stderr, " -i         prompt before deleting\n");
 -	fprintf(stderr, " -n <host>  set host in cluster to run users' crontabs\n");
 -	fprintf(stderr, " -c         get host in cluster to run users' crontabs\n");
+ 	fprintf(stderr, " -b         don't backup old crontab\n");
  	fprintf(stderr, " -T <file>  test a crontab file syntax\n");
  #ifdef WITH_SELINUX
- 	fprintf(stderr, " -s         selinux context\n");
-@@ -167,6 +164,7 @@
+@@ -169,6 +166,7 @@ int main(int argc, char *argv[]) {
  #endif
  	parse_args(argc, argv);	/* sets many globals, opens a file */
  	check_spool_dir();
@@ -81,7 +79,7 @@ diff -uNr cronie-1.5.7/src/crontab.c cronie-1.5.7.mod/src/crontab.c
  	if (!allowed(RealUser, CRON_ALLOW, CRON_DENY)) {
  		fprintf(stderr,
  			"You (%s) are not allowed to use this program (%s)\n",
-@@ -175,7 +173,7 @@
+@@ -177,7 +175,7 @@ int main(int argc, char *argv[]) {
  		log_it(RealUser, Pid, "AUTH", "crontab command not allowed", 0);
  		exit(ERROR_EXIT);
  	}
@@ -90,7 +88,7 @@ diff -uNr cronie-1.5.7/src/crontab.c cronie-1.5.7.mod/src/crontab.c
  #if defined(WITH_PAM)
  	if (getuid() != 0 && cron_start_pam(pw) != PAM_SUCCESS) {
  		fprintf(stderr,
-@@ -228,7 +226,7 @@
+@@ -230,7 +228,7 @@ static void parse_args(int argc, char *argv[]) {
  	int argch;
  
  	if (!(pw = getpwuid(getuid()))) {
@@ -99,7 +97,7 @@ diff -uNr cronie-1.5.7/src/crontab.c cronie-1.5.7.mod/src/crontab.c
  			ProgramName);
  		fprintf(stderr, "bailing out.\n");
  		exit(ERROR_EXIT);
-@@ -251,6 +249,7 @@
+@@ -254,6 +252,7 @@ static void parse_args(int argc, char *argv[]) {
  				usage("bad debug option");
  			break;
  #endif
@@ -107,7 +105,7 @@ diff -uNr cronie-1.5.7/src/crontab.c cronie-1.5.7.mod/src/crontab.c
  		case 'u':
  			if (MY_UID(pw) != ROOT_UID) {
  				fprintf(stderr, "must be privileged to use -u\n");
-@@ -278,6 +277,7 @@
+@@ -281,6 +280,7 @@ static void parse_args(int argc, char *argv[]) {
  				usage("username too long");
  			(void) strcpy(User, optarg);
  			break;
@@ -115,7 +113,7 @@ diff -uNr cronie-1.5.7/src/crontab.c cronie-1.5.7.mod/src/crontab.c
  		case 'l':
  			if (Option != opt_unknown)
  				usage("only one operation permitted");
-@@ -309,6 +309,7 @@
+@@ -315,6 +315,7 @@ static void parse_args(int argc, char *argv[]) {
  			}
  			break;
  #endif
@@ -123,7 +121,7 @@ diff -uNr cronie-1.5.7/src/crontab.c cronie-1.5.7.mod/src/crontab.c
  		case 'n':
  			if (MY_UID(pw) != ROOT_UID) {
  				fprintf(stderr, "must be privileged to set host with -n\n");
-@@ -331,6 +332,7 @@
+@@ -337,6 +338,7 @@ static void parse_args(int argc, char *argv[]) {
  			}
  			Option = opt_hostget;
  			break;
@@ -131,7 +129,7 @@ diff -uNr cronie-1.5.7/src/crontab.c cronie-1.5.7.mod/src/crontab.c
  		case 'V':
  			puts(PACKAGE_STRING);
  			exit(EXIT_SUCCESS);
-@@ -663,6 +665,7 @@
+@@ -823,6 +825,7 @@ static void edit_cmd(void) {
  		goto fatal;
  	case 0:
  		/* child */
@@ -139,34 +137,33 @@ diff -uNr cronie-1.5.7/src/crontab.c cronie-1.5.7.mod/src/crontab.c
  		if (setgid(MY_GID(pw)) < 0) {
  			perror("setgid(getgid())");
  			exit(ERROR_EXIT);
-@@ -671,6 +674,7 @@
+@@ -831,6 +834,7 @@ static void edit_cmd(void) {
  			perror("setuid(getuid())");
  			exit(ERROR_EXIT);
  		}
 +#endif
- 		if (!glue_strings(q, sizeof q, editor, Filename, ' ')) {
- 			fprintf(stderr, "%s: editor command line too long\n", ProgramName);
- 			exit(ERROR_EXIT);
-@@ -878,6 +882,7 @@
- 	file_owner = (getgid() == geteuid() &&
+ 		execlp(_PATH_BSHELL, _PATH_BSHELL, "-c", q, (char *) 0);
+ 		perror(editor);
+ 		exit(ERROR_EXIT);
+@@ -1078,6 +1082,7 @@ static int replace_cmd(void) {
+ 	file_owner = (getuid() == geteuid() &&
  		getgid() == getegid()) ? ROOT_UID : pw->pw_uid;
  
 +#ifndef __ANDROID__
  #ifdef HAVE_FCHOWN
  	if (fchown(fileno(tmp), file_owner, (gid_t)-1) < OK) {
  		perror("fchown");
-@@ -893,6 +898,7 @@
+@@ -1092,6 +1097,7 @@ static int replace_cmd(void) {
+ 		error = -2;
  		goto done;
  	}
- #endif
 +#endif
+ #endif
  
  	if (fclose(tmp) == EOF) {
- 		perror("fclose");
-diff -uNr cronie-1.5.7/src/misc.c cronie-1.5.7.mod/src/misc.c
---- cronie-1.5.7/src/misc.c	2019-05-07 12:45:40.000000000 +0000
-+++ cronie-1.5.7.mod/src/misc.c	2021-05-03 18:37:15.040789324 +0000
-@@ -228,6 +228,9 @@
+--- a/src/misc.c
++++ b/src/misc.c
+@@ -228,6 +228,9 @@ int set_debug_flags(const char *flags) {
  }
  
  void set_cron_uid(void) {
@@ -176,7 +173,7 @@ diff -uNr cronie-1.5.7/src/misc.c cronie-1.5.7.mod/src/misc.c
  #if defined(BSD) || defined(POSIX)
  	if (seteuid(ROOT_UID) < OK) {
  		perror("seteuid");
-@@ -650,6 +653,7 @@
+@@ -650,6 +653,7 @@ char *arpadate(time_t *clock) {
  }
  #endif /*MAIL_DATE */
  
@@ -184,7 +181,7 @@ diff -uNr cronie-1.5.7/src/misc.c cronie-1.5.7.mod/src/misc.c
  #ifdef HAVE_SAVED_UIDS
  static uid_t save_euid;
  static gid_t save_egid;
-@@ -675,7 +679,15 @@
+@@ -675,7 +679,15 @@ int swap_uids_back(void) {
  	return (swap_uids());
  }
  #endif /*HAVE_SAVED_UIDS */
@@ -200,10 +197,9 @@ diff -uNr cronie-1.5.7/src/misc.c cronie-1.5.7.mod/src/misc.c
  size_t strlens(const char *last, ...) {
  	va_list ap;
  	size_t ret = 0;
-diff -uNr cronie-1.5.7/src/security.c cronie-1.5.7.mod/src/security.c
---- cronie-1.5.7/src/security.c	2021-01-22 11:29:39.000000000 +0000
-+++ cronie-1.5.7.mod/src/security.c	2021-05-03 18:37:15.040789324 +0000
-@@ -235,6 +235,10 @@
+--- a/src/security.c
++++ b/src/security.c
+@@ -256,6 +256,10 @@ void cron_close_pam(void) {
  }
  
  int cron_change_groups(struct passwd *pw) {
@@ -214,7 +210,7 @@ diff -uNr cronie-1.5.7/src/security.c cronie-1.5.7.mod/src/security.c
  	pid_t pid = getpid();
  
  	if (setgid(pw->pw_gid) != 0) {
-@@ -259,10 +263,12 @@
+@@ -280,10 +284,12 @@ int cron_change_groups(struct passwd *pw) {
  }
  
  int cron_change_user_permanently(struct passwd *pw, char *homedir) {
