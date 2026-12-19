@@ -93,7 +93,7 @@ genrule(
 #      srcs = glob(["**"]) + ["//third_party/ijar/test:srcs"],
 --- a/src/main/cpp/BUILD
 +++ b/src/main/cpp/BUILD
-@@ -95,7 +95,7 @@
+@@ -95,7 +95,7 @@ cc_library(
  )
  
  cc_binary(
@@ -102,7 +102,7 @@ genrule(
      srcs = [
          "blaze.cc",
          "blaze.h",
-@@ -147,6 +147,21 @@
+@@ -147,6 +147,21 @@ cc_binary(
      ],
  )
  
@@ -126,7 +126,7 @@ genrule(
      srcs = [
 --- a/src/main/tools/BUILD
 +++ b/src/main/tools/BUILD
-@@ -4,7 +4,7 @@
+@@ -4,7 +4,7 @@ load("@rules_cc//cc:cc_library.bzl", "cc_library")
  package(default_visibility = ["//src:__subpackages__"])
  
  cc_binary(
@@ -135,7 +135,7 @@ genrule(
      srcs = ["daemonize.cc"],
      deps = [
          ":logging",
-@@ -12,6 +12,21 @@
+@@ -12,6 +12,21 @@ cc_binary(
      ],
  )
  
@@ -157,7 +157,7 @@ genrule(
  cc_library(
      name = "logging",
      srcs = ["logging.cc"],
-@@ -33,7 +48,7 @@
+@@ -33,7 +48,7 @@ cc_library(
  )
  
  cc_binary(
@@ -166,7 +166,7 @@ genrule(
      srcs = select({
          "//src/conditions:windows": ["process-wrapper-windows.cc"],
          "//conditions:default": [
-@@ -63,8 +78,23 @@
+@@ -63,8 +78,23 @@ cc_binary(
      }),
  )
  
@@ -191,7 +191,7 @@ genrule(
      srcs = select({
          "//src/conditions:darwin": ["dummy-sandbox.c"],
          "//src/conditions:freebsd": ["dummy-sandbox.c"],
-@@ -103,6 +133,21 @@
+@@ -103,6 +133,21 @@ cc_binary(
      }),
  )
  
