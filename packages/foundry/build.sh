@@ -194,16 +194,12 @@ termux_step_pre_configure() {
 	cargo vendor
 	find ./vendor \
 		-mindepth 1 -maxdepth 1 -type d \
-		! -wholename ./vendor/cc \
 		! -wholename ./vendor/aws-lc-sys \
 		! -wholename ./vendor/rustls-platform-verifier \
 		! -wholename ./vendor/svm-rs \
 		! -wholename ./vendor/waitpid-any \
 		! -wholename ./vendor/mpp \
 		-exec rm -rf '{}' \;
-
-	local cc_patch="$TERMUX_PKG_BUILDER_DIR/rust-cc-do-not-concatenate-all-the-CFLAGS.diff"
-	patch -p1 -d vendor/cc < "$cc_patch"
 
 	# Fix getentropy not being available on Android API < 28 (affects 32-bit ARM)
 	# patch cc_builder.rs to avoid adding HOST_LDFLAGS
@@ -233,7 +229,6 @@ termux_step_pre_configure() {
 	local mpp_patch="$TERMUX_PKG_BUILDER_DIR/mpp-st-mode-32bit.diff"
 	patch -p1 -d vendor/mpp < "$mpp_patch"
 
-	sed -i '/\[patch.crates-io\]/a cc = { path = "./vendor/cc" }' Cargo.toml
 	sed -i '/\[patch.crates-io\]/a aws-lc-sys = { path = "./vendor/aws-lc-sys" }' Cargo.toml
 	sed -i '/\[patch.crates-io\]/a rustls-platform-verifier = { path = "./vendor/rustls-platform-verifier" }' Cargo.toml
 	sed -i '/\[patch.crates-io\]/a waitpid-any = { path = "./vendor/waitpid-any" }' Cargo.toml

@@ -12,21 +12,6 @@ TERMUX_PKG_BUILD_IN_SRC=true
 
 termux_step_pre_configure() {
 	termux_setup_rust
-
-	cargo vendor
-	find ./vendor \
-		-mindepth 1 -maxdepth 1 -type d \
-		! -wholename ./vendor/cc \
-		-exec rm -rf {} +
-
-	local cc_patch="${TERMUX_PKG_BUILDER_DIR}/rust-cc-do-not-concatenate-all-the-CFLAGS.diff"
-	patch -p1 -d vendor/cc < "${cc_patch}"
-
-	cat >> Cargo.toml <<-'EOF'
-
-		[patch.crates-io]
-		cc.path = "./vendor/cc"
-EOF
 }
 
 termux_step_post_make_install() {

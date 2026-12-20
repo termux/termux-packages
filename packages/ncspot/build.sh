@@ -34,7 +34,7 @@ termux_step_pre_configure() {
 	# Setup subsequent cmake running inside cargo
 	# Crate used to invoke cmake does not work fine with cross-compilation so we wrap cmake
 	_CMAKE="$TERMUX_PKG_TMPDIR/bin/cmake"
-	mkdir -p "$(dirname "$_CMAKE")"
+	mkdir -p "${_CMAKE%/*}"
 
 	echo "#!$(readlink /proc/$$/exe)" > "$_CMAKE"
 	echo "echo CMAKE \"\$@\"" >> "$_CMAKE"
@@ -47,8 +47,8 @@ termux_step_pre_configure() {
 	-DCMAKE_MAKE_PROGRAM=\"$(command -v ninja)\" \"\$@\"" >> "$_CMAKE"
 	chmod +x "$_CMAKE"
 
-	export PATH="$(dirname "$_CMAKE"):$PATH"
-	CXXFLAGS+=" --target=$CCTERMUX_HOST_PLATFORM"
-	CFLAGS+=" --target=$CCTERMUX_HOST_PLATFORM"
+	export PATH="${_CMAKE%/*}:${PATH}"
+	export "CFLAGS_${CARGO_TARGET_ENV}"+=" --target=${CCTERMUX_HOST_PLATFORM}"
+	export "CXXFLAGS_${CARGO_TARGET_ENV}"+=" --target=${CCTERMUX_HOST_PLATFORM}"
 	LDFLAGS+=" --target=$CCTERMUX_HOST_PLATFORM"
 }

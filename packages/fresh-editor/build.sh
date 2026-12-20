@@ -17,7 +17,6 @@ termux_step_pre_configure() {
 		! -wholename ./vendor/trash \
 		! -wholename ./vendor/arboard \
 		! -wholename ./vendor/x11rb-protocol \
-		! -wholename ./vendor/cc \
 		! -wholename ./vendor/winit \
 		! -wholename ./vendor/x11rb-protocol \
 		! -wholename ./vendor/xkbcommon-dl \
@@ -25,13 +24,8 @@ termux_step_pre_configure() {
 		! -wholename ./vendor/smithay-client-toolkit \
 		-exec rm -rf '{}' \;
 
-	local patch="$TERMUX_PKG_BUILDER_DIR/rust-cc-do-not-concatenate-all-the-CFLAGS.diff"
-	local dir="vendor/cc"
-	echo "Applying patch: $patch"
-	patch -p1 -d "$dir" < "$patch"
-
-	patch="$TERMUX_PKG_BUILDER_DIR/trash-rs-implement-get_mount_points-android.diff"
-	dir="vendor/trash"
+	local patch="$TERMUX_PKG_BUILDER_DIR/trash-rs-implement-get_mount_points-android.diff"
+	local dir="vendor/trash"
 	echo "Applying patch: $patch"
 	patch -p1 -d "$dir" < "$patch"
 
@@ -61,7 +55,7 @@ termux_step_pre_configure() {
 
 	echo "" >> Cargo.toml
 	echo '[patch.crates-io]' >> Cargo.toml
-	for crate in trash arboard cc winit x11rb-protocol xkbcommon-dl wayland-cursor smithay-client-toolkit; do
+	for crate in trash arboard winit x11rb-protocol xkbcommon-dl wayland-cursor smithay-client-toolkit; do
 		echo "$crate = { path = \"./vendor/$crate\" }" >> Cargo.toml
 	done
 
