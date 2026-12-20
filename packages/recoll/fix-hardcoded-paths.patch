@@ -1,6 +1,6 @@
 --- a/common/rclconfig.cpp
 +++ b/common/rclconfig.cpp
-@@ -1827,7 +1827,7 @@
+@@ -1863,7 +1863,7 @@ string RclConfig::getPidfile() const
              // being used by recollindex instances. So explicitly test for /run/user/$uid, still
              // leaving open the remote possibility that XDG_RUNTIME_DIR would be set to something
              // else...
@@ -11,7 +11,7 @@
              }
 --- a/filters/rclcheckneedretry.sh
 +++ b/filters/rclcheckneedretry.sh
-@@ -23,7 +23,7 @@
+@@ -23,7 +23,7 @@ if test ! -d "$HOME" ; then
  fi
  
  # Bin dirs to be tested:
@@ -22,7 +22,7 @@
  rfiledir=$HOME/.config/Recoll.org
 --- a/filters/rclkwd
 +++ b/filters/rclkwd
-@@ -86,7 +86,7 @@
+@@ -86,7 +86,7 @@ makemytmpdir()
      elif test z"$TMPDIR" != z ; then
          ttdir=$TMPDIR
      else
@@ -33,7 +33,7 @@
      mkdir $tmpdir || exit 1
 --- a/filters/rcllyx
 +++ b/filters/rcllyx
-@@ -98,7 +98,7 @@
+@@ -98,7 +98,7 @@ makemytmpdir()
      elif test z"$TMPDIR" != z ; then
          ttdir=$TMPDIR
      else
@@ -44,7 +44,7 @@
      mkdir $tmpdir || exit 1
 --- a/filters/rclman
 +++ b/filters/rclman
-@@ -88,7 +88,7 @@
+@@ -88,7 +88,7 @@ makemytmpdir()
      elif test z"$TMPDIR" != z ; then
          ttdir=$TMPDIR
      else
@@ -55,7 +55,7 @@
      mkdir $tmpdir || exit 1
 --- a/filters/rclocrcache.py
 +++ b/filters/rclocrcache.py
-@@ -95,7 +95,7 @@
+@@ -150,7 +150,7 @@ def _catslash(p):
      return p
  
  
@@ -66,7 +66,7 @@
  _recoll_tmpdir = _catslash(_recoll_tmpdir)
 --- a/filters/thunderbird-open-message.sh
 +++ b/filters/thunderbird-open-message.sh
-@@ -13,7 +13,7 @@
+@@ -13,7 +13,7 @@ usage()
      fatal Usage: `basename $0` '<path to message/rfc822 file>'
  }
  
@@ -77,7 +77,7 @@
      rm -rf -- "$tempdir"
 --- a/index/recollindex.service
 +++ b/index/recollindex.service
-@@ -5,7 +5,7 @@
+@@ -5,7 +5,7 @@ After=gnome-session-manager.target
  
  [Service]
  Type=exec
@@ -85,10 +85,10 @@
 +ExecStart=@TERMUX_PREFIX@/bin/recollindex -m -D -x -w 30 -c %h/.recoll/
  Restart=on-failure
  RestartSec=60
- 
+ # CPU usage control examples. If you set this low, you probably also want to configure the
 --- a/index/recollindex@.service
 +++ b/index/recollindex@.service
-@@ -3,13 +3,13 @@
+@@ -6,13 +6,13 @@
  [Unit]
  Description=Recollindex indexing for %i
  After=network-online.target
@@ -102,11 +102,11 @@
 -ExecStart=/usr/bin/recollindex -m -D -x -w 10 -c /home/%i/.recoll
 +ExecStart=@TERMUX_PREFIX@/bin/recollindex -m -D -x -w 10 -c @TERMUX_HOME@/.recoll
  User=%i
- 
- [Install]
+ # CPU usage control examples. If you set this low, you probably also want to configure the
+ # recollindex multithreading parameters in recoll.conf. Use thrTCounts to limit the number of
 --- a/python/recoll/recoll/rclconfig.py
 +++ b/python/recoll/recoll/rclconfig.py
-@@ -93,14 +93,14 @@
+@@ -123,14 +123,14 @@ class RclConfig:
                      # On ux platforms, the datadir value is set by "configure" in the C code.
                      # Try to guess
                      # msg("Trying to guess datadir")
@@ -125,7 +125,7 @@
          f = None
 --- a/sampleconf/mimemap
 +++ b/sampleconf/mimemap
-@@ -252,19 +252,19 @@
+@@ -280,19 +280,19 @@
  .html = text/x-purple-html-log
  
  # Special handling of aptosid manual menu system
@@ -150,7 +150,7 @@
  .1m = text/x-man
 --- a/sampleconf/recoll.conf
 +++ b/sampleconf/recoll.conf
-@@ -770,7 +770,7 @@
+@@ -959,7 +959,7 @@ logfilename = stderr
  # makes sense to have recollindex chdir to some temporary directory. If the
  # value is empty, the current directory is not changed. If the
  # value is (literal) tmp, we use the temporary directory as set by the
@@ -159,7 +159,7 @@
  # absolute path to a directory, we go there.</descr></var>
  idxrundir = tmp
  
-@@ -857,7 +857,7 @@
+@@ -1050,7 +1050,7 @@ checkneedretryindexscript = rclcheckneedretry.sh
  # <brief>Additional option and parameter to aspell dictionary creation command.</brief>
  # <descr>Some aspell packages may need an additional option (e.g. on Debian Jessie:
  # --local-data-dir=/usr/lib/aspell). See Debian bug 772415.</descr></var>
@@ -168,15 +168,15 @@
  
  # <var name="aspellKeepStderr" type="bool">
  #
-@@ -1103,7 +1103,7 @@
- #[~/hungariandocs/plain]
- #defaultcharset = iso-8859-2
+@@ -1357,7 +1357,7 @@ abbyyocrcmd = /opt/ABBYYOCR11/abbyyocr11
+ # [~/hungariandocs/plain]
+ # defaultcharset = iso-8859-2
  
 -[/usr/share/man]
 +[@TERMUX_PREFIX@/share/man]
  followLinks = 1
  
- # <var name="mhmboxquirks" type="string">
+ [~/.thunderbird]
 --- a/utils/appformime.cpp
 +++ b/utils/appformime.cpp
 @@ -24,7 +24,7 @@
@@ -190,7 +190,7 @@
  static DesktopDb *theDb;
 --- a/common/rclutil.cpp
 +++ b/common/rclutil.cpp
-@@ -580,7 +580,7 @@
+@@ -519,7 +519,7 @@ const string& tmplocation()
  #ifdef _WIN32
              stmpdir = path_wingetrcltmpdir();
  #else
