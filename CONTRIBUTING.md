@@ -26,6 +26,12 @@ Developer's wiki is available at https://github.com/termux/termux-packages/wiki.
   Bugs reports for legacy Termux installations (Android 5.x / 6.x) are not
   accepted. We already dropped support for these Android OS versions.
 
+  If an LLM/AI was used to write or substantially rewrite the issue text, this
+  must be disclosed by adding an `Assisted-by: <LLM>` line at the end of the
+  issue body. See [LLM/AI assistance policy](#llmai-assistance-policy).
+  Keep the report short and factual, and include only what you have verified
+  yourself. Issues made of long, unverified LLM-generated text may be closed.
+
 - **Examining existing packages for potential issues**
 
   There could be undiscovered bugs in packages. For example: unspecified
@@ -169,6 +175,12 @@ non-root usage or cause build time issues.
 Packages that do not comply with this policy may be requested in User Repository:
 https://github.com/termux-user-repository/tur
 
+## LLM/AI assistance policy
+
+If you used LLM/AI assistance for a commit, a pull request description, an issue body or a long comment, you must disclose it.
+Commits use the `Assisted-by:` trailer, issues and pull request descriptions use an `Assisted-by:` line at the end of the text.
+Details are in the note at the start of [Submitting pull requests](#submitting-pull-requests).
+
 ## Submitting pull requests
 
 Contributors take full responsibility for their submissions.
@@ -186,6 +198,11 @@ or give some procedural recommendations, that DOES NOT mean they will do all of 
 > and `[TOOL1] [TOOL2]` are optional specialized tools used.
 > Basic development tools (git, editors, harnesses, [utility scripts from the repo](/scripts/bin/)) should not be listed.
 > This requirement is based on the [Linux Kernel's coding assistance policy](https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git/tree/Documentation/process/coding-assistants.rst?h=v7.3-rc6#n50).
+>
+> - The same disclosure is mandatory for **issue bodies and pull request descriptions** (and long comments) that were written or
+> substantially rewritten by an LLM/AI. Add an `Assisted-by: <LLM> [TOOL1] [TOOL2]` line at the very end of the text, using the same format as for commits.
+> Review and shorten LLM-generated text before posting and make sure you have verified every claim in it.
+> Issues and pull requests with undisclosed LLM-generated text may be closed without review.
 
 **Useful prerequisites:**
 
