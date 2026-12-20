@@ -9,22 +9,21 @@ These were added to Android in API 26, but termux currently targets API 24.
  crates/nu-command/src/system/sys/users.rs | 34 +----------------------
  1 file changed, 1 insertion(+), 33 deletions(-)
 
-diff --git a/crates/nu-command/src/system/sys/users.rs b/crates/nu-command/src/system/sys/users.rs
-index 55cedb57..e96d7d72 100644
 --- a/crates/nu-command/src/system/sys/users.rs
 +++ b/crates/nu-command/src/system/sys/users.rs
 @@ -1,6 +1,4 @@
--use super::trim_cstyle_null;
+-use super::{sysinfo_error, trim_cstyle_null};
  use nu_engine::command_prelude::*;
 -use sysinfo::Users;
  
  #[derive(Clone)]
  pub struct SysUsers;
-@@ -40,35 +38,5 @@ impl Command for SysUsers {
+@@ -40,36 +38,5 @@ impl Command for SysUsers {
  }
  
- fn users(span: Span) -> Value {
+ fn users(span: Span) -> Result<Value, ShellError> {
 -    let users = Users::new_with_refreshed_list()
+-        .map_err(|err| sysinfo_error(err, span))?
 -        .iter()
 -        .map(|user| {
 -            let groups = user
@@ -54,8 +53,8 @@ index 55cedb57..e96d7d72 100644
 -        })
 -        .collect();
 -
--    Value::list(users, span)
-+    Value::list(Vec::new(), span)
+-    Ok(Value::list(users, span))
++    Ok(Value::list(Vec::new(), span))
  }
 -- 
 2.55.0

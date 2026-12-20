@@ -1,0 +1,11 @@
+--- a/crates/nu-tui/src/image.rs
++++ b/crates/nu-tui/src/image.rs
+@@ -357,7 +357,7 @@ pub fn release_untransmitted(protocol: &Protocol, shared_memory: bool) -> Option
+         .allow_clipping(true)
+         .render(buf.area, &mut buf);
+     let name = shm_name(buf[(0, 0)].symbol())?;
+-    #[cfg(unix)]
++    #[cfg(all(unix, not(target_os = "android")))]
+     {
+         nix::sys::mman::shm_unlink(name.as_str()).ok()?;
+     }
