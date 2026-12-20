@@ -1,0 +1,15 @@
+xdg-utils renames bin/xdg-open to bin/xdg-utils-xdg-open to avoid a
+conflict with termux-tools. Call the renamed binary so shell.openExternal
+and shell.openPath work without a PATH symlink in every electron app.
+Authored by @GourangaDasSamrat
+--- a/electron/shell/common/platform_util_linux.cc
++++ b/electron/shell/common/platform_util_linux.cc
+@@ -356,7 +356,7 @@
+              const std::string& path,
+              const bool wait_for_exit,
+              platform_util::OpenCallback callback) {
+-  return XDGUtil({"xdg-open", path}, working_directory, wait_for_exit,
++  return XDGUtil({"xdg-utils-xdg-open", path}, working_directory, wait_for_exit,
+                  /*focus_launched_process=*/true, std::move(callback));
+ }
+ 
