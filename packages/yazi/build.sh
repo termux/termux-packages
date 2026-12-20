@@ -21,7 +21,6 @@ termux_step_pre_configure() {
 	find ./vendor \
 		-mindepth 1 -maxdepth 1 -type d \
 		! -wholename ./vendor/trash \
-		! -wholename ./vendor/cc \
 		-exec rm -rf '{}' \;
 
 	find vendor/trash -type f -print0 | \
@@ -35,16 +34,9 @@ termux_step_pre_configure() {
 	echo "Applying patch: $patch"
 	patch -p1 -d "$dir" < "$patch"
 
-	# patch rust-cc
-	local patch="$TERMUX_PKG_BUILDER_DIR/rust-cc-do-not-concatenate-all-the-CFLAGS.diff"
-	local dir="vendor/cc"
-	echo "Applying patch: $patch"
-	patch -p1 -d "$dir" < "$patch"
-
 	cat >> Cargo.toml <<-EOF
 		# these lines should be appended to [patch.crates-io]
 		trash = { path = "./vendor/trash" }
-		cc = { path = "./vendor/cc" }
 	EOF
 }
 

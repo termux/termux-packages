@@ -17,29 +17,6 @@ termux_step_pre_configure() {
 	# system libraries link
 	export LIBGIT2_NO_VENDOR=1
 	export LIBZ_SYS_STATIC=0
-
-	# cargo vendor run and extract only vendor/cc
-	cargo vendor
-	find ./vendor \
-		-mindepth 1 -maxdepth 1 -type d \
-		! -wholename ./vendor/cc \
-		-exec rm -rf '{}' \;
-
-	# apply patch with --ignore-whitespace to prevent line rejection
-	local patch="$TERMUX_PKG_BUILDER_DIR/rust-cc-do-not-concatenate-all-the-CFLAGS.diff"
-	local dir="vendor/cc"
-	echo "Applying patch: $patch"
-	patch -p1 --ignore-whitespace -d "$dir" < "$patch"
-
-	# vendor/cc still calls Atomic::fetch_update, deprecated in favour of
-	# try_update; git-cliff builds with #![deny(warnings)] so the bare
-	# deprecation lint fails the build (same signature, plain rename).
-	sed -i 's/\.fetch_update(/.try_update(/' "$dir/src/parallel/job_token.rs"
-
-	# override cc crate in Cargo.toml
-	echo "" >> Cargo.toml
-	echo '[patch.crates-io]' >> Cargo.toml
-	echo 'cc = { path = "./vendor/cc" }' >> Cargo.toml
 }
 
 termux_step_make() {

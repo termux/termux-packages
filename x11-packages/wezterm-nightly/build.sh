@@ -106,7 +106,6 @@ termux_step_pre_configure() {
 		! -wholename ./vendor/starship-battery \
 		! -wholename ./vendor/smithay-client-toolkit \
 		! -wholename ./vendor/wgpu-hal \
-		! -wholename ./vendor/cc \
 		-exec rm -rf '{}' \;
 
 	# rust-battery will not support Android
@@ -146,18 +145,11 @@ termux_step_pre_configure() {
 	echo "Applying patch: $patch"
 	patch -p1 -d "$dir" < "${patch}"
 
-	local patch="$TERMUX_PKG_BUILDER_DIR/rust-cc-do-not-concatenate-all-the-CFLAGS.diff"
-	local dir="vendor/cc"
-	echo "Applying patch: $patch"
-	test -f "$patch"
-	patch -p1 -d "$dir" < "$patch"
-
 	sed -i '/\[patch.crates-io\]/a libssh-rs-sys = { path = "./vendor/libssh-rs-sys" }' Cargo.toml
 	sed -i '/\[patch.crates-io\]/a wayland-cursor = { path = "./vendor/wayland-cursor" }' Cargo.toml
 	sed -i '/\[patch.crates-io\]/a starship-battery = { path = "./vendor/starship-battery" }' Cargo.toml
 	sed -i '/\[patch.crates-io\]/a smithay-client-toolkit = { path = "./vendor/smithay-client-toolkit" }' Cargo.toml
 	sed -i '/\[patch.crates-io\]/a wgpu-hal = { path = "./vendor/wgpu-hal" }' Cargo.toml
-	sed -i '/\[patch.crates-io\]/a cc = { path = "./vendor/cc" }' Cargo.toml
 }
 
 termux_step_make() {
