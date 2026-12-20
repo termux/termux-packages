@@ -3,10 +3,10 @@ TERMUX_PKG_DESCRIPTION="Man pages for linux kernel and C library interfaces"
 TERMUX_PKG_LICENSE="custom"
 TERMUX_PKG_LICENSE_FILE="LICENSES/Linux-man-pages-copyleft.txt, _man-pages-posix/POSIX-COPYRIGHT"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="6.20"
+TERMUX_PKG_VERSION="6.21"
 _POSIX_MANPAGE_VERSION="2017"
 TERMUX_PKG_SHA256=(
-	180f0d16a2142dd9671760ac0afeadcc25e861f695eb420293e1206a87ca083f
+	074b40760c7cf9ad5c8c26e92616435d433870a5d78cbaf6269aeea11b833aa6
 	ce67bb25b5048b20dad772e405a83f4bc70faf051afa289361c81f9660318bc3
 )
 TERMUX_PKG_SRCURL=(https://www.kernel.org/pub/linux/docs/man-pages/man-pages-${TERMUX_PKG_VERSION}.tar.xz
@@ -63,4 +63,10 @@ termux_step_post_massage() {
 				-exec rm -rf "{}" \;
 		popd
 	done
+
+	# Recreate the pages in sorted order so that the directory sizes, and
+	# thus "Installed-Size", do not depend on the file creation order.
+	tar --sort=name -cf "$TERMUX_PKG_TMPDIR/man.tar" share/man
+	rm -rf share/man
+	tar -xf "$TERMUX_PKG_TMPDIR/man.tar"
 }
