@@ -144,7 +144,7 @@ TERMUX_REGEX__ROOTFS_OR_ABSOLUTE_PATH='^((/)|((/[^/]+)+))$'
 # The path must also be validated against
 # `TERMUX_REGEX__SINGLE_OR_DOUBLE_DOT_CONTAINING_PATH`.
 ##
-TERMUX_REGEX__SAFE_ABSOLUTE_PATH='^(/[a-zA-Z0-9+,.=_-]+)+$'
+TERMUX_REGEX__SAFE_ABSOLUTE_PATH='^(/+[a-zA-Z0-9+,.=_-]+)+$'
 
 ##
 # Regex that matches a safe relative path that does not start with a
@@ -165,7 +165,7 @@ TERMUX_REGEX__SAFE_RELATIVE_PATH='^[a-zA-Z0-9+,.=_-]+(/[a-zA-Z0-9+,.=_-]+)*$'
 # The path must also be validated against
 # `TERMUX_REGEX__SINGLE_OR_DOUBLE_DOT_CONTAINING_PATH`.
 ##
-TERMUX_REGEX__SAFE_ROOTFS_OR_ABSOLUTE_PATH='^((/)|((/[a-zA-Z0-9+,.=_-]+)+))$'
+TERMUX_REGEX__SAFE_ROOTFS_OR_ABSOLUTE_PATH='^((/)|((/+[a-zA-Z0-9+,.=_-]+)+))$'
 
 
 ##
@@ -258,7 +258,7 @@ TERMUX_REGEX__APP_PACKAGE_NAME="^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)+
 #
 # - https://github.com/termux/termux-packages/wiki/Termux-file-system-layout#termux-private-app-data-directory
 ##
-TERMUX_REGEX__APP_DATA_DIR_PATH='^(((/data/data)|(/data/user/[0-9]+)|(/mnt/expand/[^/]+/user/[0-9]+))/[^/]+)$'
+TERMUX_REGEX__APP_DATA_DIR_PATH='^(((/data/data/*)|(/data/user/[0-9]+)|(/mnt/expand/[^/]+/user/[0-9]+))/[^/]+)$'
 
 
 
@@ -470,6 +470,14 @@ TERMUX_APP_PACKAGE="$TERMUX_APP__PACKAGE_NAME" # Deprecated alternative variable
 __termux_build_props__add_variables_validator_actions "TERMUX_APP__PACKAGE_NAME" "app_package_name"
 
 ##
+# The length of `TERMUX_APP__DATA_DIR` padded with `/` for packages
+# with `TERMUX_PKG_PADDED_PREFIX` set to `true`.
+#
+# Constant value: `40`
+##
+TERMUX_APP__DATA_DIR___PADDED_LEN=40
+
+##
 # Termux app data directory path that is expected to be assigned by
 # Android to the Termux app with `TERMUX_APP__PACKAGE_NAME` for all
 # its app data, that will contain the Termux project directory
@@ -483,9 +491,21 @@ __termux_build_props__add_variables_validator_actions "TERMUX_APP__PACKAGE_NAME"
 # sure a safe path is set if running `clean.sh` in Termux docker or
 # host OS build environment.
 #
+# If `TERMUX_PKG_PADDED_PREFIX` is `true`, the path is padded with
+# `/` after `/data/data/` to `TERMUX_APP__DATA_DIR___PADDED_LEN`
+# characters, so that it can be rewritten in place on install to the
+# actual app data directory of the Android user.
+#
 # Default value: `/data/data/com.termux`
 ##
 TERMUX_APP__DATA_DIR="/data/data/$TERMUX_APP__PACKAGE_NAME"
+# TODO: Remove the condition after the transition period, once all
+# packages are built with the padded prefix. It only keeps packages
+# without `TERMUX_PKG_PADDED_PREFIX=true` building unchanged.
+if [[ "${TERMUX_PKG_PADDED_PREFIX:-}" == "true" ]]; then
+	printf -v TERMUX_APP__DATA_DIR "/data/data/%*s" "$((TERMUX_APP__DATA_DIR___PADDED_LEN > ${#TERMUX_APP__DATA_DIR} ? TERMUX_APP__DATA_DIR___PADDED_LEN - ${#TERMUX_APP__DATA_DIR} : 0))" ""
+	TERMUX_APP__DATA_DIR="${TERMUX_APP__DATA_DIR// //}$TERMUX_APP__PACKAGE_NAME"
+fi
 __termux_build_props__add_variables_validator_actions "TERMUX_APP__DATA_DIR" "safe_absolute_path"
 
 ##

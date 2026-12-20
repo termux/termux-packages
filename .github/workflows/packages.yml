@@ -441,6 +441,18 @@ jobs:
         done
 
         ./scripts/utils/termux_check_file_conflicts.sh debs debs-by-arch
+    - name: "TEMP: Setup java 17"
+      uses: actions/setup-java@v5
+      with:
+        distribution: 'temurin'
+        java-version: '17'
+    - name: "TEMP: Build termux-app with multiuser bootstraps"
+      run: ./scripts/temp-termux-app/build-termux-app.sh debs-by-arch termux-app-build
+    - name: "TEMP: Store termux-app APK"
+      uses: actions/upload-artifact@v7
+      with:
+        name: termux-app-multiuser-${{ github.sha }}
+        path: termux-app-build/termux-app-multiuser_universal.apk
 
   upload:
     concurrency:
