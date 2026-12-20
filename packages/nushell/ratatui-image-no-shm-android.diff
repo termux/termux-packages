@@ -1,0 +1,38 @@
+--- a/src/protocol/kitty.rs
++++ b/src/protocol/kitty.rs
+@@ -10,9 +10,9 @@ use std::fmt::Write;
+ use std::sync::Arc;
+ use std::sync::atomic::{AtomicBool, Ordering};
+ 
+-#[cfg(not(any(windows, target_os = "linux")))]
++#[cfg(not(any(windows, target_os = "linux", target_os = "android")))]
+ use rustix::mm::{MapFlags, ProtFlags, mmap, munmap};
+-#[cfg(not(windows))]
++#[cfg(not(any(windows, target_os = "android")))]
+ use rustix::{
+     fs::Mode,
+     shm::{self, OFlags as ShmOFlags},
+@@ -300,7 +300,12 @@ pub(crate) fn shm_write(name: &str, bytes: &[u8]) -> Result<()> {
+ ///
+ /// The object is sized to exactly the payload, since a terminal rejects one
+ /// smaller than `s * v * bpp` (Ghostty: "shared memory size too small").
+-#[cfg(not(any(windows, target_os = "linux")))]
++#[cfg(target_os = "android")]
++pub(crate) fn shm_write(_name: &str, _bytes: &[u8]) -> Result<()> {
++    Err(rustix::io::Errno::NOSYS.into())
++}
++
++#[cfg(not(any(windows, target_os = "linux", target_os = "android")))]
+ pub(crate) fn shm_write(name: &str, bytes: &[u8]) -> Result<()> {
+     let fd = shm::open(
+         name,
+--- a/src/picker.rs
++++ b/src/picker.rs
+@@ -623,6 +623,7 @@ struct KittySmoProbeGuard(String);
+ #[cfg(not(windows))]
+ impl Drop for KittySmoProbeGuard {
+     fn drop(&mut self) {
++        #[cfg(not(target_os = "android"))]
+         let _ = rustix::shm::unlink(self.0.as_str());
+     }
+ }
