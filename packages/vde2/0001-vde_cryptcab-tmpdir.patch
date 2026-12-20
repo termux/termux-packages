@@ -1,0 +1,69 @@
+--- a/src/vde_cryptcab/vde_cryptcab_client.c
++++ b/src/vde_cryptcab/vde_cryptcab_client.c
+@@ -18,7 +18,7 @@ static char *plugname, *pre_shared;
+ static struct timeval last_out_time;
+ static enum e_enc_type enc_type = ENC_SSH;
+ static char *scp_extra_options = NULL;
+-static char keyname[] = "/tmp/vde_XXXXXX.key";
++static char keyname[] = "@TERMUX_PREFIX@/tmp/vde_XXXXXX.key";
+ 
+ static void send_keepalive(struct peer *p){
+ 	if (!keepalives)
+@@ -106,8 +106,8 @@ rcv_challenge(struct datagram *pkt, struct peer *p)
+ 	memset(ret,0, sizeof(struct peer));
+ 
+ 	strncpy(ret->id,
+-			keyname + strlen("/tmp/"),
+-			strlen(keyname) - strlen("/tmp/") - strlen(".key"));
++			keyname + strlen("@TERMUX_PREFIX@/tmp/"),
++			strlen(keyname) - strlen("@TERMUX_PREFIX@/tmp/") - strlen(".key"));
+ 
+ 	memcpy(ret->key,key,CHACHA_MAX_KEY_SZ);
+ 	memcpy(ret->iv,iv,CHACHA_IV_BYTES);
+@@ -161,10 +161,10 @@ static struct peer *generate_and_xmit(struct peer *ret){
+ 		if (scp_extra_options)
+ 			cmd[cmd_idx++] = scp_extra_options;
+ 		if(remoteusr)
+-			snprintf(dest,PATH_MAX,"%s@%s:/tmp/.%s.key",remoteusr, remotehost, ret->id);
++			snprintf(dest,PATH_MAX,"%s@%s:@TERMUX_PREFIX@/tmp/.%s.key",remoteusr, remotehost, ret->id);
+ 		else
+-			snprintf(dest,PATH_MAX,"%s:/tmp/.%s.key", remotehost, ret->id);
+-		snprintf(source, PATH_MAX, "/tmp/%s.key", ret->id);
++			snprintf(dest,PATH_MAX,"%s:@TERMUX_PREFIX@/tmp/.%s.key", remotehost, ret->id);
++		snprintf(source, PATH_MAX, "@TERMUX_PREFIX@/tmp/%s.key", ret->id);
+ 		cmd[cmd_idx++] = source;
+ 		cmd[cmd_idx++] = dest;
+ 
+--- a/src/vde_cryptcab/vde_cryptcab_server.c
++++ b/src/vde_cryptcab/vde_cryptcab_server.c
+@@ -88,7 +88,7 @@ static void remove_peerlist(struct peer *sublist)
+ 	vde_close(sublist->plug);
+ 	sublist->plug=NULL;
+ 	if (sublist->state == ST_AUTH && enc_type == ENC_SSH){
+-		snprintf(filename,127,"/tmp/.%s.key",sublist->id);
++		snprintf(filename,127,"@TERMUX_PREFIX@/tmp/.%s.key",sublist->id);
+ 		if (unlink(filename) == 0){
+ 			vc_printlog(2,"Successfully removed key file %s", filename);
+ 		}else{
+@@ -124,7 +124,7 @@ static struct peer *clean_peerlist(struct peer *sublist)
+ 			sublist->plug=NULL;
+ 		}
+ 		if (sublist->state == ST_AUTH && enc_type == ENC_SSH){
+-			snprintf(filename,127,"/tmp/.%s.key",sublist->id);
++			snprintf(filename,127,"@TERMUX_PREFIX@/tmp/.%s.key",sublist->id);
+ 			if (unlink(filename) == 0){
+ 				vc_printlog(2,"Successfully removed key file %s", filename);
+ 			}else{
+@@ -252,9 +252,9 @@ rcv_login(struct datagram *pkt, char *pre_shared)
+ 	int fd;
+ 	char filename[256 + 1];
+ 	if(!pre_shared) {
+-		if (strlen((char *)pkt->data + 1) > (256 - 11))
+-			*(pkt->data + 1 + 256 - 11) = 0;
+-		snprintf(filename,256,"/tmp/.%s.key",pkt->data+1);
++		if (strlen((char *)pkt->data + 1) > (256 - 6 - strlen("@TERMUX_PREFIX@/tmp/")))
++			*(pkt->data + 1 + 256 - 6 - strlen("@TERMUX_PREFIX@/tmp/")) = 0;
++		snprintf(filename,256,"@TERMUX_PREFIX@/tmp/.%s.key",pkt->data+1);
+ 	} else
+ 		snprintf(filename,256,"%s",pre_shared);
+ 	sync();
