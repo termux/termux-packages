@@ -5,6 +5,7 @@ TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_LICENSE_FILE="COPYING"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="1.33.1"
+TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL="git+https://gitlab.freedesktop.org/libinput/libinput"
 TERMUX_PKG_GIT_BRANCH="${TERMUX_PKG_VERSION}"
 TERMUX_PKG_DEPENDS="libevdev, libudev-zero, mtdev"
