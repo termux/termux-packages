@@ -1,0 +1,65 @@
+--- a/builtin.c
++++ b/builtin.c
+@@ -9,7 +9,15 @@
+ #ifndef BUILTIN_BINARY_SIZE
+ 
+ #define BUILTIN_LOADED(feature_name, iseq) ((void)0)
++#define BUILTIN_C_FALLBACK 1
+ #include "mini_builtin.c"
++
++static void
++load_with_builtin_functions(const char *feature_name, const struct rb_builtin_function *table, const rb_box_t *target_box)
++{
++    const rb_iseq_t *iseq = builtin_iseq_load(feature_name, table);
++    rb_iseq_eval(iseq, target_box);
++}
+ 
+ #else
+ 
+@@ -84,6 +92,8 @@ rb_load_with_builtin_functions(const char *feature_name, const struct rb_builtin
+     load_with_builtin_functions(feature_name, table, rb_root_box());
+ }
+ 
++#endif
++
+ VALUE
+ rb_define_gem_modules(VALUE flags_value, VALUE _)
+ {
+@@ -111,8 +121,6 @@ rb_load_gem_prelude(VALUE box)
+     load_with_builtin_functions("gem_prelude", NULL, (const rb_box_t *)box);
+ }
+ 
+-#endif
+-
+ void
+ rb_free_loaded_builtin_table(void)
+ {
+@@ -128,13 +136,7 @@ Init_builtin(void)
+ void
+ Init_builtin_features(void)
+ {
+-
+-#ifdef BUILTIN_BINARY_SIZE
+-
+     rb_load_gem_prelude((VALUE)rb_root_box());
+ 
+     rb_load_gem_prelude((VALUE)rb_main_box());
+-
+-#endif
+-
+ }
+--- a/mini_builtin.c
++++ b/mini_builtin.c
+@@ -103,6 +103,7 @@ rb_load_with_builtin_functions(const char *feature_name, const struct rb_builtin
+     rb_iseq_eval(iseq, rb_root_box());
+ }
+ 
++#ifndef BUILTIN_C_FALLBACK
+ VALUE
+ rb_define_gem_modules(VALUE _a, VALUE _b)
+ {
+@@ -115,3 +116,4 @@ rb_load_gem_prelude(VALUE _)
+ {
+     // do nothing - miniruby doesn't support loading RubyGems.
+ }
++#endif
