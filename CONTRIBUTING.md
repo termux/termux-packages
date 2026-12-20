@@ -180,6 +180,7 @@ https://github.com/termux-user-repository/tur
 If you used LLM/AI assistance for a commit, a pull request description, an issue body or a long comment, you must disclose it.
 Commits use the `Assisted-by:` trailer, issues and pull request descriptions use an `Assisted-by:` line at the end of the text.
 Details are in the note at the start of [Submitting pull requests](#submitting-pull-requests).
+LLM/AI agents must also follow the rules in [AGENTS.md](/AGENTS.md).
 
 ## Submitting pull requests
 
