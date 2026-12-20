@@ -7,7 +7,7 @@ TERMUX_PKG_VERSION="32.8.8"
 # The release tarballs do not contain the "drawio" submodule (web editor), so a git checkout is required.
 TERMUX_PKG_SRCURL="git+https://github.com/jgraph/drawio-desktop"
 TERMUX_PKG_GIT_BRANCH="v${TERMUX_PKG_VERSION}"
-TERMUX_PKG_DEPENDS="electron43, fontconfig, libx11, xdg-utils"
+TERMUX_PKG_DEPENDS="electron43, fontconfig, libx11"
 TERMUX_PKG_BUILD_DEPENDS="electron43-headers"
 TERMUX_PKG_BUILD_IN_SRC=true
 # Chromium/Electron don't support i686 on Linux.
@@ -40,11 +40,8 @@ termux_step_make_install() {
 
 	local dest="$TERMUX_PREFIX/opt/drawio"
 	rm -rf "$dest"
-	mkdir -p "$dest/bin"
+	mkdir -p "$dest"
 	cp -r "$_dist_dir/resources" "$dest/resources"
-
-	# Electron's shell.openExternal/openPath spawn "xdg-open" from PATH
-	ln -sf "$TERMUX_PREFIX/bin/xdg-utils-xdg-open" "$dest/bin/xdg-open"
 
 	# Install the launcher shim. See: x11-packages/drawio/drawio-shim.sh
 	sed -e "s|@TERMUX_PREFIX@|${TERMUX_PREFIX}|g" \
