@@ -16,7 +16,6 @@ TERMUX_PKG_DEPENDS="firefox"
 TERMUX_PKG_ANTI_BUILD_DEPENDS="firefox"
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_AUTO_UPDATE=true
-TERMUX_PKG_UPDATE_TAG_TYPE="latest-release-tag"
 
 termux_extract_src_archive() {
 	# The default version of the tarball extraction function chokes on the .xpi file

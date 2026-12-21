@@ -16,7 +16,6 @@ TERMUX_PKG_SERVICE_SCRIPT=(
 TERMUX_PKG_EXCLUDED_ARCHES="arm"
 TERMUX_DOTNET_VERSION=10.0
 TERMUX_PKG_AUTO_UPDATE=true
-TERMUX_PKG_UPDATE_TAG_TYPE="latest-release-tag"
 
 termux_step_pre_configure() {
 	# Remove global.json to allow using system dotnet version

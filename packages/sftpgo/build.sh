@@ -7,7 +7,6 @@ TERMUX_PKG_SRCURL="https://github.com/drakkan/sftpgo/releases/download/v$TERMUX_
 TERMUX_PKG_SHA256=413835f3e5b5f3b8ef86b6c0ae9cbc5a8127e5ed12d1fdad5e6bd5a7e8b8ace3
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_AUTO_UPDATE=true
-TERMUX_PKG_UPDATE_TAG_TYPE="latest-release-tag"
 
 termux_extract_src_archive() {
 	local file="$TERMUX_PKG_CACHEDIR/$(basename "${TERMUX_PKG_SRCURL}")"

@@ -20,7 +20,6 @@ TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_CONFLICTS="alist"
 TERMUX_PKG_REPLACES="alist"
 TERMUX_PKG_PROVIDES="alist"
-TERMUX_PKG_UPDATE_TAG_TYPE="latest-release-tag"
 
 termux_pkg_auto_update() {
 	local latest_tag

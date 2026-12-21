@@ -13,7 +13,6 @@ TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_EXCLUDED_ARCHES="i686"
 TERMUX_PKG_ON_DEVICE_BUILD_NOT_SUPPORTED=true
 TERMUX_PKG_AUTO_UPDATE=true
-TERMUX_PKG_UPDATE_TAG_TYPE="latest-release-tag"
 
 termux_step_make() {
 	termux_setup_electron "$TERMUX_PKG_SRCDIR/packages/bruno-electron/package.json"

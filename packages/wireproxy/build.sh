@@ -8,7 +8,6 @@ TERMUX_PKG_SRCURL="https://github.com/pufferffish/wireproxy/archive/refs/tags/v$
 TERMUX_PKG_SHA256=b62e925d9efe402a14c6501dfa56137c49ece6a5be264095295d2565d747b1c7
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_AUTO_UPDATE=true
-TERMUX_PKG_UPDATE_TAG_TYPE="latest-release-tag"
 
 termux_step_make() {
 	termux_setup_golang
