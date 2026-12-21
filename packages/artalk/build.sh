@@ -2,14 +2,14 @@ TERMUX_PKG_HOMEPAGE=https://artalk.js.org/
 TERMUX_PKG_DESCRIPTION="A self-hosted comment system"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Moraxyc <termux@qaq.li>"
-TERMUX_PKG_VERSION="2.10.1"
+TERMUX_PKG_VERSION="2.11.0"
 TERMUX_PKG_SRCURL=(
 	"https://github.com/ArtalkJS/Artalk/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
 	"https://github.com/ArtalkJS/Artalk/releases/download/v${TERMUX_PKG_VERSION}/artalk_ui.tar.gz"
 )
 TERMUX_PKG_SHA256=(
-	27ec8bbba4e6d526102bb1c80552ce36db8be4761cca72c5802a7d1406fbc81a
-	85580ad4c149e236f1300d135a9f30c622d1722f5e8dc517a295c93af10b6c3b
+	fc096e2e469feab8805ed4a54169045de314ae42c1960ec7d3efa4eafab6aaed
+	3794f5aec4f32817c51196f1ec2fb82467c59ca79a01b399ede51e70fb1622a6
 )
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_AUTO_UPDATE=true
