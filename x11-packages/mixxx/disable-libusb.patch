@@ -17,7 +17,7 @@ Since this doesn't seem to happen with other libusb reverse dependencies, it mig
 
 --- a/src/controllers/bulk/bulkenumerator.cpp
 +++ b/src/controllers/bulk/bulkenumerator.cpp
-@@ -34,7 +34,7 @@ static bool is_interesting(struct libusb_device_descriptor *desc) {
+@@ -31,7 +31,7 @@ static bool is_interesting(const libusb_device_descriptor& desc) {
  QList<Controller*> BulkEnumerator::queryDevices() {
      qDebug() << "Scanning USB Bulk devices:";
      libusb_device **list;
@@ -26,7 +26,7 @@ Since this doesn't seem to happen with other libusb reverse dependencies, it mig
      ssize_t i = 0;
      int err = 0;
  
-@@ -56,6 +56,5 @@ QList<Controller*> BulkEnumerator::queryDevices() {
+@@ -53,6 +53,5 @@ QList<Controller*> BulkEnumerator::queryDevices() {
              m_devices.push_back(currentDevice);
          }
      }
