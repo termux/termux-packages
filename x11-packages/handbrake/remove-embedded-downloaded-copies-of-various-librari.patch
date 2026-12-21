@@ -14,11 +14,9 @@ and programs at build time.
  test/module.defs       |  6 ++++++
  4 files changed, 10 insertions(+), 35 deletions(-)
 
-diff --git a/gtk/meson.build b/gtk/meson.build
-index 83233ce..96ba523 100644
 --- a/gtk/meson.build
 +++ b/gtk/meson.build
-@@ -63,6 +63,8 @@ endif
+@@ -65,6 +65,8 @@ endif
  
  if get_option('qsv').enabled()
    ghb_deps += dependency('vpl')
@@ -27,15 +25,13 @@ index 83233ce..96ba523 100644
  endif
  
  if get_option('x265').enabled()
-diff --git a/libhb/module.defs b/libhb/module.defs
-index 177ddef..9362b40 100644
 --- a/libhb/module.defs
 +++ b/libhb/module.defs
 @@ -1,7 +1,7 @@
  __deps__ := BZIP2 LIBVPX SVT-AV1 FFMPEG FREETYPE LAME LIBASS \
      LIBDVDREAD LIBDVDNAV LIBICONV LIBTHEORA LIBVORBIS LIBOGG \
      X264 X265 ZLIB LIBBLURAY FDKAAC LIBVPL LIBGNURX JANSSON \
--    HARFBUZZ LIBOPUS LIBSPEEX LIBDAV1D LIBJPEGTURBO LIBDOVI
+-    HARFBUZZ LIBOPUS LIBSPEEX LIBDAV1D LIBJPEGTURBO LIBDOVI LIBUDFREAD
 +    HARFBUZZ LIBOPUS LIBSPEEX LIBDOVI
  
  ifeq (,$(filter $(HOST.system),darwin cygwin mingw))
@@ -44,7 +40,7 @@ index 177ddef..9362b40 100644
  LIBHB.dll.libs = $(foreach n, \
          ass avformat avfilter avcodec avutil swresample dvdnav dvdread \
          freetype mp3lame swscale vpx theora vorbis vorbisenc ogg x264 \
--        bluray jansson harfbuzz opus speex dav1d turbojpeg zimg SvtAv1Enc, \
+-        bluray jansson harfbuzz opus speex dav1d turbojpeg zimg SvtAv1Enc udfread, \
 +        bluray jansson harfbuzz opus speex SvtAv1Enc, \
          $(CONTRIB.build/)lib/lib$(n).a )
  
@@ -60,11 +56,9 @@ index 177ddef..9362b40 100644
  ifeq (1,$(FEATURE.libdovi))
  LIBHB.dll.libs += $(CONTRIB.build/)lib/libdovi.a
  endif
-diff --git a/make/include/main.defs b/make/include/main.defs
-index e073a22..5b53474 100644
 --- a/make/include/main.defs
 +++ b/make/include/main.defs
-@@ -41,35 +41,10 @@ ifeq (1,$(FEATURE.fdk_aac))
+@@ -41,36 +41,10 @@ ifeq (1,$(FEATURE.fdk_aac))
      MODULES += contrib/fdk-aac
  endif
  
@@ -76,6 +70,7 @@ index e073a22..5b53474 100644
 -endif
 -
 -MODULES += contrib/libdav1d
+-MODULES += contrib/libudfread
 -MODULES += contrib/svt-av1
 -MODULES += contrib/zimg
 -MODULES += contrib/ffmpeg
@@ -100,11 +95,9 @@ index e073a22..5b53474 100644
  ifeq (1,$(FEATURE.libdovi))
      MODULES += contrib/libdovi
  endif
-diff --git a/test/module.defs b/test/module.defs
-index 9f803c4..97ac6c0 100644
 --- a/test/module.defs
 +++ b/test/module.defs
-@@ -25,6 +25,12 @@ TEST.pkgconfig_libs += $(foreach m,$(MODULES.NAMES),$($m.OSL.libs))
+@@ -29,6 +29,12 @@ endif
  ifeq (1,$(FEATURE.flatpak))
      TEST.pkgconfig_libs += glib-2.0
  endif
