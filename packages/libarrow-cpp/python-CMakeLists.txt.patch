@@ -1,6 +1,6 @@
 --- a/python/CMakeLists.txt
 +++ b/python/CMakeLists.txt
-@@ -276,6 +276,7 @@
+@@ -278,6 +278,7 @@ set(EXECUTABLE_OUTPUT_PATH "${BUILD_OUTPUT_ROOT_DIRECTORY}")
  
  # Python and Numpy libraries
  find_package(Python3Alt REQUIRED)
@@ -8,7 +8,7 @@
  if(Python3_NumPy_VERSION AND Python3_NumPy_VERSION VERSION_LESS "2.0")
    message(FATAL_ERROR "PyArrow requires NumPy 2.0 or newer, found ${Python3_NumPy_VERSION}"
    )
-@@ -527,7 +528,6 @@
+@@ -528,7 +529,6 @@ if(ARROW_BUILD_SHARED)
  else()
    target_link_libraries(arrow_python PRIVATE ${PYARROW_CPP_LINK_LIBS})
  endif()
