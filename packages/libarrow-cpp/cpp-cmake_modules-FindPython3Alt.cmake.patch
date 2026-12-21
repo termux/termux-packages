@@ -1,6 +1,6 @@
 --- a/cpp/cmake_modules/FindPython3Alt.cmake
 +++ b/cpp/cmake_modules/FindPython3Alt.cmake
-@@ -58,7 +58,7 @@
+@@ -49,7 +49,7 @@ if(CMAKE_VERSION VERSION_LESS 3.18.0)
                                                                       Development NumPy)
  else()
    find_package(Python3 ${Python3Alt_FIND_PACKAGE_OPTIONS}
@@ -9,7 +9,7 @@
  endif()
  
  if(NOT Python3_FOUND)
-@@ -70,7 +70,9 @@
+@@ -61,7 +61,9 @@ set(PYTHON_INCLUDE_DIRS ${Python3_INCLUDE_DIRS})
  set(PYTHON_LIBRARIES ${Python3_LIBRARIES})
  set(PYTHON_OTHER_LIBS)
  
@@ -19,7 +19,7 @@
  
  # CMake's python3_add_library() doesn't apply the required extension suffix,
  # detect it ourselves.
-@@ -94,5 +96,6 @@
+@@ -85,5 +87,6 @@ function(PYTHON_ADD_MODULE name)
    set_target_properties(${name} PROPERTIES SUFFIX ${_EXT_SUFFIX})
  endfunction()
  
