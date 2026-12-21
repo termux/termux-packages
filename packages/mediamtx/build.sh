@@ -2,9 +2,9 @@ TERMUX_PKG_HOMEPAGE=https://github.com/bluenviron/mediamtx
 TERMUX_PKG_DESCRIPTION="Ready-to-use SRT / WebRTC / RTSP / RTMP / LL-HLS media server and media proxy"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="1.22.1"
+TERMUX_PKG_VERSION="1.23.0"
 TERMUX_PKG_SRCURL="https://github.com/bluenviron/mediamtx/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=c153694cf5c5474cb4db741e7cd57e4d2d0f297d5381b5e2eeff45b4516eef9d
+TERMUX_PKG_SHA256=acaf06c3cbf67f4b388c047f4a77233de4f09cb65891e386a6b430a03688efa1
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_AUTO_UPDATE=true
 
