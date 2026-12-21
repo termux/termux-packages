@@ -1,0 +1,23 @@
+Bionic declares memfd_create() only from API 30, so call the syscall directly.
+
+--- a/src/gui/presenter_wayland.c
++++ b/src/gui/presenter_wayland.c
+@@ -43,6 +43,7 @@
+ #include <fcntl.h>
+ #include <gdk/gdkwayland.h>
+ #include <sys/mman.h>
++#include <sys/syscall.h>
+ #include <unistd.h>
+ 
+ // the luminance darktable puts 1.0 at
+@@ -170,7 +171,9 @@
+ // an fd to anonymous shared memory, or -1
+ static int _anonymous_file(void)
+ {
+-#ifdef MFD_CLOEXEC
++#if defined(__ANDROID__) && defined(MFD_CLOEXEC)
++  return syscall(__NR_memfd_create, "darktable-presenter", MFD_CLOEXEC);
++#elif defined(MFD_CLOEXEC)
+   return memfd_create("darktable-presenter", MFD_CLOEXEC);
+ #else
+   // without memfd_create(), a POSIX shared memory object unlinked at
