@@ -8,7 +8,6 @@ TERMUX_PKG_SHA256=5a9fb4bc47e149b640ccda266662b4df5bac0ac7a17cfc5bcb47d2fcfd5a19
 TERMUX_PKG_BUILD_DEPENDS="nodejs, libvips, libcairo, pango, librsvg, giflib, libpixman, libjpeg-turbo, pkg-config, python"
 TERMUX_PKG_DEPENDS="nodejs | nodejs-lts, libvips, libcairo, pango, librsvg, giflib, libpixman, libjpeg-turbo, termux-services"
 TERMUX_PKG_AUTO_UPDATE=true
-TERMUX_PKG_UPDATE_TAG_TYPE="latest-release-tag"
 TERMUX_PKG_NO_STATICSPLIT=true
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_SERVICE_SCRIPT=(

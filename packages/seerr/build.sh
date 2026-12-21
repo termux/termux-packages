@@ -8,7 +8,6 @@ TERMUX_PKG_SHA256=d4340a2eb2c11e30dc7fbb600eb576e5694226580a3405e2879b768a3b53bb
 TERMUX_PKG_BUILD_DEPENDS="nodejs, libvips, pkg-config"
 TERMUX_PKG_DEPENDS="nodejs | nodejs-lts, libvips, termux-services"
 TERMUX_PKG_AUTO_UPDATE=true
-TERMUX_PKG_UPDATE_TAG_TYPE="latest-release-tag"
 # Uncomment the line below to avoid file conflicts when building on-device
 # while other background services are actively writing logs (system-level bug #30401)
 # TERMUX_PKG_RM_AFTER_INSTALL="var/log"

@@ -7,7 +7,6 @@ TERMUX_PKG_SRCURL="https://github.com/vercel/turborepo/archive/refs/tags/v${TERM
 TERMUX_PKG_SHA256=59fc21f3b554be1f63c569132cf964f6f69dc555bd4179a6b7efa7704433da65
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_AUTO_UPDATE=true
-TERMUX_PKG_UPDATE_TAG_TYPE=latest-release-tag
 
 termux_step_make() {
 	termux_setup_rust
