@@ -1,6 +1,6 @@
---- ./etc/config.sh/mpi.orig	2022-02-08 17:18:49.360222292 +0100
-+++ ./etc/config.sh/mpi	2022-02-08 17:24:23.473198797 +0100
-@@ -107,18 +107,18 @@
+--- a/etc/config.sh/mpi
++++ b/etc/config.sh/mpi
+@@ -108,18 +108,18 @@ SYSTEMOPENMPI | SYSTEMOPENMPI[1-9] | SYSTEMOPENMPI-[1-9]*)
      if [ -z "$MPI_ARCH_PATH" ] && _foamFoundCmd="$(command -v orte-info)"
      then
          # prefix
@@ -22,7 +22,7 @@
              then
                  _foamAddLibAuto "$MPI_ARCH_PATH"
              fi
-@@ -127,9 +127,9 @@
+@@ -128,9 +128,9 @@ SYSTEMOPENMPI | SYSTEMOPENMPI[1-9] | SYSTEMOPENMPI-[1-9]*)
  
      # Use <mpicc> to get the link information and (slight hack)
      # strip off 'lib' to get the prefix directory
@@ -34,7 +34,7 @@
  
          MPI_ARCH_PATH="${_foamFoundDir%/*}"  # Prefix from libdir
          _foamAddLib "$_foamFoundDir"
-@@ -137,10 +137,10 @@
+@@ -138,10 +138,10 @@ SYSTEMOPENMPI | SYSTEMOPENMPI[1-9] | SYSTEMOPENMPI-[1-9]*)
  
      # Last resort (worse hack):
      # Use <orterun> to get ../path/bin/orterun and infer prefix, libdir
