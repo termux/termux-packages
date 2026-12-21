@@ -2,15 +2,15 @@ TERMUX_PKG_HOMEPAGE=https://github.com/thentenaar/motif
 TERMUX_PKG_DESCRIPTION="Motif widget toolkit"
 TERMUX_PKG_LICENSE="LGPL-2.1"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION=2.5.2
+TERMUX_PKG_VERSION="2.6.0"
 TERMUX_PKG_SRCURL=(
-	https://github.com/thentenaar/motif/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz
-	https://xorg.freedesktop.org/releases/individual/lib/libXpm-3.5.19.tar.xz
+	"https://github.com/thentenaar/motif/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
+	https://xorg.freedesktop.org/releases/individual/lib/libXpm-3.5.20.tar.xz
 	https://xorg.freedesktop.org/releases/individual/lib/libXmu-1.3.1.tar.xz
 )
 TERMUX_PKG_SHA256=(
-	6698f72e2018eaebb810c8a47345fc8a40a3f945551380ce88a0da6c434a010a
-	ad3576d689221a39dc728f0e0dc02ca7bb6a0d724c9a77fd1bfa1e9af83be900
+	6ca1cb6fc3a697b5cdf22661519acd423375707e3490ea6143f47ecf9e079d7e
+	c064ead03e4dde78afdeb121fe0b644d25c550444cf903fbdc537f1a78f3ef74
 	81a99e94c4501e81c427cbaa4a11748b584933e94b7a156830c3621256857bc4
 )
 TERMUX_PKG_DEPENDS="fontconfig, freetype, libandroid-support, libice, libiconv, libjpeg-turbo, libpng, libsm, libx11, libxcursor, libxext, libxft, libxmu, libxpm, libxrandr, libxrender, libxt"
