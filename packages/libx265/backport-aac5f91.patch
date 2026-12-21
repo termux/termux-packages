@@ -1,0 +1,249 @@
+From aac5f914fb58eded5c4d0986a77423331ac966c8 Mon Sep 17 00:00:00 2001
+From: Lavanya <lavanya.murugan@multicorewareinc.com>
+Date: Mon, 14 Dec 2026 13:45:58 +0530
+Subject: [PATCH] x265.h: prefix PicStruct enumerators with X265_ to avoid
+ clash with x264.h
+
+---
+ source/common/frame.cpp         |  2 +-
+ source/encoder/api.cpp          |  2 +-
+ source/encoder/encoder.cpp      | 26 ++++++++++++------------
+ source/encoder/frameencoder.cpp |  8 ++++----
+ source/x265.h                   | 36 ++++++++++++++++-----------------
+ source/x265cli.cpp              |  8 ++++----
+ 6 files changed, 41 insertions(+), 41 deletions(-)
+
+diff --git a/source/common/frame.cpp b/source/common/frame.cpp
+index 379a2dfe4..5a17fea65 100644
+--- a/source/common/frame.cpp
++++ b/source/common/frame.cpp
+@@ -59,7 +59,7 @@ Frame::Frame()
+     m_classifyFrame = false;
+     m_fieldNum = 0;
+     m_sourcePoc = 0;
+-    m_picStruct = PIC_STRUCT_AUTO;
++    m_picStruct = X265_PIC_STRUCT_AUTO;
+     m_edgePic = NULL;
+     m_gaussianPic = NULL;
+     m_thetaPic = NULL;
+diff --git a/source/encoder/api.cpp b/source/encoder/api.cpp
+index cd9b2d8e5..aba9b7034 100644
+--- a/source/encoder/api.cpp
++++ b/source/encoder/api.cpp
+@@ -1021,7 +1021,7 @@ void x265_picture_init(x265_param *param, x265_picture *pic)
+     pic->userSEI.numPayloads = 0;
+     pic->rpu.payloadSize = 0;
+     pic->rpu.payload = NULL;
+-    pic->picStruct = PIC_STRUCT_AUTO;
++    pic->picStruct = X265_PIC_STRUCT_AUTO;
+     pic->vbvEndFlag = 0;
+ 
+     if ((strlen(param->analysisSave) || strlen(param->analysisLoad)) || (param->bAnalysisType == AVC_INFO))
+diff --git a/source/encoder/encoder.cpp b/source/encoder/encoder.cpp
+index fbe208389..120529e51 100644
+--- a/source/encoder/encoder.cpp
++++ b/source/encoder/encoder.cpp
+@@ -54,7 +54,7 @@
+ 
+ namespace X265_NS {
+ const char g_sliceTypeToChar[] = {'B', 'P', 'I'};
+-const uint8_t g_deltaToDivisor[PIC_STRUCT_COUNT] = {1, 1, 1, 2, 2, 3, 3, 2, 3, 1, 1, 1, 1};
++const uint8_t g_deltaToDivisor[X265_PIC_STRUCT_COUNT] = {1, 1, 1, 2, 2, 3, 3, 2, 3, 1, 1, 1, 1};
+ 
+ /* Dolby Vision profile specific settings */
+ typedef struct
+@@ -1647,13 +1647,13 @@ int Encoder::encode(const x265_picture* pic_in, x265_picture* pic_out)
+                 {
+                     if (m_dupBuffer[0]->bDup)
+                     {
+-                        m_dupBuffer[0]->dupPic->picStruct = PIC_STRUCT_TRIPLING;
++                        m_dupBuffer[0]->dupPic->picStruct = X265_PIC_STRUCT_TRIPLING;
+                         m_dupBuffer[0]->bDup = false;
+                         read++;
+                     }
+                     else
+                     {
+-                        m_dupBuffer[0]->dupPic->picStruct = PIC_STRUCT_DOUBLING;
++                        m_dupBuffer[0]->dupPic->picStruct = X265_PIC_STRUCT_DOUBLING;
+                         m_dupBuffer[0]->bDup = true;
+                         m_dupBuffer[1]->bOccupied = false;
+                         read++;
+@@ -1848,16 +1848,16 @@ int Encoder::encode(const x265_picture* pic_in, x265_picture* pic_out)
+ 
+             /* picStruct is ignored in VFR: the durations are given by durationInTicks */
+             if (inFrame[layer]->m_param->rc.bVfrFlag)
+-                inFrame[layer]->m_picStruct = PIC_STRUCT_AUTO;
++                inFrame[layer]->m_picStruct = X265_PIC_STRUCT_AUTO;
+             else if (inFrame[layer]->m_param->pictureStructure >= 0)
+                 inFrame[layer]->m_picStruct = inFrame[layer]->m_param->pictureStructure;
+             else if (inFrame[layer]->m_param->bEmitFrameFieldInfo)
+                 inFrame[layer]->m_picStruct = inputPic[0]->picStruct;
+             else
+-                inFrame[layer]->m_picStruct = PIC_STRUCT_AUTO;
++                inFrame[layer]->m_picStruct = X265_PIC_STRUCT_AUTO;
+ 
+-            if (inFrame[layer]->m_picStruct >= PIC_STRUCT_COUNT)
+-                inFrame[layer]->m_picStruct = PIC_STRUCT_AUTO;
++            if (inFrame[layer]->m_picStruct >= X265_PIC_STRUCT_COUNT)
++                inFrame[layer]->m_picStruct = X265_PIC_STRUCT_AUTO;
+ 
+             /* Set up frame timing info for slicetype and ratecontrol and the frame timebase (could change across cvs, if no HRD) */
+             if (inFrame[layer]->m_param->bEmitVUITimingInfo)
+@@ -1897,9 +1897,9 @@ int Encoder::encode(const x265_picture* pic_in, x265_picture* pic_out)
+         if (m_param->bEnableFrameDuplication)
+         {
+             /* A doubled or tripled picture also stands for the duplicates dropped after it */
+-            if (inputPic[0]->picStruct == PIC_STRUCT_DOUBLING)
++            if (inputPic[0]->picStruct == X265_PIC_STRUCT_DOUBLING)
+                 m_sourcePocNext++;
+-            else if (inputPic[0]->picStruct == PIC_STRUCT_TRIPLING)
++            else if (inputPic[0]->picStruct == X265_PIC_STRUCT_TRIPLING)
+                 m_sourcePocNext += 2;
+         }
+         copyUserSEIMessages(inFrame[0], inputPic[0]);
+@@ -2025,9 +2025,9 @@ int Encoder::encode(const x265_picture* pic_in, x265_picture* pic_out)
+             m_param->bUseRcStats = 0;
+         }
+ 
+-        if (m_param->bEnableFrameDuplication && ((read < written) || (m_dupBuffer[0]->dupPic->picStruct == PIC_STRUCT_TRIPLING && (read <= written))))
++        if (m_param->bEnableFrameDuplication && ((read < written) || (m_dupBuffer[0]->dupPic->picStruct == X265_PIC_STRUCT_TRIPLING && (read <= written))))
+         {
+-            if (m_dupBuffer[0]->dupPic->picStruct == PIC_STRUCT_TRIPLING)
++            if (m_dupBuffer[0]->dupPic->picStruct == X265_PIC_STRUCT_TRIPLING)
+                 m_dupBuffer[0]->bOccupied = m_dupBuffer[1]->bOccupied = false;
+             else
+             {
+@@ -4710,7 +4710,7 @@ void Encoder::configure(x265_param *p)
+     if (p->bEnableTemporalSubLayers)
+     {
+         // PF, TB and BT have a DeltaToDivisor = 1 and convey a full frame (or pair of fields)
+-        if (p->pictureStructure > PIC_STRUCT_PROGRESSIVE_FRAME && p->pictureStructure != PIC_STRUCT_TOP_BOTTOM && p->pictureStructure != PIC_STRUCT_BOTTOM_TOP)
++        if (p->pictureStructure > X265_PIC_STRUCT_PROGRESSIVE_FRAME && p->pictureStructure != X265_PIC_STRUCT_TOP_BOTTOM && p->pictureStructure != X265_PIC_STRUCT_BOTTOM_TOP)
+         {
+             x265_log(p, X265_LOG_WARNING, "Specified picture structure is not compatible with temporal sub layers. Ignoring the provided pic struct.\n");
+             p->pictureStructure = -1;
+@@ -4726,7 +4726,7 @@ void Encoder::configure(x265_param *p)
+     if (p->pictureStructure >= 0)
+     {
+         /* reject any configuration that leads to orphaned fields (1, 2, 5, 6, 9, 10, 11, 12) */
+-        if (p->pictureStructure >= PIC_STRUCT_COUNT || ((1u << p->pictureStructure) & 0b1111001100110))
++        if (p->pictureStructure >= X265_PIC_STRUCT_COUNT || ((1u << p->pictureStructure) & 0b1111001100110))
+         {
+             x265_log(p, X265_LOG_WARNING, "Invalid or illegal picture structure, ignoring the user picstruct.\n");
+             p->pictureStructure = -1;
+diff --git a/source/encoder/frameencoder.cpp b/source/encoder/frameencoder.cpp
+index e7965ee66..90d3f9be3 100644
+--- a/source/encoder/frameencoder.cpp
++++ b/source/encoder/frameencoder.cpp
+@@ -898,7 +898,7 @@ void FrameEncoder::compressFrame(int layer)
+ 
+         if (vui->frameFieldInfoPresentFlag)
+         {
+-            if (m_frame[layer]->m_picStruct == PIC_STRUCT_AUTO)
++            if (m_frame[layer]->m_picStruct == X265_PIC_STRUCT_AUTO)
+             {
+                 /* field_seq_flag is 1, so each picture is a single field. Signal
+                  * the field pair with pic_struct 9-12 (H.265 Table D.2, pairing in
+@@ -910,11 +910,11 @@ void FrameEncoder::compressFrame(int layer)
+                  * when a library caller leaves fieldNum at 0, the even POC is. */
+                 const bool firstField = slice->m_fieldNum ? (slice->m_fieldNum == 1) : !(slice->m_poc & 1);
+                 if (m_param->interlaceMode == 2)      /* bff: first field is the bottom field */
+-                    sei->m_picStruct = firstField ? PIC_STRUCT_BOTTOM_NEXTTOP : PIC_STRUCT_TOP_PREVBOTTOM;
++                    sei->m_picStruct = firstField ? X265_PIC_STRUCT_BOTTOM_NEXTTOP : X265_PIC_STRUCT_TOP_PREVBOTTOM;
+                 else if (m_param->interlaceMode == 1) /* tff: first field is the top field */
+-                    sei->m_picStruct = firstField ? PIC_STRUCT_TOP_NEXTBOTTOM : PIC_STRUCT_BOTTOM_PREVTOP;
++                    sei->m_picStruct = firstField ? X265_PIC_STRUCT_TOP_NEXTBOTTOM : X265_PIC_STRUCT_BOTTOM_PREVTOP;
+                 else
+-                    sei->m_picStruct = PIC_STRUCT_PROGRESSIVE_FRAME;
++                    sei->m_picStruct = X265_PIC_STRUCT_PROGRESSIVE_FRAME;
+             }
+             else
+                 sei->m_picStruct = m_frame[layer]->m_picStruct;
+diff --git a/source/x265.h b/source/x265.h
+index 55f930633..d9d6429c0 100644
+--- a/source/x265.h
++++ b/source/x265.h
+@@ -2231,8 +2231,8 @@ typedef struct x265_param
+ 
+     /*
+     * Signals picture structure SEI timing message for every frame
+-    * picture structure 7 is signalled for frame doubling (PIC_STRUCT_DOUBLING)
+-    * picture structure 8 is signalled for frame tripling (PIC_STRUCT_TRIPLING)
++    * picture structure 7 is signalled for frame doubling (X265_PIC_STRUCT_DOUBLING)
++    * picture structure 8 is signalled for frame tripling (X265_PIC_STRUCT_TRIPLING)
+     * */
+     int       bEnableFrameDuplication;
+ 
+@@ -2892,22 +2892,22 @@ static const char * const x265_api_query_errnames[] = {
+  * The enumeration is defined in H.265 Table D.2 */
+ typedef enum
+ {
+-    PIC_STRUCT_PROGRESSIVE_FRAME = 0,
+-    PIC_STRUCT_FIELD_TOP    = 1,
+-    PIC_STRUCT_FIELD_BOTTOM = 2,
+-    PIC_STRUCT_TOP_BOTTOM   = 3,
+-    PIC_STRUCT_BOTTOM_TOP   = 4,
+-    PIC_STRUCT_TOP_BOTTOM_TOP    = 5,
+-    PIC_STRUCT_BOTTOM_TOP_BOTTOM = 6,
+-    PIC_STRUCT_DOUBLING    = 7,
+-    PIC_STRUCT_TRIPLING    = 8,
+-    PIC_STRUCT_TOP_PREVBOTTOM = 9,
+-    PIC_STRUCT_BOTTOM_PREVTOP = 10,
+-    PIC_STRUCT_TOP_NEXTBOTTOM = 11,
+-    PIC_STRUCT_BOTTOM_NEXTTOP = 12,
+-    PIC_STRUCT_COUNT,
+-    PIC_STRUCT_AUTO = PIC_STRUCT_PROGRESSIVE_FRAME,
+-} PicStruct;
++    X265_PIC_STRUCT_PROGRESSIVE_FRAME = 0,
++    X265_PIC_STRUCT_FIELD_TOP    = 1,
++    X265_PIC_STRUCT_FIELD_BOTTOM = 2,
++    X265_PIC_STRUCT_TOP_BOTTOM   = 3,
++    X265_PIC_STRUCT_BOTTOM_TOP   = 4,
++    X265_PIC_STRUCT_TOP_BOTTOM_TOP    = 5,
++    X265_PIC_STRUCT_BOTTOM_TOP_BOTTOM = 6,
++    X265_PIC_STRUCT_DOUBLING    = 7,
++    X265_PIC_STRUCT_TRIPLING    = 8,
++    X265_PIC_STRUCT_TOP_PREVBOTTOM = 9,
++    X265_PIC_STRUCT_BOTTOM_PREVTOP = 10,
++    X265_PIC_STRUCT_TOP_NEXTBOTTOM = 11,
++    X265_PIC_STRUCT_BOTTOM_NEXTTOP = 12,
++    X265_PIC_STRUCT_COUNT,
++    X265_PIC_STRUCT_AUTO = X265_PIC_STRUCT_PROGRESSIVE_FRAME,
++} x265_pic_struct;
+ 
+ #ifdef __cplusplus
+ }
+diff --git a/source/x265cli.cpp b/source/x265cli.cpp
+index 775146a27..5bf25dc23 100755
+--- a/source/x265cli.cpp
++++ b/source/x265cli.cpp
+@@ -1371,9 +1371,9 @@ namespace X265_NS {
+             return 0;
+ 
+         if (frameDuration == 1)
+-            pic_org.picStruct = PIC_STRUCT_PROGRESSIVE_FRAME;
++            pic_org.picStruct = X265_PIC_STRUCT_PROGRESSIVE_FRAME;
+         else
+-            pic_org.picStruct = PIC_STRUCT_DOUBLING + (frameDuration - 2);
++            pic_org.picStruct = X265_PIC_STRUCT_DOUBLING + (frameDuration - 2);
+         return 1;
+     }
+ 
+@@ -1413,7 +1413,7 @@ namespace X265_NS {
+          * note: 0x78 (TB, BT, TBT, BTB) is currently rejected */
+         const uint32_t validPicStructMask = !interlaceMode ? 0x181 : 0x1e06;
+ 
+-        pic_org.picStruct = PIC_STRUCT_AUTO;
++        pic_org.picStruct = X265_PIC_STRUCT_AUTO;
+ 
+         char buff[384];
+         while (1)
+@@ -1446,7 +1446,7 @@ namespace X265_NS {
+             }
+             if (num < pic_org.poc)
+                 continue;
+-            if (pictureStructure < PIC_STRUCT_COUNT)
++            if (pictureStructure < X265_PIC_STRUCT_COUNT)
+             {
+ #define FFO_STR(interlaced) ((interlaced > 0) ? "interlaced" : "progressive")
+                 /* todo: report the frame field coding in the PicTiming SEI source_scan_type.
