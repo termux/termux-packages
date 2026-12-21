@@ -153,6 +153,9 @@ termux_step_create_debscripts() {
 	echo "echo \"using 'sv-enable ssh-agent'\""
 	echo "echo \"You can also enable sshd to autostart\""
 	echo "echo \"using 'sv-enable sshd'\""
+	echo "echo \"\""
+	echo "echo \"Alternatively, the 'ssha', 'sftpa' and 'scpa' wrapper\""
+	echo "echo \"scripts start ssh-agent on demand without termux-services.\""
 	echo "exit 0"
 	} > postinst
 	chmod 0700 postinst
