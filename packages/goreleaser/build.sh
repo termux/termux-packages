@@ -3,9 +3,9 @@ TERMUX_PKG_DESCRIPTION="Deliver Go binaries as fast and easily as possible"
 TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Development"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
-TERMUX_PKG_VERSION="2.20.6"
+TERMUX_PKG_VERSION="2.20.7"
 TERMUX_PKG_SRCURL="https://github.com/goreleaser/goreleaser/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=3b9d1a62a028b7ef2e8b38b9afa03cbafdfbc26b8d649b38adf270c481cc17d0
+TERMUX_PKG_SHA256=ce7b7c775b58ea8061011c46494d746ae4b5f2183293fb33282b9f9f218a1eb0
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_BUILD_IN_SRC=true
 
