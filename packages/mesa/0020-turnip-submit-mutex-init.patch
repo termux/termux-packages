@@ -1,0 +1,11 @@
+--- a/src/freedreno/vulkan/tu_device.cc
++++ b/src/freedreno/vulkan/tu_device.cc
+@@ -2961,7 +2961,7 @@ tu_CreateDevice(VkPhysicalDevice physicalDevice,
+ 
+    u_rwlock_init(&device->dma_bo_lock);
+    u_rwlock_init(&device->vm_bind_fence_lock);
+-   mtx_init(&device->submit_mutex, mtx_plain);
++   pthread_mutex_init(&device->submit_mutex, NULL);
+ 
+    if (physical_device->has_set_iova) {
+       mtx_init(&device->vma_mutex, mtx_plain);
