@@ -2,8 +2,8 @@ diff --git a/src/task-manager-linux.c b/src/task-manager-linux.c
 index e0b5d71..3f3eb10 100644
 --- a/src/task-manager-linux.c
 +++ b/src/task-manager-linux.c
-@@ -21,6 +21,10 @@
- #include <glib.h>
+@@ -9,6 +9,10 @@
+  */
  
  #include "task-manager.h"
 +#ifdef __ANDROID__
@@ -13,7 +13,7 @@ index e0b5d71..3f3eb10 100644
  
  static gushort _cpu_count = 0;
  static gulong jiffies_total_delta = 0;
-@@ -71,9 +75,51 @@ get_memory_usage (guint64 *memory_total, guint64 *memory_available, guint64 *mem
+@@ -53,9 +57,51 @@ get_memory_usage (guint64 *memory_total, guint64 *memory_available, guint64 *mem
  	return file ? TRUE : FALSE;
  }
  
@@ -65,7 +65,7 @@ index e0b5d71..3f3eb10 100644
  	FILE *file;
  	gchar *filename = "/proc/stat";
  	gchar buffer[1024];
-@@ -328,6 +374,24 @@ get_task_details (GPid pid, Task *task)
+@@ -310,6 +356,24 @@ get_task_details (GPid pid, Task *task)
  gboolean
  get_task_list (GArray *task_list)
  {
