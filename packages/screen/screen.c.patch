@@ -1,0 +1,17 @@
+32-bit bionic defines pw_gecos as pw_passwd, so clearing pw_passwd crashes
+the session when a password is asked for.
+
+--- a/screen.c
++++ b/screen.c
+@@ -231,7 +231,11 @@ static struct passwd *getpwbyname(char *name, struct passwd *ppp)
+ 	}
+ 
+ 	if (n < 13)
++#ifdef __ANDROID__
++		ppp->pw_passwd = "";
++#else
+ 		ppp->pw_passwd = NULL;
++#endif
+ 	if (ppp->pw_passwd && strlen(ppp->pw_passwd) == 13 + 11)
+ 		ppp->pw_passwd[13] = 0;	/* beware of linux's long passwords */
+ 

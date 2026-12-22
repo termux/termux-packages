@@ -1,0 +1,14 @@
+--- a/process.c
++++ b/process.c
+@@ -69,6 +69,11 @@
+ #include "viewport.h"
+ #include "winmsg.h"
+ 
++#ifdef __ANDROID__
++static void *(*volatile explicit_memset)(void *, int, size_t) = memset;
++#undef explicit_bzero
++#define explicit_bzero(s, n) explicit_memset(s, 0, n)
++#endif
+ 
+ static int CheckArgNum(int, char **);
+ static void ClearAction(struct action *);
