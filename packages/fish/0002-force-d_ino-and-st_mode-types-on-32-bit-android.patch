@@ -2,7 +2,7 @@ This fixes https://github.com/termux/termux-packages/issues/24741
 
 --- a/src/wildcard.rs
 +++ b/src/wildcard.rs
-@@ -885,6 +885,9 @@ mod expander {
+@@ -875,6 +875,9 @@ mod expander {
              // Ensure we don't fall into a symlink loop.
              // Ideally we would compare both devices and inodes, but devices require a stat call, so we
              // use inodes exclusively.
@@ -14,7 +14,7 @@ This fixes https://github.com/termux/termux-packages/issues/24741
              loop {
 --- a/src/wutil/dir_iter.rs
 +++ b/src/wutil/dir_iter.rs
-@@ -35,6 +35,9 @@ pub struct DirEntry {
+@@ -25,6 +25,9 @@ pub struct DirEntry {
      pub name: WString,
  
      /// inode of this entry.
@@ -24,7 +24,7 @@ This fixes https://github.com/termux/termux-packages/issues/24741
      pub inode: libc::ino_t,
  
      // Device, inode pair for this entry, or none if not yet computed.
-@@ -152,6 +155,24 @@ fn dirent_type_to_entry_type(dt: u8) -> Option<DirEntryType> {
+@@ -154,6 +157,24 @@ fn dirent_type_to_entry_type(dt: u8) -> Option<DirEntryType> {
      }
  }
  
