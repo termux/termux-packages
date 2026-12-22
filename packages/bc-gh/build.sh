@@ -1,9 +1,9 @@
-TERMUX_PKG_HOMEPAGE=https://git.gavinhoward.com/gavin/bc
+TERMUX_PKG_HOMEPAGE="https://github.com/gavinhoward/bc"
 TERMUX_PKG_DESCRIPTION="Unix dc and POSIX bc with GNU and BSD extensions"
 TERMUX_PKG_LICENSE="BSD 2-Clause"
 TERMUX_PKG_MAINTAINER="Gavin D. Howard <gavin@gavinhoward.com>"
 TERMUX_PKG_VERSION="7.1.0"
-TERMUX_PKG_SRCURL=https://github.com/gavinhoward/bc/releases/download/${TERMUX_PKG_VERSION}/bc-${TERMUX_PKG_VERSION}.tar.gz
+TERMUX_PKG_SRCURL="https://github.com/gavinhoward/bc/releases/download/${TERMUX_PKG_VERSION}/bc-${TERMUX_PKG_VERSION}.tar.gz"
 TERMUX_PKG_SHA256=868e2a320d7858fa880cc975f47563caaef0ae2328605e15e6cff8220e259cf6
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_DEPENDS="readline"
