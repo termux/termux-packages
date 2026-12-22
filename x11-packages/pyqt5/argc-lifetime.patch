@@ -1,0 +1,39 @@
+Qt keeps a reference to argc for the lifetime of the application object, so it
+must not be a local variable.
+
+--- a/sip/QtCore/qcoreapplication.sip
++++ b/sip/QtCore/qcoreapplication.sip
+@@ -44,7 +44,8 @@ public:
+         else
+         {
+             // Create it now the arguments are right.
+-            int nargc = argc;
++            static int nargc;
++            nargc = argc;
+         
+             Py_BEGIN_ALLOW_THREADS
+             sipCpp = new sipQCoreApplication(nargc, argv);
+--- a/sip/QtGui/qguiapplication.sip
++++ b/sip/QtGui/qguiapplication.sip
+@@ -159,7 +159,8 @@ public:
+         else
+         {
+             // Create it now the arguments are right.
+-            int nargc = argc;
++            static int nargc;
++            nargc = argc;
+         
+             Py_BEGIN_ALLOW_THREADS
+             sipCpp = new sipQGuiApplication(nargc, argv, QCoreApplication::ApplicationFlags);
+--- a/sip/QtWidgets/qapplication.sip
++++ b/sip/QtWidgets/qapplication.sip
+@@ -214,7 +214,8 @@ public:
+         else
+         {
+             // Create it now the arguments are right.
+-            int nargc = argc;
++            static int nargc;
++            nargc = argc;
+         
+             Py_BEGIN_ALLOW_THREADS
+             sipCpp = new sipQApplication(nargc, argv, QCoreApplication::ApplicationFlags);
