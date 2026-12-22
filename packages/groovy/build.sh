@@ -2,12 +2,12 @@ TERMUX_PKG_HOMEPAGE=https://groovy-lang.org/
 TERMUX_PKG_DESCRIPTION="A powerful multi-faceted programming language for the JVM platform"
 TERMUX_PKG_LICENSE="Apache-2.0"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="6.0.0"
-_JLINE_VERSION=4.4.5
+TERMUX_PKG_VERSION="6.0.2"
+_JLINE_VERSION=4.7.1
 TERMUX_PKG_SRCURL=(https://downloads.apache.org/groovy/$TERMUX_PKG_VERSION/distribution/apache-groovy-binary-$TERMUX_PKG_VERSION.zip
                    https://github.com/jline/jline3/archive/refs/tags/${_JLINE_VERSION}.tar.gz)
-TERMUX_PKG_SHA256=(54ab1a877f01da2ed16ed43c1ed7a8d6c36b122714c6959712700e89e6efde7c
-                   6576c19db0c5d3a5b5e20daf7c4412dff5ff9ff1fcb788361840c618b09b2b31)
+TERMUX_PKG_SHA256=(b8556abcdd2b9b397b0ae66ca60a9d6ef4ff8002b62dce4d6083964f29005ad2
+                   24f57e718e19d3fe28c1e6c57ad2e8f2243a6157e955f9e23cc4435abaaba8b0)
 TERMUX_PKG_AUTO_UPDATE=false
 TERMUX_PKG_DEPENDS="openjdk-21"
 TERMUX_PKG_BUILD_IN_SRC=true
