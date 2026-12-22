@@ -2,9 +2,9 @@ TERMUX_PKG_HOMEPAGE='https://invent.kde.org/frameworks/kcrash'
 TERMUX_PKG_DESCRIPTION='Support for application crash analysis and bug report from apps'
 TERMUX_PKG_LICENSE="LGPL-2.0, LGPL-3.0"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="6.33.0"
+TERMUX_PKG_VERSION="6.31.0"
 TERMUX_PKG_SRCURL="https://download.kde.org/stable/frameworks/${TERMUX_PKG_VERSION%.*}/kcrash-${TERMUX_PKG_VERSION}.tar.xz"
-TERMUX_PKG_SHA256=4ce5e146185f01044cc31b3b06ad7b1c3e089e06f06cdd2de2ee79264c769559
+TERMUX_PKG_SHA256=8883c740d5de9aea232060f10c7f3bfdc3f83914b2d91d757ce2c8ed535621a6
 TERMUX_PKG_DEPENDS="kf6-kcoreaddons (>= ${TERMUX_PKG_VERSION%.*}), libc++, libx11, qt6-qtbase"
 TERMUX_PKG_BUILD_DEPENDS="extra-cmake-modules (>= ${TERMUX_PKG_VERSION%.*}), qt6-qttools"
 # TERMUX_PKG_RECOMMENDS="drkonqi"

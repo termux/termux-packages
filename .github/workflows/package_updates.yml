@@ -29,9 +29,7 @@ jobs:
   update-packages-dry-run:
     permissions:
       contents: read
-    if: |
-      github.event_name == 'push' ||
-      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)
+    if: github.event_name == 'pull_request' || github.event_name == 'push'
     runs-on: ubuntu-slim
     steps:
       - name: Clone repository
@@ -89,10 +87,6 @@ jobs:
           GIT_COMMIT_PACKAGES: "false"
           GIT_PUSH_PACKAGES: "false"
         run: |
-          if grep -qiP '^\s*%ci:no-build\s*$' <(git log --format="%B" -n 1 --no-merges "HEAD"); then
-            echo "[!] Skipping as tag '%ci:no-build' was applied to HEAD commit message."
-            exit 0
-          fi
           readarray -t packages < ./built-packages.txt
           if [ -n "${packages[*]}" ]; then
             ./scripts/bin/update-packages "${packages[@]}"

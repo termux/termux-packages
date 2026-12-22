@@ -2,9 +2,9 @@ TERMUX_PKG_HOMEPAGE=https://www.samba.org/
 TERMUX_PKG_DESCRIPTION="SMB/CIFS fileserver"
 TERMUX_PKG_LICENSE="GPL-3.0"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="4.25.4"
-TERMUX_PKG_SRCURL="https://download.samba.org/pub/samba/samba-${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=1a9e4545100e412e5404879689e07be8d9ded2b9675745984dbe115ec3e61355
+TERMUX_PKG_VERSION="4.25.1"
+TERMUX_PKG_SRCURL=https://download.samba.org/pub/samba/samba-${TERMUX_PKG_VERSION}.tar.gz
+TERMUX_PKG_SHA256=7f367545bca69aa96897628f82f0f04d4b66b3bcb36cb978b9bb952c4b4c428d
 TERMUX_PKG_DEPENDS="krb5, libandroid-execinfo, libandroid-spawn, libbsd, libcap, libcrypt, libgnutls, libiconv, libicu, libpopt, libtalloc, libtasn1, libtirpc, ncurses, openssl, readline, tdb-tools, zlib"
 TERMUX_PKG_BUILD_DEPENDS="e2fsprogs"
 TERMUX_PKG_BUILD_IN_SRC=true
@@ -171,7 +171,7 @@ termux_step_post_make_install() {
 		libndr-krb5pac.so.0.0.1
 		libndr-nbt.so.0.0.1
 		libndr-standard.so.0.0.1
-		libndr.so.6.2.0
+		libndr.so.6.1.0
 		libnetapi.so.1.0.0
 		libsamba-errors.so.1.0.0
 		libsamba-passdb.so.0.30.0

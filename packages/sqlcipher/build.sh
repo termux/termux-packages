@@ -2,12 +2,13 @@ TERMUX_PKG_HOMEPAGE=https://github.com/sqlcipher/sqlcipher
 TERMUX_PKG_DESCRIPTION="SQLCipher is an SQLite extension that provides 256 bit AES encryption of database files"
 TERMUX_PKG_LICENSE="BSD"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="4.22.0"
+TERMUX_PKG_VERSION="4.20.0"
 TERMUX_PKG_SRCURL="https://github.com/sqlcipher/sqlcipher/archive/refs/tags/v$TERMUX_PKG_VERSION.tar.gz"
-TERMUX_PKG_SHA256=da37fa00352b7f95fbea49edbe564bceb6279ba780fe011caf6c3bf4d9807089
+TERMUX_PKG_SHA256=38705f51b61ac0636a5fd064f9a77fafabc7227b2aa2513f1b14c8bb1102affc
 TERMUX_PKG_DEPENDS="libedit, openssl"
 TERMUX_PKG_BUILD_DEPENDS="tcl"
 TERMUX_PKG_AUTO_UPDATE=true
+TERMUX_PKG_UPDATE_TAG_TYPE="latest-release-tag"
 # will overwrite libsqlite during installation
 TERMUX_PKG_ON_DEVICE_BUILD_NOT_SUPPORTED=true
 # --enable-editline --disable-readline
@@ -23,7 +24,7 @@ TERMUX_PKG_EXTRA_CONFIGURE_ARGS="
 --enable-rtree
 --enable-session
 --with-tcl=${TERMUX__PREFIX__LIB_DIR}
-TCLLIBDIR=${TERMUX__PREFIX__LIB_DIR}/tcl9.1/sqlite
+TCLLIBDIR=${TERMUX__PREFIX__LIB_DIR}/tcl8.6/sqlite
 "
 
 termux_step_pre_configure() {

@@ -1,11 +1,10 @@
 TERMUX_PKG_HOMEPAGE="https://learn.microsoft.com/en-us/cli/azure/"
 TERMUX_PKG_DESCRIPTION="Microsoft's command-line tool for managing Azure cloud resources"
-TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Cloud"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
-TERMUX_PKG_VERSION="2.94.1"
+TERMUX_PKG_VERSION="2.91.0"
 TERMUX_PKG_SRCURL="https://github.com/Azure/azure-cli/archive/refs/tags/azure-cli-${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=311cf0550e83fe595a81b9fa8d321a6c773cf6709c1bb04d8d4020a27cd1aec7
+TERMUX_PKG_SHA256=7584dc798f43729463fbdbebedccbafd9fb77e4e3dc64f19f2d6945d4eee5fa8
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_UPDATE_TAG_TYPE="newest-tag"
 TERMUX_PKG_UPDATE_VERSION_REGEXP="\d+\.\d+\.\d+"

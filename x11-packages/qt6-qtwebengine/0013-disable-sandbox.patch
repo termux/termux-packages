@@ -1,6 +1,6 @@
 --- a/src/core/web_engine_context.cpp
 +++ b/src/core/web_engine_context.cpp
-@@ -700,12 +700,17 @@ WebEngineContext::WebEngineContext()
+@@ -866,6 +866,10 @@
              switches::kApplicationName,
              QCoreApplication::applicationName().toUtf8().toPercentEncoding().toStdString());
  
@@ -10,7 +10,8 @@
 +#else
      // Enable sandboxing on OS X and Linux (Desktop / Embedded) by default.
      bool disable_sandbox = qEnvironmentVariableIsSet(kDisableSandboxEnv);
-     if (disable_sandbox) {
+     if (!disable_sandbox) {
+@@ -876,6 +880,7 @@
          parsedCommandLine.AppendSwitch(sandbox::policy::switches::kNoSandbox);
          qInfo("Sandboxing disabled by user.");
      }

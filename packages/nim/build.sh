@@ -2,9 +2,9 @@ TERMUX_PKG_HOMEPAGE=https://nim-lang.org/
 TERMUX_PKG_DESCRIPTION="Nim programming language compiler"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="2.4.4"
+TERMUX_PKG_VERSION="2.4.0"
 TERMUX_PKG_SRCURL="https://nim-lang.org/download/nim-$TERMUX_PKG_VERSION.tar.xz"
-TERMUX_PKG_SHA256=cbca6a1e440c2b76bd79ba0de4930c7095431609f916c99835a96eb9d67418f0
+TERMUX_PKG_SHA256=4fa00853bc6ac92ebdd924d8e2ce42509d3f708d76a3ffcc034e16288e0e0325
 TERMUX_PKG_DEPENDS="clang, git, libandroid-glob, openssl, libandroid-spawn"
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_BUILD_IN_SRC=true
@@ -62,12 +62,14 @@ termux_step_make() {
 			sed -i 's/arm64/amd64/g' makefile
 			;;
 	esac
+	export NIM_ARCH
 	CFLAGS+=" $CPPFLAGS -w -fno-strict-aliasing"
 	LDFLAGS+=" -landroid-glob -landroid-spawn"
 
 	for cmd in "${_NIM_TOOLS[@]}"; do
 		case "$cmd" in
 			"koch") nim_flags="--opt:size";;
+			"dist/nimble/src/nimble") nim_flags="-d:nimNimbleBootstrap";; # See: https://github.com/nim-lang/nimble/issues/1248
 			*) nim_flags="";;
 		esac
 		(
@@ -82,19 +84,28 @@ termux_step_make() {
 				-d:"tempDir:$TERMUX_PREFIX/tmp" \
 				-d:release \
 				-d:sslVersion=3 \
-				-l:"$LDFLAGS" \
-				-t:"$CFLAGS" \
+				-l:"$LDFLAGS -landroid-glob" \
+				-t:"$CPPFLAGS $CFLAGS" \
 				$nim_flags \
 				c \
 				"$(basename "$cmd").nim"
 		)
 	done
 
+	sed -i \
+		-e "s|@CC@|${CC}|g" \
+		-e "s|@CFLAGS@|${CFLAGS}|g" \
+		-e "s|@LDFLAGS@|${LDFLAGS}|g" \
+		-e "s|@CPPFLAGS@|${CPPFLAGS}|g" \
+		config/nim.cfg
+
 	make \
 		-j "$TERMUX_PKG_MAKE_PROCESSES" \
+		LD="$CC" \
 		mycpu="$NIM_ARCH" \
 		myos=android \
-		uos=linux
+		uos=linux \
+		useShPath="$TERMUX_PREFIX/bin/sh"
 }
 
 termux_step_make_install() {

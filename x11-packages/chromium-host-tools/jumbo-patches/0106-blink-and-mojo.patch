@@ -223,9 +223,11 @@ Enable jumbo build for the following template(s):
  .../blink/renderer/platform/wtf/vector.h      |  9 ++++++
  194 files changed, 1220 insertions(+), 73 deletions(-)
 
+diff --git a/content/common/BUILD.gn b/content/common/BUILD.gn
+index 8c293f5bb0..6d7ad583bc 100644
 --- a/content/common/BUILD.gn
 +++ b/content/common/BUILD.gn
-@@ -435,6 +435,9 @@ group("for_content_tests") {
+@@ -438,6 +446,9 @@ mojom("mojo_bindings") {
  mojom("mojo_bindings") {
    # This interface is internal to content.
    visibility = [ "//content/*" ]
@@ -235,10 +237,12 @@ Enable jumbo build for the following template(s):
    sources = [
      "agent_scheduling_group.mojom",
      "associated_interfaces.mojom",
+diff --git a/media/base/audio_bus.h b/media/base/audio_bus.h
+index 1be4610a00..23ec538b9f 100644
 --- a/media/base/audio_bus.h
 +++ b/media/base/audio_bus.h
-@@ -21,6 +21,11 @@
- #include "base/numerics/safe_conversions.h"
+@@ -20,6 +20,11 @@
+ #include "base/memory/raw_ptr_exclusion.h"
  #include "media/base/media_export.h"
  
 +#ifdef __clang__
@@ -249,7 +253,7 @@ Enable jumbo build for the following template(s):
  namespace media {
  class AudioParameters;
  
-@@ -430,3 +435,7 @@ void AudioBus::ToInterleavedBytesPartial(size_t read_offset,
+@@ -390,3 +395,7 @@ void AudioBus::CopyConvertFromAudioBusToInterleavedTarget(
  }  // namespace media
  
  #endif  // MEDIA_BASE_AUDIO_BUS_H_
@@ -257,6 +261,8 @@ Enable jumbo build for the following template(s):
 +#ifdef __clang__
 +#pragma clang diagnostic pop
 +#endif
+diff --git a/mojo/public/cpp/bindings/BUILD.gn b/mojo/public/cpp/bindings/BUILD.gn
+index 2746a2e39b..c7e31d2959 100644
 --- a/mojo/public/cpp/bindings/BUILD.gn
 +++ b/mojo/public/cpp/bindings/BUILD.gn
 @@ -6,6 +6,7 @@ import("//base/trace_event/tracing.gni")
@@ -276,7 +282,7 @@ Enable jumbo build for the following template(s):
    sources = [
      "array_data_view.h",
      "array_traits.h",
-@@ -155,7 +156,7 @@ component("bindings_base") {
+@@ -157,7 +158,7 @@ component("bindings_base") {
    }
  }
  
@@ -285,6 +291,8 @@ Enable jumbo build for the following template(s):
    sources = [
      "associated_interface_ptr_info.h",
      "associated_receiver.h",
+diff --git a/mojo/public/cpp/system/BUILD.gn b/mojo/public/cpp/system/BUILD.gn
+index 0be93ef19a..ce97520cd3 100644
 --- a/mojo/public/cpp/system/BUILD.gn
 +++ b/mojo/public/cpp/system/BUILD.gn
 @@ -2,7 +2,9 @@
@@ -298,6 +306,8 @@ Enable jumbo build for the following template(s):
    output_name = "mojo_public_system_cpp"
  
    sources = [
+diff --git a/mojo/public/tools/bindings/mojom.gni b/mojo/public/tools/bindings/mojom.gni
+index 87b3bbe9ae..d3d7f411fa 100644
 --- a/mojo/public/tools/bindings/mojom.gni
 +++ b/mojo/public/tools/bindings/mojom.gni
 @@ -2,6 +2,7 @@
@@ -308,7 +318,7 @@ Enable jumbo build for the following template(s):
  import("//mojo/public/tools/bindings/mojom_rust.gni")
  import("//third_party/closure_compiler/closure_args.gni")
  import("//third_party/closure_compiler/compile_js.gni")
-@@ -1037,7 +1038,7 @@ template("mojom") {
+@@ -1031,7 +1032,7 @@
  
    shared_cpp_sources_target_name = "${target_name}_shared_cpp_sources"
  
@@ -317,7 +327,7 @@ Enable jumbo build for the following template(s):
      if (defined(invoker.testonly)) {
        testonly = invoker.testonly
      }
-@@ -1226,6 +1227,13 @@ template("mojom") {
+@@ -1221,6 +1222,13 @@
      }
      enabled_configurations += [ blink_variant ]
    }
@@ -331,7 +341,7 @@ Enable jumbo build for the following template(s):
    foreach(bindings_configuration, enabled_configurations) {
      generate_cpp_for_variant =
          generate_cpp || defined(bindings_configuration.variant)
-@@ -1593,6 +1601,10 @@ template("mojom") {
+@@ -1583,6 +1591,10 @@
        sources_target_type = "source_set"
      }
  
@@ -342,7 +352,7 @@ Enable jumbo build for the following template(s):
      output_target_name = "${target_name}${variant_suffix}"
      if (proxy_target != "") {
        group(output_target_name) {
-@@ -1758,7 +1770,7 @@ template("mojom") {
+@@ -1746,7 +1758,7 @@
        mojolpm_target_name = "${target_name}_mojolpm"
        mojolpm_generator_target_name = "${target_name}__generator"
  
@@ -351,6 +361,8 @@ Enable jumbo build for the following template(s):
          # There are still a few missing header dependencies between mojo targets
          # with typemaps and the dependencies of their typemap headers. It would
          # be good to enable include checking for these in the future though.
+diff --git a/third_party/blink/common/BUILD.gn b/third_party/blink/common/BUILD.gn
+index 256e5433c3..8e48eb96b7 100644
 --- a/third_party/blink/common/BUILD.gn
 +++ b/third_party/blink/common/BUILD.gn
 @@ -3,6 +3,7 @@
@@ -361,7 +373,7 @@ Enable jumbo build for the following template(s):
  import("//build/config/rust.gni")
  import("//build/nocompile.gni")
  import("//testing/libfuzzer/fuzzer_test.gni")
-@@ -113,7 +114,7 @@ config("blink_common_implementation") {
+@@ -112,7 +113,7 @@ config("blink_common_implementation") {
    defines = [ "BLINK_COMMON_IMPLEMENTATION=1" ]
  }
  
@@ -370,7 +382,7 @@ Enable jumbo build for the following template(s):
    # No target should directly depend on this target since this is just the
    # source set rather than the actual component that can be linked to.
    # Dependencies instead should be to //third_party/blink/public/common:common.
-@@ -375,7 +376,7 @@ test("blink_common_unittests") {
+@@ -380,7 +381,7 @@ test("blink_common_unittests") {
    data_deps = [ ":common_unittests_data" ]
  }
  
@@ -379,9 +391,11 @@ Enable jumbo build for the following template(s):
    testonly = true
  
    sources = [
+diff --git a/third_party/blink/renderer/bindings/bindings.gni b/third_party/blink/renderer/bindings/bindings.gni
+index ef2403fd9b..55a46cfce9 100644
 --- a/third_party/blink/renderer/bindings/bindings.gni
 +++ b/third_party/blink/renderer/bindings/bindings.gni
-@@ -194,6 +194,12 @@ blink_core_sources_bindings =
+@@ -189,6 +189,12 @@ blink_core_sources_bindings =
                    ],
                    "abspath")
  
@@ -394,6 +408,8 @@ Enable jumbo build for the following template(s):
  if (is_win) {
    blink_core_sources_bindings +=
        get_path_info([ "core/v8/v8_initializer_win.cc" ], "abspath")
+diff --git a/third_party/blink/renderer/bindings/core/v8/BUILD.gn b/third_party/blink/renderer/bindings/core/v8/BUILD.gn
+index 0ecd0f36ee..1ae92a4b3b 100644
 --- a/third_party/blink/renderer/bindings/core/v8/BUILD.gn
 +++ b/third_party/blink/renderer/bindings/core/v8/BUILD.gn
 @@ -30,7 +30,7 @@ blink_core_sources("v8") {
@@ -405,9 +421,11 @@ Enable jumbo build for the following template(s):
    testonly = true
  
    visibility = []
+diff --git a/third_party/blink/renderer/bindings/core/v8/v8_binding_for_core.cc b/third_party/blink/renderer/bindings/core/v8/v8_binding_for_core.cc
+index 54ed7f2666..a338bee333 100644
 --- a/third_party/blink/renderer/bindings/core/v8/v8_binding_for_core.cc
 +++ b/third_party/blink/renderer/bindings/core/v8/v8_binding_for_core.cc
-@@ -76,6 +76,11 @@
+@@ -75,6 +75,11 @@
  #include "third_party/blink/renderer/platform/wtf/text/wtf_string.h"
  #include "third_party/blink/renderer/platform/wtf/threading.h"
  
@@ -419,7 +437,7 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  void V8SetReturnValue(const v8::PropertyCallbackInfo<v8::Value>& info,
-@@ -915,3 +920,7 @@ void ApplyContextToException(v8::Isolate* isolate,
+@@ -901,3 +906,7 @@ void ApplyContextToException(ScriptState* script_state,
  }
  
  }  // namespace blink
@@ -427,24 +445,11 @@ Enable jumbo build for the following template(s):
 +#ifdef __clang__
 +#pragma clang diagnostic pop
 +#endif
+diff --git a/third_party/blink/renderer/bindings/modules/v8/BUILD.gn b/third_party/blink/renderer/bindings/modules/v8/BUILD.gn
+index 68250fe525..caae1cf983 100644
 --- a/third_party/blink/renderer/bindings/modules/v8/BUILD.gn
 +++ b/third_party/blink/renderer/bindings/modules/v8/BUILD.gn
-@@ -26,6 +26,14 @@ blink_modules_sources("v8") {
-       generated_observable_array_sources_in_modules +
-       generated_sync_iterator_sources_in_modules +
-       generated_typedef_sources_in_modules + generated_union_sources_in_modules
-+  jumbo_excluded_sources = [
-+    # v8_password_credential.cc
-+    # explicit specialization of 'blink::HashTraits<base::UnguessableToken>' after instantiation
-+    "$root_gen_dir/third_party/blink/renderer/bindings/modules/v8/v8_navigator.cc",
-+    # v8_document.cc
-+    # explicit specialization of 'blink::HashTraits<base::UnguessableToken>' after instantiation
-+    "$root_gen_dir/third_party/blink/renderer/bindings/modules/v8/v8_capture_controller.cc",
-+  ]
- 
-   deps = [
-     ":generated",
-@@ -34,7 +42,7 @@ blink_modules_sources("v8") {
+@@ -31,7 +31,7 @@ blink_modules_sources("v8") {
    ]
  }
  
@@ -453,95 +458,101 @@ Enable jumbo build for the following template(s):
    testonly = true
  
    visibility = []
+diff --git a/third_party/blink/renderer/bindings/scripts/bind_gen/callback_interface.py b/third_party/blink/renderer/bindings/scripts/bind_gen/callback_interface.py
+index dccf917762..bb11d3c783 100644
 --- a/third_party/blink/renderer/bindings/scripts/bind_gen/callback_interface.py
 +++ b/third_party/blink/renderer/bindings/scripts/bind_gen/callback_interface.py
-@@ -206,6 +206,7 @@ def generate_callback_interface(callback_interface_identifier):
-         cg_context,
-         FN_INSTALL_INTERFACE_TEMPLATE,
-         class_name=class_name,
-+        api_class_name=class_name,
-         trampoline_var_name=None,
-         constructor_entries=[],
-         supplemental_install_node=SequenceNode(),
+@@ -185,6 +185,7 @@ def generate_callback_interface(callback_interface_identifier):
+          cg_context,
+          FN_INSTALL_INTERFACE_TEMPLATE,
+          class_name=class_name,
++         api_class_name=class_name,
+          trampoline_var_name=None,
+          constructor_entries=[],
+          supplemental_install_node=SequenceNode(),
+diff --git a/third_party/blink/renderer/bindings/scripts/bind_gen/dictionary.py b/third_party/blink/renderer/bindings/scripts/bind_gen/dictionary.py
+index 3ca42542b5..409c3941cc 100644
 --- a/third_party/blink/renderer/bindings/scripts/bind_gen/dictionary.py
 +++ b/third_party/blink/renderer/bindings/scripts/bind_gen/dictionary.py
-@@ -786,7 +786,7 @@ def make_properties_array(cg_context):
-     )
-     return ListNode(
-         [
--            T("const std::string_view kOwnPropertyNames[] = {"),
-+            T("const std::string_view kOwnPropertyNames_{}[] = {{".format(cg_context.class_name)),
-             properties,
-             T("};"),
-             EmptyNode(),
-@@ -825,10 +825,10 @@ def make_fill_template_properties_function(cg_context):
-         body.extend(
-             [
-                 T(
--                    "static_assert(std::size(kOwnPropertyNames) "
-+                    "static_assert(std::size(kOwnPropertyNames_{}) ".format(cg_context.class_name) +
-                     "== kOwnPropertyCount);"
-                 ),
--                T("properties.append_range(kOwnPropertyNames);"),
-+                T("properties.append_range(kOwnPropertyNames_{});".format(cg_context.class_name)),
-                 T("DCHECK_EQ(properties.size(), kTotalPropertyCount);"),
-             ]
-         )
-@@ -1156,7 +1156,7 @@ def make_v8_own_member_names_function(cg_context):
-             TextNode(
-                 "return V8PerIsolateData::From(${isolate})"
-                 "->FindOrCreateEternalNameCache"
--                "(kOwnPropertyNames, kOwnPropertyNames);"
-+                "(kOwnPropertyNames_${class_name}, kOwnPropertyNames_${class_name});"
-             ),
-         ]
-     )
+@@ -708,7 +708,7 @@ def make_properties_array(cg_context):
+         for member in cg_context.dictionary.own_members
+     ])
+     return ListNode([
+-        T("const std::string_view kOwnPropertyNames[] = {"),
++        T("const std::string_view kOwnPropertyNames_{}[] = {{".format(cg_context.class_name)),
+         properties,
+         T("};"),
+         EmptyNode(),
+@@ -740,9 +740,9 @@ def make_fill_template_properties_function(cg_context):
+ 
+     if cg_context.dictionary.own_members:
+         body.extend([
+-            T("static_assert(std::size(kOwnPropertyNames) "
++            T("static_assert(std::size(kOwnPropertyNames_{}) ".format(cg_context.class_name) +
+               "== kOwnPropertyCount);"),
+-            T("properties.append_range(kOwnPropertyNames);"),
++            T("properties.append_range(kOwnPropertyNames_{});".format(cg_context.class_name)),
+             T("DCHECK_EQ(properties.size(), kTotalPropertyCount);")
+         ])
+ 
+@@ -996,7 +996,7 @@ def make_v8_own_member_names_function(cg_context):
+     body.extend([
+         TextNode("return V8PerIsolateData::From(${isolate})"
+                  "->FindOrCreateEternalNameCache"
+-                 "(kOwnPropertyNames, kOwnPropertyNames);"),
++                 "(kOwnPropertyNames_${class_name}, kOwnPropertyNames_${class_name});"),
+     ])
+ 
+     return func_decl, func_def
+diff --git a/third_party/blink/renderer/bindings/scripts/bind_gen/interface.py b/third_party/blink/renderer/bindings/scripts/bind_gen/interface.py
+index d490a10187..7984abf490 100644
 --- a/third_party/blink/renderer/bindings/scripts/bind_gen/interface.py
 +++ b/third_party/blink/renderer/bindings/scripts/bind_gen/interface.py
-@@ -6642,6 +6642,7 @@ def make_install_interface_template(
-     cg_context,
-     function_name,
-     class_name,
-+    api_class_name,
-     trampoline_var_name,
-     constructor_entries,
-     supplemental_install_node,
-@@ -6805,7 +6806,7 @@ def make_install_interface_template(
+@@ -5305,7 +5305,7 @@ ${prototype_object}->Delete(
+     return SequenceNode(nodes) if nodes else None
+ 
+ 
+-def make_install_interface_template(cg_context, function_name, class_name,
++def make_install_interface_template(cg_context, function_name, class_name, api_class_name,
+                                     trampoline_var_name, constructor_entries,
+                                     supplemental_install_node,
+                                     install_unconditional_func_name,
+@@ -5438,7 +5438,7 @@ def make_install_interface_template(cg_context, function_name, class_name,
+     for entry in constructor_entries:
          nodes = [
+             FormatNode("${interface_function_template}->SetCallHandler({});",
+-                       entry.ctor_callback_name),
++                       api_class_name + "Callbacks::" + entry.ctor_callback_name),
+             FormatNode("${interface_function_template}->SetLength({});",
+                        entry.ctor_func_length),
              FormatNode(
-                 "${interface_function_template}->SetCallHandler({});",
--                entry.ctor_callback_name,
-+                api_class_name + "Callbacks::" + entry.ctor_callback_name
-             ),
-             FormatNode(
-                 "${interface_function_template}->SetLength({});",
-@@ -6864,7 +6865,7 @@ def make_install_interface_template(
+@@ -5486,7 +5486,7 @@ def make_install_interface_template(cg_context, function_name, class_name,
              T("""\
  // HTMLAllCollection-specific settings
  // https://html.spec.whatwg.org/C/#the-htmlallcollection-interface
 -${instance_template}->SetCallAsFunctionHandler(ItemOperationCallback);
 +${instance_template}->SetCallAsFunctionHandler(${class_name}Callbacks::ItemOperationCallback);
  ${instance_template}->MarkAsUndetectable();
- """)
-         )
-@@ -7211,6 +7212,7 @@ ${instance_object} = ${v8_context}->Global();\
+ """))
+ 
+@@ -5776,6 +5776,7 @@ ${instance_object} = ${v8_context}->Global();\
+         if unconditional_entries:
              body.append(
-                 CxxBlockNode(
-                     [
-+                        TextNode("using namespace ${class_name}Callbacks;"),
-                         make_table_func(table_name, unconditional_entries),
-                         TextNode(installer_call_text),
-                     ]
-@@ -7223,6 +7225,7 @@ ${instance_object} = ${v8_context}->Global();\
-                     cond=conditional,
-                     attribute=None,
-                     body=[
-+                        TextNode("using namespace ${class_name}Callbacks;"),
-                         make_table_func(table_name, entries),
-                         TextNode(installer_call_text),
-                     ],
-@@ -7490,6 +7493,8 @@ def make_indexed_and_named_property_callbacks_and_install_node(cg_context):
-         )
+                 CxxBlockNode([
++                    TextNode("using namespace ${class_name}Callbacks;"),
+                     make_table_func(table_name, unconditional_entries),
+                     TextNode(installer_call_text),
+                 ]))
+@@ -5785,6 +5786,7 @@ ${instance_object} = ${v8_context}->Global();\
+                 CxxLikelyIfNode(cond=conditional,
+                                 attribute=None,
+                                 body=[
++                                    TextNode("using namespace ${class_name}Callbacks;"),
+                                     make_table_func(table_name, entries),
+                                     TextNode(installer_call_text),
+                                 ]))
+@@ -5963,6 +5965,8 @@ def make_indexed_and_named_property_callbacks_and_install_node(cg_context):
+                 map(lambda flag: "int32_t({})".format(flag), flags))))
          pattern = """\
  // Named interceptors
 +{{
@@ -549,7 +560,7 @@ Enable jumbo build for the following template(s):
  {interceptor_template}->SetHandler(
      v8::NamedPropertyHandlerConfiguration(
          {impl_bridge}::NamedPropertyGetterCallback,
-@@ -7510,7 +7515,9 @@ interface.indexed_and_named_properties.named_getter.extended_attributes:
+@@ -5983,7 +5987,9 @@ interface.indexed_and_named_properties.named_getter.extended_attributes:
          {impl_bridge}::NamedPropertyDefinerCallback,
          {impl_bridge}::NamedPropertyDescriptorCallback,
          v8::Local<v8::Value>(),
@@ -558,9 +569,9 @@ Enable jumbo build for the following template(s):
 +}}
 +"""
          install_node.append(
-             F(
-                 pattern,
-@@ -7602,6 +7609,8 @@ interface.indexed_and_named_properties.named_getter.extended_attributes:
+             F(pattern,
+               interceptor_template=interceptor_template,
+@@ -6030,6 +6036,8 @@ interface.indexed_and_named_properties.named_getter.extended_attributes:
          property_handler_flags = flags[0]
          pattern = """\
  // Indexed interceptors
@@ -569,17 +580,17 @@ Enable jumbo build for the following template(s):
  {interceptor_template}->SetHandler(
      v8::IndexedPropertyHandlerConfiguration(
          {impl_bridge}::IndexedPropertyGetterCallback,
-@@ -7626,7 +7635,8 @@ interface.indexed_and_named_properties.named_getter.extended_attributes:
-         nullptr,  // iterable_to_list
- % endif
+@@ -6044,7 +6052,8 @@ interface.indexed_and_named_properties.named_getter.extended_attributes:
+         {impl_bridge}::IndexedPropertyDefinerCallback,
+         {impl_bridge}::IndexedPropertyDescriptorCallback,
          v8::Local<v8::Value>(),
 -        {property_handler_flags}));"""
 +        {property_handler_flags}));
 +}}"""
          install_node.append(
-             F(
-                 pattern,
-@@ -7827,6 +7837,8 @@ def make_cross_origin_property_callbacks_and_install_node(
+             F(pattern,
+               interceptor_template=interceptor_template,
+@@ -6200,6 +6209,8 @@ def make_cross_origin_property_callbacks_and_install_node(
  
      text = """\
  // Cross origin properties
@@ -588,47 +599,49 @@ Enable jumbo build for the following template(s):
  ${instance_template}->SetAccessCheckCallbackAndHandler(
      CrossOriginAccessCheckCallback,
      v8::NamedPropertyHandlerConfiguration(
-@@ -7851,6 +7863,7 @@ ${instance_template}->SetAccessCheckCallbackAndHandler(
-         nullptr,  // iterable_to_list
+@@ -6222,6 +6233,7 @@ ${instance_template}->SetAccessCheckCallbackAndHandler(
+         CrossOriginIndexedDescriptorCallback,
          v8::Local<v8::Value>(),
          v8::PropertyHandlerFlags::kNone));
 +}}
  """
      install_node.append(TextNode(text))
      install_node.accumulate(
-@@ -8143,6 +8156,7 @@ def make_wrapper_type_info(
-     )
+@@ -6418,6 +6430,7 @@ def make_wrapper_type_info(cg_context, function_name,
+         ]))
  
      pattern = """\
 +namespace ${class_name}Callbacks {{ }}
  // Construction of WrapperTypeInfo may require non-trivial initialization due
  // to cross-component address resolution in order to load the pointer to the
  // parent interface's WrapperTypeInfo.  We ignore this issue because the issue
-@@ -8406,6 +8420,7 @@ def _make_v8_context_snapshot_get_reference_table_function(
-     )
-     table_node = ListNode(
-         [
-+            TextNode("using namespace ${class_name}Callbacks;"),
-             TextNode("static const intptr_t kReferenceTable[] = {"),
-             ListNode(entry_nodes),
-             TextNode("};"),
-@@ -8859,6 +8874,7 @@ def generate_class_like(
-         cg_context,
-         FN_INSTALL_INTERFACE_TEMPLATE,
-         class_name=impl_class_name,
-+        api_class_name=api_class_name,
-         trampoline_var_name=tp_install_interface_template,
-         constructor_entries=constructor_entries,
-         supplemental_install_node=supplemental_install_node,
-@@ -9202,7 +9218,7 @@ def generate_class_like(
-     impl_source_blink_ns.body.extend(
-         [
-             CxxNamespaceNode(
--                name="",
-+                name=api_class_name + "Callbacks",
-                 body=[
-                     # Enclose the implementations with a namespace just in order to
-                     # include the class_like name in a stacktrace, such as
+@@ -6617,6 +6630,7 @@ def _make_v8_context_snapshot_get_reference_table_function(
+                                                                            )),
+             filter(None, callback_names)))
+     table_node = ListNode([
++        TextNode("using namespace ${class_name}Callbacks;"),
+         TextNode("static const intptr_t kReferenceTable[] = {"),
+         ListNode(entry_nodes),
+         TextNode("};"),
+@@ -6995,6 +7009,7 @@ def generate_class_like(class_like,
+          cg_context,
+          FN_INSTALL_INTERFACE_TEMPLATE,
+          class_name=impl_class_name,
++         api_class_name=api_class_name,
+          trampoline_var_name=tp_install_interface_template,
+          constructor_entries=constructor_entries,
+          supplemental_install_node=supplemental_install_node,
+@@ -7244,7 +7259,7 @@ def generate_class_like(class_like,
+                                                     class_like.identifier)
+     impl_source_blink_ns.body.extend([
+         CxxNamespaceNode(
+-            name="",
++            name=api_class_name + "Callbacks",
+             body=[
+                 # Enclose the implementations with a namespace just in order to
+                 # include the class_like name in a stacktrace, such as
+diff --git a/third_party/blink/renderer/controller/BUILD.gn b/third_party/blink/renderer/controller/BUILD.gn
+index 79cad3a8f1..de6cdc9825 100644
 --- a/third_party/blink/renderer/controller/BUILD.gn
 +++ b/third_party/blink/renderer/controller/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -648,7 +661,7 @@ Enable jumbo build for the following template(s):
    output_name = "blink_controller"
  
    deps = [
-@@ -215,7 +216,7 @@ test("blink_perf_tests") {
+@@ -195,7 +196,7 @@ test("blink_perf_tests") {
    deps = [ ":blink_perf_tests_sources" ]
  }
  
@@ -657,7 +670,7 @@ Enable jumbo build for the following template(s):
    visibility = []  # Allow re-assignment of list.
    visibility = [ "*" ]
    testonly = true
-@@ -264,7 +265,7 @@ source_set("blink_bindings_test_sources") {
+@@ -244,7 +245,7 @@ source_set("blink_bindings_test_sources") {
    ]
  }
  
@@ -666,6 +679,8 @@ Enable jumbo build for the following template(s):
    visibility = []  # Allow re-assignment of list.
    visibility = [ "*" ]
    testonly = true
+diff --git a/third_party/blink/renderer/core/BUILD.gn b/third_party/blink/renderer/core/BUILD.gn
+index 267e8ddfe2..41630d96c8 100644
 --- a/third_party/blink/renderer/core/BUILD.gn
 +++ b/third_party/blink/renderer/core/BUILD.gn
 @@ -7,6 +7,7 @@ import("//build/config/arm.gni")
@@ -676,7 +691,7 @@ Enable jumbo build for the following template(s):
  import("//build/config/ui.gni")
  import("//build/nocompile.gni")
  import("//build/toolchain/toolchain.gni")
-@@ -180,7 +181,7 @@ source_set("core_common") {
+@@ -181,7 +182,7 @@ source_set("core_common") {
    sources = [ "core_export.h" ]
  }
  
@@ -685,7 +700,7 @@ Enable jumbo build for the following template(s):
    public_deps = [
      "//services/network/public/cpp",
      "//services/network/public/mojom",
-@@ -254,7 +255,7 @@ rust_static_library("xml_ffi") {
+@@ -240,7 +241,7 @@ blink_python_runner("make_deprecation_info") {
    ]
  }
  
@@ -694,7 +709,7 @@ Enable jumbo build for the following template(s):
    output_name = "blink_core"
  
    visibility = []  # Allow re-assignment of list.
-@@ -264,8 +265,10 @@ component("core") {
+@@ -250,8 +251,10 @@ component("core") {
      "core_initializer.cc",
      "core_initializer.h",
    ]
@@ -705,10 +720,11 @@ Enable jumbo build for the following template(s):
  
    # If you create a new subdirectory 'foo', make 'foo/build.gni' to define
    # blink_core_sources_foo, and include it here. Add any dependencies in the
-@@ -470,6 +473,14 @@ component("core") {
+@@ -450,6 +453,15 @@ component("core") {
      "//third_party/blink/renderer/core/url_pattern",
      "//third_party/blink/renderer/core/xml:xpath_generated",
    ]
++  jumbo_excluded_sources += rebase_path([ "attribution_reporting_to_mojom.cc" ], "", "fetch")
 +  jumbo_excluded_sources += rebase_path([ "frame_fetch_context.cc" ], "", "loader")
 +  jumbo_excluded_sources += rebase_path([ "image_loader.cc" ], "", "loader")
 +  jumbo_excluded_sources += rebase_path([ "create_window.cc" ], "", "page")
@@ -720,7 +736,7 @@ Enable jumbo build for the following template(s):
  
    public_configs = [ ":core_include_dirs" ]
  
-@@ -575,7 +586,7 @@ blink_core_sources("core_hot") {
+@@ -513,7 +525,7 @@ blink_core_sources("core_hot") {
    ]
  }
  
@@ -729,7 +745,7 @@ Enable jumbo build for the following template(s):
    testonly = true
  
    configs += [
-@@ -1425,7 +1436,7 @@ if (is_component_build) {
+@@ -1319,7 +1331,7 @@ if (is_component_build) {
    core_generated_target_type = "static_library"
  }
  
@@ -738,16 +754,16 @@ Enable jumbo build for the following template(s):
    # Add all sources generated by the targets above.
    sources = []
    foreach(current, targets_generating_sources) {
-@@ -1539,7 +1550,7 @@ blink_fuzzer_test("text_resource_decoder_fuzzer") {
-   deps = [ ":core" ]
+@@ -1413,7 +1425,7 @@ fuzzer_test("text_resource_decoder_fuzzer") {
+   ]
  }
  
 -source_set("unit_tests") {
 +jumbo_source_set("unit_tests") {
    testonly = true
  
-   # If you create a new subdirectory 'foo' that contains unit tests, list them
-@@ -1761,7 +1772,7 @@ group("gen_files_for_web_tests") {
+   # If you create a new subdirectory 'foo' that contains unit tests, list them in
+@@ -1608,7 +1620,7 @@ group("gen_files_for_web_tests") {
    ]
  }
  
@@ -756,7 +772,7 @@ Enable jumbo build for the following template(s):
    testonly = true
    sources = [
      "css/parser/css_parser_fast_paths_perftest.cc",
-@@ -1791,7 +1802,7 @@ source_set("perf_tests") {
+@@ -1635,7 +1647,7 @@ source_set("perf_tests") {
    ]
  }
  
@@ -765,9 +781,11 @@ Enable jumbo build for the following template(s):
    testonly = true
    sources = [
      "css/css_test_helpers.cc",
+diff --git a/third_party/blink/renderer/core/animation/BUILD.gn b/third_party/blink/renderer/core/animation/BUILD.gn
+index 82a86bc705..e93d73cea5 100644
 --- a/third_party/blink/renderer/core/animation/BUILD.gn
 +++ b/third_party/blink/renderer/core/animation/BUILD.gn
-@@ -346,6 +346,9 @@ blink_core_sources("animation") {
+@@ -322,6 +322,9 @@ blink_core_sources("animation") {
      "worklet_animation_controller.cc",
      "worklet_animation_controller.h",
    ]
@@ -777,9 +795,11 @@ Enable jumbo build for the following template(s):
  
    deps = [
      ":buildflags",
+diff --git a/third_party/blink/renderer/core/animation/css_filter_list_interpolation_type.cc b/third_party/blink/renderer/core/animation/css_filter_list_interpolation_type.cc
+index 4f41521dc2..794546f2de 100644
 --- a/third_party/blink/renderer/core/animation/css_filter_list_interpolation_type.cc
 +++ b/third_party/blink/renderer/core/animation/css_filter_list_interpolation_type.cc
-@@ -19,6 +19,8 @@
+@@ -18,6 +18,8 @@
  #include "third_party/blink/renderer/core/css/resolver/style_resolver_state.h"
  #include "third_party/blink/renderer/core/style/computed_style.h"
  
@@ -788,16 +808,18 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  namespace {
-@@ -385,3 +387,5 @@ CSSFilterListInterpolationType::PerformAccumulativeComposition(
+@@ -392,3 +394,5 @@ CSSFilterListInterpolationType::PerformAccumulativeComposition(
  }
  
  }  // namespace blink
 +
 +#undef AlwaysInvalidateChecker
+diff --git a/third_party/blink/renderer/core/animation/css_gap_length_list_interpolation_type.cc b/third_party/blink/renderer/core/animation/css_gap_length_list_interpolation_type.cc
+index c2f2fdc3c4..78f7b931a1 100644
 --- a/third_party/blink/renderer/core/animation/css_gap_length_list_interpolation_type.cc
 +++ b/third_party/blink/renderer/core/animation/css_gap_length_list_interpolation_type.cc
-@@ -18,6 +18,8 @@
- #include "third_party/blink/renderer/core/style/computed_style.h"
+@@ -17,6 +17,8 @@
+ #include "third_party/blink/renderer/core/css/resolver/style_resolver.h"
  #include "third_party/blink/renderer/core/style/gap_data_list.h"
  
 +#define IsCompatible IsCompatible_CSSGapLengthListInterpolationType
@@ -805,15 +827,17 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  namespace {
-@@ -423,3 +425,5 @@ GapDataList<int> CSSGapLengthListInterpolationType::GetProperty(
+@@ -431,3 +433,5 @@ void CSSGapLengthListInterpolationType::GetInitialLengthList(
  }
  
  }  // namespace blink
 +
 +#undef IsCompatible
+diff --git a/third_party/blink/renderer/core/animation/css_length_interpolation_type.cc b/third_party/blink/renderer/core/animation/css_length_interpolation_type.cc
+index 9b04df3727..f1a9fc629d 100644
 --- a/third_party/blink/renderer/core/animation/css_length_interpolation_type.cc
 +++ b/third_party/blink/renderer/core/animation/css_length_interpolation_type.cc
-@@ -19,6 +19,8 @@
+@@ -18,6 +18,8 @@
  #include "third_party/blink/renderer/core/style/computed_style.h"
  #include "third_party/blink/renderer/platform/geometry/length_functions.h"
  
@@ -822,15 +846,17 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  CSSLengthInterpolationType::CSSLengthInterpolationType(
-@@ -299,3 +301,5 @@ void CSSLengthInterpolationType::ApplyStandardPropertyValue(
+@@ -293,3 +295,5 @@ void CSSLengthInterpolationType::ApplyStandardPropertyValue(
  }
  
  }  // namespace blink
 +
 +#undef AlwaysInvalidateChecker
+diff --git a/third_party/blink/renderer/core/animation/css_shape_interpolation_type.cc b/third_party/blink/renderer/core/animation/css_shape_interpolation_type.cc
+index be67200634..26e50202b8 100644
 --- a/third_party/blink/renderer/core/animation/css_shape_interpolation_type.cc
 +++ b/third_party/blink/renderer/core/animation/css_shape_interpolation_type.cc
-@@ -39,6 +39,11 @@
+@@ -40,6 +40,11 @@
  #include "third_party/blink/renderer/platform/wtf/casting.h"
  #include "ui/gfx/geometry/point_f.h"
  
@@ -842,7 +868,7 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  namespace {
-@@ -962,3 +967,7 @@ ShapeReferenceBox CSSShapeInterpolationType::GetBox(
+@@ -869,3 +874,7 @@ PairwiseInterpolationValue CSSShapeInterpolationType::MaybeMergeSingles(
  }
  
  }  // namespace blink
@@ -850,6 +876,8 @@ Enable jumbo build for the following template(s):
 +#ifdef __clang__
 +#pragma clang diagnostic pop
 +#endif
+diff --git a/third_party/blink/renderer/core/core.gni b/third_party/blink/renderer/core/core.gni
+index c885691ed0..3d7826c905 100644
 --- a/third_party/blink/renderer/core/core.gni
 +++ b/third_party/blink/renderer/core/core.gni
 @@ -3,6 +3,7 @@
@@ -860,18 +888,20 @@ Enable jumbo build for the following template(s):
  import("//third_party/blink/renderer/config.gni")
  
  blink_core_output_dir = "$root_gen_dir/third_party/blink/renderer/core"
-@@ -58,9 +59,9 @@ template("blink_core_sources") {
-   if (is_component_build ||
-       (defined(invoker.sources) &&
-        filter_exclude(invoker.sources, [ "*.h" ]) == [])) {
+@@ -53,9 +54,9 @@ core_config_add += blink_symbols_config
+ #      Normal meaning if defined. If undefined, defaults to everything in core.
+ template("blink_core_sources") {
+   if (is_component_build) {
 -    target_type = "source_set"
 +    target_type = "jumbo_source_set"
    } else {
 -    target_type = "static_library"
 +    target_type = "jumbo_static_library"
    }
- 
    target(target_type, target_name) {
+     # The visibility will get overridden by forward_variables_from below if the
+diff --git a/third_party/blink/renderer/core/css/background_color_paint_image_generator.cc b/third_party/blink/renderer/core/css/background_color_paint_image_generator.cc
+index 0891416a55..96872813e5 100644
 --- a/third_party/blink/renderer/core/css/background_color_paint_image_generator.cc
 +++ b/third_party/blink/renderer/core/css/background_color_paint_image_generator.cc
 @@ -4,6 +4,8 @@
@@ -889,10 +919,31 @@ Enable jumbo build for the following template(s):
  }  // namespace blink
 +
 +#undef g_create_function
+diff --git a/third_party/blink/renderer/core/css/box_shadow_paint_image_generator.cc b/third_party/blink/renderer/core/css/box_shadow_paint_image_generator.cc
+index 8554ef0667..a52dae973d 100644
+--- a/third_party/blink/renderer/core/css/box_shadow_paint_image_generator.cc
++++ b/third_party/blink/renderer/core/css/box_shadow_paint_image_generator.cc
+@@ -6,6 +6,8 @@
+ 
+ #include "third_party/blink/renderer/core/frame/local_frame.h"
+ 
++#define g_create_function g_create_function_box_shadow_paint_image_generator
++
+ namespace blink {
+ 
+ namespace {
+@@ -30,3 +32,5 @@ BoxShadowPaintImageGenerator* BoxShadowPaintImageGenerator::Create(
+ }
+ 
+ }  // namespace blink
++
++#undef g_create_function
+diff --git a/third_party/blink/renderer/core/css/css_dynamic_range_limit_mix_value.cc b/third_party/blink/renderer/core/css/css_dynamic_range_limit_mix_value.cc
+index 3783ddc5e9..a1638715ec 100644
 --- a/third_party/blink/renderer/core/css/css_dynamic_range_limit_mix_value.cc
 +++ b/third_party/blink/renderer/core/css/css_dynamic_range_limit_mix_value.cc
-@@ -9,6 +9,11 @@
- #include "third_party/blink/renderer/core/css/css_value.h"
+@@ -7,6 +7,11 @@
+ #include "base/memory/values_equivalent.h"
  #include "third_party/blink/renderer/platform/wtf/text/string_builder.h"
  
 +#ifdef __clang__
@@ -903,7 +954,7 @@ Enable jumbo build for the following template(s):
  namespace blink::cssvalue {
  
  bool CSSDynamicRangeLimitMixValue::Equals(
-@@ -63,3 +68,7 @@ void CSSDynamicRangeLimitMixValue::TraceAfterDispatch(
+@@ -47,3 +52,7 @@ void CSSDynamicRangeLimitMixValue::TraceAfterDispatch(
  }
  
  }  // namespace blink::cssvalue
@@ -911,9 +962,11 @@ Enable jumbo build for the following template(s):
 +#ifdef __clang__
 +#pragma clang diagnostic pop
 +#endif
+diff --git a/third_party/blink/renderer/core/css/css_numeric_literal_value.cc b/third_party/blink/renderer/core/css/css_numeric_literal_value.cc
+index 9013e5ac24..51b03cd5b8 100644
 --- a/third_party/blink/renderer/core/css/css_numeric_literal_value.cc
 +++ b/third_party/blink/renderer/core/css/css_numeric_literal_value.cc
-@@ -13,6 +13,11 @@
+@@ -12,6 +12,11 @@
  #include "third_party/blink/renderer/platform/wtf/size_assertions.h"
  #include "third_party/blink/renderer/platform/wtf/text/string_builder.h"
  
@@ -925,7 +978,7 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  struct SameSizeAsCSSNumericLiteralValue : CSSPrimitiveValue {
-@@ -423,3 +428,7 @@ CSSNumericLiteralValue* CSSNumericLiteralValue::CreateCanonicalUnitValue()
+@@ -387,3 +392,7 @@ CSSNumericLiteralValue* CSSNumericLiteralValue::CreateCanonicalUnitValue()
  }
  
  }  // namespace blink
@@ -933,9 +986,11 @@ Enable jumbo build for the following template(s):
 +#ifdef __clang__
 +#pragma clang diagnostic pop
 +#endif
+diff --git a/third_party/blink/renderer/core/css/css_property_value_set.cc b/third_party/blink/renderer/core/css/css_property_value_set.cc
+index b69b53ce51..568c58e223 100644
 --- a/third_party/blink/renderer/core/css/css_property_value_set.cc
 +++ b/third_party/blink/renderer/core/css/css_property_value_set.cc
-@@ -42,6 +42,11 @@
+@@ -38,6 +38,11 @@
  #include <stdio.h>
  #endif
  
@@ -947,7 +1002,7 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  static AdditionalBytes
-@@ -1041,3 +1046,7 @@ void CSSPropertyValueSet::ShowStyle() {
+@@ -845,3 +850,7 @@ void CSSPropertyValueSet::ShowStyle() {
  #endif
  
  }  // namespace blink
@@ -955,9 +1010,11 @@ Enable jumbo build for the following template(s):
 +#ifdef __clang__
 +#pragma clang diagnostic pop
 +#endif
+diff --git a/third_party/blink/renderer/core/css/css_syntax_definition.cc b/third_party/blink/renderer/core/css/css_syntax_definition.cc
+index aa8b36f0da..786f0dc9b6 100644
 --- a/third_party/blink/renderer/core/css/css_syntax_definition.cc
 +++ b/third_party/blink/renderer/core/css/css_syntax_definition.cc
-@@ -20,6 +20,11 @@
+@@ -19,6 +19,11 @@
  #include "third_party/blink/renderer/core/css/properties/css_parsing_utils.h"
  #include "third_party/blink/renderer/core/html/parser/html_parser_idioms.h"
  
@@ -969,7 +1026,7 @@ Enable jumbo build for the following template(s):
  namespace blink {
  namespace {
  
-@@ -368,3 +373,7 @@ CSSSyntaxDefinition CSSSyntaxDefinition::CreateNumericSyntax() {
+@@ -369,3 +374,7 @@ CSSSyntaxDefinition CSSSyntaxDefinition::CreateNumericSyntax() {
  }
  
  }  // namespace blink
@@ -977,11 +1034,13 @@ Enable jumbo build for the following template(s):
 +#ifdef __clang__
 +#pragma clang diagnostic pop
 +#endif
+diff --git a/third_party/blink/renderer/core/css/css_unparsed_declaration_value.cc b/third_party/blink/renderer/core/css/css_unparsed_declaration_value.cc
+index 1b3dc8f66c..26a1af99a2 100644
 --- a/third_party/blink/renderer/core/css/css_unparsed_declaration_value.cc
 +++ b/third_party/blink/renderer/core/css/css_unparsed_declaration_value.cc
-@@ -6,6 +6,11 @@
+@@ -4,6 +4,11 @@
  
- #include "third_party/blink/renderer/platform/wtf/hash_functions_memory.h"
+ #include "third_party/blink/renderer/core/css/css_unparsed_declaration_value.h"
  
 +#ifdef __clang__
 +#pragma clang diagnostic push
@@ -991,7 +1050,7 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  void CSSUnparsedDeclarationValue::TraceAfterDispatch(
-@@ -25,3 +30,7 @@ uint32_t CSSUnparsedDeclarationValue::CustomHash() const {
+@@ -23,3 +28,7 @@ unsigned CSSUnparsedDeclarationValue::CustomHash() const {
  }
  
  }  // namespace blink
@@ -999,9 +1058,11 @@ Enable jumbo build for the following template(s):
 +#ifdef __clang__
 +#pragma clang diagnostic pop
 +#endif
+diff --git a/third_party/blink/renderer/core/css/parser/css_parser_fast_paths.cc b/third_party/blink/renderer/core/css/parser/css_parser_fast_paths.cc
+index ec65daa360..c8ee586913 100644
 --- a/third_party/blink/renderer/core/css/parser/css_parser_fast_paths.cc
 +++ b/third_party/blink/renderer/core/css/parser/css_parser_fast_paths.cc
-@@ -45,6 +45,11 @@
+@@ -44,6 +44,11 @@
  #include "third_party/blink/renderer/platform/wtf/text/character_visitor.h"
  #include "third_party/blink/renderer/platform/wtf/text/string_to_number.h"
  
@@ -1013,7 +1074,7 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  static unsigned ParsePositiveDouble(base::span<const LChar> chars,
-@@ -2276,3 +2281,7 @@ CSSValue* CSSParserFastPaths::MaybeParseValue(CSSPropertyID property_id,
+@@ -2236,3 +2241,7 @@ CSSValue* CSSParserFastPaths::MaybeParseValue(CSSPropertyID property_id,
  }
  
  }  // namespace blink
@@ -1021,9 +1082,11 @@ Enable jumbo build for the following template(s):
 +#ifdef __clang__
 +#pragma clang diagnostic pop
 +#endif
+diff --git a/third_party/blink/renderer/core/css/parser/css_property_parser.cc b/third_party/blink/renderer/core/css/parser/css_property_parser.cc
+index 6320b1f3cb..6bb904791f 100644
 --- a/third_party/blink/renderer/core/css/parser/css_property_parser.cc
 +++ b/third_party/blink/renderer/core/css/parser/css_property_parser.cc
-@@ -25,6 +25,11 @@
+@@ -24,6 +24,11 @@
  #include "third_party/blink/renderer/core/style_property_shorthand.h"
  #include "third_party/blink/renderer/platform/wtf/text/character_visitor.h"
  
@@ -1035,7 +1098,7 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  using css_parsing_utils::ConsumeIdent;
-@@ -535,3 +540,7 @@ bool CSSPropertyParser::ParseFontFaceDescriptor(
+@@ -481,3 +486,7 @@ bool CSSPropertyParser::ParseFontFaceDescriptor(
  }
  
  }  // namespace blink
@@ -1043,11 +1106,13 @@ Enable jumbo build for the following template(s):
 +#ifdef __clang__
 +#pragma clang diagnostic pop
 +#endif
+diff --git a/third_party/blink/renderer/core/css/resolver/matched_properties_cache.cc b/third_party/blink/renderer/core/css/resolver/matched_properties_cache.cc
+index 052812a97c..0aa1227408 100644
 --- a/third_party/blink/renderer/core/css/resolver/matched_properties_cache.cc
 +++ b/third_party/blink/renderer/core/css/resolver/matched_properties_cache.cc
-@@ -45,6 +45,11 @@
+@@ -43,6 +43,11 @@
  #include "third_party/blink/renderer/platform/heap/visitor.h"
- #include "third_party/blink/renderer/platform/wtf/hash_functions_memory.h"
+ #include "third_party/blink/renderer/platform/wtf/text/string_hasher.h"
  
 +#ifdef __clang__
 +#pragma clang diagnostic push
@@ -1056,8 +1121,8 @@ Enable jumbo build for the following template(s):
 +
  namespace blink {
  
- namespace {
-@@ -555,3 +560,7 @@ std::ostream& operator<<(std::ostream& stream,
+ static unsigned ComputeMatchedPropertiesHash(const MatchResult& result) {
+@@ -482,3 +487,7 @@ std::ostream& operator<<(std::ostream& stream,
  }
  
  }  // namespace blink
@@ -1065,10 +1130,12 @@ Enable jumbo build for the following template(s):
 +#ifdef __clang__
 +#pragma clang diagnostic pop
 +#endif
+diff --git a/third_party/blink/renderer/core/css/resolver/style_builder_converter.cc b/third_party/blink/renderer/core/css/resolver/style_builder_converter.cc
+index aaf3b23f63..0efd04666d 100644
 --- a/third_party/blink/renderer/core/css/resolver/style_builder_converter.cc
 +++ b/third_party/blink/renderer/core/css/resolver/style_builder_converter.cc
-@@ -117,6 +117,11 @@
- #include "third_party/blink/renderer/platform/wtf/text/atomic_string.h"
+@@ -106,6 +106,11 @@
+ #include "third_party/blink/renderer/platform/wtf/hash_map.h"
  #include "third_party/blink/renderer/platform/wtf/text/wtf_string.h"
  
 +#ifdef __clang__
@@ -1079,7 +1146,7 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  const double kFinalStatePercentage = 100.0;
-@@ -4329,3 +4334,7 @@ StyleTriggerScope StyleBuilderConverter::ConvertTriggerScope(
+@@ -4143,3 +4148,7 @@ ScopedCSSNameList* StyleBuilderConverter::ConvertTimelineTriggerName(
  }
  
  }  // namespace blink
@@ -1087,9 +1154,11 @@ Enable jumbo build for the following template(s):
 +#ifdef __clang__
 +#pragma clang diagnostic pop
 +#endif
+diff --git a/third_party/blink/renderer/core/css/selector_query.cc b/third_party/blink/renderer/core/css/selector_query.cc
+index 86d0f36596..d8f0676402 100644
 --- a/third_party/blink/renderer/core/css/selector_query.cc
 +++ b/third_party/blink/renderer/core/css/selector_query.cc
-@@ -52,6 +52,11 @@
+@@ -51,6 +51,11 @@
  // Uncomment to run the SelectorQueryTests for stats in a release build.
  // #define RELEASE_QUERY_STATS
  
@@ -1101,7 +1170,7 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  #if DCHECK_IS_ON() || defined(RELEASE_QUERY_STATS)
-@@ -1073,3 +1078,7 @@ std::ostream& operator<<(std::ostream& stream,
+@@ -671,3 +676,7 @@ void SelectorQueryCache::Invalidate() {
  }
  
  }  // namespace blink
@@ -1109,11 +1178,13 @@ Enable jumbo build for the following template(s):
 +#ifdef __clang__
 +#pragma clang diagnostic pop
 +#endif
+diff --git a/third_party/blink/renderer/core/dom/element_data_cache.cc b/third_party/blink/renderer/core/dom/element_data_cache.cc
+index 1dd46d827a..f09af66f18 100644
 --- a/third_party/blink/renderer/core/dom/element_data_cache.cc
 +++ b/third_party/blink/renderer/core/dom/element_data_cache.cc
-@@ -30,6 +30,11 @@
+@@ -29,6 +29,11 @@
+ #include "base/compiler_specific.h"
  #include "third_party/blink/renderer/core/dom/element_data.h"
- #include "third_party/blink/renderer/platform/wtf/hash_functions_memory.h"
  
 +#ifdef __clang__
 +#pragma clang diagnostic push
@@ -1122,8 +1193,8 @@ Enable jumbo build for the following template(s):
 +
  namespace blink {
  
- inline uint32_t AttributeHash(
-@@ -79,3 +84,7 @@ void ElementDataCache::Trace(Visitor* visitor) const {
+ inline unsigned AttributeHash(
+@@ -73,3 +78,7 @@ void ElementDataCache::Trace(Visitor* visitor) const {
  }
  
  }  // namespace blink
@@ -1131,11 +1202,13 @@ Enable jumbo build for the following template(s):
 +#ifdef __clang__
 +#pragma clang diagnostic pop
 +#endif
+diff --git a/third_party/blink/renderer/core/dom/presentation_attribute_style.cc b/third_party/blink/renderer/core/dom/presentation_attribute_style.cc
+index 97325b069f..87bead9350 100644
 --- a/third_party/blink/renderer/core/dom/presentation_attribute_style.cc
 +++ b/third_party/blink/renderer/core/dom/presentation_attribute_style.cc
-@@ -44,6 +44,11 @@
+@@ -41,6 +41,11 @@
+ #include "third_party/blink/renderer/platform/wtf/hash_functions.h"
  #include "third_party/blink/renderer/platform/wtf/hash_map.h"
- #include "third_party/blink/renderer/platform/wtf/hash_traits.h"
  
 +#ifdef __clang__
 +#pragma clang diagnostic push
@@ -1145,7 +1218,7 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  struct PresentationAttributeCacheKey {
-@@ -183,3 +188,7 @@ CSSPropertyValueSet* ComputePresentationAttributeStyle(Element& element) {
+@@ -179,3 +184,7 @@ CSSPropertyValueSet* ComputePresentationAttributeStyle(Element& element) {
  }
  
  }  // namespace blink
@@ -1153,6 +1226,8 @@ Enable jumbo build for the following template(s):
 +#ifdef __clang__
 +#pragma clang diagnostic pop
 +#endif
+diff --git a/third_party/blink/renderer/core/editing/finder/chunk_graph_utils.cc b/third_party/blink/renderer/core/editing/finder/chunk_graph_utils.cc
+index c970e947a5..284ca35e4f 100644
 --- a/third_party/blink/renderer/core/editing/finder/chunk_graph_utils.cc
 +++ b/third_party/blink/renderer/core/editing/finder/chunk_graph_utils.cc
 @@ -11,6 +11,11 @@
@@ -1175,6 +1250,8 @@ Enable jumbo build for the following template(s):
 +#ifdef __clang__
 +#pragma clang diagnostic pop
 +#endif
+diff --git a/third_party/blink/renderer/core/editing/finder/find_results.cc b/third_party/blink/renderer/core/editing/finder/find_results.cc
+index 4543efd45d..58031a00b3 100644
 --- a/third_party/blink/renderer/core/editing/finder/find_results.cc
 +++ b/third_party/blink/renderer/core/editing/finder/find_results.cc
 @@ -4,6 +4,11 @@
@@ -1197,9 +1274,11 @@ Enable jumbo build for the following template(s):
 +#ifdef __clang__
 +#pragma clang diagnostic pop
 +#endif
+diff --git a/third_party/blink/renderer/core/editing/ime/edit_context.cc b/third_party/blink/renderer/core/editing/ime/edit_context.cc
+index 91dc43cc1a..1550adccdf 100644
 --- a/third_party/blink/renderer/core/editing/ime/edit_context.cc
 +++ b/third_party/blink/renderer/core/editing/ime/edit_context.cc
-@@ -42,6 +42,11 @@
+@@ -37,6 +37,11 @@
  #include "ui/base/ime/ime_text_span.h"
  #include "ui/gfx/geometry/rect_conversions.h"
  
@@ -1211,7 +1290,7 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  EditContext::EditContext(ScriptState* script_state, const EditContextInit* dict)
-@@ -1091,3 +1096,7 @@ void EditContext::Trace(Visitor* visitor) const {
+@@ -931,3 +936,7 @@ void EditContext::Trace(Visitor* visitor) const {
  }
  
  }  // namespace blink
@@ -1219,9 +1298,11 @@ Enable jumbo build for the following template(s):
 +#ifdef __clang__
 +#pragma clang diagnostic pop
 +#endif
+diff --git a/third_party/blink/renderer/core/editing/iterators/text_searcher_icu.cc b/third_party/blink/renderer/core/editing/iterators/text_searcher_icu.cc
+index 304436dbfe..7b468adf6a 100644
 --- a/third_party/blink/renderer/core/editing/iterators/text_searcher_icu.cc
 +++ b/third_party/blink/renderer/core/editing/iterators/text_searcher_icu.cc
-@@ -41,6 +41,11 @@
+@@ -38,6 +38,11 @@
  #include "third_party/blink/renderer/platform/wtf/text/utf16.h"
  #include "third_party/blink/renderer/platform/wtf/text/wtf_string.h"
  
@@ -1233,7 +1314,7 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  namespace {
-@@ -314,3 +319,7 @@ void TextSearcherIcu::SetAllowOverlapMatches(bool overlap) {
+@@ -257,3 +262,7 @@ void TextSearcherICU::SetCaseSensitivity(bool case_sensitive) {
  }
  
  }  // namespace blink
@@ -1241,26 +1322,30 @@ Enable jumbo build for the following template(s):
 +#ifdef __clang__
 +#pragma clang diagnostic pop
 +#endif
+diff --git a/third_party/blink/renderer/core/execution_context/agent.cc b/third_party/blink/renderer/core/execution_context/agent.cc
+index ee573a92e8..2f3baf7eb2 100644
 --- a/third_party/blink/renderer/core/execution_context/agent.cc
 +++ b/third_party/blink/renderer/core/execution_context/agent.cc
 @@ -9,6 +9,8 @@
- #include "third_party/blink/renderer/core/dom/document.h"
  #include "third_party/blink/renderer/core/dom/mutation_observer.h"
+ #include "third_party/blink/renderer/core/execution_context/execution_context.h"
  
 +#define is_isolated_context is_isolated_context_agent
 +
  namespace blink {
  
  namespace {
-@@ -121,3 +123,5 @@ void Agent::NotifyRejectedPromises() {
+@@ -148,3 +150,5 @@ void Agent::NotifyRejectedPromises() {
  }
  
  }  // namespace blink
 +
 +#undef is_isolated_context
+diff --git a/third_party/blink/renderer/core/exported/web_bundled_code_cache_generator.cc b/third_party/blink/renderer/core/exported/web_bundled_code_cache_generator.cc
+index 9b427522d3..0b7cd9305a 100644
 --- a/third_party/blink/renderer/core/exported/web_bundled_code_cache_generator.cc
 +++ b/third_party/blink/renderer/core/exported/web_bundled_code_cache_generator.cc
-@@ -10,6 +10,11 @@
+@@ -9,6 +9,11 @@
  #include "third_party/blink/renderer/bindings/core/v8/v8_code_cache.h"
  #include "third_party/blink/renderer/platform/loader/fetch/cached_metadata.h"
  
@@ -1272,7 +1357,7 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  WebBundledCodeCacheGenerator::SerializedCodeCacheData
-@@ -60,3 +65,7 @@ WebBundledCodeCacheGenerator::CreateSerializedCodeCacheForModule(
+@@ -55,3 +60,7 @@ WebBundledCodeCacheGenerator::CreateSerializedCodeCacheForModule(
  }
  
  }  // namespace blink
@@ -1280,9 +1365,11 @@ Enable jumbo build for the following template(s):
 +#ifdef __clang__
 +#pragma clang diagnostic pop
 +#endif
+diff --git a/third_party/blink/renderer/core/frame/frame_serializer.cc b/third_party/blink/renderer/core/frame/frame_serializer.cc
+index 0d20126a2b..ad509d2dc9 100644
 --- a/third_party/blink/renderer/core/frame/frame_serializer.cc
 +++ b/third_party/blink/renderer/core/frame/frame_serializer.cc
-@@ -113,6 +113,11 @@
+@@ -111,6 +111,11 @@
  #include "third_party/blink/renderer/platform/wtf/text/wtf_string.h"
  #include "third_party/blink/renderer/platform/wtf/uuid.h"
  
@@ -1294,7 +1381,7 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  namespace internal {
-@@ -1470,3 +1475,7 @@ String FrameSerializer::GetContentID(Frame* frame) {
+@@ -1413,3 +1418,7 @@ String FrameSerializer::GetContentID(Frame* frame) {
  }
  
  }  // namespace blink
@@ -1302,9 +1389,11 @@ Enable jumbo build for the following template(s):
 +#ifdef __clang__
 +#pragma clang diagnostic pop
 +#endif
+diff --git a/third_party/blink/renderer/core/frame/local_frame_mojo_handler.cc b/third_party/blink/renderer/core/frame/local_frame_mojo_handler.cc
+index 3a1da2ef67..8b4b48e393 100644
 --- a/third_party/blink/renderer/core/frame/local_frame_mojo_handler.cc
 +++ b/third_party/blink/renderer/core/frame/local_frame_mojo_handler.cc
-@@ -97,6 +97,10 @@
+@@ -82,6 +82,10 @@
  #include "ui/base/mojom/attributed_string.mojom-blink.h"
  #endif
  
@@ -1315,17 +1404,19 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  namespace {
-@@ -1626,3 +1630,7 @@ void LocalFrameMojoHandler::PerformFullContentSpellCheck() {
- #endif
+@@ -1509,3 +1513,7 @@ void LocalFrameMojoHandler::UpdatePrerenderURL(
+ }
  
  }  // namespace blink
 +
 +#undef SourceFrameForOptionalToken
 +#undef kFireInterval
 +#undef kLargeAdSizeToViewportSizeThreshold
+diff --git a/third_party/blink/renderer/core/html/anchor_element_metrics_sender.cc b/third_party/blink/renderer/core/html/anchor_element_metrics_sender.cc
+index 29bb02707f..b9685f1c1b 100644
 --- a/third_party/blink/renderer/core/html/anchor_element_metrics_sender.cc
 +++ b/third_party/blink/renderer/core/html/anchor_element_metrics_sender.cc
-@@ -34,6 +34,8 @@
+@@ -32,6 +32,8 @@
  #include "third_party/blink/renderer/platform/widget/frame_widget.h"
  #include "ui/gfx/geometry/mojom/geometry.mojom-shared.h"
  
@@ -1333,16 +1424,18 @@ Enable jumbo build for the following template(s):
 +
  namespace blink {
  namespace {
- 
-@@ -631,3 +633,5 @@ void AnchorElementMetricsSender::AnchorPositionsUpdated(
+ // Returns true if `document` should have an associated
+@@ -630,3 +632,5 @@ void AnchorElementMetricsSender::AnchorPositionsUpdated(
  }
  
  }  // namespace blink
 +
 +#undef ShouldReportViewportPositions
+diff --git a/third_party/blink/renderer/core/html/anchor_element_viewport_position_tracker.cc b/third_party/blink/renderer/core/html/anchor_element_viewport_position_tracker.cc
+index 256a2d80ae..8a6c042b3b 100644
 --- a/third_party/blink/renderer/core/html/anchor_element_viewport_position_tracker.cc
 +++ b/third_party/blink/renderer/core/html/anchor_element_viewport_position_tracker.cc
-@@ -31,6 +31,8 @@
+@@ -26,6 +26,8 @@
  #include "third_party/blink/renderer/platform/graphics/dom_node_id.h"
  #include "third_party/blink/renderer/platform/widget/frame_widget.h"
  
@@ -1350,13 +1443,15 @@ Enable jumbo build for the following template(s):
 +
  namespace blink {
  
- bool IsMobileViewportContext(const Document& document) {
-@@ -491,3 +493,5 @@ void AnchorElementViewportPositionTracker::PostFCPDelayTimerFired(TimerBase*) {
+ namespace {
+@@ -464,3 +466,5 @@ void AnchorElementViewportPositionTracker::PostFCPDelayTimerFired(TimerBase*) {
  }
  
  }  // namespace blink
 +
 +#undef ShouldReportViewportPositions
+diff --git a/third_party/blink/renderer/core/html/parser/html_parser_idioms.cc b/third_party/blink/renderer/core/html/parser/html_parser_idioms.cc
+index 6700f4b081..3a1179ac32 100644
 --- a/third_party/blink/renderer/core/html/parser/html_parser_idioms.cc
 +++ b/third_party/blink/renderer/core/html/parser/html_parser_idioms.cc
 @@ -35,6 +35,11 @@
@@ -1370,8 +1465,8 @@ Enable jumbo build for the following template(s):
 +
  namespace blink {
  
- StringView StripLeadingAndTrailingHtmlSpaces(const StringView& string) {
-@@ -477,3 +482,7 @@ String AttemptStaticStringCreation(base::span<const UChar> characters,
+ String StripLeadingAndTrailingHTMLSpaces(const String& string) {
+@@ -480,3 +485,7 @@ String AttemptStaticStringCreation(base::span<const UChar> characters,
  }
  
  }  // namespace blink
@@ -1379,6 +1474,8 @@ Enable jumbo build for the following template(s):
 +#ifdef __clang__
 +#pragma clang diagnostic pop
 +#endif
+diff --git a/third_party/blink/renderer/core/html/track/audio_track_list.cc b/third_party/blink/renderer/core/html/track/audio_track_list.cc
+index 7f7bf26076..08974870e3 100644
 --- a/third_party/blink/renderer/core/html/track/audio_track_list.cc
 +++ b/third_party/blink/renderer/core/html/track/audio_track_list.cc
 @@ -5,6 +5,11 @@
@@ -1401,9 +1498,11 @@ Enable jumbo build for the following template(s):
 +#ifdef __clang__
 +#pragma clang diagnostic pop
 +#endif
+diff --git a/third_party/blink/renderer/core/imagebitmap/image_bitmap.cc b/third_party/blink/renderer/core/imagebitmap/image_bitmap.cc
+index 4f43f06dda..a2d196308f 100644
 --- a/third_party/blink/renderer/core/imagebitmap/image_bitmap.cc
 +++ b/third_party/blink/renderer/core/imagebitmap/image_bitmap.cc
-@@ -53,6 +53,8 @@
+@@ -57,6 +57,8 @@
  #include "third_party/skia/include/core/SkSurface.h"
  #include "third_party/skia/include/core/SkSwizzle.h"
  
@@ -1412,29 +1511,33 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  namespace {
-@@ -744,3 +746,5 @@ gfx::SizeF ImageBitmap::ElementSize(
+@@ -767,3 +769,5 @@ gfx::SizeF ImageBitmap::ElementSize(
  }
  
  }  // namespace blink
 +
 +#undef kImageBitmapOptionNone
+diff --git a/third_party/blink/renderer/core/imagebitmap/image_bitmap_source.cc b/third_party/blink/renderer/core/imagebitmap/image_bitmap_source.cc
+index 78e4150cdb..bdabf22cf5 100644
 --- a/third_party/blink/renderer/core/imagebitmap/image_bitmap_source.cc
 +++ b/third_party/blink/renderer/core/imagebitmap/image_bitmap_source.cc
-@@ -16,6 +16,8 @@
- #include "third_party/blink/renderer/platform/heap/persistent.h"
- #include "third_party/blink/renderer/platform/wtf/functional.h"
+@@ -13,6 +13,8 @@
+ #include "third_party/blink/renderer/platform/bindings/exception_state.h"
+ #include "third_party/blink/renderer/platform/heap/garbage_collected.h"
  
 +#define kImageBitmapOptionNone kImageBitmapOptionNone_ImageBitmapSource
 +
  namespace blink {
  
  ScriptPromise<ImageBitmap> ImageBitmapSource::FulfillImageBitmap(
-@@ -62,3 +64,5 @@ ScriptPromise<ImageBitmap> ImageBitmapSource::CreateImageBitmap(
+@@ -50,3 +52,5 @@ ScriptPromise<ImageBitmap> ImageBitmapSource::CreateImageBitmap(
  }
  
  }  // namespace blink
 +
 +#undef kImageBitmapOptionNone
+diff --git a/third_party/blink/renderer/core/inspector/BUILD.gn b/third_party/blink/renderer/core/inspector/BUILD.gn
+index 35d1fc42b1..15908128e8 100644
 --- a/third_party/blink/renderer/core/inspector/BUILD.gn
 +++ b/third_party/blink/renderer/core/inspector/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -1445,7 +1548,7 @@ Enable jumbo build for the following template(s):
  import("//third_party/blink/renderer/bindings/bindings.gni")
  import("//third_party/blink/renderer/core/core.gni")
  import("//third_party/inspector_protocol/inspector_protocol.gni")
-@@ -104,7 +105,7 @@ inspector_protocol_generate("protocol_sources") {
+@@ -96,7 +97,7 @@ inspector_protocol_generate("protocol_sources") {
  }
  
  # Compiles the sources generated above.
@@ -1454,9 +1557,11 @@ Enable jumbo build for the following template(s):
    sources = get_target_outputs(":protocol_sources")
  
    configs -= core_config_remove
+diff --git a/third_party/blink/renderer/core/inspector/inspector_css_parser_observer.cc b/third_party/blink/renderer/core/inspector/inspector_css_parser_observer.cc
+index 09262add2a..dc471e387a 100644
 --- a/third_party/blink/renderer/core/inspector/inspector_css_parser_observer.cc
 +++ b/third_party/blink/renderer/core/inspector/inspector_css_parser_observer.cc
-@@ -11,6 +11,8 @@
+@@ -10,6 +10,8 @@
  #include "third_party/blink/renderer/core/html/parser/html_parser_idioms.h"
  #include "third_party/blink/renderer/core/inspector/inspector_audits_issue.h"
  
@@ -1465,15 +1570,17 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  namespace {
-@@ -518,3 +520,5 @@ const LineEndings* InspectorCSSParserObserver::GetLineEndings() {
+@@ -504,3 +506,5 @@ const LineEndings* InspectorCSSParserObserver::GetLineEndings() {
  }
  
  }  // namespace blink
 +
 +#undef ParserContextForDocument
+diff --git a/third_party/blink/renderer/core/inspector/inspector_style_sheet.cc b/third_party/blink/renderer/core/inspector/inspector_style_sheet.cc
+index 5fdf29c351..62da7e1ea0 100644
 --- a/third_party/blink/renderer/core/inspector/inspector_style_sheet.cc
 +++ b/third_party/blink/renderer/core/inspector/inspector_style_sheet.cc
-@@ -92,6 +92,8 @@
+@@ -83,6 +83,8 @@
  
  using blink::protocol::Array;
  
@@ -1482,15 +1589,17 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  namespace {
-@@ -3153,3 +3155,5 @@ const Document* InspectorStyleSheetForInlineStyle::GetDocument() {
+@@ -2552,3 +2554,5 @@ const Document* InspectorStyleSheetForInlineStyle::GetDocument() {
  }
  
  }  // namespace blink
 +
 +#undef ParserContextForDocument
+diff --git a/third_party/blink/renderer/core/layout/flex/flex_layout_algorithm.cc b/third_party/blink/renderer/core/layout/flex/flex_layout_algorithm.cc
+index d5964ef949..e5b024f985 100644
 --- a/third_party/blink/renderer/core/layout/flex/flex_layout_algorithm.cc
 +++ b/third_party/blink/renderer/core/layout/flex/flex_layout_algorithm.cc
-@@ -43,6 +43,15 @@
+@@ -42,6 +42,15 @@
  #include "third_party/blink/renderer/platform/text/writing_mode_utils.h"
  #include "third_party/blink/renderer/platform/wtf/vector.h"
  
@@ -1506,7 +1615,7 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  namespace {
-@@ -3328,3 +3337,11 @@ bool FlexLayoutAlgorithm::MinBlockSizeShouldEncompassIntrinsicSize(
+@@ -3425,3 +3434,11 @@ bool FlexLayoutAlgorithm::MinBlockSizeShouldEncompassIntrinsicSize(
  }
  
  }  // namespace blink
@@ -1518,9 +1627,11 @@ Enable jumbo build for the following template(s):
 +#ifdef __clang__
 +#pragma clang diagnostic pop
 +#endif
+diff --git a/third_party/blink/renderer/core/layout/grid/grid_layout_algorithm.cc b/third_party/blink/renderer/core/layout/grid/grid_layout_algorithm.cc
+index 5ca9e74de7..6f889a086a 100644
 --- a/third_party/blink/renderer/core/layout/grid/grid_layout_algorithm.cc
 +++ b/third_party/blink/renderer/core/layout/grid/grid_layout_algorithm.cc
-@@ -19,6 +19,9 @@
+@@ -18,6 +18,9 @@
  #include "third_party/blink/renderer/core/layout/logical_box_fragment.h"
  #include "third_party/blink/renderer/core/layout/relative_utils.h"
  
@@ -1530,13 +1641,15 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  GridLayoutAlgorithm::GridLayoutAlgorithm(const LayoutAlgorithmParams& params)
-@@ -2543,3 +2546,6 @@ LogicalRect GridLayoutAlgorithm::ComputeOutOfFlowItemContainingRect(
+@@ -3190,3 +3193,6 @@ LogicalRect GridLayoutAlgorithm::ComputeOutOfFlowItemContainingRect(
  }  // namespace blink
  
  WTF_ALLOW_CLEAR_UNUSED_SLOTS_WITH_MEM_FUNCTIONS(blink::ResultAndOffsets)
 +
 +#undef BaselineAccumulator
 +#undef GapAccumulator
+diff --git a/third_party/blink/renderer/core/layout/inline/fragment_items.cc b/third_party/blink/renderer/core/layout/inline/fragment_items.cc
+index bba9f8b5fa..05e5a2f578 100644
 --- a/third_party/blink/renderer/core/layout/inline/fragment_items.cc
 +++ b/third_party/blink/renderer/core/layout/inline/fragment_items.cc
 @@ -14,6 +14,11 @@
@@ -1551,7 +1664,7 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  namespace {
-@@ -602,3 +607,7 @@ void FragmentItems::Trace(Visitor* visitor) const {
+@@ -607,3 +612,7 @@ void FragmentItems::Trace(Visitor* visitor) const {
  }
  
  }  // namespace blink
@@ -1559,9 +1672,11 @@ Enable jumbo build for the following template(s):
 +#ifdef __clang__
 +#pragma clang diagnostic pop
 +#endif
+diff --git a/third_party/blink/renderer/core/layout/inline/inline_node.cc b/third_party/blink/renderer/core/layout/inline/inline_node.cc
+index 9804f4397c..6a232a1501 100644
 --- a/third_party/blink/renderer/core/layout/inline/inline_node.cc
 +++ b/third_party/blink/renderer/core/layout/inline/inline_node.cc
-@@ -64,6 +64,11 @@
+@@ -61,6 +61,11 @@
  #include "third_party/blink/renderer/platform/wtf/text/string_buffer.h"
  #include "third_party/blink/renderer/platform/wtf/text/text_offset_map.h"
  
@@ -1573,7 +1688,7 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  namespace {
-@@ -2455,3 +2460,7 @@ String InlineNode::ToString() const {
+@@ -2316,3 +2321,7 @@ String InlineNode::ToString() const {
  }
  
  }  // namespace blink
@@ -1581,9 +1696,11 @@ Enable jumbo build for the following template(s):
 +#ifdef __clang__
 +#pragma clang diagnostic pop
 +#endif
+diff --git a/third_party/blink/renderer/core/layout/inline/line_breaker.cc b/third_party/blink/renderer/core/layout/inline/line_breaker.cc
+index bbc44ecea3..81dabe0bb5 100644
 --- a/third_party/blink/renderer/core/layout/inline/line_breaker.cc
 +++ b/third_party/blink/renderer/core/layout/inline/line_breaker.cc
-@@ -39,6 +39,11 @@
+@@ -38,6 +38,11 @@
  #include "third_party/blink/renderer/platform/text/bidi_paragraph.h"
  #include "third_party/blink/renderer/platform/text/character.h"
  
@@ -1595,7 +1712,7 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  namespace {
-@@ -4832,3 +4837,7 @@ const InlineBreakToken* LineBreaker::CreateBreakToken(
+@@ -4739,3 +4744,7 @@ const InlineBreakToken* LineBreaker::CreateBreakToken(
  }
  
  }  // namespace blink
@@ -1603,6 +1720,8 @@ Enable jumbo build for the following template(s):
 +#ifdef __clang__
 +#pragma clang diagnostic pop
 +#endif
+diff --git a/third_party/blink/renderer/core/layout/mathml/math_layout_utils.cc b/third_party/blink/renderer/core/layout/mathml/math_layout_utils.cc
+index 2d9caa8289..631c89cb96 100644
 --- a/third_party/blink/renderer/core/layout/mathml/math_layout_utils.cc
 +++ b/third_party/blink/renderer/core/layout/mathml/math_layout_utils.cc
 @@ -15,6 +15,8 @@
@@ -1614,12 +1733,14 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  ConstraintSpace CreateConstraintSpaceForMathChild(
-@@ -432,3 +434,5 @@ bool IsStretchyOperator(const BlockNode& node, bool stretch_axis_is_vertical) {
+@@ -431,3 +433,5 @@ bool IsStretchyOperator(const BlockNode& node, bool stretch_axis_is_vertical) {
  }
  
  }  // namespace blink
 +
 +#undef IsPrescriptDelimiter
+diff --git a/third_party/blink/renderer/core/layout/mathml/math_scripts_layout_algorithm.cc b/third_party/blink/renderer/core/layout/mathml/math_scripts_layout_algorithm.cc
+index 001936689f..b3e1cee389 100644
 --- a/third_party/blink/renderer/core/layout/mathml/math_scripts_layout_algorithm.cc
 +++ b/third_party/blink/renderer/core/layout/mathml/math_scripts_layout_algorithm.cc
 @@ -10,6 +10,8 @@
@@ -1631,12 +1752,14 @@ Enable jumbo build for the following template(s):
  namespace blink {
  namespace {
  
-@@ -502,3 +504,5 @@ MinMaxSizesResult MathScriptsLayoutAlgorithm::ComputeMinMaxSizes(
+@@ -500,3 +502,5 @@ MinMaxSizesResult MathScriptsLayoutAlgorithm::ComputeMinMaxSizes(
  }
  
  }  // namespace blink
 +
 +#undef IsPrescriptDelimiter
+diff --git a/third_party/blink/renderer/core/layout/svg/layout_svg_ellipse.cc b/third_party/blink/renderer/core/layout/svg/layout_svg_ellipse.cc
+index 895131376a..5b7949f510 100644
 --- a/third_party/blink/renderer/core/layout/svg/layout_svg_ellipse.cc
 +++ b/third_party/blink/renderer/core/layout/svg/layout_svg_ellipse.cc
 @@ -31,6 +31,8 @@
@@ -1648,12 +1771,14 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  namespace {
-@@ -178,3 +180,5 @@ bool LayoutSVGEllipse::HasContinuousStroke() const {
+@@ -176,3 +178,5 @@ bool LayoutSVGEllipse::HasContinuousStroke() const {
  }
  
  }  // namespace blink
 +
 +#undef GeometryPropertiesChanged
+diff --git a/third_party/blink/renderer/core/layout/svg/layout_svg_rect.cc b/third_party/blink/renderer/core/layout/svg/layout_svg_rect.cc
+index 869fb948ea..e7d3925366 100644
 --- a/third_party/blink/renderer/core/layout/svg/layout_svg_rect.cc
 +++ b/third_party/blink/renderer/core/layout/svg/layout_svg_rect.cc
 @@ -31,6 +31,8 @@
@@ -1665,12 +1790,14 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  namespace {
-@@ -160,3 +162,5 @@ bool LayoutSVGRect::DefinitelyHasSimpleStroke() const {
+@@ -158,3 +160,5 @@ bool LayoutSVGRect::DefinitelyHasSimpleStroke() const {
  }
  
  }  // namespace blink
 +
 +#undef GeometryPropertiesChanged
+diff --git a/third_party/blink/renderer/core/loader/alternate_signed_exchange_resource_info.cc b/third_party/blink/renderer/core/loader/alternate_signed_exchange_resource_info.cc
+index 0405cf3c03..c99c9bee20 100644
 --- a/third_party/blink/renderer/core/loader/alternate_signed_exchange_resource_info.cc
 +++ b/third_party/blink/renderer/core/loader/alternate_signed_exchange_resource_info.cc
 @@ -19,6 +19,11 @@
@@ -1685,7 +1812,7 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  namespace {
-@@ -181,3 +186,7 @@ AlternateSignedExchangeResourceInfo::FindMatchingEntry(
+@@ -180,3 +185,7 @@ AlternateSignedExchangeResourceInfo::FindMatchingEntry(
  }
  
  }  // namespace blink
@@ -1693,6 +1820,8 @@ Enable jumbo build for the following template(s):
 +#ifdef __clang__
 +#pragma clang diagnostic pop
 +#endif
+diff --git a/third_party/blink/renderer/core/loader/resource/multipart_image_resource_parser.cc b/third_party/blink/renderer/core/loader/resource/multipart_image_resource_parser.cc
+index bf0d91bb1e..a01de8422b 100644
 --- a/third_party/blink/renderer/core/loader/resource/multipart_image_resource_parser.cc
 +++ b/third_party/blink/renderer/core/loader/resource/multipart_image_resource_parser.cc
 @@ -12,6 +12,11 @@
@@ -1707,7 +1836,7 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  MultipartImageResourceParser::MultipartImageResourceParser(
-@@ -196,3 +201,7 @@ void MultipartImageResourceParser::Trace(Visitor* visitor) const {
+@@ -195,3 +200,7 @@ void MultipartImageResourceParser::Trace(Visitor* visitor) const {
  }
  
  }  // namespace blink
@@ -1715,9 +1844,11 @@ Enable jumbo build for the following template(s):
 +#ifdef __clang__
 +#pragma clang diagnostic pop
 +#endif
+diff --git a/third_party/blink/renderer/core/paint/paint_property_tree_builder.cc b/third_party/blink/renderer/core/paint/paint_property_tree_builder.cc
+index 4f5b70cd93..6120c33532 100644
 --- a/third_party/blink/renderer/core/paint/paint_property_tree_builder.cc
 +++ b/third_party/blink/renderer/core/paint/paint_property_tree_builder.cc
-@@ -104,6 +104,8 @@
+@@ -92,6 +92,8 @@
  #include "ui/gfx/geometry/transform.h"
  #include "ui/gfx/geometry/vector2d_conversions.h"
  
@@ -1726,34 +1857,38 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  namespace {
-@@ -5317,3 +5319,5 @@ bool PaintPropertyTreeBuilder::CanDoDeferredOpacityNodeUpdate(
+@@ -4249,3 +4251,5 @@ bool PaintPropertyTreeBuilder::CanDoDeferredOpacityNodeUpdate(
  }
  
  }  // namespace blink
 +
 +#undef IsLinkHighlighted
+diff --git a/third_party/blink/renderer/core/paint/pre_paint_tree_walk.cc b/third_party/blink/renderer/core/paint/pre_paint_tree_walk.cc
+index 7da8567b6b..aa1bded98e 100644
 --- a/third_party/blink/renderer/core/paint/pre_paint_tree_walk.cc
 +++ b/third_party/blink/renderer/core/paint/pre_paint_tree_walk.cc
-@@ -46,6 +46,8 @@
+@@ -38,6 +38,8 @@
+ #include "third_party/blink/renderer/core/timing/soft_navigation_paint_attribution_tracker.h"
  #include "third_party/blink/renderer/platform/runtime_enabled_features.h"
- #include "ui/gfx/geometry/rect_conversions.h"
  
 +#define IsLinkHighlighted IsLinkHighlighted_PrePaintTreeWalk
 +
  namespace blink {
  
  namespace {
-@@ -1570,3 +1572,5 @@ void PrePaintTreeWalk::Walk(const LayoutObject& object,
+@@ -1459,3 +1461,5 @@ void PrePaintTreeWalk::Walk(const LayoutObject& object,
  }
  
  }  // namespace blink
 +
 +#undef IsLinkHighlighted
+diff --git a/third_party/blink/renderer/core/script/document_modulator_impl.cc b/third_party/blink/renderer/core/script/document_modulator_impl.cc
+index 4badbfcf43..a57d1bfe05 100644
 --- a/third_party/blink/renderer/core/script/document_modulator_impl.cc
 +++ b/third_party/blink/renderer/core/script/document_modulator_impl.cc
-@@ -8,6 +8,11 @@
- #include "third_party/blink/renderer/core/loader/modulescript/document_module_script_fetcher.h"
+@@ -9,6 +9,11 @@
  #include "third_party/blink/renderer/core/script/import_map.h"
+ #include "third_party/blink/renderer/platform/runtime_enabled_features.h"
  
 +#ifdef __clang__
 +#pragma clang diagnostic push
@@ -1771,9 +1906,11 @@ Enable jumbo build for the following template(s):
 +#ifdef __clang__
 +#pragma clang diagnostic pop
 +#endif
+diff --git a/third_party/blink/renderer/core/speculation_rules/document_rule_predicate.cc b/third_party/blink/renderer/core/speculation_rules/document_rule_predicate.cc
+index 1424fc7fbd..41daa8b7d1 100644
 --- a/third_party/blink/renderer/core/speculation_rules/document_rule_predicate.cc
 +++ b/third_party/blink/renderer/core/speculation_rules/document_rule_predicate.cc
-@@ -25,6 +25,8 @@
+@@ -24,6 +24,8 @@
  #include "third_party/blink/renderer/platform/wtf/text/strcat.h"
  #include "third_party/blink/renderer/platform/wtf/text/string_builder.h"
  
@@ -1782,16 +1919,18 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  namespace {
-@@ -583,3 +585,5 @@ HeapVector<Member<StyleRule>> DocumentRulePredicate::GetStyleRulesForTesting()
+@@ -582,3 +584,5 @@ HeapVector<Member<StyleRule>> DocumentRulePredicate::GetStyleRulesForTesting()
  void DocumentRulePredicate::Trace(Visitor*) const {}
  
  }  // namespace blink
 +
 +#undef SetParseErrorMessage
+diff --git a/third_party/blink/renderer/core/speculation_rules/speculation_rule_set.cc b/third_party/blink/renderer/core/speculation_rules/speculation_rule_set.cc
+index a18b35ff8a..a35f6344e1 100644
 --- a/third_party/blink/renderer/core/speculation_rules/speculation_rule_set.cc
 +++ b/third_party/blink/renderer/core/speculation_rules/speculation_rule_set.cc
-@@ -33,6 +33,8 @@
- #include "third_party/blink/renderer/platform/wtf/text/format.h"
+@@ -30,6 +30,8 @@
+ #include "third_party/blink/renderer/platform/wtf/text/character_visitor.h"
  #include "third_party/blink/renderer/platform/wtf/text/string_view.h"
  
 +#define SetParseErrorMessage SetParseErrorMessage_SpeculationRuleSet
@@ -1799,16 +1938,18 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  namespace {
-@@ -914,3 +916,5 @@ void SpeculationRuleSet::AddConsoleMessageForValidation(
+@@ -839,3 +841,5 @@ void SpeculationRuleSet::AddConsoleMessageForValidation(
  }
  
  }  // namespace blink
 +
 +#undef SetParseErrorMessage
+diff --git a/third_party/blink/renderer/core/svg/svg_path_byte_stream.h b/third_party/blink/renderer/core/svg/svg_path_byte_stream.h
+index 5b0b3bd742..6d70d5565c 100644
 --- a/third_party/blink/renderer/core/svg/svg_path_byte_stream.h
 +++ b/third_party/blink/renderer/core/svg/svg_path_byte_stream.h
 @@ -26,6 +26,11 @@
- #include "third_party/blink/renderer/platform/wtf/hash_functions_memory.h"
+ #include "third_party/blink/renderer/platform/wtf/text/string_hasher.h"
  #include "third_party/blink/renderer/platform/wtf/vector.h"
  
 +#ifdef __clang__
@@ -1828,9 +1969,11 @@ Enable jumbo build for the following template(s):
 +#endif
 +
  #endif  // THIRD_PARTY_BLINK_RENDERER_CORE_SVG_SVG_PATH_BYTE_STREAM_H_
+diff --git a/third_party/blink/renderer/core/svg/svg_view_spec.cc b/third_party/blink/renderer/core/svg/svg_view_spec.cc
+index 1f4b21d976..b000ecbc2f 100644
 --- a/third_party/blink/renderer/core/svg/svg_view_spec.cc
 +++ b/third_party/blink/renderer/core/svg/svg_view_spec.cc
-@@ -32,6 +32,8 @@
+@@ -31,6 +31,8 @@
  #include "third_party/blink/renderer/platform/wtf/text/character_visitor.h"
  #include "third_party/blink/renderer/platform/wtf/text/parsing_utilities.h"
  
@@ -1839,12 +1982,14 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  void SVGViewSpec::Trace(Visitor* visitor) const {
-@@ -263,3 +265,5 @@ bool SVGViewSpec::ParseViewSpecInternal(base::span<const CharType> chars) {
+@@ -201,3 +203,5 @@ bool SVGViewSpec::ParseViewSpecInternal(base::span<const CharType> chars) {
  }
  
  }  // namespace blink
 +
 +#undef kUnknown
+diff --git a/third_party/blink/renderer/core/timing/background_tracing_helper.cc b/third_party/blink/renderer/core/timing/background_tracing_helper.cc
+index 15ad503a1b..a499762dc1 100644
 --- a/third_party/blink/renderer/core/timing/background_tracing_helper.cc
 +++ b/third_party/blink/renderer/core/timing/background_tracing_helper.cc
 @@ -29,6 +29,11 @@
@@ -1859,7 +2004,7 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  uint32_t MD5Hash32ForBackgroundTracingHelper(std::string_view string) {
-@@ -267,3 +272,7 @@ BackgroundTracingHelper::ParsePerformanceMarkSiteHashes(
+@@ -254,3 +259,7 @@ BackgroundTracingHelper::ParsePerformanceMarkSiteHashes(
  }
  
  }  // namespace blink
@@ -1867,11 +2012,13 @@ Enable jumbo build for the following template(s):
 +#ifdef __clang__
 +#pragma clang diagnostic pop
 +#endif
+diff --git a/third_party/blink/renderer/core/timing/performance_event_timing.cc b/third_party/blink/renderer/core/timing/performance_event_timing.cc
+index 12b25ffde8..83d1633b15 100644
 --- a/third_party/blink/renderer/core/timing/performance_event_timing.cc
 +++ b/third_party/blink/renderer/core/timing/performance_event_timing.cc
-@@ -19,6 +19,11 @@
+@@ -15,6 +15,11 @@
+ #include "third_party/blink/renderer/core/timing/performance.h"
  #include "third_party/blink/renderer/platform/instrumentation/tracing/traced_value.h"
- #include "third_party/blink/renderer/platform/runtime_enabled_features.h"
  
 +#ifdef __clang__
 +#pragma clang diagnostic push
@@ -1881,7 +2028,7 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  // static
-@@ -430,3 +435,7 @@ bool PerformanceEventTiming::NeedsNextPaintMeasurement() const {
+@@ -400,3 +405,7 @@ bool PerformanceEventTiming::NeedsNextPaintMeasurement() const {
  }
  
  }  // namespace blink
@@ -1889,11 +2036,13 @@ Enable jumbo build for the following template(s):
 +#ifdef __clang__
 +#pragma clang diagnostic pop
 +#endif
+diff --git a/third_party/blink/renderer/core/timing/window_performance.cc b/third_party/blink/renderer/core/timing/window_performance.cc
+index c58b9bea3a..e4a20645b2 100644
 --- a/third_party/blink/renderer/core/timing/window_performance.cc
 +++ b/third_party/blink/renderer/core/timing/window_performance.cc
-@@ -134,6 +134,11 @@
- #include "third_party/blink/renderer/platform/wtf/wtf_size_t.h"
- #include "third_party/perfetto/include/perfetto/tracing/track.h"
+@@ -109,6 +109,11 @@
+ static constexpr base::TimeDelta kLongTaskObserverThreshold =
+     base::Milliseconds(50);
  
 +#ifdef __clang__
 +#pragma clang diagnostic push
@@ -1902,8 +2051,8 @@ Enable jumbo build for the following template(s):
 +
  namespace blink {
  
- static constexpr base::TimeDelta kLongTaskObserverThreshold =
-@@ -1879,3 +1884,7 @@ void WindowPerformance::ClearForWindowReuse() {
+ namespace {
+@@ -1616,3 +1621,7 @@ bool WindowPerformance::IsAutoscrollActive() {
  }
  
  }  // namespace blink
@@ -1911,9 +2060,11 @@ Enable jumbo build for the following template(s):
 +#ifdef __clang__
 +#pragma clang diagnostic pop
 +#endif
+diff --git a/third_party/blink/renderer/core/url_pattern/url_pattern_dummy_url_canon.cc b/third_party/blink/renderer/core/url_pattern/url_pattern_dummy_url_canon.cc
+index 7d9bf5e67d..91f9228b7a 100644
 --- a/third_party/blink/renderer/core/url_pattern/url_pattern_dummy_url_canon.cc
 +++ b/third_party/blink/renderer/core/url_pattern/url_pattern_dummy_url_canon.cc
-@@ -66,7 +66,7 @@ String MaybeStripAfterFirstDelimiter(const String& value,
+@@ -65,7 +65,7 @@ String MaybeStripAfterFirstDelimiter(const String& value,
  bool ContainsForbiddenHostnameCodePoint(const String& input,
                                          const bool allow_ipv6_delimiters) {
    StringUtf8Adaptor input_utf8(input);
@@ -1922,9 +2073,11 @@ Enable jumbo build for the following template(s):
        input_utf8.AsStringView(), allow_ipv6_delimiters);
  }
  
+diff --git a/third_party/blink/renderer/modules/BUILD.gn b/third_party/blink/renderer/modules/BUILD.gn
+index 0abfa024c8..343027cecf 100644
 --- a/third_party/blink/renderer/modules/BUILD.gn
 +++ b/third_party/blink/renderer/modules/BUILD.gn
-@@ -26,7 +26,7 @@ config("modules_implementation") {
+@@ -25,7 +25,7 @@ config("modules_implementation") {
    defines = [ "BLINK_MODULES_IMPLEMENTATION=1" ]
  }
  
@@ -1933,7 +2086,7 @@ Enable jumbo build for the following template(s):
    output_name = "blink_modules"
  
    visibility = []  # Allow re-assignment of list.
-@@ -230,7 +230,7 @@ component("modules") {
+@@ -215,7 +215,7 @@ component("modules") {
    configs += blink_symbols_config
  }
  
@@ -1942,7 +2095,7 @@ Enable jumbo build for the following template(s):
    testonly = true
  
    sources = [
-@@ -400,7 +400,7 @@ blink_modules_sources("modules_generated") {
+@@ -394,7 +394,7 @@ blink_modules_sources("modules_generated") {
    }
  }
  
@@ -1951,9 +2104,11 @@ Enable jumbo build for the following template(s):
    testonly = true
  
    sources = [
+diff --git a/third_party/blink/renderer/modules/accessibility/ax_block_flow_iterator.cc b/third_party/blink/renderer/modules/accessibility/ax_block_flow_iterator.cc
+index adf61cbc8a..f1c7eeab62 100644
 --- a/third_party/blink/renderer/modules/accessibility/ax_block_flow_iterator.cc
 +++ b/third_party/blink/renderer/modules/accessibility/ax_block_flow_iterator.cc
-@@ -31,6 +31,11 @@
+@@ -30,6 +30,11 @@
  #include "third_party/blink/renderer/platform/wtf/text/string_view.h"
  #include "third_party/blink/renderer/platform/wtf/wtf_size_t.h"
  
@@ -1965,7 +2120,7 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  namespace {
-@@ -554,3 +559,7 @@ bool AXBlockFlowIterator::IsLineBreak() const {
+@@ -551,3 +556,7 @@ bool AXBlockFlowIterator::IsLineBreak() const {
  }
  
  }  // namespace blink
@@ -1973,14 +2128,18 @@ Enable jumbo build for the following template(s):
 +#ifdef __clang__
 +#pragma clang diagnostic pop
 +#endif
+diff --git a/third_party/blink/renderer/modules/accessibility/ax_object_cache_impl.cc b/third_party/blink/renderer/modules/accessibility/ax_object_cache_impl.cc
+index 12b2f7048c..e2fba014f1 100644
 --- a/third_party/blink/renderer/modules/accessibility/ax_object_cache_impl.cc
 +++ b/third_party/blink/renderer/modules/accessibility/ax_object_cache_impl.cc
-@@ -7468,3 +7468,5 @@ std::ostream& operator<<(std::ostream& stream, const AXObjectCacheImpl& cache) {
+@@ -6951,3 +6951,5 @@ std::ostream& operator<<(std::ostream& stream, const AXObjectCacheImpl& cache) {
  }
  
  }  // namespace blink
 +
 +#undef DEBUG_STRING_CASE
+diff --git a/third_party/blink/renderer/modules/accessibility/ax_object_cache_lifecycle.cc b/third_party/blink/renderer/modules/accessibility/ax_object_cache_lifecycle.cc
+index b7e5c03061..8f27b05276 100644
 --- a/third_party/blink/renderer/modules/accessibility/ax_object_cache_lifecycle.cc
 +++ b/third_party/blink/renderer/modules/accessibility/ax_object_cache_lifecycle.cc
 @@ -83,3 +83,5 @@ void AXObjectCacheLifecycle::EnsureStateAtMost(LifecycleState state) {
@@ -1989,9 +2148,11 @@ Enable jumbo build for the following template(s):
  }  // namespace blink
 +
 +#undef DEBUG_STRING_CASE
+diff --git a/third_party/blink/renderer/modules/bluetooth/bluetooth.cc b/third_party/blink/renderer/modules/bluetooth/bluetooth.cc
+index ba932f1531..c4ad59115c 100644
 --- a/third_party/blink/renderer/modules/bluetooth/bluetooth.cc
 +++ b/third_party/blink/renderer/modules/bluetooth/bluetooth.cc
-@@ -53,6 +53,8 @@
+@@ -47,6 +47,8 @@
  #include "third_party/blink/renderer/platform/wtf/functional.h"
  #include "third_party/blink/renderer/platform/wtf/hash_map.h"
  
@@ -2000,15 +2161,17 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  namespace {
-@@ -761,3 +763,5 @@ void Bluetooth::EnsureServiceConnection(ExecutionContext* context) {
+@@ -679,3 +681,5 @@ void Bluetooth::EnsureServiceConnection(ExecutionContext* context) {
  }
  
  }  // namespace blink
 +
 +#undef kInactiveDocumentError
+diff --git a/third_party/blink/renderer/modules/bluetooth/bluetooth_device.cc b/third_party/blink/renderer/modules/bluetooth/bluetooth_device.cc
+index 92f17165cc..882b496a50 100644
 --- a/third_party/blink/renderer/modules/bluetooth/bluetooth_device.cc
 +++ b/third_party/blink/renderer/modules/bluetooth/bluetooth_device.cc
-@@ -24,6 +24,8 @@
+@@ -23,6 +23,8 @@
  #include "third_party/blink/renderer/platform/heap/persistent.h"
  #include "third_party/blink/renderer/platform/instrumentation/use_counter.h"
  
@@ -2017,15 +2180,17 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  const char kAbortErrorMessage[] = "The Bluetooth operation was cancelled.";
-@@ -277,3 +279,5 @@ void BluetoothDevice::WatchAdvertisementsCallback(
+@@ -273,3 +275,5 @@ void BluetoothDevice::WatchAdvertisementsCallback(
  }
  
  }  // namespace blink
 +
 +#undef kInactiveDocumentError
+diff --git a/third_party/blink/renderer/modules/breakout_box/media_stream_audio_track_underlying_sink.cc b/third_party/blink/renderer/modules/breakout_box/media_stream_audio_track_underlying_sink.cc
+index cad29b1693..1f8a13ab44 100644
 --- a/third_party/blink/renderer/modules/breakout_box/media_stream_audio_track_underlying_sink.cc
 +++ b/third_party/blink/renderer/modules/breakout_box/media_stream_audio_track_underlying_sink.cc
-@@ -20,6 +20,8 @@
+@@ -16,6 +16,8 @@
  #include "third_party/blink/renderer/platform/wtf/cross_thread_functional.h"
  #include "third_party/blink/renderer/platform/wtf/functional.h"
  
@@ -2034,12 +2199,14 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  namespace {
-@@ -159,3 +161,5 @@ void MediaStreamAudioTrackUnderlyingSink::Disconnect() {
+@@ -133,3 +135,5 @@ void MediaStreamAudioTrackUnderlyingSink::Disconnect() {
  }
  
  }  // namespace blink
 +
 +#undef TransferringOptimizer
+diff --git a/third_party/blink/renderer/modules/breakout_box/media_stream_video_track_underlying_sink.cc b/third_party/blink/renderer/modules/breakout_box/media_stream_video_track_underlying_sink.cc
+index 384b2bb3de..a224405e65 100644
 --- a/third_party/blink/renderer/modules/breakout_box/media_stream_video_track_underlying_sink.cc
 +++ b/third_party/blink/renderer/modules/breakout_box/media_stream_video_track_underlying_sink.cc
 @@ -25,6 +25,8 @@
@@ -2057,9 +2224,11 @@ Enable jumbo build for the following template(s):
  }  // namespace blink
 +
 +#undef TransferringOptimizer
+diff --git a/third_party/blink/renderer/modules/canvas/BUILD.gn b/third_party/blink/renderer/modules/canvas/BUILD.gn
+index 16ba800e7e..cebb1a99fb 100644
 --- a/third_party/blink/renderer/modules/canvas/BUILD.gn
 +++ b/third_party/blink/renderer/modules/canvas/BUILD.gn
-@@ -56,6 +56,9 @@ blink_modules_sources("canvas") {
+@@ -58,6 +58,9 @@ blink_modules_sources("canvas") {
      "offscreencanvas2d/offscreen_canvas_rendering_context_2d.h",
      "testing/canvas_test_utils.cc",
    ]
@@ -2069,9 +2238,11 @@ Enable jumbo build for the following template(s):
  
    deps = [
      "//third_party/blink/renderer/modules/webcodecs",
+diff --git a/third_party/blink/renderer/modules/credentialmanagement/credential.cc b/third_party/blink/renderer/modules/credentialmanagement/credential.cc
+index dfe39e2d8c..3670219120 100644
 --- a/third_party/blink/renderer/modules/credentialmanagement/credential.cc
 +++ b/third_party/blink/renderer/modules/credentialmanagement/credential.cc
-@@ -10,6 +10,11 @@
+@@ -8,6 +8,11 @@
  #include "third_party/blink/renderer/platform/weborigin/kurl.h"
  #include "third_party/blink/renderer/platform/wtf/text/strcat.h"
  
@@ -2083,7 +2254,7 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  namespace {
-@@ -57,3 +62,8 @@ void Credential::Trace(Visitor* visitor) const {
+@@ -45,3 +50,8 @@ void Credential::Trace(Visitor* visitor) const {
  }
  
  }  // namespace blink
@@ -2092,9 +2263,11 @@ Enable jumbo build for the following template(s):
 +#undef kFederatedCredentialType
 +#undef kIdentityCredentialType
 +#undef kOtpCredentialType
+diff --git a/third_party/blink/renderer/modules/credentialmanagement/digital_credential.cc b/third_party/blink/renderer/modules/credentialmanagement/digital_credential.cc
+index c8c677d23d..6691a13578 100644
 --- a/third_party/blink/renderer/modules/credentialmanagement/digital_credential.cc
 +++ b/third_party/blink/renderer/modules/credentialmanagement/digital_credential.cc
-@@ -13,6 +13,8 @@
+@@ -9,6 +9,8 @@
  #include "third_party/blink/renderer/platform/wtf/text/ascii_ctype.h"
  #include "third_party/blink/renderer/platform/wtf/text/character_names.h"
  
@@ -2103,16 +2276,18 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  namespace {
-@@ -82,3 +84,5 @@ ScriptObject DigitalCredential::toJSON(ScriptState* script_state) const {
+@@ -68,3 +70,5 @@ ScriptObject DigitalCredential::toJSON(ScriptState* script_state) const {
  }
  
  }  // namespace blink
 +
 +#undef kDigitalCredentialType
+diff --git a/third_party/blink/renderer/modules/credentialmanagement/federated_credential.cc b/third_party/blink/renderer/modules/credentialmanagement/federated_credential.cc
+index a1964aa7d0..82c0c307dc 100644
 --- a/third_party/blink/renderer/modules/credentialmanagement/federated_credential.cc
 +++ b/third_party/blink/renderer/modules/credentialmanagement/federated_credential.cc
-@@ -16,6 +16,8 @@
- #include "third_party/blink/renderer/platform/runtime_enabled_features.h"
+@@ -17,6 +17,8 @@
+ #include "third_party/blink/renderer/platform/bindings/exception_state.h"
  #include "third_party/blink/renderer/platform/wtf/wtf.h"
  
 +#define kFederatedCredentialType kFederatedCredentialType_FederatedCredential
@@ -2120,29 +2295,33 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  namespace {
-@@ -78,3 +80,5 @@ bool FederatedCredential::IsFederatedCredential() const {
-   return true;
+@@ -98,3 +100,5 @@ void SetIdpSigninStatus(const blink::LocalFrameToken& local_frame_token,
  }
+ 
  }  // namespace blink
 +
 +#undef kFederatedCredentialType
+diff --git a/third_party/blink/renderer/modules/credentialmanagement/identity_credential.cc b/third_party/blink/renderer/modules/credentialmanagement/identity_credential.cc
+index 43645fc560..8ad2887cc6 100644
 --- a/third_party/blink/renderer/modules/credentialmanagement/identity_credential.cc
 +++ b/third_party/blink/renderer/modules/credentialmanagement/identity_credential.cc
-@@ -15,6 +15,8 @@
+@@ -14,6 +14,8 @@
+ #include "third_party/blink/renderer/modules/credentialmanagement/credential_manager_type_converters.h"
  #include "third_party/blink/renderer/platform/bindings/exception_state.h"
- #include "third_party/blink/renderer/platform/runtime_enabled_features.h"
  
 +#define kIdentityCredentialType kIdentityCredentialType_IdentityCredential
 +
  namespace blink {
  
  namespace {
-@@ -160,3 +162,5 @@ void IdentityCredential::Trace(Visitor* visitor) const {
+@@ -159,3 +161,5 @@ void IdentityCredential::Trace(Visitor* visitor) const {
  }
  
  }  // namespace blink
 +
 +#undef kIdentityCredentialType
+diff --git a/third_party/blink/renderer/modules/credentialmanagement/otp_credential.cc b/third_party/blink/renderer/modules/credentialmanagement/otp_credential.cc
+index 517ef6eb15..2893367d23 100644
 --- a/third_party/blink/renderer/modules/credentialmanagement/otp_credential.cc
 +++ b/third_party/blink/renderer/modules/credentialmanagement/otp_credential.cc
 @@ -7,6 +7,8 @@
@@ -2160,17 +2339,21 @@ Enable jumbo build for the following template(s):
  }  // namespace blink
 +
 +#undef kOtpCredentialType
+diff --git a/third_party/blink/renderer/modules/gamepad/BUILD.gn b/third_party/blink/renderer/modules/gamepad/BUILD.gn
+index 9db32e0cc2..c01e8226f6 100644
 --- a/third_party/blink/renderer/modules/gamepad/BUILD.gn
 +++ b/third_party/blink/renderer/modules/gamepad/BUILD.gn
-@@ -38,7 +38,7 @@ blink_modules_sources("gamepad") {
+@@ -35,7 +35,7 @@ blink_modules_sources("gamepad") {
    ]
  }
  
 -source_set("unit_tests") {
 +jumbo_source_set("unit_tests") {
    testonly = true
-   sources = [
-     "gamepad_comparisons_test.cc",
+   sources = [ "gamepad_comparisons_test.cc" ]
+ 
+diff --git a/third_party/blink/renderer/modules/gamepad/gamepad.cc b/third_party/blink/renderer/modules/gamepad/gamepad.cc
+index b5c598bdde..ba61a11a57 100644
 --- a/third_party/blink/renderer/modules/gamepad/gamepad.cc
 +++ b/third_party/blink/renderer/modules/gamepad/gamepad.cc
 @@ -33,6 +33,11 @@
@@ -2185,7 +2368,7 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  Gamepad::Gamepad(Client* client,
-@@ -242,3 +247,7 @@ void Gamepad::Trace(Visitor* visitor) const {
+@@ -239,3 +244,7 @@ void Gamepad::Trace(Visitor* visitor) const {
  }
  
  }  // namespace blink
@@ -2193,10 +2376,12 @@ Enable jumbo build for the following template(s):
 +#ifdef __clang__
 +#pragma clang diagnostic pop
 +#endif
+diff --git a/third_party/blink/renderer/modules/gamepad/navigator_gamepad.cc b/third_party/blink/renderer/modules/gamepad/navigator_gamepad.cc
+index 367a474f00..1ae772d0fc 100644
 --- a/third_party/blink/renderer/modules/gamepad/navigator_gamepad.cc
 +++ b/third_party/blink/renderer/modules/gamepad/navigator_gamepad.cc
-@@ -47,6 +47,11 @@
- #include "third_party/blink/renderer/platform/runtime_enabled_features.h"
+@@ -45,6 +45,11 @@
+ #include "third_party/blink/renderer/platform/privacy_budget/identifiability_digest_helpers.h"
  #include "third_party/blink/renderer/platform/wtf/text/atomic_string.h"
  
 +#ifdef __clang__
@@ -2207,7 +2392,7 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  namespace {
-@@ -505,3 +510,7 @@ void NavigatorGamepad::PageVisibilityChanged() {
+@@ -442,3 +447,7 @@ void NavigatorGamepad::PageVisibilityChanged() {
  }
  
  }  // namespace blink
@@ -2215,6 +2400,8 @@ Enable jumbo build for the following template(s):
 +#ifdef __clang__
 +#pragma clang diagnostic pop
 +#endif
+diff --git a/third_party/blink/renderer/modules/hid/BUILD.gn b/third_party/blink/renderer/modules/hid/BUILD.gn
+index 2bf007a917..768e988305 100644
 --- a/third_party/blink/renderer/modules/hid/BUILD.gn
 +++ b/third_party/blink/renderer/modules/hid/BUILD.gn
 @@ -18,7 +18,7 @@ blink_modules_sources("hid") {
@@ -2226,23 +2413,27 @@ Enable jumbo build for the following template(s):
    testonly = true
    sources = [ "hid_device_test.cc" ]
  
+diff --git a/third_party/blink/renderer/modules/hid/hid.cc b/third_party/blink/renderer/modules/hid/hid.cc
+index 41f05e136a..c424f01c35 100644
 --- a/third_party/blink/renderer/modules/hid/hid.cc
 +++ b/third_party/blink/renderer/modules/hid/hid.cc
-@@ -33,6 +33,8 @@
+@@ -27,6 +27,8 @@
+ #include "third_party/blink/renderer/modules/service_worker/service_worker_global_scope.h"
  #include "third_party/blink/renderer/platform/heap/garbage_collected.h"
- #include "third_party/blink/renderer/platform/runtime_enabled_features.h"
  
 +#define kContextGone kContextGone_HID
 +
  namespace blink {
  
  namespace {
-@@ -571,3 +573,5 @@ void HID::Trace(Visitor* visitor) const {
+@@ -431,3 +433,5 @@ void HID::Trace(Visitor* visitor) const {
  }
  
  }  // namespace blink
 +
 +#undef kContextGone
+diff --git a/third_party/blink/renderer/modules/hid/hid_device.cc b/third_party/blink/renderer/modules/hid/hid_device.cc
+index 339d065f73..f325f9a8bb 100644
 --- a/third_party/blink/renderer/modules/hid/hid_device.cc
 +++ b/third_party/blink/renderer/modules/hid/hid_device.cc
 @@ -18,6 +18,8 @@
@@ -2254,17 +2445,19 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  namespace {
-@@ -633,3 +635,5 @@ HIDReportItem* HIDDevice::ToHIDReportItem(
+@@ -624,3 +626,5 @@ HIDReportItem* HIDDevice::ToHIDReportItem(
  }
  
  }  // namespace blink
 +
 +#undef kContextGone
+diff --git a/third_party/blink/renderer/modules/imagecapture/image_capture_frame_grabber.cc b/third_party/blink/renderer/modules/imagecapture/image_capture_frame_grabber.cc
+index 197ae7263c..9eb4194093 100644
 --- a/third_party/blink/renderer/modules/imagecapture/image_capture_frame_grabber.cc
 +++ b/third_party/blink/renderer/modules/imagecapture/image_capture_frame_grabber.cc
-@@ -26,6 +26,11 @@
- #include "third_party/blink/renderer/platform/wtf/thread_safe_ref_counted.h"
- #include "third_party/libyuv/include/libyuv.h"
+@@ -33,6 +33,11 @@
+ #include "third_party/skia/include/core/SkImage.h"
+ #include "third_party/skia/include/core/SkSurface.h"
  
 +#ifdef __clang__
 +#pragma clang diagnostic push
@@ -2273,8 +2466,8 @@ Enable jumbo build for the following template(s):
 +
  namespace blink {
  
- // Helper that ensures `resolver` is always rejected on `task_runner` if it is
-@@ -222,3 +227,7 @@ void ImageCaptureFrameGrabber::OnTimeout() {
+ // Template specialization of [1], needed to be able to pass callbacks
+@@ -376,3 +381,7 @@ void ImageCaptureFrameGrabber::OnTimeout() {
  }
  
  }  // namespace blink
@@ -2282,6 +2475,8 @@ Enable jumbo build for the following template(s):
 +#ifdef __clang__
 +#pragma clang diagnostic pop
 +#endif
+diff --git a/third_party/blink/renderer/modules/media/BUILD.gn b/third_party/blink/renderer/modules/media/BUILD.gn
+index c88bc2c7eb..64f98ebedc 100644
 --- a/third_party/blink/renderer/modules/media/BUILD.gn
 +++ b/third_party/blink/renderer/modules/media/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -2292,9 +2487,11 @@ Enable jumbo build for the following template(s):
  import("//third_party/blink/renderer/modules/modules.gni")
  
  blink_modules_sources("media") {
+diff --git a/third_party/blink/renderer/modules/mediarecorder/BUILD.gn b/third_party/blink/renderer/modules/mediarecorder/BUILD.gn
+index 29885ef93a..e660deaec6 100644
 --- a/third_party/blink/renderer/modules/mediarecorder/BUILD.gn
 +++ b/third_party/blink/renderer/modules/mediarecorder/BUILD.gn
-@@ -33,6 +33,12 @@ blink_modules_sources("mediarecorder") {
+@@ -34,6 +34,12 @@ blink_modules_sources("mediarecorder") {
      "video_track_recorder.cc",
      "video_track_recorder.h",
    ]
@@ -2307,6 +2504,8 @@ Enable jumbo build for the following template(s):
  
    deps = [
      "//media",
+diff --git a/third_party/blink/renderer/modules/mediarecorder/video_track_recorder.cc b/third_party/blink/renderer/modules/mediarecorder/video_track_recorder.cc
+index 9231f24311..80d7fbde1b 100644
 --- a/third_party/blink/renderer/modules/mediarecorder/video_track_recorder.cc
 +++ b/third_party/blink/renderer/modules/mediarecorder/video_track_recorder.cc
 @@ -67,6 +67,11 @@
@@ -2320,8 +2519,8 @@ Enable jumbo build for the following template(s):
 +
  namespace blink {
  
- // Helper class used to bless annotation of our calls to
-@@ -1159,3 +1164,7 @@ void VideoTrackRecorderPassthrough::HandleEncodedVideoFrame(
+ template <>
+@@ -1181,3 +1186,7 @@ void VideoTrackRecorderPassthrough::HandleEncodedVideoFrame(
  }
  
  }  // namespace blink
@@ -2329,6 +2528,8 @@ Enable jumbo build for the following template(s):
 +#ifdef __clang__
 +#pragma clang diagnostic pop
 +#endif
+diff --git a/third_party/blink/renderer/modules/mediastream/BUILD.gn b/third_party/blink/renderer/modules/mediastream/BUILD.gn
+index 9bc2de3680..9166708dc6 100644
 --- a/third_party/blink/renderer/modules/mediastream/BUILD.gn
 +++ b/third_party/blink/renderer/modules/mediastream/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -2339,7 +2540,7 @@ Enable jumbo build for the following template(s):
  import("//third_party/blink/renderer/modules/modules.gni")
  
  blink_modules_sources("mediastream") {
-@@ -135,6 +136,16 @@ blink_modules_sources("mediastream") {
+@@ -129,6 +130,16 @@ blink_modules_sources("mediastream") {
      "webaudio_media_stream_audio_sink.cc",
      "webaudio_media_stream_audio_sink.h",
    ]
@@ -2356,7 +2557,7 @@ Enable jumbo build for the following template(s):
    deps = [
      "//build:chromecast_buildflags",
      "//media/capture/mojom:image_capture_blink",
-@@ -151,7 +162,7 @@ blink_modules_sources("mediastream") {
+@@ -145,7 +156,7 @@ blink_modules_sources("mediastream") {
    public_deps = [ "//media/capture:capture_lib" ]
  }
  
@@ -2365,9 +2566,11 @@ Enable jumbo build for the following template(s):
    testonly = true
  
    sources = [
+diff --git a/third_party/blink/renderer/modules/mediastream/web_media_player_ms_compositor.cc b/third_party/blink/renderer/modules/mediastream/web_media_player_ms_compositor.cc
+index 54fae6c427..f2a9e4771a 100644
 --- a/third_party/blink/renderer/modules/mediastream/web_media_player_ms_compositor.cc
 +++ b/third_party/blink/renderer/modules/mediastream/web_media_player_ms_compositor.cc
-@@ -47,6 +47,11 @@
+@@ -42,6 +42,11 @@
  #include "third_party/libyuv/include/libyuv/video_common.h"
  #include "third_party/skia/include/core/SkSurface.h"
  
@@ -2378,8 +2581,8 @@ Enable jumbo build for the following template(s):
 +
  namespace blink {
  
- BASE_FEATURE(kWebRtcUseRtpTimestampForPreferredRenderInterval,
-@@ -1456,3 +1461,7 @@ std::optional<double> WebMediaPlayerMSCompositor::ReproductionJitterEstimator::
+ template <typename T>
+@@ -1016,3 +1021,7 @@ WebMediaPlayerMSCompositor::GetLastPresentedFrameMetadata() {
  }
  
  }  // namespace blink
@@ -2387,19 +2590,23 @@ Enable jumbo build for the following template(s):
 +#ifdef __clang__
 +#pragma clang diagnostic pop
 +#endif
+diff --git a/third_party/blink/renderer/modules/ml/webnn/ml_graph.cc b/third_party/blink/renderer/modules/ml/webnn/ml_graph.cc
+index 37aed5ec98..592fc55b21 100644
 --- a/third_party/blink/renderer/modules/ml/webnn/ml_graph.cc
 +++ b/third_party/blink/renderer/modules/ml/webnn/ml_graph.cc
-@@ -75,3 +75,5 @@ const MLContext* MLGraph::Context() const {
+@@ -236,3 +236,5 @@ void MLGraph::OnConnectionError() {
  }
  
  }  // namespace blink
 +
 +#undef THROW_AND_RETURN_IF_ERROR
+diff --git a/third_party/blink/renderer/modules/ml/webnn/ml_graph_builder.cc b/third_party/blink/renderer/modules/ml/webnn/ml_graph_builder.cc
+index 172f32c333..49fd2f7826 100644
 --- a/third_party/blink/renderer/modules/ml/webnn/ml_graph_builder.cc
 +++ b/third_party/blink/renderer/modules/ml/webnn/ml_graph_builder.cc
-@@ -86,6 +86,11 @@
- #include "third_party/blink/renderer/platform/wtf/text/format.h"
- #include "third_party/fp16/src/include/fp16.h"
+@@ -82,6 +82,11 @@
+ #include "third_party/blink/renderer/platform/heap/persistent.h"
+ #include "third_party/blink/renderer/platform/wtf/functional.h"
  
 +#ifdef __clang__
 +#pragma clang diagnostic push
@@ -2409,7 +2616,7 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  namespace blink_mojom = webnn::mojom::blink;
-@@ -3541,3 +3546,9 @@ base::expected<void, String> MLGraphBuilder::ValidateInputs(
+@@ -3478,3 +3483,9 @@ base::expected<void, String> MLGraphBuilder::ValidateInputs(
  }
  
  }  // namespace blink
@@ -2419,6 +2626,8 @@ Enable jumbo build for the following template(s):
 +#ifdef __clang__
 +#pragma clang diagnostic pop
 +#endif
+diff --git a/third_party/blink/renderer/modules/modules.gni b/third_party/blink/renderer/modules/modules.gni
+index 5b252edfd3..6f9aae8dd6 100644
 --- a/third_party/blink/renderer/modules/modules.gni
 +++ b/third_party/blink/renderer/modules/modules.gni
 @@ -7,6 +7,7 @@
@@ -2438,6 +2647,8 @@ Enable jumbo build for the following template(s):
      # The visibility will get overridden by forward_variables_from below if the
      # invoker defined it.
      visibility = [ "//third_party/blink/renderer/modules/*" ]
+diff --git a/third_party/blink/renderer/modules/payments/payment_app_service_worker_registration.cc b/third_party/blink/renderer/modules/payments/payment_app_service_worker_registration.cc
+index 8042183668..7197e7eb6a 100644
 --- a/third_party/blink/renderer/modules/payments/payment_app_service_worker_registration.cc
 +++ b/third_party/blink/renderer/modules/payments/payment_app_service_worker_registration.cc
 @@ -10,6 +10,8 @@
@@ -2455,9 +2666,11 @@ Enable jumbo build for the following template(s):
  }  // namespace blink
 +
 +#undef AllowedToUsePaymentFeatures
+diff --git a/third_party/blink/renderer/modules/peerconnection/BUILD.gn b/third_party/blink/renderer/modules/peerconnection/BUILD.gn
+index d8ef825295..6ab6e5aa55 100644
 --- a/third_party/blink/renderer/modules/peerconnection/BUILD.gn
 +++ b/third_party/blink/renderer/modules/peerconnection/BUILD.gn
-@@ -177,6 +177,12 @@ blink_modules_sources("peerconnection") {
+@@ -168,6 +168,12 @@ blink_modules_sources("peerconnection") {
      "webrtc_video_perf_reporter.h",
    ]
  
@@ -2470,7 +2683,7 @@ Enable jumbo build for the following template(s):
    public_deps = [ "//third_party/webrtc_overrides:webrtc_component" ]
    deps = [
      "//build:chromecast_buildflags",
-@@ -199,7 +205,7 @@ blink_modules_sources("peerconnection") {
+@@ -187,7 +193,7 @@ blink_modules_sources("peerconnection") {
        [ "//third_party/blink/renderer/modules/mediastream" ]
  }
  
@@ -2479,16 +2692,42 @@ Enable jumbo build for the following template(s):
    testonly = true
  
    sources = [
+diff --git a/third_party/blink/renderer/modules/permissions/BUILD.gn b/third_party/blink/renderer/modules/permissions/BUILD.gn
+index 2e4b14e097..ab20f6efde 100644
 --- a/third_party/blink/renderer/modules/permissions/BUILD.gn
 +++ b/third_party/blink/renderer/modules/permissions/BUILD.gn
-@@ -17,6 +17,7 @@ blink_modules_sources("permissions") {
+@@ -15,4 +15,5 @@ blink_modules_sources("permissions") {
      "permissions.cc",
      "permissions.h",
    ]
 +  jumbo_excluded_sources = [ "permission_utils.cc" ]
  }
+diff --git a/third_party/blink/renderer/modules/shared_storage/shared_storage_worklet.cc b/third_party/blink/renderer/modules/shared_storage/shared_storage_worklet.cc
+index aeb8343ed4..5ac248c26c 100644
+--- a/third_party/blink/renderer/modules/shared_storage/shared_storage_worklet.cc
++++ b/third_party/blink/renderer/modules/shared_storage/shared_storage_worklet.cc
+@@ -34,6 +34,11 @@
+ #include "third_party/blink/renderer/platform/wtf/text/strcat.h"
+ #include "url/origin.h"
  
- source_set("unit_tests") {
++#ifdef __clang__
++#pragma clang diagnostic push
++#pragma clang diagnostic ignored "-Wshorten-64-to-32"
++#endif
++
+ namespace blink {
+ 
+ namespace {
+@@ -789,3 +794,7 @@ void SharedStorageWorklet::RunInternal(
+ }
+ 
+ }  // namespace blink
++
++#ifdef __clang__
++#pragma clang diagnostic pop
++#endif
+diff --git a/third_party/blink/renderer/modules/storage/BUILD.gn b/third_party/blink/renderer/modules/storage/BUILD.gn
+index def668aa11..056722af5f 100644
 --- a/third_party/blink/renderer/modules/storage/BUILD.gn
 +++ b/third_party/blink/renderer/modules/storage/BUILD.gn
 @@ -27,7 +27,7 @@ blink_modules_sources("storage") {
@@ -2500,6 +2739,8 @@ Enable jumbo build for the following template(s):
    testonly = true
    sources = [
      "cached_storage_area_test.cc",
+diff --git a/third_party/blink/renderer/modules/storage_access/global_storage_access_handle.cc b/third_party/blink/renderer/modules/storage_access/global_storage_access_handle.cc
+index ebeeafcfbe..cc7b4c474e 100644
 --- a/third_party/blink/renderer/modules/storage_access/global_storage_access_handle.cc
 +++ b/third_party/blink/renderer/modules/storage_access/global_storage_access_handle.cc
 @@ -10,7 +10,9 @@
@@ -2513,12 +2754,14 @@ Enable jumbo build for the following template(s):
  
  // static
  const char GlobalStorageAccessHandle::kSupplementName[] =
-@@ -225,3 +227,5 @@ void GlobalStorageAccessHandle::Trace(Visitor* visitor) const {
+@@ -218,3 +220,5 @@ void GlobalStorageAccessHandle::Trace(Visitor* visitor) const {
  }
  
  }  // namespace blink
 +
 +#undef PassKey
+diff --git a/third_party/blink/renderer/modules/storage_access/storage_access_handle.cc b/third_party/blink/renderer/modules/storage_access/storage_access_handle.cc
+index e3ef922899..e57913d578 100644
 --- a/third_party/blink/renderer/modules/storage_access/storage_access_handle.cc
 +++ b/third_party/blink/renderer/modules/storage_access/storage_access_handle.cc
 @@ -18,7 +18,9 @@
@@ -2532,16 +2775,18 @@ Enable jumbo build for the following template(s):
  
  // static
  const char StorageAccessHandle::kSupplementName[] = "StorageAccessHandle";
-@@ -480,3 +482,5 @@ ExecutionContext* ExecutionContextFromV8Wrappable(
+@@ -479,3 +481,5 @@ ExecutionContext* ExecutionContextFromV8Wrappable(
  }  // namespace bindings
  
  }  // namespace blink
 +
 +#undef PassKey
+diff --git a/third_party/blink/renderer/modules/webaudio/analyser_handler.cc b/third_party/blink/renderer/modules/webaudio/analyser_handler.cc
+index 0c16348a2c..6a313c5c2d 100644
 --- a/third_party/blink/renderer/modules/webaudio/analyser_handler.cc
 +++ b/third_party/blink/renderer/modules/webaudio/analyser_handler.cc
-@@ -14,6 +14,9 @@
- #include "third_party/blink/renderer/platform/wtf/text/format.h"
+@@ -11,6 +11,9 @@
+ #include "third_party/blink/renderer/platform/bindings/exception_state.h"
  #include "third_party/blink/renderer/platform/wtf/text/strcat.h"
  
 +#define kDefaultNumberOfInputChannels  kDefaultNumberOfInputChannels_AnalyserHandler
@@ -2550,16 +2795,18 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  namespace {
-@@ -234,3 +237,6 @@ void AnalyserHandler::CheckNumberOfChannelsForInput(AudioNodeInput* input) {
+@@ -217,3 +220,6 @@ void AnalyserHandler::CheckNumberOfChannelsForInput(AudioNodeInput* input) {
  }
  
  }  // namespace blink
 +
 +#undef kDefaultNumberOfInputChannels
 +#undef kDefaultNumberOfOutputChannels
+diff --git a/third_party/blink/renderer/modules/webaudio/audio_buffer_source_handler.cc b/third_party/blink/renderer/modules/webaudio/audio_buffer_source_handler.cc
+index 80c1218d75..ae5a4c6913 100644
 --- a/third_party/blink/renderer/modules/webaudio/audio_buffer_source_handler.cc
 +++ b/third_party/blink/renderer/modules/webaudio/audio_buffer_source_handler.cc
-@@ -22,6 +22,8 @@
+@@ -20,6 +20,8 @@
  #include "third_party/blink/renderer/platform/wtf/math_extras.h"
  #include "third_party/fdlibm/ieee754.h"
  
@@ -2568,15 +2815,17 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  namespace {
-@@ -976,3 +978,5 @@ void AudioBufferSourceHandler::HandleStoppableSourceNode() {
+@@ -734,3 +736,5 @@ void AudioBufferSourceHandler::HandleStoppableSourceNode() {
  }
  
  }  // namespace blink
 +
 +#undef kDefaultNumberOfOutputChannels
+diff --git a/third_party/blink/renderer/modules/webaudio/audio_buffer_source_node.cc b/third_party/blink/renderer/modules/webaudio/audio_buffer_source_node.cc
+index b01409155b..3441b334c6 100644
 --- a/third_party/blink/renderer/modules/webaudio/audio_buffer_source_node.cc
 +++ b/third_party/blink/renderer/modules/webaudio/audio_buffer_source_node.cc
-@@ -39,6 +39,8 @@
+@@ -40,6 +40,8 @@
  #include "third_party/blink/renderer/platform/wtf/math_extras.h"
  #include "third_party/fdlibm/ieee754.h"
  
@@ -2585,16 +2834,18 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  namespace {
-@@ -194,3 +196,5 @@ void AudioBufferSourceNode::ReportWillBeDestroyed() {
+@@ -195,3 +197,5 @@ void AudioBufferSourceNode::ReportWillBeDestroyed() {
  }
  
  }  // namespace blink
 +
 +#undef kDefaultDetuneValue
+diff --git a/third_party/blink/renderer/modules/webaudio/audio_worklet_handler.cc b/third_party/blink/renderer/modules/webaudio/audio_worklet_handler.cc
+index a414dcf6d0..0f294fa887 100644
 --- a/third_party/blink/renderer/modules/webaudio/audio_worklet_handler.cc
 +++ b/third_party/blink/renderer/modules/webaudio/audio_worklet_handler.cc
-@@ -33,6 +33,8 @@
- #include "third_party/blink/renderer/platform/scheduler/public/post_cross_thread_task.h"
+@@ -34,6 +34,8 @@
+ #include "third_party/blink/renderer/platform/wtf/cross_thread_copier_base.h"
  #include "third_party/blink/renderer/platform/wtf/cross_thread_functional.h"
  
 +#define kDefaultNumberOfOutputChannels kDefaultNumberOfOutputChannels_AudioWorkletHandler
@@ -2602,15 +2853,17 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  namespace {
-@@ -327,3 +329,5 @@ void AudioWorkletHandler::FinishProcessorOnRenderThread() {
+@@ -291,3 +293,5 @@ void AudioWorkletHandler::MarkProcessorInactiveOnMainThread() {
  }
  
  }  // namespace blink
 +
 +#undef kDefaultNumberOfOutputChannels
+diff --git a/third_party/blink/renderer/modules/webaudio/biquad_filter_node.cc b/third_party/blink/renderer/modules/webaudio/biquad_filter_node.cc
+index f640e4e954..5eeb4ac4fa 100644
 --- a/third_party/blink/renderer/modules/webaudio/biquad_filter_node.cc
 +++ b/third_party/blink/renderer/modules/webaudio/biquad_filter_node.cc
-@@ -35,6 +35,8 @@
+@@ -34,6 +34,8 @@
  #include "third_party/blink/renderer/platform/bindings/exception_messages.h"
  #include "third_party/blink/renderer/platform/bindings/exception_state.h"
  
@@ -2619,12 +2872,14 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  namespace {
-@@ -241,3 +243,5 @@ void BiquadFilterNode::ReportWillBeDestroyed() {
+@@ -240,3 +242,5 @@ void BiquadFilterNode::ReportWillBeDestroyed() {
  }
  
  }  // namespace blink
 +
 +#undef kDefaultDetuneValue
+diff --git a/third_party/blink/renderer/modules/webaudio/constant_source_handler.cc b/third_party/blink/renderer/modules/webaudio/constant_source_handler.cc
+index a428860ba8..be05124769 100644
 --- a/third_party/blink/renderer/modules/webaudio/constant_source_handler.cc
 +++ b/third_party/blink/renderer/modules/webaudio/constant_source_handler.cc
 @@ -9,6 +9,8 @@
@@ -2636,16 +2891,18 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  namespace {
-@@ -134,3 +136,5 @@ base::WeakPtr<AudioScheduledSourceHandler> ConstantSourceHandler::AsWeakPtr() {
+@@ -138,3 +140,5 @@ base::WeakPtr<AudioScheduledSourceHandler> ConstantSourceHandler::AsWeakPtr() {
  }
  
  }  // namespace blink
 +
 +#undef kNumberOfOutputChannels
+diff --git a/third_party/blink/renderer/modules/webaudio/convolver_handler.cc b/third_party/blink/renderer/modules/webaudio/convolver_handler.cc
+index 27ccc8f158..58f2749f0e 100644
 --- a/third_party/blink/renderer/modules/webaudio/convolver_handler.cc
 +++ b/third_party/blink/renderer/modules/webaudio/convolver_handler.cc
-@@ -22,6 +22,9 @@
- #include "third_party/blink/renderer/platform/wtf/text/format.h"
+@@ -18,6 +18,9 @@
+ #include "third_party/blink/renderer/platform/bindings/exception_state.h"
  #include "third_party/blink/renderer/platform/wtf/text/strcat.h"
  
 +#define kDefaultNumberOfInputChannels  kDefaultNumberOfInputChannels_ConvolverHandler
@@ -2654,13 +2911,15 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  namespace {
-@@ -352,3 +355,6 @@ void ConvolverHandler::CheckNumberOfChannelsForInput(AudioNodeInput* input) {
+@@ -322,3 +325,6 @@ void ConvolverHandler::CheckNumberOfChannelsForInput(AudioNodeInput* input) {
  }
  
  }  // namespace blink
 +
 +#undef kDefaultNumberOfInputChannels
 +#undef kDefaultNumberOfOutputChannels
+diff --git a/third_party/blink/renderer/modules/webaudio/dynamics_compressor_handler.cc b/third_party/blink/renderer/modules/webaudio/dynamics_compressor_handler.cc
+index 2fcb05a0a5..4d76df4c75 100644
 --- a/third_party/blink/renderer/modules/webaudio/dynamics_compressor_handler.cc
 +++ b/third_party/blink/renderer/modules/webaudio/dynamics_compressor_handler.cc
 @@ -14,6 +14,8 @@
@@ -2672,12 +2931,14 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  namespace {
-@@ -191,3 +193,5 @@ void DynamicsCompressorHandler::SetChannelCountMode(
+@@ -196,3 +198,5 @@ void DynamicsCompressorHandler::SetChannelCountMode(
  }
  
  }  // namespace blink
 +
 +#undef kDefaultNumberOfOutputChannels
+diff --git a/third_party/blink/renderer/modules/webaudio/gain_handler.cc b/third_party/blink/renderer/modules/webaudio/gain_handler.cc
+index 5ae07797e7..5c9ba48b00 100644
 --- a/third_party/blink/renderer/modules/webaudio/gain_handler.cc
 +++ b/third_party/blink/renderer/modules/webaudio/gain_handler.cc
 @@ -9,6 +9,8 @@
@@ -2689,15 +2950,17 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  namespace {
-@@ -112,3 +114,5 @@ void GainHandler::CheckNumberOfChannelsForInput(AudioNodeInput* input) {
+@@ -121,3 +123,5 @@ void GainHandler::CheckNumberOfChannelsForInput(AudioNodeInput* input) {
  }
  
  }  // namespace blink
 +
 +#undef kNumberOfOutputChannels
+diff --git a/third_party/blink/renderer/modules/webaudio/iir_filter_handler.cc b/third_party/blink/renderer/modules/webaudio/iir_filter_handler.cc
+index 34168939d2..398653f61e 100644
 --- a/third_party/blink/renderer/modules/webaudio/iir_filter_handler.cc
 +++ b/third_party/blink/renderer/modules/webaudio/iir_filter_handler.cc
-@@ -18,6 +18,8 @@
+@@ -19,6 +19,8 @@
  #include "third_party/blink/renderer/platform/wtf/cross_thread_functional.h"
  #include "third_party/blink/renderer/platform/wtf/text/strcat.h"
  
@@ -2712,9 +2975,11 @@ Enable jumbo build for the following template(s):
  }  // namespace blink
 +
 +#undef kDefaultNumberOfOutputChannels
+diff --git a/third_party/blink/renderer/modules/webaudio/media_element_audio_source_handler.cc b/third_party/blink/renderer/modules/webaudio/media_element_audio_source_handler.cc
+index e303986f1e..d6ba22e47f 100644
 --- a/third_party/blink/renderer/modules/webaudio/media_element_audio_source_handler.cc
 +++ b/third_party/blink/renderer/modules/webaudio/media_element_audio_source_handler.cc
-@@ -32,6 +32,8 @@
+@@ -22,6 +22,8 @@
  #include "third_party/blink/renderer/platform/wtf/cross_thread_functional.h"
  #include "third_party/blink/renderer/platform/wtf/text/strcat.h"
  
@@ -2723,15 +2988,17 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  namespace {
-@@ -330,3 +332,5 @@ void MediaElementAudioSourceHandler::ProvideResamplerInputForTesting(
+@@ -234,3 +236,5 @@ void MediaElementAudioSourceHandler::unlock() {
  }
  
  }  // namespace blink
 +
 +#undef kDefaultNumberOfOutputChannels
+diff --git a/third_party/blink/renderer/modules/webaudio/media_stream_audio_destination_node.cc b/third_party/blink/renderer/modules/webaudio/media_stream_audio_destination_node.cc
+index e120777cd2..0e29570d72 100644
 --- a/third_party/blink/renderer/modules/webaudio/media_stream_audio_destination_node.cc
 +++ b/third_party/blink/renderer/modules/webaudio/media_stream_audio_destination_node.cc
-@@ -38,6 +38,8 @@
+@@ -40,6 +40,8 @@
  #include "third_party/blink/renderer/platform/wtf/text/strcat.h"
  #include "third_party/blink/renderer/platform/wtf/uuid.h"
  
@@ -2740,29 +3007,33 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  namespace {
-@@ -166,3 +168,5 @@ void MediaStreamAudioDestinationNode::SendLogMessage(
+@@ -175,3 +177,5 @@ void MediaStreamAudioDestinationNode::SendLogMessage(
  }
  
  }  // namespace blink
 +
 +#undef kDefaultNumberOfChannels
+diff --git a/third_party/blink/renderer/modules/webaudio/media_stream_audio_source_handler.cc b/third_party/blink/renderer/modules/webaudio/media_stream_audio_source_handler.cc
+index 4572155caf..cabf90c6eb 100644
 --- a/third_party/blink/renderer/modules/webaudio/media_stream_audio_source_handler.cc
 +++ b/third_party/blink/renderer/modules/webaudio/media_stream_audio_source_handler.cc
 @@ -12,6 +12,8 @@
- #include "third_party/blink/renderer/platform/wtf/text/format.h"
- #include "third_party/blink/renderer/platform/wtf/text/strcat.h"
+ #include "third_party/blink/renderer/modules/webaudio/base_audio_context.h"
+ #include "third_party/blink/renderer/platform/instrumentation/tracing/trace_event.h"
  
 +#define kDefaultNumberOfOutputChannels kDefaultNumberOfOutputChannels_MediaStreamAudioSourceHandler
 +
  namespace blink {
  
  namespace {
-@@ -128,3 +130,5 @@ void MediaStreamAudioSourceHandler::SendLogMessage(const String& function_name,
+@@ -136,3 +138,5 @@ void MediaStreamAudioSourceHandler::SendLogMessage(
  }
  
  }  // namespace blink
 +
 +#undef kDefaultNumberOfOutputChannels
+diff --git a/third_party/blink/renderer/modules/webaudio/offline_audio_worklet_thread.cc b/third_party/blink/renderer/modules/webaudio/offline_audio_worklet_thread.cc
+index bd2958443a..04d7121ceb 100644
 --- a/third_party/blink/renderer/modules/webaudio/offline_audio_worklet_thread.cc
 +++ b/third_party/blink/renderer/modules/webaudio/offline_audio_worklet_thread.cc
 @@ -8,6 +8,9 @@
@@ -2782,9 +3053,11 @@ Enable jumbo build for the following template(s):
 +
 +#undef ref_count
 +#undef EnsureSharedBackingThread
+diff --git a/third_party/blink/renderer/modules/webaudio/oscillator_handler.cc b/third_party/blink/renderer/modules/webaudio/oscillator_handler.cc
+index 09d6a766ca..6192e46a6f 100644
 --- a/third_party/blink/renderer/modules/webaudio/oscillator_handler.cc
 +++ b/third_party/blink/renderer/modules/webaudio/oscillator_handler.cc
-@@ -25,6 +25,8 @@
+@@ -29,6 +29,8 @@
  #include "third_party/blink/renderer/platform/wtf/math_extras.h"
  #include "third_party/blink/renderer/platform/wtf/std_lib_extras.h"
  
@@ -2793,15 +3066,17 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  namespace {
-@@ -802,3 +804,5 @@ void OscillatorHandler::HandleStoppableSourceNode() {
+@@ -813,3 +815,5 @@ void OscillatorHandler::HandleStoppableSourceNode() {
  }
  
  }  // namespace blink
 +
 +#undef kNumberOfOutputChannels
+diff --git a/third_party/blink/renderer/modules/webaudio/panner_handler.cc b/third_party/blink/renderer/modules/webaudio/panner_handler.cc
+index 4418eb461b..097b845df9 100644
 --- a/third_party/blink/renderer/modules/webaudio/panner_handler.cc
 +++ b/third_party/blink/renderer/modules/webaudio/panner_handler.cc
-@@ -21,6 +21,9 @@
+@@ -20,6 +20,9 @@
  #include "third_party/blink/renderer/platform/instrumentation/tracing/trace_event.h"
  #include "third_party/blink/renderer/platform/wtf/math_extras.h"
  
@@ -2811,30 +3086,34 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  namespace {
-@@ -780,3 +783,6 @@ bool PannerHandler::RequiresTailProcessing() const {
+@@ -801,3 +804,6 @@ bool PannerHandler::RequiresTailProcessing() const {
  }
  
  }  // namespace blink
 +
 +#undef kMinimumOutputChannels
 +#undef kMaximumOutputChannels
+diff --git a/third_party/blink/renderer/modules/webaudio/realtime_audio_destination_handler.cc b/third_party/blink/renderer/modules/webaudio/realtime_audio_destination_handler.cc
+index a4d8931880..af6831ca4a 100644
 --- a/third_party/blink/renderer/modules/webaudio/realtime_audio_destination_handler.cc
 +++ b/third_party/blink/renderer/modules/webaudio/realtime_audio_destination_handler.cc
-@@ -28,6 +28,8 @@
+@@ -27,6 +27,8 @@
  #include "third_party/blink/renderer/platform/instrumentation/tracing/trace_event.h"
- #include "third_party/blink/renderer/platform/wtf/text/format.h"
+ #include "third_party/blink/renderer/platform/wtf/cross_thread_copier_base.h"
  
 +#define kDefaultNumberOfInputChannels kDefaultNumberOfInputChannels_RealtimeAudioDestinationHandler
 +
  namespace blink {
  
  namespace {
-@@ -602,3 +604,5 @@ void RealtimeAudioDestinationHandler::SendLogMessage(
+@@ -555,3 +557,5 @@ void RealtimeAudioDestinationHandler::SendLogMessage(
  }
  
  }  // namespace blink
 +
 +#undef kDefaultNumberOfInputChannels
+diff --git a/third_party/blink/renderer/modules/webaudio/semi_realtime_audio_worklet_thread.cc b/third_party/blink/renderer/modules/webaudio/semi_realtime_audio_worklet_thread.cc
+index 6fdc6a038f..88266906eb 100644
 --- a/third_party/blink/renderer/modules/webaudio/semi_realtime_audio_worklet_thread.cc
 +++ b/third_party/blink/renderer/modules/webaudio/semi_realtime_audio_worklet_thread.cc
 @@ -10,6 +10,9 @@
@@ -2847,13 +3126,15 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  namespace {
-@@ -85,3 +88,6 @@ SemiRealtimeAudioWorkletThread::CreateWorkerGlobalScope(
+@@ -83,3 +86,6 @@ SemiRealtimeAudioWorkletThread::CreateWorkerGlobalScope(
  }
  
  }  // namespace blink
 +
 +#undef ref_count
 +#undef EnsureSharedBackingThread
+diff --git a/third_party/blink/renderer/modules/webaudio/stereo_panner_handler.cc b/third_party/blink/renderer/modules/webaudio/stereo_panner_handler.cc
+index 775dceb62d..8ad858dd72 100644
 --- a/third_party/blink/renderer/modules/webaudio/stereo_panner_handler.cc
 +++ b/third_party/blink/renderer/modules/webaudio/stereo_panner_handler.cc
 @@ -15,6 +15,9 @@
@@ -2866,13 +3147,15 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  namespace {
-@@ -159,3 +162,6 @@ void StereoPannerHandler::SetChannelCountMode(V8ChannelCountMode::Enum mode,
+@@ -166,3 +169,6 @@ void StereoPannerHandler::SetChannelCountMode(V8ChannelCountMode::Enum mode,
  }
  
  }  // namespace blink
 +
 +#undef kMinimumOutputChannels
 +#undef kMaximumOutputChannels
+diff --git a/third_party/blink/renderer/modules/webcodecs/BUILD.gn b/third_party/blink/renderer/modules/webcodecs/BUILD.gn
+index d3cac25f9b..ac00064754 100644
 --- a/third_party/blink/renderer/modules/webcodecs/BUILD.gn
 +++ b/third_party/blink/renderer/modules/webcodecs/BUILD.gn
 @@ -98,6 +98,11 @@ blink_modules_sources("webcodecs") {
@@ -2887,10 +3170,12 @@ Enable jumbo build for the following template(s):
    deps = [
      "//media",
      "//media/mojo:buildflags",
+diff --git a/third_party/blink/renderer/modules/webcodecs/audio_encoder.cc b/third_party/blink/renderer/modules/webcodecs/audio_encoder.cc
+index 686b607cb5..21cb7765e1 100644
 --- a/third_party/blink/renderer/modules/webcodecs/audio_encoder.cc
 +++ b/third_party/blink/renderer/modules/webcodecs/audio_encoder.cc
-@@ -41,6 +41,8 @@
- #include "third_party/blink/renderer/platform/wtf/text/format.h"
+@@ -40,6 +40,8 @@
+ #include "third_party/blink/renderer/platform/wtf/cross_thread_functional.h"
  #include "third_party/blink/renderer/platform/wtf/text/string_builder.h"
  
 +#define kCategory kCategory_AudioEncoder
@@ -2898,16 +3183,18 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  namespace {
-@@ -732,3 +734,5 @@ DOMException* AudioEncoder::MakeEncodingError(std::string error_msg,
+@@ -697,3 +699,5 @@ DOMException* AudioEncoder::MakeEncodingError(std::string error_msg,
  }
  
  }  // namespace blink
 +
 +#undef kCategory
+diff --git a/third_party/blink/renderer/modules/webcodecs/background_readback.cc b/third_party/blink/renderer/modules/webcodecs/background_readback.cc
+index bcf5cda440..c72cb33881 100644
 --- a/third_party/blink/renderer/modules/webcodecs/background_readback.cc
 +++ b/third_party/blink/renderer/modules/webcodecs/background_readback.cc
-@@ -33,6 +33,11 @@
- #include "third_party/libyuv/include/libyuv/planar_functions.h"
+@@ -30,6 +30,11 @@
+ #include "third_party/blink/renderer/platform/wtf/thread_safe_ref_counted.h"
  #include "third_party/perfetto/include/perfetto/tracing/track.h"
  
 +#ifdef __clang__
@@ -2916,9 +3203,9 @@ Enable jumbo build for the following template(s):
 +#endif
 +
  namespace {
- bool PrefersExternalSampler(const media::VideoFrame& frame) {
-   return frame.HasSharedImage() &&
-@@ -582,3 +587,7 @@ bool SyncReadbackThread::Readback(scoped_refptr<media::VideoFrame> frame,
+ bool CanUseRgbReadback(media::VideoFrame& frame) {
+   return media::IsRGB(frame.format()) && frame.HasSharedImage();
+@@ -388,3 +393,7 @@ bool SyncReadbackThread::ReadbackToBuffer(
  }
  
  }  // namespace blink
@@ -2926,9 +3213,11 @@ Enable jumbo build for the following template(s):
 +#ifdef __clang__
 +#pragma clang diagnostic pop
 +#endif
+diff --git a/third_party/blink/renderer/modules/webcodecs/decoder_template.cc b/third_party/blink/renderer/modules/webcodecs/decoder_template.cc
+index d7c8f8c6e5..32e1f690ff 100644
 --- a/third_party/blink/renderer/modules/webcodecs/decoder_template.cc
 +++ b/third_party/blink/renderer/modules/webcodecs/decoder_template.cc
-@@ -47,6 +47,9 @@
+@@ -46,6 +46,9 @@
  #include "third_party/blink/renderer/platform/wtf/functional.h"
  #include "third_party/perfetto/include/perfetto/tracing/track.h"
  
@@ -2938,18 +3227,20 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  namespace {
-@@ -982,3 +985,6 @@ template class DecoderTemplate<AudioDecoderTraits>;
+@@ -935,3 +938,6 @@ template class DecoderTemplate<AudioDecoderTraits>;
  template class DecoderTemplate<VideoDecoderTraits>;
  
  }  // namespace blink
 +
 +#undef kCategory
 +#undef g_sequence_num_for_counters
+diff --git a/third_party/blink/renderer/modules/webcodecs/encoder_base.cc b/third_party/blink/renderer/modules/webcodecs/encoder_base.cc
+index 3e5d6b936c..91aeb2c9d5 100644
 --- a/third_party/blink/renderer/modules/webcodecs/encoder_base.cc
 +++ b/third_party/blink/renderer/modules/webcodecs/encoder_base.cc
-@@ -42,6 +42,9 @@
+@@ -41,6 +41,9 @@
+ #include "third_party/blink/renderer/platform/scheduler/public/thread.h"
  #include "third_party/blink/renderer/platform/wtf/cross_thread_functional.h"
- #include "third_party/perfetto/include/perfetto/tracing/track.h"
  
 +#define kCategory                   kCategory_EncoderBase
 +#define g_sequence_num_for_counters g_sequence_num_for_counters_encoder_base
@@ -2957,16 +3248,18 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  namespace {
-@@ -516,3 +519,6 @@ template class EncoderBase<VideoEncoderTraits>;
+@@ -509,3 +512,6 @@ template class EncoderBase<VideoEncoderTraits>;
  template class EncoderBase<AudioEncoderTraits>;
  
  }  // namespace blink
 +
 +#undef kCategory
 +#undef g_sequence_num_for_counters
+diff --git a/third_party/blink/renderer/modules/webgl/webgl2_rendering_context_base.cc b/third_party/blink/renderer/modules/webgl/webgl2_rendering_context_base.cc
+index 7c42a1de1b..2ca0791a20 100644
 --- a/third_party/blink/renderer/modules/webgl/webgl2_rendering_context_base.cc
 +++ b/third_party/blink/renderer/modules/webgl/webgl2_rendering_context_base.cc
-@@ -39,6 +39,11 @@
+@@ -40,6 +40,11 @@
  #include "third_party/blink/renderer/platform/heap/garbage_collected.h"
  #include "third_party/blink/renderer/platform/wtf/text/wtf_string.h"
  
@@ -2978,7 +3271,7 @@ Enable jumbo build for the following template(s):
  // Populates all parameters for texImage2D, including width, height, depth (set
  // to 1), and border. Many callers will need to zero-out border in order to
  // preserve existing behavior (see https://crbug.com/1313604).
-@@ -5968,3 +5973,10 @@ void WebGL2RenderingContextBase::
+@@ -5898,3 +5903,10 @@ void WebGL2RenderingContextBase::
  }
  
  }  // namespace blink
@@ -2989,11 +3282,13 @@ Enable jumbo build for the following template(s):
 +#ifdef __clang__
 +#pragma clang diagnostic pop
 +#endif
+diff --git a/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.cc b/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.cc
+index 2f853871f4..9ea7764cf2 100644
 --- a/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.cc
 +++ b/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.cc
-@@ -172,6 +172,13 @@
+@@ -156,6 +156,13 @@
+ #include "third_party/skia/include/core/SkImage.h"
  #include "ui/gfx/geometry/size.h"
- 
  
 +#ifdef __clang__
 +#pragma clang diagnostic push
@@ -3005,7 +3300,7 @@ Enable jumbo build for the following template(s):
  // Populates parameters from texImage2D except for border, width, height, and
  // depth (which are not present for all texImage2D functions).
  #define POPULATE_TEX_IMAGE_2D_PARAMS(params, src_type) \
-@@ -9657,3 +9664,12 @@ bool WebGLRenderingContextBase::checkProgramCompletionQueryAvailable(
+@@ -9390,3 +9397,12 @@ bool WebGLRenderingContextBase::checkProgramCompletionQueryAvailable(
    return false;
  }
  }  // namespace blink
@@ -3018,9 +3313,11 @@ Enable jumbo build for the following template(s):
 +#ifdef __clang__
 +#pragma clang diagnostic pop
 +#endif
+diff --git a/third_party/blink/renderer/modules/webgpu/BUILD.gn b/third_party/blink/renderer/modules/webgpu/BUILD.gn
+index 90b629c559..40db715663 100644
 --- a/third_party/blink/renderer/modules/webgpu/BUILD.gn
 +++ b/third_party/blink/renderer/modules/webgpu/BUILD.gn
-@@ -110,6 +110,8 @@ blink_modules_sources("webgpu") {
+@@ -106,6 +106,8 @@ blink_modules_sources("webgpu") {
      "wgsl_language_features.cc",
      "wgsl_language_features.h",
    ]
@@ -3029,6 +3326,8 @@ Enable jumbo build for the following template(s):
    deps = [
      "//gpu/command_buffer/client:webgpu_interface",
      "//services/metrics/public/cpp:ukm_builders",
+diff --git a/third_party/blink/renderer/modules/webrtc/BUILD.gn b/third_party/blink/renderer/modules/webrtc/BUILD.gn
+index f06918f31a..e87c5354b0 100644
 --- a/third_party/blink/renderer/modules/webrtc/BUILD.gn
 +++ b/third_party/blink/renderer/modules/webrtc/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -3039,9 +3338,11 @@ Enable jumbo build for the following template(s):
  import("//third_party/blink/renderer/modules/modules.gni")
  
  blink_modules_sources("webrtc") {
+diff --git a/third_party/blink/renderer/modules/webtransport/BUILD.gn b/third_party/blink/renderer/modules/webtransport/BUILD.gn
+index e5865de824..70e678bee6 100644
 --- a/third_party/blink/renderer/modules/webtransport/BUILD.gn
 +++ b/third_party/blink/renderer/modules/webtransport/BUILD.gn
-@@ -34,7 +34,7 @@ blink_modules_sources("webtransport") {
+@@ -25,7 +25,7 @@ blink_modules_sources("webtransport") {
    ]
  }
  
@@ -3050,6 +3351,8 @@ Enable jumbo build for the following template(s):
    testonly = true
    sources = [
      "bidirectional_stream_test.cc",
+diff --git a/third_party/blink/renderer/modules/xr/xr_gpu_binding.cc b/third_party/blink/renderer/modules/xr/xr_gpu_binding.cc
+index ef1e615934..d4fccf6371 100644
 --- a/third_party/blink/renderer/modules/xr/xr_gpu_binding.cc
 +++ b/third_party/blink/renderer/modules/xr/xr_gpu_binding.cc
 @@ -27,6 +27,13 @@
@@ -3066,7 +3369,7 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  namespace {
-@@ -301,3 +308,9 @@ void XRGPUBinding::Trace(Visitor* visitor) const {
+@@ -285,3 +292,9 @@ void XRGPUBinding::Trace(Visitor* visitor) const {
  }
  
  }  // namespace blink
@@ -3076,9 +3379,11 @@ Enable jumbo build for the following template(s):
 +#ifdef __clang__
 +#pragma clang diagnostic pop
 +#endif
+diff --git a/third_party/blink/renderer/modules/xr/xr_webgl_binding.cc b/third_party/blink/renderer/modules/xr/xr_webgl_binding.cc
+index 7347c91f80..c42e5d9b8a 100644
 --- a/third_party/blink/renderer/modules/xr/xr_webgl_binding.cc
 +++ b/third_party/blink/renderer/modules/xr/xr_webgl_binding.cc
-@@ -46,6 +46,13 @@
+@@ -40,6 +40,13 @@
  #include "ui/gfx/geometry/size_conversions.h"
  #include "ui/gfx/geometry/size_f.h"
  
@@ -3092,7 +3397,7 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  namespace {
-@@ -1031,3 +1038,9 @@ void XRWebGLBinding::Trace(Visitor* visitor) const {
+@@ -810,3 +817,9 @@ void XRWebGLBinding::Trace(Visitor* visitor) const {
  }
  
  }  // namespace blink
@@ -3102,11 +3407,13 @@ Enable jumbo build for the following template(s):
 +#ifdef __clang__
 +#pragma clang diagnostic pop
 +#endif
+diff --git a/third_party/blink/renderer/modules/xr/xr_webgl_texture_array_swap_chain.cc b/third_party/blink/renderer/modules/xr/xr_webgl_texture_array_swap_chain.cc
+index e2287f38b2..ddc53cbda4 100644
 --- a/third_party/blink/renderer/modules/xr/xr_webgl_texture_array_swap_chain.cc
 +++ b/third_party/blink/renderer/modules/xr/xr_webgl_texture_array_swap_chain.cc
-@@ -8,6 +8,11 @@
- #include "third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.h"
+@@ -9,6 +9,11 @@
  #include "third_party/blink/renderer/modules/webgl/webgl_texture.h"
+ #include "third_party/blink/renderer/platform/graphics/accelerated_static_bitmap_image.h"
  
 +#ifdef __clang__
 +#pragma clang diagnostic push
@@ -3116,7 +3423,7 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  namespace {
-@@ -239,3 +244,7 @@ void XRWebGLTextureArraySwapChain::Trace(Visitor* visitor) const {
+@@ -272,3 +277,7 @@ void XRWebGLTextureArraySwapChain::Trace(Visitor* visitor) const {
  }
  
  }  // namespace blink
@@ -3124,9 +3431,11 @@ Enable jumbo build for the following template(s):
 +#ifdef __clang__
 +#pragma clang diagnostic pop
 +#endif
+diff --git a/third_party/blink/renderer/platform/BUILD.gn b/third_party/blink/renderer/platform/BUILD.gn
+index 589dd18b99..d65ab808e7 100644
 --- a/third_party/blink/renderer/platform/BUILD.gn
 +++ b/third_party/blink/renderer/platform/BUILD.gn
-@@ -6,6 +6,7 @@ import("//base/trace_event/tracing.gni")
+@@ -6,6 +6,7 @@
  import("//build/buildflag_header.gni")
  import("//build/compiled_action.gni")
  import("//build/config/compiler/compiler.gni")
@@ -3134,16 +3443,16 @@ Enable jumbo build for the following template(s):
  import("//build/config/ui.gni")
  import("//build/nocompile.gni")
  import("//media/media_options.gni")
-@@ -429,7 +430,7 @@ source_set("image_headers") {
+@@ -346,7 +347,7 @@ source_set("image_headers") {
    ]
  }
  
 -component("platform") {
 +jumbo_component("platform") {
    visibility = []  # Allow re-assignment of list.
-   visibility = [ "//third_party/blink/*" ]
-   output_name = "blink_platform"
-@@ -1760,6 +1761,27 @@ component("platform") {
+   visibility = [
+     "//third_party/blink/*",
+@@ -1724,6 +1725,27 @@ component("platform") {
      ]
    }
  
@@ -3171,7 +3480,7 @@ Enable jumbo build for the following template(s):
    if (is_mac) {
      sources += [
        "audio/mac/vector_math_mac.h",
-@@ -2043,7 +2065,7 @@ component("platform") {
+@@ -1986,7 +2004,7 @@ component("platform") {
    configs += blink_symbols_config
  }
  
@@ -3180,9 +3489,41 @@ Enable jumbo build for the following template(s):
    visibility += [ "//third_party/blink/*" ]
    testonly = true
  
+   configs += blink_symbols_config
+ }
+ 
+@@ -2180,7 +2198,7 @@ if (enable_nocompile_tests) {
+   }
+ }
+ 
+-source_set("blink_platform_unittests_sources") {
++jumbo_source_set("blink_platform_unittests_sources") {
+   visibility = []  # Allow re-assignment of list.
+   visibility = [ "*" ]
+   testonly = true
+@@ -2695,7 +2713,7 @@ test("blink_fuzzer_unittests") {
+ 
+ # This source set is used for fuzzers that need an environment similar to unit
+ # tests.
+-source_set("blink_fuzzer_test_support") {
++jumbo_source_set("blink_fuzzer_test_support") {
+   testonly = true
+   visibility = []  # Allow re-assignment of list.
+   visibility = [ "*" ]
+@@ -3021,7 +3039,7 @@ blink_text_codec_fuzzer("WINDOWS_1252") {
+ # NOTE: These are legacy unit tests and tests that require a Platform
+ # object. Do not add more unless the test requires a Platform object.
+ # These tests are a part of the blink_unittests binary.
+-source_set("unit_tests") {
++jumbo_source_set("unit_tests") {
+   testonly = true
+   visibility = []
+   visibility = [ "//third_party/blink/renderer/*" ]
+diff --git a/third_party/blink/renderer/platform/audio/audio_destination_uma_reporter.cc b/third_party/blink/renderer/platform/audio/audio_destination_uma_reporter.cc
+index 3d774139bb..eb893a78af 100644
 --- a/third_party/blink/renderer/platform/audio/audio_destination_uma_reporter.cc
 +++ b/third_party/blink/renderer/platform/audio/audio_destination_uma_reporter.cc
-@@ -9,6 +9,11 @@
+@@ -8,6 +8,11 @@
  #include "base/strings/strcat.h"
  #include "base/strings/string_util.h"
  
@@ -3194,7 +3535,7 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  namespace {
-@@ -265,3 +270,7 @@ int AudioDestinationUmaReporter::PercentOfCallbackInterval(
+@@ -214,3 +219,7 @@ int AudioDestinationUmaReporter::PercentOfCallbackInterval(
  }
  
  }  // namespace blink
@@ -3202,9 +3543,11 @@ Enable jumbo build for the following template(s):
 +#ifdef __clang__
 +#pragma clang diagnostic pop
 +#endif
+diff --git a/third_party/blink/renderer/platform/audio/hrtf_database.cc b/third_party/blink/renderer/platform/audio/hrtf_database.cc
+index a6c3d89b1c..b8c377ef80 100644
 --- a/third_party/blink/renderer/platform/audio/hrtf_database.cc
 +++ b/third_party/blink/renderer/platform/audio/hrtf_database.cc
-@@ -34,6 +34,8 @@
+@@ -35,6 +35,8 @@
  #include "third_party/blink/public/resources/grit/blink_resources.h"
  #include "third_party/blink/renderer/platform/wtf/math_extras.h"
  
@@ -3213,34 +3556,38 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  namespace {
-@@ -135,3 +137,5 @@ void HRTFDatabase::GetKernelsFromAzimuthElevation(double azimuth_blend,
+@@ -136,3 +138,5 @@ void HRTFDatabase::GetKernelsFromAzimuthElevation(double azimuth_blend,
  }
  
  }  // namespace blink
 +
 +#undef kInterpolationFactor
+diff --git a/third_party/blink/renderer/platform/audio/hrtf_elevation.cc b/third_party/blink/renderer/platform/audio/hrtf_elevation.cc
+index 0e2a1c4a03..3d776f6df9 100644
 --- a/third_party/blink/renderer/platform/audio/hrtf_elevation.cc
 +++ b/third_party/blink/renderer/platform/audio/hrtf_elevation.cc
-@@ -44,6 +44,8 @@
+@@ -43,6 +43,8 @@
  #include "third_party/blink/renderer/platform/audio/hrtf_panner.h"
- #include "third_party/blink/renderer/platform/wtf/hash_map.h"
+ #include "third_party/blink/renderer/platform/wtf/text/string_hash.h"
  
 +#define kInterpolationFactor kInterpolationFactor_HRTFElevation
 +
  namespace blink {
  
  namespace {
-@@ -381,3 +383,5 @@ void HRTFElevation::GetKernelsFromAzimuth(double azimuth_blend,
+@@ -367,3 +369,5 @@ void HRTFElevation::GetKernelsFromAzimuth(double azimuth_blend,
  }
  
  }  // namespace blink
 +
 +#undef kInterpolationFactor
+diff --git a/third_party/blink/renderer/platform/bindings/to_blink_string.cc b/third_party/blink/renderer/platform/bindings/to_blink_string.cc
+index 44911ccdbb..a2996f2cee 100644
 --- a/third_party/blink/renderer/platform/bindings/to_blink_string.cc
 +++ b/third_party/blink/renderer/platform/bindings/to_blink_string.cc
-@@ -11,6 +11,11 @@
+@@ -9,6 +9,11 @@
+ #include "third_party/blink/renderer/platform/bindings/string_resource.h"
  #include "third_party/blink/renderer/platform/bindings/v8_binding.h"
- #include "third_party/blink/renderer/platform/wtf/wtf.h"
  
 +#ifdef __clang__
 +#pragma clang diagnostic push
@@ -3250,7 +3597,7 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  namespace {
-@@ -234,3 +239,7 @@ String ToBlinkString(int value) {
+@@ -373,3 +378,7 @@ String ToBlinkString(int value) {
  }
  
  }  // namespace blink
@@ -3258,6 +3605,8 @@ Enable jumbo build for the following template(s):
 +#ifdef __clang__
 +#pragma clang diagnostic pop
 +#endif
+diff --git a/third_party/blink/renderer/platform/blob/BUILD.gn b/third_party/blink/renderer/platform/blob/BUILD.gn
+index 53a9123fab..c76e8f1e34 100644
 --- a/third_party/blink/renderer/platform/blob/BUILD.gn
 +++ b/third_party/blink/renderer/platform/blob/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -3295,9 +3644,11 @@ Enable jumbo build for the following template(s):
    # This target defines test files for platform:test_support that
    # blink_platform_unittests and blink_unittests can use.
    visibility = [ "//third_party/blink/renderer/platform:test_support" ]
+diff --git a/third_party/blink/renderer/platform/fonts/font_cache_key.h b/third_party/blink/renderer/platform/fonts/font_cache_key.h
+index a4ebcfdb61..008809a428 100644
 --- a/third_party/blink/renderer/platform/fonts/font_cache_key.h
 +++ b/third_party/blink/renderer/platform/fonts/font_cache_key.h
-@@ -47,6 +47,11 @@
+@@ -46,6 +46,11 @@
  #include "third_party/blink/renderer/platform/wtf/text/atomic_string_hash.h"
  #include "third_party/blink/renderer/platform/wtf/text/string_hash.h"
  
@@ -3309,7 +3660,7 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  // Multiplying the floating point size by 100 gives two decimal point
-@@ -181,4 +186,8 @@ struct std::hash<blink::FontCacheKey> {
+@@ -178,4 +183,8 @@ struct std::hash<blink::FontCacheKey> {
    }
  };
  
@@ -3318,11 +3669,13 @@ Enable jumbo build for the following template(s):
 +#endif
 +
  #endif  // THIRD_PARTY_BLINK_RENDERER_PLATFORM_FONTS_FONT_CACHE_KEY_H_
+diff --git a/third_party/blink/renderer/platform/fonts/font_face_creation_params.h b/third_party/blink/renderer/platform/fonts/font_face_creation_params.h
+index 70e191c695..6dd2c223f8 100644
 --- a/third_party/blink/renderer/platform/fonts/font_face_creation_params.h
 +++ b/third_party/blink/renderer/platform/fonts/font_face_creation_params.h
 @@ -38,6 +38,11 @@
- #include "third_party/blink/renderer/platform/wtf/text/atomic_string.h"
  #include "third_party/blink/renderer/platform/wtf/text/case_folding_hash.h"
+ #include "third_party/blink/renderer/platform/wtf/text/string_hasher.h"
  
 +#ifdef __clang__
 +#pragma clang diagnostic push
@@ -3331,8 +3684,8 @@ Enable jumbo build for the following template(s):
 +
  namespace blink {
  
- enum class FontFaceCreationType { kFamily, kFciIdAndTtcIndex };
-@@ -160,4 +165,8 @@ class FontFaceCreationParams {
+ enum FontFaceCreationType {
+@@ -172,4 +177,8 @@ class FontFaceCreationParams {
  
  }  // namespace blink
  
@@ -3341,11 +3694,13 @@ Enable jumbo build for the following template(s):
 +#endif
 +
  #endif  // THIRD_PARTY_BLINK_RENDERER_PLATFORM_FONTS_FONT_FACE_CREATION_PARAMS_H_
+diff --git a/third_party/blink/renderer/platform/fonts/font_selection_types.cc b/third_party/blink/renderer/platform/fonts/font_selection_types.cc
+index 743dea20bd..e742e2ad14 100644
 --- a/third_party/blink/renderer/platform/fonts/font_selection_types.cc
 +++ b/third_party/blink/renderer/platform/fonts/font_selection_types.cc
-@@ -28,6 +28,11 @@
- #include "third_party/blink/renderer/platform/wtf/hash_functions_memory.h"
- #include "third_party/blink/renderer/platform/wtf/text/format.h"
+@@ -27,6 +27,11 @@
+ 
+ #include "third_party/blink/renderer/platform/wtf/text/string_hasher.h"
  
 +#ifdef __clang__
 +#pragma clang diagnostic push
@@ -3354,7 +3709,7 @@ Enable jumbo build for the following template(s):
 +
  namespace blink {
  
- uint32_t FontSelectionRequest::GetHash() const {
+ unsigned FontSelectionRequest::GetHash() const {
 @@ -62,3 +67,7 @@ String FontSelectionRequest::ToString() const {
  }
  
@@ -3363,6 +3718,8 @@ Enable jumbo build for the following template(s):
 +#ifdef __clang__
 +#pragma clang diagnostic pop
 +#endif
+diff --git a/third_party/blink/renderer/platform/fonts/opentype/open_type_baseline_metrics.cc b/third_party/blink/renderer/platform/fonts/opentype/open_type_baseline_metrics.cc
+index 1f8f9e2fca..cbf52d83f4 100644
 --- a/third_party/blink/renderer/platform/fonts/opentype/open_type_baseline_metrics.cc
 +++ b/third_party/blink/renderer/platform/fonts/opentype/open_type_baseline_metrics.cc
 @@ -10,6 +10,8 @@
@@ -3380,26 +3737,30 @@ Enable jumbo build for the following template(s):
  }  // namespace blink
 +
 +#undef HarfBuzzUnitsToFloat
+diff --git a/third_party/blink/renderer/platform/fonts/opentype/open_type_math_support.cc b/third_party/blink/renderer/platform/fonts/opentype/open_type_math_support.cc
+index 1f5a4f4a6a..91e8503570 100644
 --- a/third_party/blink/renderer/platform/fonts/opentype/open_type_math_support.cc
 +++ b/third_party/blink/renderer/platform/fonts/opentype/open_type_math_support.cc
-@@ -19,6 +19,8 @@
- 
- namespace blink {
+@@ -15,6 +15,8 @@
+ #include "third_party/blink/renderer/platform/fonts/shaping/harfbuzz_face.h"
+ #include "third_party/blink/renderer/platform/wtf/functional.h"
  
 +#define HarfBuzzUnitsToFloat HarfBuzzUnitsToFloat_OpenTypeMathSupport
 +
  namespace {
  // HarfBuzz' hb_position_t is a 16.16 fixed-point value.
  float HarfBuzzUnitsToFloat(hb_position_t value) {
-@@ -255,3 +257,5 @@ OpenTypeMathSupport::GetGlyphPartRecords(
+@@ -253,3 +255,5 @@ OpenTypeMathSupport::GetGlyphPartRecords(
  }
  
  }  // namespace blink
 +
 +#undef HarfBuzzUnitsToFloat
+diff --git a/third_party/blink/renderer/platform/fonts/shaping/case_mapping_harfbuzz_buffer_filler.cc b/third_party/blink/renderer/platform/fonts/shaping/case_mapping_harfbuzz_buffer_filler.cc
+index 44db6ba2fc..ed70f41b3f 100644
 --- a/third_party/blink/renderer/platform/fonts/shaping/case_mapping_harfbuzz_buffer_filler.cc
 +++ b/third_party/blink/renderer/platform/fonts/shaping/case_mapping_harfbuzz_buffer_filler.cc
-@@ -10,6 +10,11 @@
+@@ -9,6 +9,11 @@
  #include "third_party/blink/renderer/platform/wtf/text/case_map.h"
  #include "third_party/blink/renderer/platform/wtf/text/utf16.h"
  
@@ -3411,7 +3772,7 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  static const uint16_t* ToUint16(const UChar* src) {
-@@ -106,3 +111,7 @@ void CaseMappingHarfBuzzBufferFiller::FillSlowCase(
+@@ -101,3 +106,7 @@ void CaseMappingHarfBuzzBufferFiller::FillSlowCase(
  }
  
  }  // namespace blink
@@ -3419,26 +3780,30 @@ Enable jumbo build for the following template(s):
 +#ifdef __clang__
 +#pragma clang diagnostic pop
 +#endif
+diff --git a/third_party/blink/renderer/platform/fonts/shaping/harfbuzz_shaper.cc b/third_party/blink/renderer/platform/fonts/shaping/harfbuzz_shaper.cc
+index 5142d226e6..260c79ff98 100644
 --- a/third_party/blink/renderer/platform/fonts/shaping/harfbuzz_shaper.cc
 +++ b/third_party/blink/renderer/platform/fonts/shaping/harfbuzz_shaper.cc
-@@ -69,6 +69,8 @@
+@@ -66,6 +66,8 @@
+ #include "third_party/blink/renderer/platform/wtf/text/string_builder.h"
  #include "third_party/blink/renderer/platform/wtf/text/unicode.h"
- #include "third_party/blink/renderer/platform/wtf/thread_specific.h"
  
 +#define HarfBuzzPositionToFloat HarfBuzzPositionToFloat_HarfbuzzShaper
 +
  namespace blink {
  
  namespace {
-@@ -1252,3 +1254,5 @@ void HarfBuzzShaper::GetGlyphData(const SimpleFontData& font_data,
+@@ -1288,3 +1290,5 @@ void HarfBuzzShaper::GetGlyphData(const SimpleFontData& font_data,
  }
  
  }  // namespace blink
 +
 +#undef HarfBuzzPositionToFloat
+diff --git a/third_party/blink/renderer/platform/fonts/shaping/shape_result.cc b/third_party/blink/renderer/platform/fonts/shaping/shape_result.cc
+index b313bec964..1cd31f9531 100644
 --- a/third_party/blink/renderer/platform/fonts/shaping/shape_result.cc
 +++ b/third_party/blink/renderer/platform/fonts/shaping/shape_result.cc
-@@ -55,6 +55,8 @@
+@@ -52,6 +52,8 @@
  #include "third_party/blink/renderer/platform/wtf/text/string_builder.h"
  #include "ui/gfx/geometry/skia_conversions.h"
  
@@ -3446,13 +3811,15 @@ Enable jumbo build for the following template(s):
 +
  namespace blink {
  
- namespace {
-@@ -2942,3 +2944,5 @@ gfx::RectF ShapeResult::ComputeInkBounds() const {
+ constexpr unsigned HarfBuzzRunGlyphData::kMaxCharacterIndex;
+@@ -2494,3 +2496,5 @@ gfx::RectF ShapeResult::ComputeInkBounds() const {
  }
  
  }  // namespace blink
 +
 +#undef HarfBuzzPositionToFloat
+diff --git a/third_party/blink/renderer/platform/geometry/layout_unit.cc b/third_party/blink/renderer/platform/geometry/layout_unit.cc
+index 9d3b36ef25..ffbf29ecb8 100644
 --- a/third_party/blink/renderer/platform/geometry/layout_unit.cc
 +++ b/third_party/blink/renderer/platform/geometry/layout_unit.cc
 @@ -57,3 +57,5 @@ INSTANTIATE(16, int32_t);
@@ -3461,17 +3828,21 @@ Enable jumbo build for the following template(s):
  }  // namespace blink
 +
 +#undef INSTANTIATE
+diff --git a/third_party/blink/renderer/platform/geometry/physical_offset.cc b/third_party/blink/renderer/platform/geometry/physical_offset.cc
+index f3101af87e..2e8455a011 100644
 --- a/third_party/blink/renderer/platform/geometry/physical_offset.cc
 +++ b/third_party/blink/renderer/platform/geometry/physical_offset.cc
-@@ -28,3 +28,5 @@ std::ostream& operator<<(std::ostream& os,
+@@ -29,3 +29,5 @@ std::ostream& operator<<(std::ostream& os,
  INSTANTIATE(LayoutUnit);
  
  }  // namespace blink
 +
 +#undef INSTANTIATE
+diff --git a/third_party/blink/renderer/platform/graphics/static_bitmap_image_to_video_frame_copier.cc b/third_party/blink/renderer/platform/graphics/static_bitmap_image_to_video_frame_copier.cc
+index 677e56d718..ff89efd35f 100644
 --- a/third_party/blink/renderer/platform/graphics/static_bitmap_image_to_video_frame_copier.cc
 +++ b/third_party/blink/renderer/platform/graphics/static_bitmap_image_to_video_frame_copier.cc
-@@ -24,6 +24,11 @@
+@@ -21,6 +21,11 @@
  #include "third_party/skia/include/core/SkImage.h"
  #include "ui/gfx/color_space.h"
  
@@ -3483,7 +3854,7 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  StaticBitmapImageToVideoFrameCopier::StaticBitmapImageToVideoFrameCopier(
-@@ -298,3 +303,7 @@ void StaticBitmapImageToVideoFrameCopier::OnReleaseMailbox(
+@@ -290,3 +295,7 @@ void StaticBitmapImageToVideoFrameCopier::OnReleaseMailbox(
  }
  
  }  // namespace blink
@@ -3491,6 +3862,8 @@ Enable jumbo build for the following template(s):
 +#ifdef __clang__
 +#pragma clang diagnostic pop
 +#endif
+diff --git a/third_party/blink/renderer/platform/heap/BUILD.gn b/third_party/blink/renderer/platform/heap/BUILD.gn
+index f559c63412..1d94a02338 100644
 --- a/third_party/blink/renderer/platform/heap/BUILD.gn
 +++ b/third_party/blink/renderer/platform/heap/BUILD.gn
 @@ -4,6 +4,7 @@
@@ -3501,7 +3874,7 @@ Enable jumbo build for the following template(s):
  import("//build/config/sanitizers/sanitizers.gni")
  import("//testing/test.gni")
  import("//third_party/blink/public/public_features.gni")
-@@ -106,7 +107,7 @@ blink_platform_sources("heap") {
+@@ -102,7 +103,7 @@ blink_platform_sources("heap") {
    ]
  }
  
@@ -3510,7 +3883,7 @@ Enable jumbo build for the following template(s):
    testonly = true
  
    sources = [
-@@ -155,7 +156,7 @@ test("blink_heap_unittests") {
+@@ -151,7 +152,7 @@ test("blink_heap_unittests") {
    }
  }
  
@@ -3519,6 +3892,8 @@ Enable jumbo build for the following template(s):
    testonly = true
  
    sources = [
+diff --git a/third_party/blink/renderer/platform/heap/garbage_collected.h b/third_party/blink/renderer/platform/heap/garbage_collected.h
+index 76856823d2..fc10b03613 100644
 --- a/third_party/blink/renderer/platform/heap/garbage_collected.h
 +++ b/third_party/blink/renderer/platform/heap/garbage_collected.h
 @@ -14,6 +14,11 @@
@@ -3541,6 +3916,8 @@ Enable jumbo build for the following template(s):
 +#ifdef __clang__
 +#pragma clang diagnostic pop
 +#endif
+diff --git a/third_party/blink/renderer/platform/image-decoders/BUILD.gn b/third_party/blink/renderer/platform/image-decoders/BUILD.gn
+index 31f8b57c43..8137a8ab59 100644
 --- a/third_party/blink/renderer/platform/image-decoders/BUILD.gn
 +++ b/third_party/blink/renderer/platform/image-decoders/BUILD.gn
 @@ -2,13 +2,14 @@
@@ -3559,6 +3936,8 @@ Enable jumbo build for the following template(s):
    visibility = [
      "//third_party/blink/renderer/core/*",
      "//third_party/blink/renderer/platform/*",
+diff --git a/third_party/blink/renderer/platform/instrumentation/BUILD.gn b/third_party/blink/renderer/platform/instrumentation/BUILD.gn
+index 0573c63c00..553d709e7b 100644
 --- a/third_party/blink/renderer/platform/instrumentation/BUILD.gn
 +++ b/third_party/blink/renderer/platform/instrumentation/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -3569,7 +3948,7 @@ Enable jumbo build for the following template(s):
  import("//third_party/blink/renderer/platform/platform.gni")
  
  blink_platform_sources("instrumentation") {
-@@ -62,7 +63,7 @@ component("histogram") {
+@@ -60,7 +61,7 @@ component("histogram") {
    ]
  }
  
@@ -3578,6 +3957,8 @@ Enable jumbo build for the following template(s):
    testonly = true
  
    sources = [
+diff --git a/third_party/blink/renderer/platform/loader/BUILD.gn b/third_party/blink/renderer/platform/loader/BUILD.gn
+index 368305c6b0..969c6dcf2e 100644
 --- a/third_party/blink/renderer/platform/loader/BUILD.gn
 +++ b/third_party/blink/renderer/platform/loader/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -3588,7 +3969,7 @@ Enable jumbo build for the following template(s):
  import("//testing/test.gni")
  import("//third_party/blink/renderer/build/scripts/scripts.gni")
  import("//third_party/blink/renderer/platform/blink_fuzzer_test.gni")
-@@ -203,6 +204,14 @@ blink_platform_sources("loader") {
+@@ -189,6 +190,14 @@ blink_platform_sources("loader") {
    sources +=
        get_target_outputs(":make_platform_loader_generated_delivery_type_names")
  
@@ -3603,7 +3984,7 @@ Enable jumbo build for the following template(s):
    deps = [
      ":make_platform_loader_generated_delivery_type_names",
      ":make_platform_loader_generated_fetch_initiator_type_names",
-@@ -230,7 +239,7 @@ blink_platform_sources("loader") {
+@@ -215,7 +224,7 @@ blink_platform_sources("loader") {
        [ "//third_party/blink/renderer/platform/network:network" ]
  }
  
@@ -3612,7 +3993,7 @@ Enable jumbo build for the following template(s):
    # This target defines test files for blink_platform_unittests and only the
    # blink_platform_unittests target should depend on it.
    visibility = [ "//third_party/blink/renderer/platform:*" ]
-@@ -296,7 +305,7 @@ source_set("unit_tests") {
+@@ -278,7 +287,7 @@ source_set("unit_tests") {
    configs += [ "//build/config/compiler:no_exit_time_destructors" ]
  }
  
@@ -3621,6 +4002,8 @@ Enable jumbo build for the following template(s):
    # This target defines test files for platform:test_support that
    # blink_platform_unittests and blink_unittests can use.
    visibility = [ "//third_party/blink/renderer/platform:test_support" ]
+diff --git a/third_party/blink/renderer/platform/loader/fetch/cached_metadata.cc b/third_party/blink/renderer/platform/loader/fetch/cached_metadata.cc
+index 192a8bc751..73c965b871 100644
 --- a/third_party/blink/renderer/platform/loader/fetch/cached_metadata.cc
 +++ b/third_party/blink/renderer/platform/loader/fetch/cached_metadata.cc
 @@ -11,6 +11,11 @@
@@ -3643,9 +4026,11 @@ Enable jumbo build for the following template(s):
 +#ifdef __clang__
 +#pragma clang diagnostic pop
 +#endif
+diff --git a/third_party/blink/renderer/platform/loader/fetch/url_loader/mojo_url_loader_client.cc b/third_party/blink/renderer/platform/loader/fetch/url_loader/mojo_url_loader_client.cc
+index 5987071336..caf1abbe28 100644
 --- a/third_party/blink/renderer/platform/loader/fetch/url_loader/mojo_url_loader_client.cc
 +++ b/third_party/blink/renderer/platform/loader/fetch/url_loader/mojo_url_loader_client.cc
-@@ -33,6 +33,11 @@
+@@ -30,6 +30,11 @@
  #include "third_party/blink/renderer/platform/loader/fetch/url_loader/resource_request_sender.h"
  #include "third_party/blink/renderer/platform/wtf/functional.h"
  
@@ -3657,7 +4042,7 @@ Enable jumbo build for the following template(s):
  namespace blink {
  namespace {
  
-@@ -570,3 +575,7 @@ void MojoURLLoaderClient::FlushDeferredMessages() {
+@@ -546,3 +551,7 @@ void MojoURLLoaderClient::FlushDeferredMessages() {
  }
  
  }  // namespace blink
@@ -3665,9 +4050,32 @@ Enable jumbo build for the following template(s):
 +#ifdef __clang__
 +#pragma clang diagnostic pop
 +#endif
+diff --git a/third_party/blink/renderer/platform/media/BUILD.gn b/third_party/blink/renderer/platform/media/BUILD.gn
+index 0d5a0c694d..09a4060e9b 100644
+--- a/third_party/blink/renderer/platform/media/BUILD.gn
++++ b/third_party/blink/renderer/platform/media/BUILD.gn
+@@ -2,6 +2,7 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//build/config/jumbo.gni")
+ import("//media/media_options.gni")
+ import("//third_party/blink/renderer/platform/platform.gni")
+ 
+@@ -27,7 +28,7 @@ blink_platform_sources("media_final") {
+   deps = [ "//third_party/blink/renderer/platform:allow_discouraged_type" ]
+ }
+ 
+-component("media") {
++jumbo_component("media") {
+   visibility = [
+     # Note: this is here because web_media_player_impl_unittest.cc needs core
+     # and web, and platform should not depend on either.
+diff --git a/third_party/blink/renderer/platform/media/cache_util.cc b/third_party/blink/renderer/platform/media/cache_util.cc
+index fc2967d1a7..59872b1958 100644
 --- a/third_party/blink/renderer/platform/media/cache_util.cc
 +++ b/third_party/blink/renderer/platform/media/cache_util.cc
-@@ -17,6 +17,9 @@
+@@ -18,6 +18,9 @@
  #include "third_party/blink/public/platform/web_string.h"
  #include "third_party/blink/public/platform/web_url_response.h"
  
@@ -3677,13 +4085,15 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  using ::base::Time;
-@@ -126,3 +129,6 @@ base::TimeDelta GetCacheValidUntil(const WebURLResponse& response) {
+@@ -127,3 +130,6 @@ base::TimeDelta GetCacheValidUntil(const WebURLResponse& response) {
  }
  
  }  // namespace blink
 +
 +#undef kHttpOK
 +#undef kHttpPartialContent
+diff --git a/third_party/blink/renderer/platform/media/new_session_cdm_result_promise.cc b/third_party/blink/renderer/platform/media/new_session_cdm_result_promise.cc
+index bcf6a5909f..3da9788a56 100644
 --- a/third_party/blink/renderer/platform/media/new_session_cdm_result_promise.cc
 +++ b/third_party/blink/renderer/platform/media/new_session_cdm_result_promise.cc
 @@ -12,6 +12,9 @@
@@ -3703,9 +4113,11 @@ Enable jumbo build for the following template(s):
 +
 +#undef kTimeToResolveUmaPrefix
 +#undef kTimeToRejectUmaPrefix
+diff --git a/third_party/blink/renderer/platform/media/resource_multi_buffer_data_provider.cc b/third_party/blink/renderer/platform/media/resource_multi_buffer_data_provider.cc
+index 093e01ba30..96fc5df31c 100644
 --- a/third_party/blink/renderer/platform/media/resource_multi_buffer_data_provider.cc
 +++ b/third_party/blink/renderer/platform/media/resource_multi_buffer_data_provider.cc
-@@ -38,6 +38,9 @@
+@@ -35,6 +35,9 @@
  #include "third_party/blink/renderer/platform/weborigin/security_origin.h"
  #include "third_party/blink/renderer/platform/wtf/functional.h"
  
@@ -3714,18 +4126,20 @@ Enable jumbo build for the following template(s):
 +
  namespace blink {
  
- namespace {
-@@ -770,3 +773,6 @@ bool ResourceMultiBufferDataProvider::TrySetLength(
+ // The number of milliseconds to wait before retrying a failed load.
+@@ -596,3 +599,6 @@ bool ResourceMultiBufferDataProvider::VerifyPartialResponse(
  }
  
  }  // namespace blink
 +
 +#undef kHttpOK
 +#undef kHttpPartialContent
+diff --git a/third_party/blink/renderer/platform/mojo/browser_interface_broker_proxy_impl.cc b/third_party/blink/renderer/platform/mojo/browser_interface_broker_proxy_impl.cc
+index 1362b05900..0e6924508e 100644
 --- a/third_party/blink/renderer/platform/mojo/browser_interface_broker_proxy_impl.cc
 +++ b/third_party/blink/renderer/platform/mojo/browser_interface_broker_proxy_impl.cc
 @@ -11,6 +11,11 @@
- #include "third_party/blink/renderer/platform/wtf/std_lib_extras.h"
+ #include "third_party/blink/renderer/platform/wtf/text/string_hasher.h"
  #include "third_party/blink/renderer/platform/wtf/text/string_view.h"
  
 +#ifdef __clang__
@@ -3744,6 +4158,8 @@ Enable jumbo build for the following template(s):
 +#ifdef __clang__
 +#pragma clang diagnostic pop
 +#endif
+diff --git a/third_party/blink/renderer/platform/network/BUILD.gn b/third_party/blink/renderer/platform/network/BUILD.gn
+index b223e13e43..5ce0145fae 100644
 --- a/third_party/blink/renderer/platform/network/BUILD.gn
 +++ b/third_party/blink/renderer/platform/network/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -3754,7 +4170,7 @@ Enable jumbo build for the following template(s):
  import("//third_party/blink/renderer/build/scripts/scripts.gni")
  import("//third_party/blink/renderer/platform/platform.gni")
  import("//third_party/blink/renderer/platform/platform_generated.gni")
-@@ -76,7 +77,7 @@ blink_platform_sources("network") {
+@@ -75,7 +76,7 @@ blink_platform_sources("network") {
    ]
  }
  
@@ -3763,7 +4179,7 @@ Enable jumbo build for the following template(s):
    visibility = [ "//third_party/blink/renderer/platform:*" ]
    testonly = true
  
-@@ -109,7 +110,7 @@ source_set("unit_tests") {
+@@ -108,7 +109,7 @@ source_set("unit_tests") {
    configs += [ "//build/config/compiler:no_exit_time_destructors" ]
  }
  
@@ -3772,11 +4188,13 @@ Enable jumbo build for the following template(s):
    visibility = [ "//third_party/blink/renderer/platform:test_support" ]
    testonly = true
  
+diff --git a/third_party/blink/renderer/platform/peerconnection/rtc_video_encoder.cc b/third_party/blink/renderer/platform/peerconnection/rtc_video_encoder.cc
+index 26697fc894..ffff7b1904 100644
 --- a/third_party/blink/renderer/platform/peerconnection/rtc_video_encoder.cc
 +++ b/third_party/blink/renderer/platform/peerconnection/rtc_video_encoder.cc
-@@ -123,6 +123,11 @@
+@@ -78,6 +78,11 @@
  #include "third_party/webrtc/rtc_base/time_utils.h"
- #include "ui/gfx/buffer_types.h"
+ #include "ui/gfx/buffer_format_util.h"
  
 +#ifdef __clang__
 +#pragma clang diagnostic push
@@ -3786,7 +4204,7 @@ Enable jumbo build for the following template(s):
  namespace {
  
  media::SVCScalabilityMode ToSVCScalabilityMode(
-@@ -3183,3 +3188,7 @@ void RTCVideoEncoder::SetH265ParameterSetsTrackerForTesting(
+@@ -3042,3 +3047,7 @@ void RTCVideoEncoder::SetH265ParameterSetsTrackerForTesting(
  #endif
  
  }  // namespace blink
@@ -3794,23 +4212,27 @@ Enable jumbo build for the following template(s):
 +#ifdef __clang__
 +#pragma clang diagnostic pop
 +#endif
+diff --git a/third_party/blink/renderer/platform/peerconnection/stats_collecting_encoder.cc b/third_party/blink/renderer/platform/peerconnection/stats_collecting_encoder.cc
+index c27f3703ef..728ab13862 100644
 --- a/third_party/blink/renderer/platform/peerconnection/stats_collecting_encoder.cc
 +++ b/third_party/blink/renderer/platform/peerconnection/stats_collecting_encoder.cc
-@@ -28,6 +28,8 @@
- #include "third_party/webrtc/api/video_codecs/video_codec.h"
- #include "third_party/webrtc/api/video_codecs/video_encoder.h"
+@@ -13,6 +13,8 @@
+ #include "third_party/blink/renderer/platform/webrtc/webrtc_video_utils.h"
+ #include "third_party/webrtc/modules/video_coding/include/video_error_codes.h"
  
 +#define kMaximumEncodersToCollectStats kMaximumEncodersToCollectStats_StatsCollectingEncoder
 +
  namespace blink {
  namespace {
  // Limit data collection to when only a single encoder is active. This gives an
-@@ -259,3 +261,5 @@ void StatsCollectingEncoder::OnFrameDropped(uint32_t rtp_timestamp,
+@@ -226,3 +228,5 @@ void StatsCollectingEncoder::OnDroppedFrame(DropReason reason) {
  }
  
  }  // namespace blink
 +
 +#undef kMaximumEncodersToCollectStats
+diff --git a/third_party/blink/renderer/platform/platform.gni b/third_party/blink/renderer/platform/platform.gni
+index c90255bea5..d882b4945e 100644
 --- a/third_party/blink/renderer/platform/platform.gni
 +++ b/third_party/blink/renderer/platform/platform.gni
 @@ -2,6 +2,8 @@
@@ -3830,7 +4252,9 @@ Enable jumbo build for the following template(s):
 +  jumbo_source_set(target_name) {
      # Only platform can directly depend on this.
      # Any target outside platform should instead depend on platform.
-     visibility = [
+     visibility = [ "//third_party/blink/renderer/platform/*" ]
+diff --git a/third_party/blink/renderer/platform/scheduler/BUILD.gn b/third_party/blink/renderer/platform/scheduler/BUILD.gn
+index 36c923d28b..c168252f9b 100644
 --- a/third_party/blink/renderer/platform/scheduler/BUILD.gn
 +++ b/third_party/blink/renderer/platform/scheduler/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -3841,7 +4265,7 @@ Enable jumbo build for the following template(s):
  import("//third_party/blink/renderer/platform/blink_fuzzer_test.gni")
  import("//third_party/blink/renderer/platform/platform.gni")
  import("//third_party/protobuf/proto_library.gni")
-@@ -188,7 +189,7 @@ blink_platform_sources("scheduler") {
+@@ -190,7 +191,7 @@ blink_platform_sources("scheduler") {
    ]
  }
  
@@ -3859,7 +4283,7 @@ Enable jumbo build for the following template(s):
    testonly = true
  
    sources = [
-@@ -272,7 +273,7 @@ source_set("unit_tests") {
+@@ -268,7 +269,7 @@ source_set("unit_tests") {
    configs += [ "//third_party/blink/renderer/platform:blink_platform_config" ]
  }
  
@@ -3868,11 +4292,13 @@ Enable jumbo build for the following template(s):
    testonly = true
  
    sources = []
+diff --git a/third_party/blink/renderer/platform/storage/blink_storage_key_hash.h b/third_party/blink/renderer/platform/storage/blink_storage_key_hash.h
+index 1205b7f433..75bd1e3e3e 100644
 --- a/third_party/blink/renderer/platform/storage/blink_storage_key_hash.h
 +++ b/third_party/blink/renderer/platform/storage/blink_storage_key_hash.h
-@@ -10,6 +10,11 @@
+@@ -9,6 +9,11 @@
+ #include "third_party/blink/renderer/platform/storage/blink_storage_key.h"
  #include "third_party/blink/renderer/platform/weborigin/security_origin.h"
- #include "third_party/blink/renderer/platform/wtf/hash_functions_memory.h"
  
 +#ifdef __clang__
 +#pragma clang diagnostic push
@@ -3882,7 +4308,7 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  struct BlinkStorageKeyHashTraits
-@@ -62,4 +67,8 @@ struct BlinkStorageKeyHashTraits
+@@ -61,4 +66,8 @@ struct BlinkStorageKeyHashTraits
  
  }  // namespace blink
  
@@ -3891,9 +4317,11 @@ Enable jumbo build for the following template(s):
 +#endif
 +
  #endif  // THIRD_PARTY_BLINK_RENDERER_PLATFORM_STORAGE_BLINK_STORAGE_KEY_HASH_H_
+diff --git a/third_party/blink/renderer/platform/text/text_encoding_detector.cc b/third_party/blink/renderer/platform/text/text_encoding_detector.cc
+index e70286e4c0..dd1edeae9a 100644
 --- a/third_party/blink/renderer/platform/text/text_encoding_detector.cc
 +++ b/third_party/blink/renderer/platform/text/text_encoding_detector.cc
-@@ -52,6 +52,11 @@
+@@ -45,6 +45,11 @@
  #define UNICODE 1
  #endif  // BUILDFLAG(IS_WIN)
  
@@ -3905,7 +4333,7 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  bool DetectTextEncoding(base::span<const uint8_t> bytes,
-@@ -115,3 +120,7 @@ bool DetectTextEncoding(base::span<const uint8_t> bytes,
+@@ -86,3 +91,7 @@ bool DetectTextEncoding(base::span<const uint8_t> bytes,
  }
  
  }  // namespace blink
@@ -3913,9 +4341,11 @@ Enable jumbo build for the following template(s):
 +#ifdef __clang__
 +#pragma clang diagnostic pop
 +#endif
+diff --git a/third_party/blink/renderer/platform/theme/web_theme_engine_default.cc b/third_party/blink/renderer/platform/theme/web_theme_engine_default.cc
+index a356e37e92..f2d66afd30 100644
 --- a/third_party/blink/renderer/platform/theme/web_theme_engine_default.cc
 +++ b/third_party/blink/renderer/platform/theme/web_theme_engine_default.cc
-@@ -239,7 +239,7 @@ SkColor4f WebThemeEngineDefault::GetScrollbarThumbColor(
+@@ -277,7 +277,7 @@ SkColor4f WebThemeEngineDefault::GetScrollbarThumbColor(
  }
  
  void WebThemeEngineDefault::GetOverlayScrollbarStyle(ScrollbarStyle* style) {
@@ -3924,9 +4354,11 @@ Enable jumbo build for the following template(s):
      style->fade_out_delay = base::TimeDelta::Max();
      style->fade_out_duration = base::TimeDelta();
    } else {
+diff --git a/third_party/blink/renderer/platform/weborigin/security_origin.h b/third_party/blink/renderer/platform/weborigin/security_origin.h
+index 926537abee..63790d9c91 100644
 --- a/third_party/blink/renderer/platform/weborigin/security_origin.h
 +++ b/third_party/blink/renderer/platform/weborigin/security_origin.h
-@@ -46,6 +46,11 @@
+@@ -44,6 +44,11 @@
  #include "third_party/blink/renderer/platform/wtf/thread_safe_ref_counted.h"
  #include "url/origin.h"
  
@@ -3938,7 +4370,7 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  class KURL;
-@@ -555,4 +560,8 @@ struct HashTraits<scoped_refptr<const SecurityOrigin>>
+@@ -532,4 +537,8 @@ struct HashTraits<scoped_refptr<const SecurityOrigin>>
  
  }  // namespace blink
  
@@ -3947,11 +4379,13 @@ Enable jumbo build for the following template(s):
 +#endif
 +
  #endif  // THIRD_PARTY_BLINK_RENDERER_PLATFORM_WEBORIGIN_SECURITY_ORIGIN_H_
+diff --git a/third_party/blink/renderer/platform/webrtc/convert_to_webrtc_video_frame_buffer.cc b/third_party/blink/renderer/platform/webrtc/convert_to_webrtc_video_frame_buffer.cc
+index 073bbd5889..5467c9aa20 100644
 --- a/third_party/blink/renderer/platform/webrtc/convert_to_webrtc_video_frame_buffer.cc
 +++ b/third_party/blink/renderer/platform/webrtc/convert_to_webrtc_video_frame_buffer.cc
-@@ -259,6 +259,11 @@ scoped_refptr<media::VideoFrame> MaybeConvertAndScaleFrame(
- 
- }  // anonymous namespace
+@@ -25,6 +25,11 @@
+ #include "third_party/webrtc/common_video/include/video_frame_buffer.h"
+ #include "third_party/webrtc/rtc_base/ref_counted_object.h"
  
 +#ifdef __clang__
 +#pragma clang diagnostic push
@@ -3960,8 +4394,8 @@ Enable jumbo build for the following template(s):
 +
  namespace blink {
  
- // static
-@@ -635,3 +640,7 @@ scoped_refptr<media::VideoFrame> ConvertFromMappedWebRtcVideoFrameBuffer(
+ // Template specializations of [1], needed to be able to pass WTF callbacks
+@@ -583,3 +588,7 @@ scoped_refptr<media::VideoFrame> ConvertFromMappedWebRtcVideoFrameBuffer(
  }
  
  }  // namespace blink
@@ -3969,26 +4403,30 @@ Enable jumbo build for the following template(s):
 +#ifdef __clang__
 +#pragma clang diagnostic pop
 +#endif
+diff --git a/third_party/blink/renderer/platform/widget/input/main_thread_event_queue.cc b/third_party/blink/renderer/platform/widget/input/main_thread_event_queue.cc
+index 5d6b3197bb..2a3f3e26af 100644
 --- a/third_party/blink/renderer/platform/widget/input/main_thread_event_queue.cc
 +++ b/third_party/blink/renderer/platform/widget/input/main_thread_event_queue.cc
-@@ -27,6 +27,8 @@
+@@ -23,6 +23,8 @@
  #include "third_party/blink/public/common/input/web_mouse_wheel_event.h"
- #include "third_party/blink/public/common/switches.h"
+ #include "third_party/blink/renderer/platform/runtime_enabled_features.h"
  
 +#define IsGestureScroll IsGestureScroll_QueuedWebInputEvent
 +
  namespace blink {
  
- BASE_FEATURE(kNoUrgentMainFrameForMouseMove,
-@@ -1129,3 +1131,5 @@ bool MainThreadEventQueue::ShouldThrottleAsyncTouchMoves() {
+ namespace {
+@@ -991,3 +993,5 @@ bool MainThreadEventQueue::ShouldThrottleAsyncTouchMoves(
  }
  
  }  // namespace blink
 +
 +#undef IsGestureScroll
+diff --git a/third_party/blink/renderer/platform/widget/input/widget_base_input_handler.cc b/third_party/blink/renderer/platform/widget/input/widget_base_input_handler.cc
+index 71570ab35a..52424396d3 100644
 --- a/third_party/blink/renderer/platform/widget/input/widget_base_input_handler.cc
 +++ b/third_party/blink/renderer/platform/widget/input/widget_base_input_handler.cc
-@@ -41,6 +41,8 @@
+@@ -42,6 +42,8 @@
  
  using perfetto::protos::pbzero::TrackEvent;
  
@@ -3997,12 +4435,14 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  namespace {
-@@ -671,3 +673,5 @@ bool WidgetBaseInputHandler::ProcessTouchAction(WebTouchAction touch_action) {
+@@ -681,3 +683,5 @@ bool WidgetBaseInputHandler::ProcessTouchAction(WebTouchAction touch_action) {
  }
  
  }  // namespace blink
 +
 +#undef IsGestureScroll
+diff --git a/third_party/blink/renderer/platform/wtf/BUILD.gn b/third_party/blink/renderer/platform/wtf/BUILD.gn
+index 4ad38e95f6..65df137826 100644
 --- a/third_party/blink/renderer/platform/wtf/BUILD.gn
 +++ b/third_party/blink/renderer/platform/wtf/BUILD.gn
 @@ -8,6 +8,7 @@ assert(use_blink)
@@ -4013,7 +4453,7 @@ Enable jumbo build for the following template(s):
  import("//testing/test.gni")
  import("//third_party/blink/public/public_features.gni")
  import("//third_party/blink/renderer/config.gni")
-@@ -57,7 +58,7 @@ config("wtf_config") {
+@@ -37,7 +38,7 @@ config("wtf_config") {
    }
  }
  
@@ -4022,8 +4462,8 @@ Enable jumbo build for the following template(s):
    output_name = "blink_platform_wtf"
  
    sources = [
-@@ -336,7 +337,7 @@ test("wtf_perf_tests") {
-   ]
+@@ -289,7 +290,7 @@ test("wtf_unittests") {
+   deps = [ ":wtf_unittests_sources" ]
  }
  
 -source_set("wtf_unittests_sources") {
@@ -4031,9 +4471,11 @@ Enable jumbo build for the following template(s):
    visibility = []  # Allow re-assignment of list.
    visibility = [ "*" ]
    testonly = true
+diff --git a/third_party/blink/renderer/platform/wtf/text/string_hash.h b/third_party/blink/renderer/platform/wtf/text/string_hash.h
+index 7a257cd18e..3ec722614a 100644
 --- a/third_party/blink/renderer/platform/wtf/text/string_hash.h
 +++ b/third_party/blink/renderer/platform/wtf/text/string_hash.h
-@@ -31,6 +31,11 @@
+@@ -29,6 +29,11 @@
  #include "third_party/blink/renderer/platform/wtf/text/string_hasher.h"
  #include "third_party/blink/renderer/platform/wtf/text/wtf_string.h"
  
@@ -4045,7 +4487,7 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  // The GetHash() functions in below HashTraits do not support null strings.
-@@ -102,4 +107,8 @@ struct hash<blink::String> {
+@@ -116,4 +121,8 @@ struct hash<blink::String> {
  };
  }  // namespace std
  
@@ -4054,9 +4496,11 @@ Enable jumbo build for the following template(s):
 +#endif
 +
  #endif  // THIRD_PARTY_BLINK_RENDERER_PLATFORM_WTF_TEXT_STRING_HASH_H_
+diff --git a/third_party/blink/renderer/platform/wtf/text/string_impl.h b/third_party/blink/renderer/platform/wtf/text/string_impl.h
+index 733aed247a..ebc20c073d 100644
 --- a/third_party/blink/renderer/platform/wtf/text/string_impl.h
 +++ b/third_party/blink/renderer/platform/wtf/text/string_impl.h
-@@ -63,6 +63,11 @@ using CFStringRef = const struct __CFString*;
+@@ -61,6 +61,11 @@ typedef const struct __CFString* CFStringRef;
  @class NSString;
  #endif
  
@@ -4068,7 +4512,7 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  class AtomicStringTable;
-@@ -1246,4 +1251,8 @@ Vector<StringType> SplitByFinder(const StringType& input, FinderType finder) {
+@@ -947,4 +952,8 @@ struct HashTraits<scoped_refptr<StringImpl>>;
  
  }  // namespace blink
  
@@ -4077,10 +4521,12 @@ Enable jumbo build for the following template(s):
 +#endif
 +
  #endif  // THIRD_PARTY_BLINK_RENDERER_PLATFORM_WTF_TEXT_STRING_IMPL_H_
+diff --git a/third_party/blink/renderer/platform/wtf/vector.h b/third_party/blink/renderer/platform/wtf/vector.h
+index d7ec050e88..609a531b26 100644
 --- a/third_party/blink/renderer/platform/wtf/vector.h
 +++ b/third_party/blink/renderer/platform/wtf/vector.h
-@@ -57,6 +57,11 @@
- #include "third_party/blink/renderer/platform/wtf/wtf_buildflags.h"
+@@ -58,6 +58,11 @@
+ #include "third_party/blink/renderer/platform/wtf/vector_traits.h"
  #include "third_party/blink/renderer/platform/wtf/wtf_size_t.h"
  
 +#ifdef __clang__
@@ -4091,7 +4537,7 @@ Enable jumbo build for the following template(s):
  // For ASAN builds, disable inline buffers completely as they cause various
  // issues.
  #ifdef ANNOTATE_CONTIGUOUS_CONTAINER
-@@ -2909,4 +2914,8 @@ auto ToVector(Range&& range, Proj proj = {}) {
+@@ -2621,4 +2626,8 @@ auto ToVector(Range&& range, Proj proj = {}) {
  
  }  // namespace blink
  
@@ -4100,46 +4546,52 @@ Enable jumbo build for the following template(s):
 +#endif
 +
  #endif  // THIRD_PARTY_BLINK_RENDERER_PLATFORM_WTF_VECTOR_H_
+diff --git a/third_party/blink/renderer/platform/wtf/text/atomic_string.h b/third_party/blink/renderer/platform/wtf/text/atomic_string.h
+index 0d4bfa601d..f3c82b3d8e 100644
 --- a/third_party/blink/renderer/platform/wtf/text/atomic_string.h
 +++ b/third_party/blink/renderer/platform/wtf/text/atomic_string.h
-@@ -418,3 +418,6 @@ WTF_ALLOW_MOVE_INIT_AND_COMPARE_WITH_MEM_FUNCTIONS(blink::AtomicString)
+@@ -326,3 +326,6 @@ WTF_ALLOW_MOVE_INIT_AND_COMPARE_WITH_MEM_FUNCTIONS(blink::AtomicString)
  
  #include "third_party/blink/renderer/platform/wtf/text/string_operators_atomic.h"
  #endif  // THIRD_PARTY_BLINK_RENDERER_PLATFORM_WTF_TEXT_ATOMIC_STRING_H_
 +
 +// FIXME: Where exactly did Google forget to include this file?
 +#include "third_party/blink/renderer/platform/wtf/text/atomic_string_hash.h"
+diff --git a/third_party/blink/renderer/modules/peerconnection/rtc_transport/rtc_transport.cc b/third_party/blink/renderer/modules/peerconnection/rtc_transport/rtc_transport.cc
+index 3ebe4bb745..fba0084cb1 100644
 --- a/third_party/blink/renderer/modules/peerconnection/rtc_transport/rtc_transport.cc
 +++ b/third_party/blink/renderer/modules/peerconnection/rtc_transport/rtc_transport.cc
-@@ -74,6 +74,8 @@
- #include "third_party/webrtc/rtc_base/socket_address.h"
- #include "third_party/webrtc/rtc_base/ssl_identity.h"
+@@ -37,6 +37,8 @@
+ #include "third_party/webrtc/pc/ice_server_parsing.h"
+ #include "third_party/webrtc/rtc_base/rtc_certificate_generator.h"
  
 +#define kMaxDigestSize kMaxDigestSize_RtcTransport
 +
  namespace blink {
  namespace {
- using PacketSendParameters = webrtc::DatagramConnection::PacketSendParameters;
-@@ -597,3 +599,5 @@ void RtcTransport::Dispose() {
+ // Maximum known size (SHA-512). See
+@@ -548,3 +550,5 @@ void RtcTransport::Dispose() {
  }
  
  }  // namespace blink
 +
 +#undef kMaxDigestSize
+diff --git a/third_party/blink/renderer/core/xml/parser/xml_document_parser_rs.cc b/third_party/blink/renderer/core/xml/parser/xml_document_parser_rs.cc
+index 8238b11bef..5abb967f85 100644
 --- a/third_party/blink/renderer/core/xml/parser/xml_document_parser_rs.cc
 +++ b/third_party/blink/renderer/core/xml/parser/xml_document_parser_rs.cc
-@@ -67,6 +67,10 @@
+@@ -54,6 +54,10 @@
+ #include "third_party/blink/renderer/core/xmlns_names.h"
  #include "third_party/blink/renderer/platform/wtf/text/strcat.h"
- #include "third_party/blink/renderer/platform/wtf/text/string_view.h"
  
 +#define HasNoStyleInformation HasNoStyleInformation_RS
 +#define SetAttributes         SetAttributes_RS
 +#define kMaxXMLTreeDepth      kMaxXMLTreeDepth_RS
 +
  namespace blink {
- namespace {
  
-@@ -1162,3 +1166,7 @@ HashMap<String, String> ParseAttributesRust(const String& attrs_string,
+ namespace {
+@@ -835,3 +839,7 @@ HashMap<String, String> ParseAttributesRust(const String& attrs_string,
  }
  
  }  // namespace blink
@@ -4149,7 +4601,7 @@ Enable jumbo build for the following template(s):
 +#undef kMaxXMLTreeDepth
 --- a/third_party/blink/renderer/core/dom/subscriber.cc
 +++ b/third_party/blink/renderer/core/dom/subscriber.cc
-@@ -23,8 +23,6 @@
+@@ -22,8 +22,6 @@
  
  namespace blink {
  
@@ -4172,9 +4624,11 @@ Enable jumbo build for the following template(s):
  
  namespace blink {
  
+diff --git a/third_party/blink/renderer/core/loader/lazy_media_helper.cc b/third_party/blink/renderer/core/loader/lazy_media_helper.cc
+index 2ae2d4fe39..67451e5e80 100644
 --- a/third_party/blink/renderer/core/loader/lazy_media_helper.cc
 +++ b/third_party/blink/renderer/core/loader/lazy_media_helper.cc
-@@ -18,6 +18,8 @@
+@@ -16,6 +16,8 @@
  #include "third_party/blink/renderer/core/html_names.h"
  #include "third_party/blink/renderer/platform/instrumentation/use_counter.h"
  
@@ -4183,15 +4637,17 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  namespace {
-@@ -84,3 +86,5 @@ bool LazyMediaHelper::ShouldDeferMediaLoad(LocalFrame& frame,
+@@ -73,3 +75,5 @@ bool LazyMediaHelper::ShouldDeferMediaLoad(LocalFrame& frame,
  }
  
  }  // namespace blink
 +
 +#undef GetRootDocumentOrNull
+diff --git a/third_party/blink/renderer/core/annotation/annotation_agent_impl.cc b/third_party/blink/renderer/core/annotation/annotation_agent_impl.cc
+index 3e04c36079..6ba30349d9 100644
 --- a/third_party/blink/renderer/core/annotation/annotation_agent_impl.cc
 +++ b/third_party/blink/renderer/core/annotation/annotation_agent_impl.cc
-@@ -178,7 +178,7 @@ bool ShouldUseIsValidRangeAndMarkable(mojom::blink::AnnotationType type) {
+@@ -179,7 +179,7 @@ bool ShouldUseIsValidRangeAndMarkable(mojom::blink::AnnotationType type) {
  // instant.
  int GetGlicSmoothScrollThresholdInDIPs() {
    const base::FeatureParam<int> glic_smooth_scroll_threshold_in_dips{
@@ -4200,9 +4656,11 @@ Enable jumbo build for the following template(s):
        "glic_smooth_scroll_threshold_in_dips", 15000};
    return glic_smooth_scroll_threshold_in_dips.Get();
  }
+diff --git a/third_party/blink/renderer/core/html/html_login_element.cc b/third_party/blink/renderer/core/html/html_login_element.cc
+index a355aa2042..96f6846b30 100644
 --- a/third_party/blink/renderer/core/html/html_login_element.cc
 +++ b/third_party/blink/renderer/core/html/html_login_element.cc
-@@ -29,6 +29,8 @@
+@@ -27,6 +27,8 @@
  #include "third_party/blink/renderer/platform/instrumentation/use_counter.h"
  #include "third_party/blink/renderer/platform/wtf/functional.h"
  
@@ -4211,15 +4669,17 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  namespace {
-@@ -223,3 +225,5 @@ void HTMLLoginElement::Trace(Visitor* visitor) const {
+@@ -212,3 +214,5 @@ void HTMLLoginElement::Trace(Visitor* visitor) const {
  }
  
  }  // namespace blink
 +
 +#undef IsEnterKeyKeydownEvent
+diff --git a/third_party/blink/renderer/core/paint/svg_mask_painter.cc b/third_party/blink/renderer/core/paint/svg_mask_painter.cc
+index 7b16fc4f70..97f2b4cbb0 100644
 --- a/third_party/blink/renderer/core/paint/svg_mask_painter.cc
 +++ b/third_party/blink/renderer/core/paint/svg_mask_painter.cc
-@@ -26,6 +26,9 @@
+@@ -27,6 +27,9 @@
  #include "third_party/blink/renderer/platform/graphics/scoped_image_rendering_settings.h"
  #include "ui/gfx/geometry/rect_conversions.h"
  
@@ -4229,51 +4689,57 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  namespace {
-@@ -347,3 +350,6 @@ gfx::RectF SVGMaskPainter::ResourceBoundsForSVGChild(
+@@ -333,3 +336,6 @@ gfx::RectF SVGMaskPainter::ResourceBoundsForSVGChild(
  }
  
  }  // namespace blink
 +
 +#undef ScopedMaskLuminanceLayer
 +#undef ToMaskSourceIfSVGMask
+diff --git a/third_party/blink/renderer/core/timing/performance_timing.cc b/third_party/blink/renderer/core/timing/performance_timing.cc
+index bb862c3284..a5039ffbfd 100644
 --- a/third_party/blink/renderer/core/timing/performance_timing.cc
 +++ b/third_party/blink/renderer/core/timing/performance_timing.cc
-@@ -24,6 +24,8 @@
+@@ -22,6 +22,8 @@
+ #include "third_party/blink/renderer/platform/loader/fetch/resource_load_timing.h"
  #include "third_party/blink/renderer/platform/loader/fetch/resource_response.h"
- #include "third_party/blink/renderer/platform/wtf/thread_specific.h"
  
 +#define ToIntegerMilliseconds ToIntegerMilliseconds_performance_timing
 +
  // Legacy support for NT1(https://www.w3.org/TR/navigation-timing/).
  namespace blink {
  
-@@ -427,3 +429,5 @@ void PerformanceTiming::Trace(Visitor* visitor) const {
+@@ -386,3 +388,5 @@ void PerformanceTiming::Trace(Visitor* visitor) const {
  }
  
  }  // namespace blink
 +
 +#undef ToIntegerMilliseconds
+diff --git a/third_party/blink/renderer/modules/mediastream/user_media_request_provider_impl.cc b/third_party/blink/renderer/modules/mediastream/user_media_request_provider_impl.cc
+index 247fc491ae..269fe797d7 100644
 --- a/third_party/blink/renderer/modules/mediastream/user_media_request_provider_impl.cc
 +++ b/third_party/blink/renderer/modules/mediastream/user_media_request_provider_impl.cc
-@@ -30,6 +30,8 @@
- #include "third_party/blink/renderer/modules/mediastream/user_media_request.h"
+@@ -21,6 +21,8 @@
+ #include "third_party/blink/renderer/platform/bindings/v8_throw_exception.h"
  #include "third_party/blink/renderer/platform/mediastream/media_stream_descriptor.h"
  
 +#define IsConstraintEnabled IsConstraintEnabled_user_media_request_provider_impl
 +
  namespace blink {
  
- UserMediaRequestProviderCallbacks::UserMediaRequestProviderCallbacks(
-@@ -341,3 +343,5 @@ void UserMediaRequestProviderImpl::StartRequest(
+ namespace {
+@@ -197,3 +199,5 @@ void UserMediaRequestProviderImpl::StartRequest(
  }
  
  }  // namespace blink
 +
 +#undef IsConstraintEnabled
+diff --git a/third_party/blink/renderer/core/html/parser/html_document_parser.cc b/third_party/blink/renderer/core/html/parser/html_document_parser.cc
+index 6e496798f7..59787d0917 100644
 --- a/third_party/blink/renderer/core/html/parser/html_document_parser.cc
 +++ b/third_party/blink/renderer/core/html/parser/html_document_parser.cc
-@@ -91,6 +91,8 @@
- #include "third_party/perfetto/include/perfetto/tracing/event_context.h"
+@@ -86,6 +86,8 @@
+ #include "third_party/blink/renderer/platform/wtf/wtf.h"
  #include "third_party/perfetto/include/perfetto/tracing/track_event_args.h"
  
 +#define FeatureResetMode FeatureResetMode_html_document_parser
@@ -4281,15 +4747,17 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  // This sets the (default) maximum number of tokens which the foreground HTML
-@@ -2000,3 +2002,5 @@ void HTMLDocumentParser::DidProcessCSPMetaTagForPreload() {
+@@ -1859,3 +1861,5 @@ bool HTMLDocumentParser::AllowPreloading() {
  }
  
  }  // namespace blink
 +
 +#undef FeatureResetMode
+diff --git a/third_party/blink/renderer/core/html/parser/html_tree_builder.cc b/third_party/blink/renderer/core/html/parser/html_tree_builder.cc
+index fa8347ddd7..3398b452d5 100644
 --- a/third_party/blink/renderer/core/html/parser/html_tree_builder.cc
 +++ b/third_party/blink/renderer/core/html/parser/html_tree_builder.cc
-@@ -75,6 +75,8 @@
+@@ -70,6 +70,8 @@
  #include "third_party/blink/renderer/platform/wtf/text/strcat.h"
  #include "third_party/blink/renderer/platform/wtf/text/string_buffer.h"
  
@@ -4298,12 +4766,14 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  using HTMLTag = html_names::HTMLTag;
-@@ -3332,3 +3334,5 @@ const char* HTMLTreeBuilder::ToString(HTMLTreeBuilder::InsertionMode mode) {
+@@ -3261,3 +3263,5 @@ const char* HTMLTreeBuilder::ToString(HTMLTreeBuilder::InsertionMode mode) {
  #endif
  
  }  // namespace blink
 +
 +#undef FeatureResetMode
+diff --git a/third_party/blink/renderer/modules/accessibility/BUILD.gn b/third_party/blink/renderer/modules/accessibility/BUILD.gn
+index 12a864be8e..55711b2902 100644
 --- a/third_party/blink/renderer/modules/accessibility/BUILD.gn
 +++ b/third_party/blink/renderer/modules/accessibility/BUILD.gn
 @@ -50,6 +50,9 @@ blink_modules_sources("accessibility") {
@@ -4316,19 +4786,23 @@ Enable jumbo build for the following template(s):
  
    deps = [
      "//third_party/blink/public/strings:strings_grit",
+diff --git a/third_party/blink/public/mojom/BUILD.gn b/third_party/blink/public/mojom/BUILD.gn
+index d045fffd78..440d3eef18 100644
 --- a/third_party/blink/public/mojom/BUILD.gn
 +++ b/third_party/blink/public/mojom/BUILD.gn
-@@ -967,6 +967,10 @@ mojom("mojom_platform") {
- mojom("android_mojo_bindings") {
-   generate_blink = true
+@@ -24,6 +24,10 @@ if (is_android) {
+ # //content/public/common has private dependencies there.
+ mojom("mojom_platform") {
    generate_java = true
 +  # Fail to compile with error
 +  # error: static assertion failed due to requirement 'perfetto::internal::has_traced_value_support<const std::optional<std::string> &>::value': The provided type (passed to TRACE_EVENT argument / TracedArray::Append / TracedDictionary::Add) does not support being written in a trace format. Please see the comment in traced_value.h for more details.
 +  # ./host/gen/third_party/blink/public/mojom/speculation_rules/speculation_rules.mojom.cc:156:13: note: in instantiation of function template specialization 'perfetto::WriteIntoTracedValueWithFallback<const std::vector<std::optional<std::string>> &>' requested here
 +  disable_jumbo = true
    sources = [
-     "android_font_lookup/android_font_lookup.mojom",
-     "blob/blob.mojom",
+     "ad_tagging/ad_evidence.mojom",
+     "aggregation_service/aggregatable_report.mojom",
+diff --git a/third_party/blink/renderer/platform/fonts/font_size_adjust.cc b/third_party/blink/renderer/platform/fonts/font_size_adjust.cc
+index 2a6c9cec27..a6a72b96f7 100644
 --- a/third_party/blink/renderer/platform/fonts/font_size_adjust.cc
 +++ b/third_party/blink/renderer/platform/fonts/font_size_adjust.cc
 @@ -9,7 +9,7 @@
@@ -4349,6 +4823,8 @@ Enable jumbo build for the following template(s):
  }
  
  }  // namespace blink
+diff --git a/third_party/blink/renderer/modules/webtransport/receive_stream.cc b/third_party/blink/renderer/modules/webtransport/receive_stream.cc
+index d62e98f89c..be3bf62d6e 100644
 --- a/third_party/blink/renderer/modules/webtransport/receive_stream.cc
 +++ b/third_party/blink/renderer/modules/webtransport/receive_stream.cc
 @@ -12,6 +12,8 @@
@@ -4360,15 +4836,29 @@ Enable jumbo build for the following template(s):
  namespace blink {
  
  namespace {
-@@ -44,3 +46,5 @@ void ReceiveStream::Trace(Visitor* visitor) const {
+@@ -43,3 +45,5 @@ void ReceiveStream::Trace(Visitor* visitor) const {
  }
  
  }  // namespace blink
 +
 +#undef ForgetStream
+diff --git a/third_party/blink/renderer/core/BUILD.gn b/third_party/blink/renderer/core/BUILD.gn
+index 9198e3dc6a..26cb3e258d 100644
+--- a/third_party/blink/renderer/core/BUILD.gn
++++ b/third_party/blink/renderer/core/BUILD.gn
+@@ -470,7 +470,6 @@ jumbo_component("core") {
+     "//third_party/blink/renderer/core/url_pattern",
+     "//third_party/blink/renderer/core/xml:xpath_generated",
+   ]
+-  jumbo_excluded_sources += rebase_path([ "attribution_reporting_to_mojom.cc" ], "", "fetch")
+   jumbo_excluded_sources += rebase_path([ "frame_fetch_context.cc" ], "", "loader")
+   jumbo_excluded_sources += rebase_path([ "image_loader.cc" ], "", "loader")
+   jumbo_excluded_sources += rebase_path([ "create_window.cc" ], "", "page")
+diff --git a/third_party/blink/renderer/core/html/canvas/html_canvas_accessibility_manager.cc b/third_party/blink/renderer/core/html/canvas/html_canvas_accessibility_manager.cc
+index a28243d65a..c6845ca742 100644
 --- a/third_party/blink/renderer/core/html/canvas/html_canvas_accessibility_manager.cc
 +++ b/third_party/blink/renderer/core/html/canvas/html_canvas_accessibility_manager.cc
-@@ -303,8 +303,8 @@ void HTMLCanvasAccessibilityManager::SetOCRDeadline() {
+@@ -343,8 +343,8 @@ void HTMLCanvasAccessibilityManager::SetOCRDeadline() {
  }
  
  bool HTMLCanvasAccessibilityManager::ShouldRunOCR() const {
@@ -4378,7 +4868,9 @@ Enable jumbo build for the following template(s):
 +      ::features::CanvasAccessibilityMode::kAdvanced) {
      return false;
    }
-   // Never run OCR on canvases that are tainted by cross-origin data or blocked
+   if (!NeedsA11ySupport()) {
+diff --git a/third_party/blink/renderer/core/layout/grid_lanes/layout_grid_lanes.cc b/third_party/blink/renderer/core/layout/grid_lanes/layout_grid_lanes.cc
+index 1c6e8d1ef2..1400c34bb6 100644
 --- a/third_party/blink/renderer/core/layout/grid_lanes/layout_grid_lanes.cc
 +++ b/third_party/blink/renderer/core/layout/grid_lanes/layout_grid_lanes.cc
 @@ -7,6 +7,8 @@
@@ -4396,43 +4888,22 @@ Enable jumbo build for the following template(s):
  }  // namespace blink
 +
 +#undef GetOverflowConverter
---- a/third_party/blink/renderer/platform/graphics/begin_frame_provider.cc
-+++ b/third_party/blink/renderer/platform/graphics/begin_frame_provider.cc
-@@ -124,7 +124,7 @@ bool BeginFrameProvider::ShouldThrottleBeginFrame(
-                                                                is_webview);
-   return !throttled_interval.is_zero() &&
-          args.frame_time - last_begin_frame_time < throttled_interval &&
--         base::FeatureList::IsEnabled(features::kThrottleOffscreenCanvasTo60Hz);
-+         base::FeatureList::IsEnabled(::features::kThrottleOffscreenCanvasTo60Hz);
- }
+diff --git a/third_party/blink/renderer/bindings/modules/v8/BUILD.gn b/third_party/blink/renderer/bindings/modules/v8/BUILD.gn
+index ed1acb2f99..99f5a7052a 100644
+--- a/third_party/blink/renderer/bindings/modules/v8/BUILD.gn
++++ b/third_party/blink/renderer/bindings/modules/v8/BUILD.gn
+@@ -26,6 +26,14 @@ blink_modules_sources("v8") {
+       generated_observable_array_sources_in_modules +
+       generated_sync_iterator_sources_in_modules +
+       generated_typedef_sources_in_modules + generated_union_sources_in_modules
++  jumbo_excluded_sources = [
++    # v8_password_credential.cc
++    # explicit specialization of 'blink::HashTraits<base::UnguessableToken>' after instantiation
++    "$root_gen_dir/third_party/blink/renderer/bindings/modules/v8/v8_navigator.cc",
++    # v8_document.cc
++    # explicit specialization of 'blink::HashTraits<base::UnguessableToken>' after instantiation
++    "$root_gen_dir/third_party/blink/renderer/bindings/modules/v8/v8_capture_controller.cc",
++  ]
  
- void BeginFrameProvider::OnBeginFrame(
---- a/third_party/blink/renderer/platform/BUILD.gn
-+++ b/third_party/blink/renderer/platform/BUILD.gn
-@@ -2261,7 +2261,7 @@ if (enable_nocompile_tests) {
-   }
- }
- 
--source_set("blink_platform_unittests_sources") {
-+jumbo_source_set("blink_platform_unittests_sources") {
-   visibility = []  # Allow re-assignment of list.
-   visibility = [ "*" ]
-   testonly = true
-@@ -2809,7 +2809,7 @@ test("blink_fuzzer_unittests") {
- 
- # This source set is used for fuzzers that need an environment similar to unit
- # tests.
--source_set("blink_fuzzer_test_support") {
-+jumbo_source_set("blink_fuzzer_test_support") {
-   testonly = true
-   visibility = []  # Allow re-assignment of list.
-   visibility = [ "*" ]
-@@ -3143,7 +3143,7 @@ blink_text_codec_fuzzer("WINDOWS_1252") {
- # NOTE: These are legacy unit tests and tests that require a Platform
- # object. Do not add more unless the test requires a Platform object.
- # These tests are a part of the blink_unittests binary.
--source_set("unit_tests") {
-+jumbo_source_set("unit_tests") {
-   testonly = true
-   visibility = []
-   visibility = [ "//third_party/blink/renderer/*" ]
+   deps = [
+     ":generated",

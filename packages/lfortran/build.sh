@@ -2,10 +2,10 @@ TERMUX_PKG_HOMEPAGE=https://lfortran.org/
 TERMUX_PKG_DESCRIPTION="A modern open-source interactive Fortran compiler"
 TERMUX_PKG_LICENSE="BSD 3-Clause"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="0.71.0"
-TERMUX_PKG_SRCURL="https://github.com/lfortran/lfortran/releases/download/v$TERMUX_PKG_VERSION/lfortran-$TERMUX_PKG_VERSION.tar.gz"
-TERMUX_PKG_SHA256=2b4f979c1f0862245c85c2d283957de92c8f15b3d625fde46e15dae5c25df961
-TERMUX_PKG_DEPENDS="clang, libandroid-complex-math, libandroid-spawn, libc++, ncurses, zlib, zstd"
+TERMUX_PKG_VERSION="0.68.0"
+TERMUX_PKG_SRCURL=https://github.com/lfortran/lfortran/releases/download/v$TERMUX_PKG_VERSION/lfortran-$TERMUX_PKG_VERSION.tar.gz
+TERMUX_PKG_SHA256=0fdb58f9e0f442530b274d001c7fcdf53a62ee65fa87b7ca26b96c56dd3c7d64
+TERMUX_PKG_DEPENDS="clang, libandroid-complex-math, libc++, ncurses, zlib, zstd"
 TERMUX_PKG_BUILD_DEPENDS="libkokkos, libkokkos-static, libllvm-static"
 TERMUX_PKG_SUGGESTS="libkokkos"
 TERMUX_PKG_AUTO_UPDATE=true
@@ -36,10 +36,10 @@ TERMUX_PKG_EXCLUDED_ARCHES="arm, i686"
 termux_step_host_build() {
 	termux_setup_cmake
 
-	cmake "$TERMUX_PKG_SRCDIR"
-	make -j "$TERMUX_PKG_MAKE_PROCESSES"
+	cmake $TERMUX_PKG_SRCDIR
+	make -j $TERMUX_PKG_MAKE_PROCESSES
 }
 
 termux_step_pre_configure() {
-	LDFLAGS+=" -landroid-complex-math -landroid-spawn -lm"
+	LDFLAGS+=" -landroid-complex-math -lm"
 }

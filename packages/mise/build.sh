@@ -2,13 +2,14 @@ TERMUX_PKG_HOMEPAGE=https://mise.jdx.dev/
 TERMUX_PKG_DESCRIPTION="dev tools, env vars, task runner"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="2026.12.14"
+TERMUX_PKG_VERSION="2026.10.25"
 TERMUX_PKG_SRCURL="https://github.com/jdx/mise/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=8eba5567763ab49d4ca519d6ea7be72a4e3903294ade43583e387bac4c8d00f9
+TERMUX_PKG_SHA256=3ac9d7138fe993e17ca79d8efa76ce3a8d554b626c0bfafeb94639b5dc6ab879
 TERMUX_PKG_DEPENDS="bzip2, openssl"
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_MAKE_PROCESSES=1
 TERMUX_PKG_AUTO_UPDATE=true
+TERMUX_PKG_UPDATE_TAG_TYPE=latest-release-tag
 
 termux_step_pre_configure() {
 	termux_setup_cmake
@@ -35,13 +36,18 @@ termux_step_pre_configure() {
 	find ./vendor-termux \
 		-mindepth 1 -maxdepth 1 -type d \
 		! -wholename ./vendor-termux/cc \
-		! -wholename ./vendor-termux/rustls-platform-verifier \
+		! -wholename ./vendor-termux/decmpfs \
 		! -wholename ./vendor-termux/sonic-rs \
 		! -wholename ./vendor-termux/sonic-simd \
 		-exec rm -rf '{}' \;
 
 	local patch="$TERMUX_PKG_BUILDER_DIR/rust-cc-do-not-concatenate-all-the-CFLAGS.diff"
 	local dir="vendor-termux/cc"
+	echo "Applying patch: $patch"
+	patch -p1 -d "$dir" < "$patch"
+
+	patch="$TERMUX_PKG_BUILDER_DIR/decmpfs-android-libc.diff"
+	dir="vendor-termux/decmpfs"
 	echo "Applying patch: $patch"
 	patch -p1 -d "$dir" < "$patch"
 
@@ -55,17 +61,11 @@ termux_step_pre_configure() {
 	echo "Applying patch: $patch"
 	patch -p1 -d "$dir" < "$patch"
 
-	find vendor-termux/rustls-platform-verifier -type f -print0 | \
-		xargs -0 sed -i \
-		-e 's|"android"|"disabling_this_because_it_is_for_building_an_apk"|g' \
-		-e "s|ANDROID|DISABLING_THIS_BECAUSE_IT_IS_FOR_BUILDING_AN_APK|g" \
-		-e 's|"linux"|"android"|g'
-
 	cat <<-EOL >> Cargo.toml
 
 		[patch.crates-io]
 		cc = { path = "./vendor-termux/cc" }
-		rustls-platform-verifier = { path = "./vendor-termux/rustls-platform-verifier" }
+		decmpfs = { path = "./vendor-termux/decmpfs" }
 		sonic-rs = { path = "./vendor-termux/sonic-rs" }
 		sonic-simd = { path = "./vendor-termux/sonic-simd" }
 	EOL
@@ -104,7 +104,4 @@ termux_step_make_install() {
 		-t "${TERMUX_PREFIX}/share/bash-completion/completions"
 	install -vDm644 "completions/${TERMUX_PKG_NAME}.fish" \
 		-t "${TERMUX_PREFIX}/share/fish/vendor_completions.d"
-	mkdir -p "$TERMUX_PREFIX/lib"
-	echo 'message = "To update mise, run:\n\n  pkg install mise\n"' \
-		> "$TERMUX_PREFIX/lib/mise-self-update-instructions.toml"
 }

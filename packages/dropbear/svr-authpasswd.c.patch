@@ -1,5 +1,4 @@
---- a/src/svr-authpasswd.c
-+++ b/src/svr-authpasswd.c
++++ ./src/svr-authpasswd.c
 @@ -30,28 +30,14 @@
  #include "dbutil.h"
  #include "auth.h"
@@ -30,7 +29,7 @@
  	char * password = NULL;
  	unsigned int passwordlen;
  	unsigned int changepw;
-@@ -65,6 +51,7 @@ void svr_auth_password(int valid_user) {
+@@ -65,6 +51,7 @@
  	}
  
  	password = buf_getstring(ses.payload, &passwordlen);
@@ -38,7 +37,7 @@
  	if (valid_user && passwordlen <= DROPBEAR_MAX_PASSWORD_LEN) {
  		/* the first bytes of passwdcrypt are the salt */
  		passwdcrypt = ses.authstate.pw_passwd;
-@@ -106,6 +93,15 @@ void svr_auth_password(int valid_user) {
+@@ -106,6 +93,15 @@
  	}
  
  	if (constant_time_strcmp(testcrypt, passwdcrypt) == 0) {

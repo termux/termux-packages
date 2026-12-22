@@ -12,6 +12,8 @@ Enable jumbo build for component(s)/source_set(s):
  third_party/dawn/src/dawn/native/EventManager.cpp | 2 +-
  2 files changed, 8 insertions(+), 2 deletions(-)
 
+diff --git a/third_party/dawn/src/dawn/native/BUILD.gn b/third_party/dawn/src/dawn/native/BUILD.gn
+index c5a86792dc..86c8c2fa45 100644
 --- a/third_party/dawn/src/dawn/native/BUILD.gn
 +++ b/third_party/dawn/src/dawn/native/BUILD.gn
 @@ -30,6 +30,7 @@ import("../../../scripts/dawn_overrides_with_defaults.gni")
@@ -22,7 +24,7 @@ Enable jumbo build for component(s)/source_set(s):
  import("//build_overrides/build.gni")
  import("${dawn_root}/generator/dawn_generator.gni")
  import("${dawn_root}/scripts/dawn_component.gni")
-@@ -189,7 +190,7 @@ if (dawn_standalone && (dawn_enable_d3d11 || dawn_enable_d3d12)) {
+@@ -209,7 +210,7 @@ if (dawn_enable_d3d12 && dawn_use_agility_sdk) {
  # The meat of the compilation for dawn native so that we can cheaply have
  # shared_library / static_library versions of it. It compiles all the files
  # except those that define exported symbols.
@@ -31,7 +33,7 @@ Enable jumbo build for component(s)/source_set(s):
    deps = [
      ":headers",
      ":utils_gen",
-@@ -232,6 +233,7 @@ source_set("sources") {
+@@ -250,6 +251,7 @@ source_set("sources") {
    }
  
    sources = get_target_outputs(":utils_gen")
@@ -39,7 +41,7 @@ Enable jumbo build for component(s)/source_set(s):
    sources += [
      "Adapter.cpp",
      "Adapter.h",
-@@ -1010,6 +1012,10 @@ source_set("sources") {
+@@ -1020,6 +1022,10 @@ source_set("sources") {
        "vulkan/external_semaphore/SemaphoreServiceImplementation.cpp",
        "vulkan/external_semaphore/SemaphoreServiceImplementation.h",
      ]
@@ -50,6 +52,8 @@ Enable jumbo build for component(s)/source_set(s):
  
      if (is_android || is_linux || is_chromeos) {
        sources += [
+diff --git a/third_party/dawn/src/dawn/native/EventManager.cpp b/third_party/dawn/src/dawn/native/EventManager.cpp
+index 1144460f03..4a34923c52 100644
 --- a/third_party/dawn/src/dawn/native/EventManager.cpp
 +++ b/third_party/dawn/src/dawn/native/EventManager.cpp
 @@ -145,7 +145,7 @@ EventManager::~EventManager() {

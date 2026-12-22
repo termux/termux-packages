@@ -12,7 +12,8 @@
  
  #[derive(Clone, Copy)]
  pub enum PathSpec {
-@@ -42,19 +42,19 @@ impl Paths {
+@@ -41,21 +41,21 @@
+ 	pub fn spec(&self) -> PathSpec {
  		match self {
  			Paths::Archive => PathSpec::Apt {
  				key: "Dir::Cache::Archives",
@@ -36,9 +37,10 @@
  			},
  			Paths::NalaSources => PathSpec::Fixed(NALA_SOURCES_PATH),
  			Paths::RebootRequired => PathSpec::Fixed(REBOOT_REQUIRED),
+ 			Paths::RebootRequiredPkgs => PathSpec::Fixed(REBOOT_PKGS),
 --- a/src/config/mod.rs
 +++ b/src/config/mod.rs
-@@ -95,7 +95,7 @@ pub fn bootstrap() -> Result<(ArgMatches, crate::cli::NalaParser, Config)> {
+@@ -95,7 +95,7 @@
  	let config_path = derived
  		.config
  		.as_deref()
@@ -49,8 +51,8 @@
  		&& !config_path
 --- a/src/cli/completion.rs
 +++ b/src/cli/completion.rs
-@@ -6,7 +6,7 @@ use std::path::PathBuf;
- use clap_complete::engine::{CompletionCandidate, PathCompleter, ValueCompleter};
+@@ -6,7 +6,7 @@
+ use clap_complete::engine::CompletionCandidate;
  use rust_apt::{Cache, PackageSort, PkgCurrentState, new_cache};
  
 -const HISTORY_DEFAULT: &str = "/var/lib/nala/history";
@@ -60,7 +62,7 @@
  	names.into_iter().map(CompletionCandidate::new).collect()
 --- a/src/download/auth.rs
 +++ b/src/download/auth.rs
-@@ -20,12 +20,12 @@ struct AuthEntry {
+@@ -20,12 +20,12 @@
  impl AuthConf {
  	pub(super) fn load(config: &Config) -> Self {
  		let mut paths = vec![PathBuf::from(

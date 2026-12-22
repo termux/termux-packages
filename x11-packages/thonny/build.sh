@@ -1,10 +1,9 @@
-TERMUX_PKG_HOMEPAGE="https://thonny.org"
+TERMUX_PKG_HOMEPAGE=https://thonny.org
 TERMUX_PKG_DESCRIPTION="Python IDE for beginners (Tkinter based, learning-focused)"
-TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Development"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="5.0.1"
-TERMUX_PKG_SRCURL="https://github.com/thonny/thonny/archive/refs/tags/v$TERMUX_PKG_VERSION.tar.gz"
+TERMUX_PKG_SRCURL=https://github.com/thonny/thonny/archive/refs/tags/v$TERMUX_PKG_VERSION.tar.gz
 TERMUX_PKG_SHA256=abe8afa81f0fd4df07da17e6a23b89fdec12006b35849712dbe7ac2d4a31af21
 TERMUX_PKG_DEPENDS="python, python-tkinter, python-pip, xdg-utils"
 TERMUX_PKG_PYTHON_COMMON_BUILD_DEPS="uv_build, wheel"

@@ -2,10 +2,9 @@ TERMUX_PKG_HOMEPAGE=https://github.com/rizsotto/Bear
 TERMUX_PKG_DESCRIPTION="Bear is a tool that generates a compilation database for clang tooling."
 TERMUX_PKG_LICENSE="GPL-3.0"
 TERMUX_PKG_MAINTAINER="Nguyen Khanh @nguynkhn"
-TERMUX_PKG_VERSION="4.3.1"
+TERMUX_PKG_VERSION="4.2.3"
 TERMUX_PKG_SRCURL="https://github.com/rizsotto/Bear/archive/refs/tags/${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=1d52c381e4b21f78f59c79d9732cae7df65d60c516e418cd193fb6516404a103
-TERMUX_PKG_DEPENDS="libandroid-spawn"
+TERMUX_PKG_SHA256=7c3901786f01da60d606cc80afdda36e866259b78e1dd7f890fd42cee64d3574
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_AUTO_UPDATE=true
 

@@ -11,7 +11,7 @@
  # Default suite is modern AES-256-GCM (not readable by lrzip 0.6.x)
 --- a/lrzip.c
 +++ b/lrzip.c
-@@ -654,10 +654,10 @@ int open_tmpinfile(rzip_control *control)
+@@ -629,10 +629,10 @@ int open_tmpinfile(rzip_control *control)
  	/* Use /tmp if nothing is writeable so far */
  	if (fd_in == -1) {
  		dealloc(control->infile);
@@ -27,18 +27,18 @@
 --- a/man/lrzip.conf.5
 +++ b/man/lrzip.conf.5
 @@ -12,7 +12,7 @@ The lrzip program will search for the file automatically in one of
- two places, in this order\&:
+ three places\&:
  .nf
- $HOME/\&.lrzip
+ $PWD \- Current Directory
 -/etc/lrzip
 +@TERMUX_PREFIX@/etc/lrzip
- .fi
+ $HOME/\&.lrzip
  .PP
- The current directory is not searched, so an untrusted directory cannot
+ Parameters are set in \fBPARAMETER\&=VALUE\fP fashion where any line
 --- a/util.c
 +++ b/util.c
-@@ -277,9 +277,9 @@ bool read_config(rzip_control *control)
- 			fprintf(control->msgout, "Using configuration file %s\n", homeconf);
+@@ -228,9 +228,9 @@ bool read_config(rzip_control *control)
+ 		}
  	}
  	if (fp == NULL) {
 -		fp = fopen("/etc/lrzip/lrzip.conf", "r");

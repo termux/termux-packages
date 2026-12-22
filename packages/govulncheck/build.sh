@@ -1,11 +1,11 @@
-TERMUX_PKG_HOMEPAGE="https://pkg.go.dev/golang.org/x/vuln/cmd/govulncheck"
+TERMUX_PKG_HOMEPAGE=https://pkg.go.dev/golang.org/x/vuln/cmd/govulncheck
 TERMUX_PKG_DESCRIPTION="Reports known vulnerabilities affecting Go code"
-TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Security"
 TERMUX_PKG_LICENSE="BSD"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
-TERMUX_PKG_VERSION="1.11.0"
-TERMUX_PKG_SRCURL="https://github.com/golang/vuln/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=1b9c3be90f4363400fa15f643a6af8b80df055e405e02faf976e5083a8792ac9
+TERMUX_PKG_VERSION="1.9.0"
+TERMUX_PKG_REVISION=1
+TERMUX_PKG_SRCURL=https://github.com/golang/vuln/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz
+TERMUX_PKG_SHA256=e5a0151c6516d7485750058984280fcf9332c4693f968164192fe92f454a04bb
 TERMUX_PKG_UPDATE_TAG_TYPE=newest-tag
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_BUILD_IN_SRC=true

@@ -1,12 +1,11 @@
-TERMUX_PKG_HOMEPAGE="https://zed.dev"
+TERMUX_PKG_HOMEPAGE=https://zed.dev
 TERMUX_PKG_DESCRIPTION="High-performance, multiplayer code editor"
-TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Development"
 TERMUX_PKG_LICENSE="GPL-3.0, Apache-2.0"
 TERMUX_PKG_LICENSE_FILE="LICENSE-GPL, LICENSE-APACHE"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
-TERMUX_PKG_VERSION="1.33.0"
+TERMUX_PKG_VERSION="1.26.2"
 TERMUX_PKG_SRCURL="https://github.com/zed-industries/zed/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=ce3522660aeee131f145e4da616b207390ea8ac8b3eea63cd8622112408fc2fa
+TERMUX_PKG_SHA256=c101b00c4634a836c43664778b29f3a0f49777f88966d863905e3607a30e776a
 TERMUX_PKG_DEPENDS="alsa-lib, fontconfig, freetype, libwayland, libx11, libxcb, libxkbcommon, openssl, vulkan-loader-generic, zlib"
 TERMUX_PKG_BUILD_DEPENDS="libwayland-protocols, vulkan-headers"
 TERMUX_PKG_RECOMMENDS="git, vulkan-icd"
@@ -44,11 +43,8 @@ termux_step_pre_configure() {
 	find crates \( -name '*.rs' -o -name Cargo.toml \) \
 		! -path crates/livekit_client/Cargo.toml \
 		! -path crates/livekit_client/src/livekit_client.rs \
-		! -path 'crates/sandbox_linux/*' \
 		-exec sed -i \
 		's|target_os = "linux"|any(target_os = "linux", target_os = "android")|g' '{}' +
-	# The seccomp sandbox needs definitions that libc lacks for Android, keep only its entrypoint
-	printf 'pub fn run_hidden_entrypoint_if_invoked() {}\n' > crates/sandbox_linux/src/sandbox_linux.rs
 	# Reuse the FreeBSD stubs where Linux needs a prebuilt libwebrtc (livekit_client)
 	find crates/audio crates/call crates/livekit_client \( -name '*.rs' -o -name Cargo.toml \) \
 		-exec sed -i \
@@ -59,15 +55,8 @@ termux_step_pre_configure() {
 	find ./vendor \
 		-mindepth 1 -maxdepth 1 -type d \
 		! -wholename ./vendor/alacritty_terminal \
-		! -wholename ./vendor/bench_metrics \
 		! -wholename ./vendor/cpal \
-		! -wholename ./vendor/derive_refineable \
-		! -wholename './vendor/gpui*' \
-		! -wholename ./vendor/http_client \
 		! -wholename ./vendor/ipc-channel \
-		! -wholename ./vendor/refineable \
-		! -wholename ./vendor/scheduler \
-		! -wholename ./vendor/sum_tree \
 		! -wholename ./vendor/rustls-platform-verifier \
 		! -wholename ./vendor/trash \
 		! -wholename ./vendor/wasmtime-internal-jit-icache-coherence \
@@ -75,15 +64,6 @@ termux_step_pre_configure() {
 		! -wholename ./vendor/x11rb-protocol \
 		! -wholename ./vendor/zed-scap \
 		-exec rm -rf '{}' \;
-
-	# gpui and its sibling crates live in a separate git repository
-	find vendor/bench_metrics vendor/derive_refineable vendor/gpui* vendor/http_client \
-		vendor/refineable vendor/scheduler vendor/sum_tree \
-		\( -name '*.rs' -o -name Cargo.toml \) \
-		-exec sed -i \
-		's|target_os = "linux"|any(target_os = "linux", target_os = "android")|g' '{}' +
-
-	sed -i 's|^path = "derive_refineable"|path = "../derive_refineable"|' vendor/refineable/Cargo.toml
 
 	# rustls-platform-verifier: use the generic Linux backend (rustls-native-certs)
 	# instead of the Android JNI one, which needs a JVM.

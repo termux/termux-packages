@@ -2,9 +2,10 @@ TERMUX_PKG_HOMEPAGE=https://github.com/aandrew-me/tgpt
 TERMUX_PKG_DESCRIPTION="AI Chatbots in terminal without needing API keys"
 TERMUX_PKG_LICENSE="GPL-3.0"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="2.17.0"
-TERMUX_PKG_SRCURL="https://github.com/aandrew-me/tgpt/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=babeb74ba164ed9014fddf8503588b3f9750d53990b9f6253dc17a3789e21f7b
+TERMUX_PKG_VERSION="2.15.0"
+TERMUX_PKG_REVISION=1
+TERMUX_PKG_SRCURL=https://github.com/aandrew-me/tgpt/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz
+TERMUX_PKG_SHA256=208f8d96ef1b1af85c765d3dde45842fd7df18936fb4e121d52538d0da1be032
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_BUILD_IN_SRC=true
 

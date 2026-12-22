@@ -24,9 +24,7 @@ __dbeaver_resolve_source_pins() {
 	local datadam_repo="https://github.com/dbeaver/datadam-api"
 	local swt_repo="https://github.com/eclipse-platform/eclipse.platform.swt"
 	local raw="https://raw.githubusercontent.com/dbeaver"
-	local branch _major _minor _patch
-	IFS=. read -r _major _minor _patch _ <<< "${version}"
-	branch="release_${_major}_${_minor}_${_patch}"
+	local branch="release_${version//./_}"
 
 	# Pinned by hash, branch tarballs are not stable.
 	_NEW_COMMON_COMMIT="$(git ls-remote --heads "${common_repo}.git" "refs/heads/${branch}" | cut -f1)"
@@ -63,21 +61,7 @@ __dbeaver_resolve_source_pins() {
 		sed -n 's#.*<eclipse-version>\(.*\)</eclipse-version>.*#\1#p' | head -n 1)"
 	[[ "${eclipse_version}" =~ ^([0-9]{4})-(03|06|09|12)$ ]] ||
 		termux_error_exit "Unexpected eclipse-version '${eclipse_version}' in dbeaver-common"
-	local swt_minor=$((32 + (BASH_REMATCH[1] - 2024) * 4 + (10#${BASH_REMATCH[2]} - 6) / 3))
-	_NEW_SWT_TAG="R4_${swt_minor}"
-	if ! git ls-remote --exit-code --tags "${swt_repo}.git" "refs/tags/${_NEW_SWT_TAG}" >/dev/null; then
-		# DBeaver usually ships a few days before the Eclipse simultaneous
-		# release, so the final R4_X tag may not exist yet. Fall back to the
-		# newest release candidate of the same SWT version. The native library
-		# version of these sources is compared with the one in the built product
-		# by termux_step_make(), so an RC that differs from the final release
-		# makes the package build fail instead of shipping mismatched libraries.
-		local rc_tag
-		rc_tag="$(git ls-remote --tags "${swt_repo}.git" "refs/tags/S4_${swt_minor}_0_RC*" |
-			cut -f2 | sed -e 's#^refs/tags/##' -e '/\^{}$/d' | sort -V | tail -n 1)"
-		[[ -n "${rc_tag}" ]] ||
-			termux_error_exit "SWT tag ${_NEW_SWT_TAG} (or a release candidate) not found (Eclipse ${eclipse_version} not released yet?)"
-		echo "WARNING: SWT tag ${_NEW_SWT_TAG} not found, using ${rc_tag} instead" >&2
-		_NEW_SWT_TAG="${rc_tag}"
-	fi
+	_NEW_SWT_TAG="R4_$((32 + (BASH_REMATCH[1] - 2024) * 4 + (10#${BASH_REMATCH[2]} - 6) / 3))"
+	git ls-remote --exit-code --tags "${swt_repo}.git" "refs/tags/${_NEW_SWT_TAG}" >/dev/null ||
+		termux_error_exit "SWT tag ${_NEW_SWT_TAG} not found (Eclipse ${eclipse_version} not released yet?)"
 }

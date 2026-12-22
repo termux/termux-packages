@@ -4,12 +4,9 @@ TERMUX_PKG_DESCRIPTION="Telegram Desktop Client"
 TERMUX_PKG_LICENSE="custom"
 TERMUX_PKG_LICENSE_FILE="LICENSE, LEGAL"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_GIT_COMMIT=2ace1e894515be4cf8c9e9c69347346404effe42
-TERMUX_PKG_GIT_COMMIT_DATE=2026.12.10
-TERMUX_PKG_VERSION="7.5.3"
-TERMUX_PKG_REVISION=1
-TERMUX_PKG_SRCURL="git+https://github.com/telegramdesktop/tdesktop"
-TERMUX_PKG_SHA256=0fce1c7c6c2b1da0feea28b676d4f633e347042ceeb94b87d3218db57a19ffd9
+TERMUX_PKG_VERSION="7.3.3"
+TERMUX_PKG_SRCURL="https://github.com/telegramdesktop/tdesktop/releases/download/v$TERMUX_PKG_VERSION/tdesktop-$TERMUX_PKG_VERSION-full.tar.gz"
+TERMUX_PKG_SHA256=10a4214972ea40290a1f20a5f9e3711d5814ff08ed935bc7c00747e0251f3308
 TERMUX_PKG_DEPENDS="abseil-cpp, boost, ffmpeg, glib, hicolor-icon-theme, hunspell, kf6-kcoreaddons, libandroid-shmem, libc++, libdispatch, libdrm, libjxl, liblz4, libminizip, protobuf, librnnoise, libsigc++-3.0, libx11, libxcomposite, libxdamage, libxrandr, libxtst, openal-soft, opengl, openh264, openssl, pipewire, pulseaudio, qt6-qtbase, qt6-qtimageformats, qt6-qtshadertools, qt6-qtsvg, qt6-qtwayland, xxhash, zlib"
 TERMUX_PKG_BUILD_DEPENDS="ada, aosp-libs, boost-headers, glib-cross, qt6-qtbase-cross-tools, qt6-qtshadertools-cross-tools"
 TERMUX_PKG_VERSIONED_GIR=false
@@ -50,57 +47,12 @@ __tdesktop_rust_fetch_source() {
 	mkdir -p "$TERMUX_PKG_SRCDIR/wallet-engine"
 	tar -xf "$_wallet_engine_archive" --strip-components=1 -C "$TERMUX_PKG_SRCDIR/wallet-engine"
 
-	local _wallet_engine_patch="$TERMUX_PKG_CACHEDIR/wallet-engine-4f7bfe7f.patch"
+	local _wallet_engine_patch="$TERMUX_PKG_CACHEDIR/wallet-engine-aec47495.patch"
 	termux_download \
-		"https://raw.githubusercontent.com/desktop-app/patches/4f7bfe7f831859ab0d7e5955fda39acece29d783/wallet-engine.patch" \
+		"https://raw.githubusercontent.com/desktop-app/patches/aec474953ff7ee9b6e4cd9b8658288ea86d124f3/wallet-engine.patch" \
 		"$_wallet_engine_patch" \
-		"19b0db198732881c488802619643cb2c71b95d060f1458af67d41e50140007e6"
+		"b40aba82c39a42d0526a85ecfa40d613baa57b1a2d6600e601a42a1576b3b822"
 	patch -p1 -d "$TERMUX_PKG_SRCDIR/wallet-engine" -i "$_wallet_engine_patch"
-
-	termux_download \
-		"https://raw.githubusercontent.com/desktop-app/patches/4f7bfe7f831859ab0d7e5955fda39acece29d783/tdesktop_rust/Cargo.toml" \
-		"$TERMUX_PKG_CACHEDIR/tdesktop_rust-4f7bfe7f.Cargo.toml" \
-		"cc4a0d069a13d1d8cb723875f035508ef98a604601d99d816583e81b18ef8e57"
-	termux_download \
-		"https://raw.githubusercontent.com/desktop-app/patches/4f7bfe7f831859ab0d7e5955fda39acece29d783/tdesktop_rust/Cargo.lock" \
-		"$TERMUX_PKG_CACHEDIR/tdesktop_rust-4f7bfe7f.Cargo.lock" \
-		"ca044a7ee23ed7cb83acb0f02ce4eb89214d4c969be1ae9a10141dd0133728bb"
-
-	local _tinyasr_archive="$TERMUX_PKG_CACHEDIR/tinyasr-e0342891.tar.gz"
-	termux_download \
-		"https://github.com/dkaraush/tinyasr/archive/e034289132667fa8e87dd8d474a4dc59d447b2dc.tar.gz" \
-		"$_tinyasr_archive" \
-		"b0ca3f4a787a39148e3f8552828f8177ed2af672defc4ba8d7cd025bc4fa83a2"
-	rm -rf "$TERMUX_PKG_SRCDIR/tinyasr"
-	mkdir -p "$TERMUX_PKG_SRCDIR/tinyasr"
-	tar -xf "$_tinyasr_archive" --strip-components=1 -C "$TERMUX_PKG_SRCDIR/tinyasr"
-
-	local _tinylid_archive="$TERMUX_PKG_CACHEDIR/tinylid-dc720ee2.tar.gz"
-	termux_download \
-		"https://github.com/dkaraush/tinylid/archive/dc720ee2289ff0cbf5959a888294be1b928ac072.tar.gz" \
-		"$_tinylid_archive" \
-		"3022b6d7f279ac760235d3b616d6c47359a6ebc1b87ee48837470991cd526520"
-	rm -rf "$TERMUX_PKG_SRCDIR/tinylid"
-	mkdir -p "$TERMUX_PKG_SRCDIR/tinylid"
-	tar -xf "$_tinylid_archive" --strip-components=1 -C "$TERMUX_PKG_SRCDIR/tinylid"
-
-	local _tmath_archive="$TERMUX_PKG_CACHEDIR/tmath-07d31874.tar.gz"
-	termux_download \
-		"https://github.com/desktop-app/tmath/archive/07d318749f99f6fb876d94191fb816595eb32eb3.tar.gz" \
-		"$_tmath_archive" \
-		"1d766ae406eb0499f0dabddd30ac89dbd5221dee849f5b5e99183f3a07bdb1fb"
-	rm -rf "$TERMUX_PKG_SRCDIR/tmath"
-	mkdir -p "$TERMUX_PKG_SRCDIR/tmath"
-	tar -xf "$_tmath_archive" --strip-components=1 -C "$TERMUX_PKG_SRCDIR/tmath"
-
-	local _tmarkdown_archive="$TERMUX_PKG_CACHEDIR/tmarkdown-dd7cf486.tar.gz"
-	termux_download \
-		"https://github.com/desktop-app/tmarkdown/archive/dd7cf4866be733acc1e22becc257143f4720c198.tar.gz" \
-		"$_tmarkdown_archive" \
-		"c4568ae93feb714d717d046918a002a077ff4a5eebb8d9471cdfbe8968bdbaeb"
-	rm -rf "$TERMUX_PKG_SRCDIR/tmarkdown"
-	mkdir -p "$TERMUX_PKG_SRCDIR/tmarkdown"
-	tar -xf "$_tmarkdown_archive" --strip-components=1 -C "$TERMUX_PKG_SRCDIR/tmarkdown"
 }
 
 __tg_owt_fetch_source() {
@@ -207,17 +159,17 @@ termux_step_host_build() {
 __tdesktop_rust_build() {
 	termux_setup_rust
 
-	local _rust_dir="$TERMUX_PKG_SRCDIR/tdesktop_rust"
+	local _rust_dir="$TERMUX_PKG_BUILDDIR/tdesktop_rust"
 	local _rust_prefix="$TERMUX_PKG_BUILDDIR/tdesktop_rust-prefix"
 	rm -rf "$_rust_dir" "$_rust_prefix"
-	mkdir -p "$_rust_dir" "$_rust_prefix"/{lib,include/{tlottie,wallet_engine,tinyasr,tinylid,tmath,tmarkdown}}
+	mkdir -p "$_rust_dir" "$_rust_prefix"/{lib,include/tlottie,include/wallet_engine}
 
 	pushd "$_rust_dir"
-	mkdir src
-	printf 'pub use ::tlottie;\npub use ::wallet_engine;\npub use ::tinyasr;\npub use ::tinylid;\npub use ::tmath_c;\npub use ::tmarkdown_c;\n' > src/lib.rs
-	cp "$TERMUX_PKG_CACHEDIR/tdesktop_rust-4f7bfe7f.Cargo.toml" Cargo.toml
-	cp "$TERMUX_PKG_CACHEDIR/tdesktop_rust-4f7bfe7f.Cargo.lock" Cargo.lock
-	cargo rustc --locked --lib --release \
+	cargo init --lib --vcs none --name tdesktop_rust .
+	printf 'pub use ::tlottie;\npub use ::wallet_engine;\n' > src/lib.rs
+	cargo add --path "$TERMUX_PKG_SRCDIR/tlottie" --features c-api
+	cargo add --path "$TERMUX_PKG_SRCDIR/wallet-engine"
+	cargo rustc --lib --release \
 		--jobs "$TERMUX_PKG_MAKE_PROCESSES" \
 		--target "$CARGO_TARGET_NAME" \
 		--crate-type staticlib --crate-type cdylib \
@@ -228,11 +180,6 @@ __tdesktop_rust_build() {
 	local _rust_target_dir="$_rust_dir/target/$CARGO_TARGET_NAME/release"
 	cp "$_rust_target_dir/libtdesktop_rust.a" "$_rust_prefix/lib/"
 	cp "$TERMUX_PKG_SRCDIR/tlottie/include/tlottie.h" "$_rust_prefix/include/tlottie/"
-	cp "$TERMUX_PKG_SRCDIR/tinyasr/include/tinyasr.h" "$_rust_prefix/include/tinyasr/"
-	cp "$TERMUX_PKG_SRCDIR/tinylid/include/tinylid.h" "$_rust_prefix/include/tinylid/"
-	cp "$TERMUX_PKG_SRCDIR/tmath/include/tmath.h" "$_rust_prefix/include/tmath/"
-	cp -R "$TERMUX_PKG_SRCDIR/tmath/replay/." "$_rust_prefix/include/tmath/"
-	cp "$TERMUX_PKG_SRCDIR/tmarkdown/include/tmarkdown.h" "$_rust_prefix/include/tmarkdown/"
 	(
 		unset CARGO_BUILD_TARGET CC CXX CFLAGS CXXFLAGS CPPFLAGS LDFLAGS AR RANLIB
 		cargo run --release \
@@ -246,10 +193,6 @@ __tdesktop_rust_build() {
 	TERMUX_PKG_EXTRA_CONFIGURE_ARGS+=" -DDESKTOP_APP_TDESKTOP_RUST_LIBRARY=$_rust_prefix/lib/libtdesktop_rust.a"
 	TERMUX_PKG_EXTRA_CONFIGURE_ARGS+=" -DDESKTOP_APP_TLOTTIE_INCLUDE_DIR=$_rust_prefix/include/tlottie"
 	TERMUX_PKG_EXTRA_CONFIGURE_ARGS+=" -DDESKTOP_APP_WALLET_ENGINE_INCLUDE_DIR=$_rust_prefix/include/wallet_engine"
-	TERMUX_PKG_EXTRA_CONFIGURE_ARGS+=" -DDESKTOP_APP_TINYASR_INCLUDE_DIR=$_rust_prefix/include/tinyasr"
-	TERMUX_PKG_EXTRA_CONFIGURE_ARGS+=" -DDESKTOP_APP_TINYLID_INCLUDE_DIR=$_rust_prefix/include/tinylid"
-	TERMUX_PKG_EXTRA_CONFIGURE_ARGS+=" -DDESKTOP_APP_TMATH_INCLUDE_DIR=$_rust_prefix/include/tmath"
-	TERMUX_PKG_EXTRA_CONFIGURE_ARGS+=" -DDESKTOP_APP_TMARKDOWN_INCLUDE_DIR=$_rust_prefix/include/tmarkdown"
 }
 
 __tg_owt_build() {

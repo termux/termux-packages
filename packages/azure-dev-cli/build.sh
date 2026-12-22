@@ -1,11 +1,10 @@
 TERMUX_PKG_HOMEPAGE="https://learn.microsoft.com/en-us/azure/developer/azure-developer-cli/"
 TERMUX_PKG_DESCRIPTION="Developer-centric CLI for creating, provisioning and deploying Azure applications (azd)"
-TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Cloud"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
-TERMUX_PKG_VERSION="1.41.0"
+TERMUX_PKG_VERSION="1.37.2"
 TERMUX_PKG_SRCURL="https://github.com/Azure/azure-dev/archive/refs/tags/azure-dev-cli_${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=0d7dc570a65122425be514e92422611c0e6dba81da088ce48f6b5009f665ab76
+TERMUX_PKG_SHA256=f311f0040e6ab82a48a8f2c157c7cdc0d4c137090bf75497dccc8ae1dbae68ab
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_UPDATE_VERSION_REGEXP="\d+\.\d+\.\d+"
 TERMUX_PKG_BUILD_IN_SRC=true

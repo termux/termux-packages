@@ -1,10 +1,10 @@
-TERMUX_PKG_HOMEPAGE="https://github.com/charmbracelet/vhs"
+TERMUX_PKG_HOMEPAGE=https://github.com/charmbracelet/vhs
 TERMUX_PKG_DESCRIPTION="Your CLI home video recorder"
-TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Multimedia"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
-TERMUX_PKG_VERSION="2.0.1"
-TERMUX_PKG_SRCURL="git+https://github.com/charmbracelet/vhs"
+TERMUX_PKG_VERSION="0.12.1"
+TERMUX_PKG_REVISION=2
+TERMUX_PKG_SRCURL=git+https://github.com/charmbracelet/vhs
 TERMUX_PKG_GIT_BRANCH="v$TERMUX_PKG_VERSION"
 TERMUX_PKG_DEPENDS="ttyd, ffmpeg"
 TERMUX_PKG_RECOMMENDS="chromium"

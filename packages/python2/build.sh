@@ -4,8 +4,8 @@ TERMUX_PKG_LICENSE="PythonPL"
 TERMUX_PKG_MAINTAINER="@termux"
 _MAJOR_VERSION=2.7
 TERMUX_PKG_VERSION=${_MAJOR_VERSION}.18
-TERMUX_PKG_REVISION=17
-TERMUX_PKG_SRCURL="https://www.python.org/ftp/python/${TERMUX_PKG_VERSION}/Python-${TERMUX_PKG_VERSION}.tar.xz"
+TERMUX_PKG_REVISION=15
+TERMUX_PKG_SRCURL=https://www.python.org/ftp/python/${TERMUX_PKG_VERSION}/Python-${TERMUX_PKG_VERSION}.tar.xz
 TERMUX_PKG_SHA256=b62c0e7937551d0cc02b8fd5cb0f544f9405bafc9a54d3808ed4594812edef43
 TERMUX_PKG_DEPENDS="gdbm, libandroid-posix-semaphore, libandroid-support, libbz2, libcrypt, libffi, libsqlite, ncurses, ncurses-ui-libs, openssl, readline, zlib"
 TERMUX_PKG_RECOMMENDS="clang, make, pkg-config"
@@ -31,7 +31,7 @@ TERMUX_PKG_RM_AFTER_INSTALL="
 bin/smtpd.py
 bin/python
 bin/python-config
-share/man/man1/python.1.gz
+share/man/man1/python.1
 bin/idle*
 lib/python${_MAJOR_VERSION}/idlelib
 lib/python${_MAJOR_VERSION}/lib-tk
@@ -42,7 +42,7 @@ lib/python${_MAJOR_VERSION}/*/tests
 
 termux_step_host_build() {
 	# We need a host-built Parser/pgen binary, copied into cross-compile build in termux_step_post_configure() below
-	CFLAGS="-std=gnu99" $TERMUX_PKG_SRCDIR/configure
+	$TERMUX_PKG_SRCDIR/configure
 	make Parser/pgen
 	# We need a python$_MAJOR_VERSION binary to be picked up by configure check:
 	make

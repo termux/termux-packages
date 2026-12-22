@@ -1,11 +1,11 @@
-TERMUX_PKG_HOMEPAGE="https://tomcat.apache.org/"
+TERMUX_PKG_HOMEPAGE=https://tomcat.apache.org/
 TERMUX_PKG_DESCRIPTION="Open source implementation of the Jakarta Servlet, Pages and WebSocket technologies"
-TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Web Servers"
 TERMUX_PKG_LICENSE="Apache-2.0"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
-TERMUX_PKG_VERSION="11.0.30"
-TERMUX_PKG_SRCURL="https://github.com/apache/tomcat/archive/refs/tags/${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=e4e4f865188ec90ee5ce5db7d4146e1a27d2ae4912c1e78b71e9fdc7b57f549b
+TERMUX_PKG_VERSION="11.0.27"
+TERMUX_PKG_REVISION=1
+TERMUX_PKG_SRCURL=https://github.com/apache/tomcat/archive/refs/tags/${TERMUX_PKG_VERSION}.tar.gz
+TERMUX_PKG_SHA256=4f2d83c8dcc9c1924a64dbbfd06d9932dfe5b56806905e2c2dd1f30952cfe511
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_UPDATE_TAG_TYPE="newest-tag"
 TERMUX_PKG_DEPENDS="openjdk-21"

@@ -2,9 +2,10 @@ TERMUX_PKG_HOMEPAGE=https://junegunn.github.io/fzf/
 TERMUX_PKG_DESCRIPTION="Command-line fuzzy finder"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="0.76.0"
-TERMUX_PKG_SRCURL="https://github.com/junegunn/fzf/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=9e2d0314b6c580c56a64c23cafa652a61df43ca6682b8dcdc8f03187f452a811
+TERMUX_PKG_VERSION="0.74.5"
+TERMUX_PKG_REVISION=1
+TERMUX_PKG_SRCURL=https://github.com/junegunn/fzf/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz
+TERMUX_PKG_SHA256=5529d08897b85ae773695787c811ff9c9eeee32419c8a297fa1dbe586ed0a27e
 TERMUX_PKG_AUTO_UPDATE=true
 
 # Depend on findutils as fzf uses the -fstype option, which busybox

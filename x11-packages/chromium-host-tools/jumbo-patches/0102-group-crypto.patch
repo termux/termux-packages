@@ -36,6 +36,8 @@ Enable jumbo build for the following component(s)/source_set(s):
  url/BUILD.gn                                  |  3 ++-
  17 files changed, 90 insertions(+), 11 deletions(-)
 
+diff --git a/crypto/BUILD.gn b/crypto/BUILD.gn
+index 57db821..b3ff801 100644
 --- a/crypto/BUILD.gn
 +++ b/crypto/BUILD.gn
 @@ -3,6 +3,7 @@
@@ -46,8 +48,8 @@ Enable jumbo build for the following component(s)/source_set(s):
  import("//crypto/features.gni")
  import("//testing/test.gni")
  
-@@ -43,7 +44,7 @@ rust_static_library("tpm_unittests") {
-   ]
+@@ -15,7 +16,7 @@ buildflag_header("buildflags") {
+   flags = [ "USE_NSS_CERTS=$use_nss_certs" ]
  }
  
 -component("crypto") {
@@ -55,40 +57,46 @@ Enable jumbo build for the following component(s)/source_set(s):
    output_name = "crcrypto"  # Avoid colliding with OpenSSL's libcrypto.
    sources = [
      "aead.cc",
+diff --git a/crypto/unexportable_key.cc b/crypto/unexportable_key.cc
+index 88fba4f..cb0bd64 100644
 --- a/crypto/unexportable_key.cc
 +++ b/crypto/unexportable_key.cc
-@@ -12,6 +12,8 @@
- #include "crypto/apple/unexportable_key_apple.h"
- #endif
+@@ -7,6 +7,8 @@
+ #include "base/check.h"
+ #include "base/functional/bind.h"
  
 +#define g_mock_provider g_mock_provider_unexportable_key
 +
  namespace crypto {
  
  namespace {
-@@ -86,3 +88,5 @@ void SetUnexportableKeyProviderForTesting(
+@@ -92,3 +94,5 @@ void SetUnexportableKeyProviderForTesting(
  
  }  // namespace internal
  }  // namespace crypto
 +
 +#undef g_mock_provider
+diff --git a/crypto/user_verifying_key.cc b/crypto/user_verifying_key.cc
+index 279a7a1..668fd49 100644
 --- a/crypto/user_verifying_key.cc
 +++ b/crypto/user_verifying_key.cc
-@@ -8,6 +8,8 @@
- #include "base/functional/callback.h"
- #include "base/no_destructor.h"
+@@ -6,6 +6,8 @@
+ 
+ #include "base/check.h"
  
 +#define g_mock_provider g_mock_provider_user_verifying_key
 +
  namespace crypto {
  
  namespace {
-@@ -118,3 +120,5 @@ void SetUserVerifyingKeysSupportedOverrideForTesting(
+@@ -94,3 +96,5 @@ void SetUserVerifyingKeyProviderForTesting(
  }  // namespace internal
  
  }  // namespace crypto
 +
 +#undef g_mock_provider
+diff --git a/dbus/BUILD.gn b/dbus/BUILD.gn
+index 5cca90a..105d4c4 100644
 --- a/dbus/BUILD.gn
 +++ b/dbus/BUILD.gn
 @@ -3,13 +3,14 @@
@@ -107,6 +115,8 @@ Enable jumbo build for the following component(s)/source_set(s):
    sources = [
      "bus.cc",
      "bus.h",
+diff --git a/gin/BUILD.gn b/gin/BUILD.gn
+index 44f8c84..ef288ce 100644
 --- a/gin/BUILD.gn
 +++ b/gin/BUILD.gn
 @@ -6,11 +6,12 @@ if (is_android) {
@@ -123,9 +133,9 @@ Enable jumbo build for the following component(s)/source_set(s):
    sources = [
      "arguments.cc",
      "arguments.h",
-@@ -80,6 +81,9 @@ component("gin") {
-     "wrappable.cc",
+@@ -81,6 +82,9 @@ component("gin") {
      "wrappable.h",
+     "wrapper_info.cc",
    ]
 +  jumbo_excluded_sources = [
 +    "converter.cc", # Fail to compile
@@ -133,9 +143,11 @@ Enable jumbo build for the following component(s)/source_set(s):
  
    if (use_partition_alloc) {
      sources += [
+diff --git a/gin/per_isolate_data.cc b/gin/per_isolate_data.cc
+index 9670f9f..9b61b4b 100644
 --- a/gin/per_isolate_data.cc
 +++ b/gin/per_isolate_data.cc
-@@ -46,7 +46,7 @@ static_assert(
+@@ -41,7 +41,7 @@ namespace gin {
  
  PerIsolateData::PerIsolateData(
      Isolate* isolate,
@@ -144,6 +156,8 @@ Enable jumbo build for the following component(s)/source_set(s):
      IsolateHolder::AccessMode access_mode,
      scoped_refptr<base::SingleThreadTaskRunner> task_runner,
      scoped_refptr<base::SingleThreadTaskRunner> user_visible_task_runner,
+diff --git a/google_apis/BUILD.gn b/google_apis/BUILD.gn
+index 6ae1463..603f821 100644
 --- a/google_apis/BUILD.gn
 +++ b/google_apis/BUILD.gn
 @@ -4,6 +4,7 @@
@@ -154,7 +168,7 @@ Enable jumbo build for the following component(s)/source_set(s):
  import("//extensions/buildflags/buildflags.gni")
  import("//google_apis/config.gni")
  import("//testing/test.gni")
-@@ -102,7 +103,7 @@ config("key_defines") {
+@@ -93,7 +94,7 @@
    }
  }
  
@@ -163,9 +177,11 @@ Enable jumbo build for the following component(s)/source_set(s):
    sources = [
      "api_key_cache.cc",
      "api_key_cache.h",
+diff --git a/google_apis/gaia/oauth2_access_token_fetcher_impl.cc b/google_apis/gaia/oauth2_access_token_fetcher_impl.cc
+index c6f8f99..867044d 100644
 --- a/google_apis/gaia/oauth2_access_token_fetcher_impl.cc
 +++ b/google_apis/gaia/oauth2_access_token_fetcher_impl.cc
-@@ -28,6 +28,9 @@
+@@ -27,6 +27,9 @@
  #include "services/network/public/cpp/simple_url_loader.h"
  #include "services/network/public/mojom/url_response_head.mojom.h"
  
@@ -175,16 +191,18 @@ Enable jumbo build for the following component(s)/source_set(s):
  namespace {
  
  constexpr char kGetAccessTokenBodyFormat[] =
-@@ -478,3 +481,6 @@ bool OAuth2AccessTokenFetcherImpl::ParseGetAccessTokenFailureResponse(
+@@ -475,3 +478,6 @@ bool OAuth2AccessTokenFetcherImpl::ParseGetAccessTokenFailureResponse(
  
    return true;
  }
 +
 +#undef kAccessTokenKey
 +#undef kExpiresInKey
+diff --git a/google_apis/gaia/oauth2_mint_token_flow.cc b/google_apis/gaia/oauth2_mint_token_flow.cc
+index 8c84c35..fbf4796 100644
 --- a/google_apis/gaia/oauth2_mint_token_flow.cc
 +++ b/google_apis/gaia/oauth2_mint_token_flow.cc
-@@ -41,6 +41,9 @@
+@@ -38,6 +38,9 @@
  #include "net/http/http_status_code.h"
  #include "services/network/public/mojom/url_response_head.mojom.h"
  
@@ -194,13 +212,15 @@ Enable jumbo build for the following component(s)/source_set(s):
  namespace {
  
  constexpr char kValueFalse[] = "false";
-@@ -737,3 +740,6 @@ OAuth2MintTokenFlow::GetNetworkTrafficAnnotationTag() {
+@@ -665,3 +668,6 @@ OAuth2MintTokenFlow::GetNetworkTrafficAnnotationTag() {
          }
        })");
  }
 +
 +#undef kAccessTokenKey
 +#undef kExpiresInKey
+diff --git a/google_apis/gcm/BUILD.gn b/google_apis/gcm/BUILD.gn
+index b207dd6..457389d 100644
 --- a/google_apis/gcm/BUILD.gn
 +++ b/google_apis/gcm/BUILD.gn
 @@ -2,10 +2,11 @@
@@ -216,9 +236,11 @@ Enable jumbo build for the following component(s)/source_set(s):
    sources = [
      "base/gcm_constants.cc",
      "base/gcm_constants.h",
+diff --git a/google_apis/gcm/engine/instance_id_delete_token_request_handler.cc b/google_apis/gcm/engine/instance_id_delete_token_request_handler.cc
+index 787a636..a791ec8 100644
 --- a/google_apis/gcm/engine/instance_id_delete_token_request_handler.cc
 +++ b/google_apis/gcm/engine/instance_id_delete_token_request_handler.cc
-@@ -8,6 +8,13 @@
+@@ -10,6 +10,13 @@
  #include "base/strings/string_number_conversions.h"
  #include "google_apis/gcm/base/gcm_util.h"
  
@@ -232,7 +254,7 @@ Enable jumbo build for the following component(s)/source_set(s):
  namespace gcm {
  
  namespace {
-@@ -59,3 +66,10 @@ InstanceIDDeleteTokenRequestHandler::ParseResponse(
+@@ -61,3 +68,10 @@ InstanceIDDeleteTokenRequestHandler::ParseResponse(
  }
  
  }  // namespace gcm
@@ -243,9 +265,11 @@ Enable jumbo build for the following component(s)/source_set(s):
 +#undef kScopeKey
 +#undef kExtraScopeKey
 +#undef kTokenPrefix
+diff --git a/google_apis/gcm/engine/unregistration_request.cc b/google_apis/gcm/engine/unregistration_request.cc
+index c9a605d..26c759f 100644
 --- a/google_apis/gcm/engine/unregistration_request.cc
 +++ b/google_apis/gcm/engine/unregistration_request.cc
-@@ -27,6 +27,19 @@
+@@ -25,6 +25,19 @@
  #include "services/network/public/cpp/simple_url_loader.h"
  #include "services/network/public/mojom/url_response_head.mojom.h"
  
@@ -265,7 +289,7 @@ Enable jumbo build for the following component(s)/source_set(s):
  namespace gcm {
  
  namespace {
-@@ -296,3 +309,16 @@ void UnregistrationRequest::OnURLLoadComplete(
+@@ -294,3 +307,16 @@ void UnregistrationRequest::OnURLLoadComplete(
  }
  
  }  // namespace gcm
@@ -282,6 +306,8 @@ Enable jumbo build for the following component(s)/source_set(s):
 +#undef kInternalServerError
 +#undef kDeviceRegistrationError
 +#undef GetStatusFromError
+diff --git a/headless/BUILD.gn b/headless/BUILD.gn
+index 58810cc..601d03e 100644
 --- a/headless/BUILD.gn
 +++ b/headless/BUILD.gn
 @@ -4,6 +4,7 @@
@@ -292,7 +318,7 @@ Enable jumbo build for the following component(s)/source_set(s):
  import("//build/config/python.gni")
  import("//build/util/lastchange.gni")
  import("//build/util/process_version.gni")
-@@ -297,7 +298,7 @@ source_set("headless_utility") {
+@@ -312,7 +313,7 @@
    ]
  }
  
@@ -301,6 +327,8 @@ Enable jumbo build for the following component(s)/source_set(s):
    sources = [
      "lib/browser/command_line_handler.cc",
      "lib/browser/command_line_handler.h",
+diff --git a/ipc/BUILD.gn b/ipc/BUILD.gn
+index ee8324d..a1b6fc3 100644
 --- a/ipc/BUILD.gn
 +++ b/ipc/BUILD.gn
 @@ -4,13 +4,14 @@
@@ -319,7 +347,7 @@ Enable jumbo build for the following component(s)/source_set(s):
    sources = [
      # These are the param_traits sources needed by all platforms,
      # including ios. The rest are added in a conditional block below.
-@@ -62,7 +63,7 @@ component("ipc") {
+@@ -81,7 +82,7 @@ component("ipc") {
    }
  }
  
@@ -328,6 +356,8 @@ Enable jumbo build for the following component(s)/source_set(s):
    sources = [
      "ipc_message.cc",
      "ipc_message.h",
+diff --git a/sql/BUILD.gn b/sql/BUILD.gn
+index 4684b58..b822b18 100644
 --- a/sql/BUILD.gn
 +++ b/sql/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -347,6 +377,8 @@ Enable jumbo build for the following component(s)/source_set(s):
    sources = [
      "database.cc",
      "database.h",
+diff --git a/url/BUILD.gn b/url/BUILD.gn
+index 2ab7a8e..abdcee8 100644
 --- a/url/BUILD.gn
 +++ b/url/BUILD.gn
 @@ -3,6 +3,7 @@

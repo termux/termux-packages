@@ -2,11 +2,12 @@ TERMUX_PKG_HOMEPAGE=https://www.libreoffice.org/
 TERMUX_PKG_DESCRIPTION="Free and open source cross-platform office suite"
 TERMUX_PKG_LICENSE="MPL-2.0, LGPL-3.0"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="26.8.4.1"
+TERMUX_PKG_VERSION="26.8.2.2"
+TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL="https://download.documentfoundation.org/libreoffice/src/${TERMUX_PKG_VERSION%.*}/libreoffice-$TERMUX_PKG_VERSION.tar.xz"
-TERMUX_PKG_SHA256=3414c0f38fe853f91bf69a4cbf6266bf3f70af7067b6de2ab4eebb0f2f723cac
+TERMUX_PKG_SHA256=f0012302d9cc70955bd55890d3aaccf6c55677c4a6a46e1003f996b1b0dae8e7
 TERMUX_PKG_AUTO_UPDATE=true
-TERMUX_PKG_DEPENDS="abseil-cpp, argon2, bison, boost, box2d, clucene, cups, curl, dbus, desktop-file-utils, doxygen, fontconfig, freetype, glib, glm, gpgme, gst-plugins-base, gstreamer, harfbuzz-icu, hicolor-icon-theme, hunspell, libabw, libatomic-ops, libcairo, libcdr, libcmis, libcurl, libe-book, libeot, libepoxy, libepubgen, libetonyek, libexpat, libexttextcat, libfreehand, libglvnd, libgraphite, libhyphen, libicu, libjpeg-turbo, liblangtag, libmspub, libmwaw, libneon, libnspr, libnss, libnumbertext, libodfgen, libpagemaker, libpng, libqxp, libraptor2, librevenge, libstaroffice, libtiff, libtommath, libvisio, libwebp, libwpd, libwpg, libwps, libx11, libxext, libxinerama, libxml2, libxrandr, libxslt, libzmf, libzxing-cpp, littlecms, lpsolve, openjpeg, openldap, openssl, pango, poppler, python, redland, shared-mime-info, which, xdg-utils, xmlsec, zlib"
+TERMUX_PKG_DEPENDS="abseil-cpp, argon2, bison, boost, box2d, clucene, cups, curl, dbus, desktop-file-utils, doxygen, fontconfig, freetype, glib, glm, gpgme, gst-plugins-base, gstreamer, harfbuzz-icu, hicolor-icon-theme, hunspell, libabw, libatomic-ops, libcairo, libcdr, libcmis, libcurl, libe-book, libeot, libepoxy, libepubgen, libetonyek, libexpat, libexttextcat, libfreehand, libglvnd, libgraphite, libhyphen, libicu, libjpeg-turbo, liblangtag, libmspub, libmwaw, libneon, libnspr, libnss, libnumbertext, libodfgen, liborcus, libpagemaker, libpng, libqxp, libraptor2, librevenge, libstaroffice, libtiff, libtommath, libvisio, libwebp, libwpd, libwpg, libwps, libx11, libxext, libxinerama, libxml2, libxrandr, libxslt, libzmf, libzxing-cpp, littlecms, lpsolve, mdds, openjpeg, openldap, openssl, pango, poppler, python, redland, shared-mime-info, which, xdg-utils, xmlsec, zlib"
 TERMUX_PKG_BUILD_DEPENDS="ant, boost-headers, cppunit, gtk3, kf6-kconfig, kf6-kcoreaddons, kf6-ki18n, kf6-kio, kf6-kwindowsystem, qt6-qtbase, qt6-qtbase-cross-tools, qt6-qtmultimedia, postgresql, openjdk-21, openjdk-21-x, unixodbc, mariadb, libc++"
 TERMUX_PKG_RECOMMENDS="gtk3, kf6-kconfig, kf6-kcoreaddons, kf6-ki18n, kf6-kio, kf6-kwindowsystem, openjdk-21, openjdk-21-x, qt6-qtbase, qt6-qtmultimedia"
 TERMUX_PKG_BUILD_IN_SRC=true
@@ -14,7 +15,6 @@ TERMUX_PKG_MAKE_INSTALL_TARGET="distro-pack-install"
 # TODO: remove --disable-skia, some vulkan related compilation error I couldn't solve.
 # TODO: see if we want to add junit pacakge for java unit test and remove --without-junit
 # TODO: remove --disable-python and install python site-packages files if we get any issue related to it in future
-# TODO: switch back to --with-system-mdds and --with-system-orcus (and re-add mdds, liborcus to TERMUX_PKG_DEPENDS) once upstream migrates to mdds 4.x and liborcus 0.22.x
 TERMUX_PKG_EXTRA_CONFIGURE_ARGS="
 --host=$TERMUX_ARCH-linux
 --with-extra-buildid=$TERMUX_PKG_VERSION
@@ -42,13 +42,13 @@ TERMUX_PKG_EXTRA_CONFIGURE_ARGS="
 --without-fonts
 --with-system-libxml
 --with-system-libcdr
---without-system-mdds
+--with-system-mdds
 --without-myspell-dicts
 --with-system-libvisio
 --with-system-libcmis
 --with-system-libmspub
 --with-system-libexttextcat
---without-system-orcus
+--with-system-orcus
 --with-system-liblangtag
 --with-system-libodfgen
 --with-system-libmwaw
@@ -118,32 +118,6 @@ TERMUX_PKG_EXTRA_CONFIGURE_ARGS="
 --with-build-platform-configure-options=--disable-python
 "
 
-termux_pkg_auto_update() {
-	local branch branches latest_version=""
-	# we are doing this because repology keep reporting the version that doesn't exist in
-	# https://download.documentfoundation.org/libreoffice/src
-	# mostly because it report versions from what other distributions are shipping
-	branches="$(
-		curl -fsSL --retry 5 https://download.documentfoundation.org/libreoffice/stable/ |
-			grep -oP 'href="\K[0-9]+(\.[0-9]+)+(?=/")' |
-			sort -rV || true
-	)"
-	for branch in ${branches}; do
-		latest_version="$(
-			curl -fsSL --retry 5 "https://download.documentfoundation.org/libreoffice/src/${branch}/" 2>/dev/null |
-				grep -oP 'href="libreoffice-\K[0-9]+(\.[0-9]+)+(?=\.tar\.xz")' |
-				sort -rV | head -n1 || true
-		)"
-		[[ -n "${latest_version}" ]] && break
-	done
-
-	if [[ -z "$latest_version" ]]; then
-		echo "WARN: Unable to get the latest version." >&2
-		return
-	fi
-	termux_pkg_upgrade_version "${latest_version}"
-}
-
 termux_step_pre_configure() {
 	export KF6INC="$TERMUX_PREFIX/include"
 	export KF6LIB="$TERMUX_PREFIX/lib"
@@ -192,12 +166,6 @@ termux_step_pre_configure() {
 		export LDFLAGS+=" -Wl,$_libgcc_file"
 		export CMAKE_SHARED_LINKER_FLAGS="${CMAKE_SHARED_LINKER_FLAGS:-} $_libgcc_file"
 		export CMAKE_EXE_LINKER_FLAGS="${CMAKE_EXE_LINKER_FLAGS:-} $_libgcc_file"
-	fi
-
-	# aarch64: bundled liborcus needs the compiler-rt outline atomics (__aarch64_ldadd*),
-	# without them dlopen of liborcus fails and Calc cannot load its filters.
-	if [[ "$TERMUX_ARCH" == "aarch64" ]]; then
-		export LDFLAGS+=" -Wl,$($CC -print-libgcc-file-name)"
 	fi
 	# Ensure meson and ninja are available for CONF-FOR-BUILD (host)
 	# which needs them to build internal harfbuzz

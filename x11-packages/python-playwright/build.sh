@@ -1,15 +1,15 @@
-TERMUX_PKG_HOMEPAGE="https://playwright.dev/python"
+TERMUX_PKG_HOMEPAGE=https://playwright.dev/python
 TERMUX_PKG_DESCRIPTION="Python bindings for Playwright browser automation"
-TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Python"
 TERMUX_PKG_LICENSE="Apache-2.0"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
-TERMUX_PKG_VERSION="1.66.1"
+TERMUX_PKG_VERSION="1.64.1"
 TERMUX_PKG_SRCURL="https://github.com/microsoft/playwright-python/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=16c23b858f867fc8441a0bd9379df7097c10bee0d9576b6f77bbf4c47e9461a9
+TERMUX_PKG_SHA256=7fb347825975afdeabbf7284a273d2335fd05e64b6a3ed1ec005afaa7b8696a9
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_EXCLUDED_ARCHES="i686"
 TERMUX_PKG_DEPENDS="playwright, python, python-pip, python-greenlet"
 TERMUX_PKG_PYTHON_COMMON_BUILD_DEPS="setuptools, setuptools-scm, wheel"
+TERMUX_PKG_PYTHON_TARGET_DEPS="pyee"
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_SETUP_PYTHON=true
 

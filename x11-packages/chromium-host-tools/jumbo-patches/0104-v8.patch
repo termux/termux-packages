@@ -46,17 +46,19 @@ Enable jumbo build for the following template(s):
  v8/src/wasm/wrappers.cc                       |   2 +
  35 files changed, 205 insertions(+), 34 deletions(-)
 
+diff --git a/v8/BUILD.gn b/v8/BUILD.gn
+index 05490a65a0..b759021b2a 100644
 --- a/v8/BUILD.gn
 +++ b/v8/BUILD.gn
-@@ -11,6 +11,7 @@ import("//build/config/clang/clang.gni")
+@@ -7,6 +7,7 @@ import("//build/config/arm.gni")
  import("//build/config/coverage/coverage.gni")
  import("//build/config/dcheck_always_on.gni")
  import("//build/config/host_byteorder.gni")
 +import("//build/config/jumbo.gni")
  import("//build/config/mips.gni")
  import("//build/config/riscv.gni")
- import("//build/config/sanitizers/sanitizers.gni")
-@@ -3911,26 +3912,55 @@ v8_cluster_source_set("v8_initializers") {
+ import("//build/config/rust.gni")
+@@ -3101,26 +3102,55 @@ v8_source_set("v8_initializers") {
      }
    }
  
@@ -112,7 +114,7 @@ Enable jumbo build for the following template(s):
    } else if (v8_current_cpu == "mips64" || v8_current_cpu == "mips64el") {
      sources += [
        ### gcmole(mips64el) ###
-@@ -6149,6 +6179,25 @@ v8_compiler_sources = [
+@@ -5200,6 +5229,25 @@ v8_compiler_sources = [
    "src/compiler/zone-stats.cc",
  ]
  
@@ -138,18 +140,7 @@ Enable jumbo build for the following template(s):
  if (!v8_enable_maglev) {
    # When Maglev is not enabled, Turboshaft still needs Maglev's graph builder.
    v8_compiler_sources += [
-@@ -6173,6 +6222,10 @@ if (!v8_enable_maglev) {
-     "src/maglev/maglev-truncation.cc",
-     "src/maglev/turbolev-escape-analysis.cc",
-   ]
-+  v8_compiler_sources_jumbo_excluded += [
-+    # call to 'DestructivelyIntersect' is ambiguous
-+    "src/maglev/maglev-known-node-aspects.cc",
-+  ]
- }
- 
- if (v8_current_cpu == "x86") {
-@@ -6182,6 +6235,11 @@ if (v8_current_cpu == "x86") {
+@@ -5225,6 +5272,11 @@ if (v8_current_cpu == "x86") {
      "src/compiler/backend/ia32/instruction-scheduler-ia32.cc",
      "src/compiler/backend/ia32/instruction-selector-ia32.cc",
    ]
@@ -161,7 +152,7 @@ Enable jumbo build for the following template(s):
  } else if (v8_current_cpu == "x64") {
    v8_compiler_sources += [
      ### gcmole(x64) ###
-@@ -6190,6 +6248,9 @@ if (v8_current_cpu == "x86") {
+@@ -5233,6 +5285,9 @@ if (v8_current_cpu == "x86") {
      "src/compiler/backend/x64/instruction-selector-x64.cc",
      "src/compiler/backend/x64/unwinding-info-writer-x64.cc",
    ]
@@ -171,7 +162,7 @@ Enable jumbo build for the following template(s):
  } else if (v8_current_cpu == "arm") {
    v8_compiler_sources += [
      ### gcmole(arm) ###
-@@ -6198,6 +6259,9 @@ if (v8_current_cpu == "x86") {
+@@ -5241,6 +5296,9 @@ if (v8_current_cpu == "x86") {
      "src/compiler/backend/arm/instruction-selector-arm.cc",
      "src/compiler/backend/arm/unwinding-info-writer-arm.cc",
    ]
@@ -181,7 +172,7 @@ Enable jumbo build for the following template(s):
  } else if (v8_current_cpu == "arm64") {
    v8_compiler_sources += [
      ### gcmole(arm64) ###
-@@ -6206,6 +6270,9 @@ if (v8_current_cpu == "x86") {
+@@ -5249,6 +5307,9 @@ if (v8_current_cpu == "x86") {
      "src/compiler/backend/arm64/instruction-selector-arm64.cc",
      "src/compiler/backend/arm64/unwinding-info-writer-arm64.cc",
    ]
@@ -191,7 +182,7 @@ Enable jumbo build for the following template(s):
  } else if (v8_current_cpu == "mips64" || v8_current_cpu == "mips64el") {
    v8_compiler_sources += [
      ### gcmole(mips64el) ###
-@@ -6279,6 +6346,9 @@ if (v8_enable_webassembly) {
+@@ -5322,6 +5383,9 @@ if (v8_enable_webassembly) {
      "src/compiler/wasm-typer.cc",
      "src/wasm/turboshaft-graph-interface.cc",
    ]
@@ -201,15 +192,15 @@ Enable jumbo build for the following template(s):
  }
  
  if (v8_enable_wasm_simd256_revec) {
-@@ -6312,6 +6382,7 @@ v8_cluster_source_set("v8_compiler_for_mksnapshot_source_set") {
+@@ -5342,6 +5407,7 @@ v8_source_set("v8_compiler_for_mksnapshot_source_set") {
    visibility = [ ":*" ]  # Only targets in this file can depend on this.
  
    sources = v8_compiler_sources
 +  jumbo_excluded_sources = v8_compiler_sources_jumbo_excluded
  
-   exclude_from_cluster = exclude_from_compiler_cluster
- 
-@@ -6355,6 +6426,7 @@ v8_cluster_source_set("v8_compiler") {
+   public_deps = [
+     ":generate_bytecode_builtins_list",
+@@ -5377,6 +5443,7 @@ v8_source_set("v8_compiler") {
  
    if (v8_enable_turbofan) {
      sources = v8_compiler_sources
@@ -217,7 +208,7 @@ Enable jumbo build for the following template(s):
    } else {
      # With Turbofan disabled, we only include the stubbed-out API.
      sources = [ "src/compiler/turbofan-disabled.cc" ]
-@@ -6957,6 +7029,8 @@ v8_cluster_source_set("v8_base_without_compiler") {
+@@ -5935,6 +6002,8 @@ v8_source_set("v8_base_without_compiler") {
      ]
    }
  
@@ -226,18 +217,7 @@ Enable jumbo build for the following template(s):
    if (v8_enable_maglev) {
      sources += [
        "src/maglev/maglev-assembler.cc",
-@@ -6987,6 +7061,10 @@ v8_cluster_source_set("v8_base_without_compiler") {
-       "src/maglev/maglev.cc",
-       "src/maglev/turbolev-escape-analysis.cc",
-     ]
-+    jumbo_excluded_sources += [
-+      # call to 'DestructivelyIntersect' is ambiguous
-+      "src/maglev/maglev-known-node-aspects.cc",
-+    ]
-     if (v8_current_cpu == "arm") {
-       sources += [
-         "src/maglev/arm/maglev-assembler-arm.cc",
-@@ -6997,6 +7075,10 @@ v8_cluster_source_set("v8_base_without_compiler") {
+@@ -5967,6 +6036,10 @@ v8_source_set("v8_base_without_compiler") {
          "src/maglev/arm64/maglev-assembler-arm64.cc",
          "src/maglev/arm64/maglev-ir-arm64.cc",
        ]
@@ -248,7 +228,7 @@ Enable jumbo build for the following template(s):
      } else if (v8_current_cpu == "riscv64") {
        sources += [
          "src/maglev/riscv/maglev-assembler-riscv.cc",
-@@ -7007,6 +7089,10 @@ v8_cluster_source_set("v8_base_without_compiler") {
+@@ -5977,6 +6050,10 @@ v8_source_set("v8_base_without_compiler") {
          "src/maglev/x64/maglev-assembler-x64.cc",
          "src/maglev/x64/maglev-ir-x64.cc",
        ]
@@ -259,11 +239,14 @@ Enable jumbo build for the following template(s):
      } else if (v8_current_cpu == "s390x") {
        sources += [
          "src/maglev/s390/maglev-assembler-s390.cc",
-@@ -7089,6 +7175,12 @@ v8_cluster_source_set("v8_base_without_compiler") {
-       "src/wasm/wasm-wrapper-cache.cc",
+@@ -6055,6 +6132,15 @@ v8_source_set("v8_base_without_compiler") {
+       "src/wasm/wasm-subtyping.cc",
        "src/wasm/well-known-imports.cc",
      ]
 +    jumbo_excluded_sources += [
++      "src/asmjs/asm-js.cc",
++      "src/asmjs/asm-parser.cc",
++      "src/asmjs/asm-scanner.cc",
 +      "src/wasm/wasm-module.cc",
 +
 +      # Too many marco conflictions
@@ -272,7 +255,7 @@ Enable jumbo build for the following template(s):
      if (v8_wasm_random_fuzzers) {
        sources += [
          ### gcmole(all) ###
-@@ -7123,6 +7215,26 @@ v8_cluster_source_set("v8_base_without_compiler") {
+@@ -6089,6 +6175,26 @@ v8_source_set("v8_base_without_compiler") {
      sources += [ "src/heap/reference-summarizer.cc" ]
    }
  
@@ -299,7 +282,7 @@ Enable jumbo build for the following template(s):
    if (v8_current_cpu == "x86") {
      sources += [
        ### gcmole(ia32) ###
-@@ -7230,6 +7342,11 @@ v8_cluster_source_set("v8_base_without_compiler") {
+@@ -6195,6 +6301,11 @@ v8_source_set("v8_base_without_compiler") {
      if (is_win) {
        sources += [ "src/diagnostics/unwinding-info-win64.cc" ]
      }
@@ -311,6 +294,8 @@ Enable jumbo build for the following template(s):
    } else if (v8_current_cpu == "mips64" || v8_current_cpu == "mips64el") {
      sources += [
        ### gcmole(mips64el) ###
+diff --git a/v8/gni/v8.gni b/v8/gni/v8.gni
+index 0ddd653e0e..5d5c7e4083 100644
 --- a/v8/gni/v8.gni
 +++ b/v8/gni/v8.gni
 @@ -8,6 +8,7 @@ import("//build/config/features.gni")
@@ -321,7 +306,7 @@ Enable jumbo build for the following template(s):
  import("//build/config/sanitizers/sanitizers.gni")
  import("//build/config/v8_target_cpu.gni")
  import("//build_overrides/build.gni")
-@@ -467,9 +468,9 @@ template("v8_source_set") {
+@@ -389,9 +390,9 @@ template("v8_source_set") {
        defined(v8_static_library) && v8_static_library && is_win) {
      link_target_type = "split_static_library"
    } else if (defined(v8_static_library) && v8_static_library) {
@@ -331,9 +316,9 @@ Enable jumbo build for the following template(s):
 -    link_target_type = "source_set"
 +    link_target_type = "jumbo_source_set"
    }
- 
    target(link_target_type, target_name) {
-@@ -489,7 +490,7 @@ template("v8_source_set") {
+     forward_variables_from(invoker,
+@@ -410,7 +411,7 @@ template("v8_source_set") {
  }
  
  template("v8_header_set") {
@@ -342,6 +327,8 @@ Enable jumbo build for the following template(s):
      forward_variables_from(invoker, "*", [ "configs" ])
      configs -= v8_remove_configs
      configs += v8_add_configs
+diff --git a/v8/src/baseline/arm/baseline-compiler-arm-inl.h b/v8/src/baseline/arm/baseline-compiler-arm-inl.h
+index 6d99dbe529..d6805a0a05 100644
 --- a/v8/src/baseline/arm/baseline-compiler-arm-inl.h
 +++ b/v8/src/baseline/arm/baseline-compiler-arm-inl.h
 @@ -95,6 +95,8 @@ void BaselineCompiler::VerifyFrameSize() {
@@ -353,9 +340,11 @@ Enable jumbo build for the following template(s):
  }  // namespace baseline
  }  // namespace internal
  }  // namespace v8
+diff --git a/v8/src/baseline/baseline-compiler.cc b/v8/src/baseline/baseline-compiler.cc
+index 45a624a7da..e2073c4aab 100644
 --- a/v8/src/baseline/baseline-compiler.cc
 +++ b/v8/src/baseline/baseline-compiler.cc
-@@ -3120,6 +3120,8 @@ SaveAccumulatorScope::~SaveAccumulatorScope() {
+@@ -2517,6 +2517,8 @@ SaveAccumulatorScope::~SaveAccumulatorScope() {
  #undef RCS_BASELINE_SCOPE
  #undef __
  
@@ -364,9 +353,11 @@ Enable jumbo build for the following template(s):
  }  // namespace baseline
  }  // namespace internal
  }  // namespace v8
+diff --git a/v8/src/compiler/backend/instruction.h b/v8/src/compiler/backend/instruction.h
+index bb743f3552..c4e4cb0348 100644
 --- a/v8/src/compiler/backend/instruction.h
 +++ b/v8/src/compiler/backend/instruction.h
-@@ -534,9 +534,9 @@ class LocationOperand : public InstructionOperand {
+@@ -524,9 +524,9 @@ class LocationOperand : public InstructionOperand {
      return static_cast<int64_t>(value_) >> IndexField::kShift;
    }
  
@@ -378,39 +369,52 @@ Enable jumbo build for the following template(s):
    }
  
    FloatRegister GetFloatRegister() const {
+diff --git a/v8/src/compiler/turboshaft/loop-unrolling-reducer.cc b/v8/src/compiler/turboshaft/loop-unrolling-reducer.cc
+index cc5b406f1b..9fac217286 100644
 --- a/v8/src/compiler/turboshaft/loop-unrolling-reducer.cc
 +++ b/v8/src/compiler/turboshaft/loop-unrolling-reducer.cc
-@@ -11,6 +11,9 @@
- #include "src/compiler/turboshaft/index.h"
+@@ -12,12 +12,12 @@
  #include "src/compiler/turboshaft/loop-finder.h"
  
-+#pragma push_macro("TRACE")
-+#undef TRACE
-+
  #ifdef DEBUG
- #define TRACE(x)                                                               \
+-#define TRACE(x)                                                               \
++#define TRACE_IN_LOOP_UNROLLING_REDUCER(x)                                                               \
    do {                                                                         \
-@@ -611,3 +614,6 @@ StaticCanonicalForLoopMatcher::InvertComparisonOp(CmpOp op) {
- }
+     if (v8_flags.turboshaft_trace_unrolling) StdoutStream() << x << std::endl; \
+   } while (false)
+ #else
+-#define TRACE(x)
++#define TRACE_IN_LOOP_UNROLLING_REDUCER(x)
+ #endif
  
- }  // namespace v8::internal::compiler::turboshaft
-+
-+#undef TRACE
-+#pragma pop_macro("TRACE")
+ namespace v8::internal::compiler::turboshaft {
+@@ -28,7 +28,7 @@
+ void LoopUnrollingAnalyzer::DetectUnrollableLoops() {
+   for (const auto& [start, info] : loop_finder_.LoopHeaders()) {
+     IterationCount iter_count = GetLoopIterationCount(info);
+-    TRACE("LoopUnrollingAnalyzer: loop at "
++    TRACE_IN_LOOP_UNROLLING_REDUCER("LoopUnrollingAnalyzer: loop at "
+           << start->index() << " ==> iter_count=" << iter_count
+           << " op_count=" << loop_finder_.GetLoopInfo(start).op_count
+           << " has_any_call=" << loop_finder_.GetLoopInfo(start).has_any_call);
+diff --git a/v8/src/compiler/turboshaft/wasm-in-js-inlining-reducer-inl.h b/v8/src/compiler/turboshaft/wasm-in-js-inlining-reducer-inl.h
+index 580cc321a0..29c3f8e648 100644
 --- a/v8/src/compiler/turboshaft/wasm-in-js-inlining-reducer-inl.h
 +++ b/v8/src/compiler/turboshaft/wasm-in-js-inlining-reducer-inl.h
-@@ -1213,6 +1213,8 @@ WasmInJSInliningReducer<Next>::CreateJSWasmCallBuiltinContinuationFrameState(
- 
- #include "src/compiler/turboshaft/undef-assembler-macros.inc"
+@@ -1316,6 +1316,8 @@ V<Any> WasmInJSInliningReducer<Next>::TryInlineWasmCall(
+   return emitting_decoder.interface().Result();
+ }
  
 +#undef TRACE
 +
  }  // namespace v8::internal::compiler::turboshaft
  
- #endif  // V8_COMPILER_TURBOSHAFT_WASM_IN_JS_INLINING_REDUCER_INL_H_
+ #include "src/compiler/turboshaft/undef-assembler-macros.inc"
+diff --git a/v8/src/compiler/turboshaft/wasm-load-elimination-reducer.h b/v8/src/compiler/turboshaft/wasm-load-elimination-reducer.h
+index 569d4438b2..d5022dfe4f 100644
 --- a/v8/src/compiler/turboshaft/wasm-load-elimination-reducer.h
 +++ b/v8/src/compiler/turboshaft/wasm-load-elimination-reducer.h
-@@ -657,6 +657,7 @@ class V8_EXPORT_PRIVATE WasmLoadEliminationReducer : public Next {
+@@ -544,6 +544,7 @@ class WasmLoadEliminationReducer : public Next {
    EMIT_OP(StringAsWtf16)
    EMIT_OP(StringPrepareForGetCodeUnit)
    EMIT_OP(AnyConvertExtern)
@@ -418,25 +422,38 @@ Enable jumbo build for the following template(s):
  
    OpIndex REDUCE_INPUT_GRAPH(StructGet)(OpIndex ig_index,
                                          const StructGetOp& op) {
+diff --git a/v8/src/compiler/wasm-compiler.cc b/v8/src/compiler/wasm-compiler.cc
+index b92154e46f..fa1b452c2f 100644
 --- a/v8/src/compiler/wasm-compiler.cc
 +++ b/v8/src/compiler/wasm-compiler.cc
-@@ -63,6 +63,9 @@
- #include "src/wasm/wasm-subtyping.h"
- #include "src/wasm/wasm-tracing.h"
+@@ -70,7 +70,7 @@ namespace {
  
-+#pragma push_macro("TRACE")
-+#undef TRACE
-+
- namespace v8::internal::compiler {
- 
- namespace {
-@@ -650,3 +653,6 @@ AssemblerOptions WasmStubAssemblerOptions() {
+ // Use MachineType::Pointer() over Tagged() to load root pointers because they
+ // do not get compressed.
+-#define LOAD_ROOT(RootName, factory_name)                         \
++#define LOAD_ROOT_IN_WASM_COMPILER(RootName, factory_name)                         \
+   (isolate_ ? graph()->NewNode(mcgraph()->common()->HeapConstant( \
+                   isolate_->factory()->factory_name()))           \
+             : gasm_->LoadImmutable(                               \
+@@ -277,7 +277,7 @@ Node* WasmGraphBuilder::Int32Constant(int32_t value) {
  }
  
+ Node* WasmGraphBuilder::UndefinedValue() {
+-  return LOAD_ROOT(UndefinedValue, undefined_value);
++  return LOAD_ROOT_IN_WASM_COMPILER(UndefinedValue, undefined_value);
+ }
+ 
+ // TODO(ahaas): Merge TrapId with TrapReason.
+@@ -1231,6 +1231,6 @@ AssemblerOptions WasmStubAssemblerOptions() {
+   };
+ }
+ 
+-#undef LOAD_ROOT
++#undef LOAD_ROOT_IN_WASM_COMPILER
+ 
  }  // namespace v8::internal::compiler
-+
-+#undef TRACE
-+#pragma pop_macro("TRACE")
+diff --git a/v8/src/diagnostics/perf-jit.cc b/v8/src/diagnostics/perf-jit.cc
+index c509e4220c..e9ccece0d4 100644
 --- a/v8/src/diagnostics/perf-jit.cc
 +++ b/v8/src/diagnostics/perf-jit.cc
 @@ -37,6 +37,8 @@
@@ -447,19 +464,21 @@ Enable jumbo build for the following template(s):
 +
  #include <memory>
  
- #include "include/v8config.h"
+ #include "src/base/platform/wrappers.h"
+diff --git a/v8/src/handles/global-handles.cc b/v8/src/handles/global-handles.cc
+index af448aa4f2..f9d1b5f3a6 100644
 --- a/v8/src/handles/global-handles.cc
 +++ b/v8/src/handles/global-handles.cc
-@@ -757,7 +757,7 @@ void GlobalHandles::InvokeSecondPassPhantomCallbacks() {
+@@ -756,7 +756,7 @@ void GlobalHandles::InvokeSecondPassPhantomCallbacks() {
    if (scope.CheckReenter()) {
-     TRACE_EVENT("v8", "V8.GCPhantomHandleProcessingCallback");
+     TRACE_EVENT0("v8", "V8.GCPhantomHandleProcessingCallback");
      isolate()->heap()->CallGCPrologueCallbacks(
 -        GCType::kGCTypeProcessWeakCallbacks, kNoGCCallbackFlags,
 +        v8::GCType::kGCTypeProcessWeakCallbacks, kNoGCCallbackFlags,
          GCTracer::Scope::HEAP_EXTERNAL_PROLOGUE);
      {
        TRACE_GC(isolate_->heap()->tracer(),
-@@ -769,7 +769,7 @@ void GlobalHandles::InvokeSecondPassPhantomCallbacks() {
+@@ -768,7 +768,7 @@ void GlobalHandles::InvokeSecondPassPhantomCallbacks() {
        }
      }
      isolate()->heap()->CallGCEpilogueCallbacks(
@@ -468,29 +487,72 @@ Enable jumbo build for the following template(s):
          GCTracer::Scope::HEAP_EXTERNAL_EPILOGUE);
    }
  }
+diff --git a/v8/src/heap/code-range.cc b/v8/src/heap/code-range.cc
+index 246dd07b86..8b6170db92 100644
 --- a/v8/src/heap/code-range.cc
 +++ b/v8/src/heap/code-range.cc
-@@ -21,6 +21,9 @@
- #include "src/diagnostics/unwinding-info-win64.h"
- #endif  // V8_OS_WIN64
- 
-+#pragma push_macro("TRACE")
-+#undef TRACE
-+
- namespace v8 {
- namespace internal {
- 
-@@ -643,6 +646,7 @@ uint8_t* CodeRange::RemapEmbeddedBuiltins(Isolate* isolate,
-   return embedded_blob_code_copy;
+@@ -64,7 +64,7 @@ size_t CodeRange::GetWritableReservedAreaSize() {
+   return kReservedCodeRangePages * MemoryAllocator::GetCommitPageSize();
  }
- #undef TRACE
-+#pragma pop_macro("TRACE")
  
- }  // namespace internal
- }  // namespace v8
+-#define TRACE(...) \
++#define TRACE_IN_CODE_RANGE(...) \
+   if (v8_flags.trace_code_range_allocation) PrintF(__VA_ARGS__)
+ 
+ bool CodeRange::InitReservation(v8::PageAllocator* page_allocator,
+@@ -123,7 +123,7 @@ bool CodeRange::InitReservation(v8::PageAllocator* page_allocator,
+       kMaxPCRelativeCodeRangeInMB > 1024 ? kMaxPCRelativeCodeRangeInMB : 4096;
+   auto preferred_region = GetPreferredRegion(kRadiusInMB, kPageSize);
+ 
+-  TRACE("=== Preferred region: [%p, %p)\n",
++  TRACE_IN_CODE_RANGE("=== Preferred region: [%p, %p)\n",
+         reinterpret_cast<void*>(preferred_region.begin()),
+         reinterpret_cast<void*>(preferred_region.end()));
+ 
+@@ -148,10 +148,10 @@ bool CodeRange::InitReservation(v8::PageAllocator* page_allocator,
+     Address step =
+         RoundDown(preferred_region.size() / kAllocationTries, kPageSize);
+     for (int i = 0; i < kAllocationTries; i++) {
+-      TRACE("=== Attempt #%d, hint=%p\n", i,
++      TRACE_IN_CODE_RANGE("=== Attempt #%d, hint=%p\n", i,
+             reinterpret_cast<void*>(params.requested_start_hint));
+       if (candidate_cage.InitReservation(params)) {
+-        TRACE("=== Attempt #%d (%p): [%p, %p)\n", i,
++        TRACE_IN_CODE_RANGE("=== Attempt #%d (%p): [%p, %p)\n", i,
+               reinterpret_cast<void*>(params.requested_start_hint),
+               reinterpret_cast<void*>(candidate_cage.region().begin()),
+               reinterpret_cast<void*>(candidate_cage.region().end()));
+@@ -176,7 +176,7 @@ bool CodeRange::InitReservation(v8::PageAllocator* page_allocator,
+       params.requested_start_hint = kNullAddress;
+       if (!VirtualMemoryCage::InitReservation(params)) return false;
+     }
+-    TRACE("=== Fallback attempt, hint=%p: [%p, %p)\n",
++    TRACE_IN_CODE_RANGE("=== Fallback attempt, hint=%p: [%p, %p)\n",
+           reinterpret_cast<void*>(params.requested_start_hint),
+           reinterpret_cast<void*>(region().begin()),
+           reinterpret_cast<void*>(region().end()));
+@@ -212,14 +212,14 @@ bool CodeRange::InitReservation(v8::PageAllocator* page_allocator,
+     // the BoundedPageAllocator. Use it if it's big enough.
+     const Address non_allocatable_size = page_allocator_->begin() - base();
+ 
+-    TRACE("=== non-allocatable region: [%p, %p)\n",
++    TRACE_IN_CODE_RANGE("=== non-allocatable region: [%p, %p)\n",
+           reinterpret_cast<void*>(base()),
+           reinterpret_cast<void*>(base() + non_allocatable_size));
+ 
+     // Exclude the first page from allocatable pages if the required writable
+     // area doesn't fit into the non-allocatable area.
+     if (non_allocatable_size < required_writable_area_size) {
+-      TRACE("=== Exclude the first page from allocatable area\n");
++      TRACE_IN_CODE_RANGE("=== Exclude the first page from allocatable area\n");
+       excluded_allocatable_area_size = kPageSize;
+       CHECK(page_allocator_->AllocatePagesAt(page_allocator_->begin(),
+                                              excluded_allocatable_area_size,
+diff --git a/v8/src/heap/minor-mark-sweep.cc b/v8/src/heap/minor-mark-sweep.cc
+index 7dfcaa336c..278397237f 100644
 --- a/v8/src/heap/minor-mark-sweep.cc
 +++ b/v8/src/heap/minor-mark-sweep.cc
-@@ -793,6 +793,8 @@ void MinorMarkSweepCollector::TraceFragmentation() {
+@@ -860,6 +860,8 @@
  
  namespace {
  
@@ -499,7 +561,7 @@ Enable jumbo build for the following template(s):
  // NewSpacePages with more live bytes than this threshold qualify for fast
  // evacuation.
  intptr_t NewSpacePageEvacuationThreshold() {
-@@ -829,6 +831,8 @@ bool ShouldMovePage(NormalPage* p, intptr_t live_bytes, intptr_t wasted_bytes) {
+@@ -896,6 +898,8 @@
    return should_move_page;
  }
  
@@ -508,9 +570,11 @@ Enable jumbo build for the following template(s):
  }  // namespace
  
  void MinorMarkSweepCollector::EvacuateExternalPointerReferencesDuringSweeping(
+diff --git a/v8/src/inspector/BUILD.gn b/v8/src/inspector/BUILD.gn
+index 9a86323237..422ea6032d 100644
 --- a/v8/src/inspector/BUILD.gn
 +++ b/v8/src/inspector/BUILD.gn
-@@ -194,6 +194,7 @@ v8_source_set("inspector") {
+@@ -171,6 +171,7 @@ v8_source_set("inspector") {
      "value-mirror.cc",
      "value-mirror.h",
    ]
@@ -518,6 +582,8 @@ Enable jumbo build for the following template(s):
  }
  
  #Target to generate all .cc files.
+diff --git a/v8/src/libplatform/default-thread-isolated-allocator.cc b/v8/src/libplatform/default-thread-isolated-allocator.cc
+index bda0e43cef..36a365b257 100644
 --- a/v8/src/libplatform/default-thread-isolated-allocator.cc
 +++ b/v8/src/libplatform/default-thread-isolated-allocator.cc
 @@ -16,6 +16,8 @@
@@ -529,9 +595,11 @@ Enable jumbo build for the following template(s):
  #if V8_HAS_PKU_JIT_WRITE_PROTECT
  
  extern int pkey_alloc(unsigned int flags, unsigned int access_rights) V8_WEAK;
+diff --git a/v8/src/maglev/arm/maglev-ir-arm.cc b/v8/src/maglev/arm/maglev-ir-arm.cc
+index d462924aad..37f63d65f8 100644
 --- a/v8/src/maglev/arm/maglev-ir-arm.cc
 +++ b/v8/src/maglev/arm/maglev-ir-arm.cc
-@@ -1164,6 +1164,8 @@ void Return::GenerateCode(MaglevAssembler* masm, const ProcessingState& state) {
+@@ -1097,6 +1097,8 @@ void Return::GenerateCode(MaglevAssembler* masm, const ProcessingState& state) {
    __ Ret();
  }
  
@@ -540,9 +608,11 @@ Enable jumbo build for the following template(s):
  }  // namespace maglev
  }  // namespace internal
  }  // namespace v8
+diff --git a/v8/src/maglev/maglev-assembler-inl.h b/v8/src/maglev/maglev-assembler-inl.h
+index 62f23d0328..6c4c2d016a 100644
 --- a/v8/src/maglev/maglev-assembler-inl.h
 +++ b/v8/src/maglev/maglev-assembler-inl.h
-@@ -648,11 +648,11 @@ void CheckArgs(Args&&... args) {}
+@@ -603,11 +603,11 @@ void CheckArgs(Args&&... args) {}
  
  #endif  // DEBUG
  
@@ -556,20 +626,24 @@ Enable jumbo build for the following template(s):
            masm->Push(std::forward<decltype(stack_args)>(stack_args)...);
          } else {
            masm->PushReverse(std::forward<decltype(stack_args)>(stack_args)...);
+diff --git a/v8/src/maglev/maglev-assembler.cc b/v8/src/maglev/maglev-assembler.cc
+index 71cdaea16b..9009e0f3d3 100644
 --- a/v8/src/maglev/maglev-assembler.cc
 +++ b/v8/src/maglev/maglev-assembler.cc
-@@ -903,6 +903,8 @@ void MaglevAssembler::TryOnStackReplacement(ReduceInterruptBudgetForLoop* node,
+@@ -712,6 +712,8 @@ void MaglevAssembler::TryMigrateInstanceAndMarkMapAsMigrationTarget(
+   save_register_state.DefineSafepoint();
  }
- #undef __
  
 +#undef __
 +
  }  // namespace maglev
  }  // namespace internal
  }  // namespace v8
+diff --git a/v8/src/maglev/maglev-code-generator.cc b/v8/src/maglev/maglev-code-generator.cc
+index 4207c84b70..4d612125e9 100644
 --- a/v8/src/maglev/maglev-code-generator.cc
 +++ b/v8/src/maglev/maglev-code-generator.cc
-@@ -449,7 +449,6 @@ class ParallelMoveResolver {
+@@ -429,7 +429,6 @@ class ParallelMoveResolver {
        // but otherwise this code cannot be compiled by compilers not yet
        // implementing CWG2518.
        static_assert(DecompressIfNeeded && COMPRESS_POINTERS_BOOL);
@@ -577,7 +651,7 @@ Enable jumbo build for the following template(s):
        if (targets.needs_decompression == kNeedsDecompression) {
          __ DecompressTagged(source_reg, source_reg);
        }
-@@ -496,7 +495,6 @@ class ParallelMoveResolver {
+@@ -476,7 +475,6 @@ class ParallelMoveResolver {
        // but otherwise this code cannot be compiled by compilers not yet
        // implementing CWG2518.
        static_assert(DecompressIfNeeded && COMPRESS_POINTERS_BOOL);
@@ -585,29 +659,48 @@ Enable jumbo build for the following template(s):
        if (targets.needs_decompression == kNeedsDecompression) {
          __ DecompressTagged(register_with_slot_value, register_with_slot_value);
          targets.needs_decompression = kDoesNotNeedDecompression;
-@@ -2221,6 +2219,8 @@ Handle<DeoptimizationData> MaglevCodeGenerator::GenerateDeoptimizationData(
+@@ -2130,6 +2128,8 @@ Handle<DeoptimizationData> MaglevCodeGenerator::GenerateDeoptimizationData(
+   return data;
  }
- #undef __
  
 +#undef __
 +
  }  // namespace maglev
  }  // namespace internal
  }  // namespace v8
+diff --git a/v8/src/maglev/maglev-ir.cc b/v8/src/maglev/maglev-ir.cc
+index 3f46599fbb..67e7cec3db 100644
 --- a/v8/src/maglev/maglev-ir.cc
 +++ b/v8/src/maglev/maglev-ir.cc
-@@ -9724,6 +9724,8 @@ compiler::OptionalMapRef VirtualObject::TryGetMapFromSlot(
+@@ -8634,6 +8634,8 @@ RangeType ValueNode::GetRange() const {
+   }
  }
- #undef __
  
 +#undef __
 +
  }  // namespace maglev
  }  // namespace internal
  }  // namespace v8
+diff --git a/v8/src/objects/js-atomics-synchronization.h b/v8/src/objects/js-atomics-synchronization.h
+index 73a03828db..8b458f2fba 100644
+--- a/v8/src/objects/js-atomics-synchronization.h
++++ b/v8/src/objects/js-atomics-synchronization.h
+@@ -27,8 +27,8 @@
+ class WaiterQueueNode;
+ }  // namespace detail
+ 
+-using detail::WaiterQueueLockGuard;
+-using detail::WaiterQueueNode;
++using internal::detail::WaiterQueueLockGuard;
++using internal::detail::WaiterQueueNode;
+ 
+ // JSSynchronizationPrimitive is the base class for JSAtomicsMutex and
+ // JSAtomicsCondition. It contains a 32-bit state field and a pointer to a
+diff --git a/v8/src/objects/js-collator.cc b/v8/src/objects/js-collator.cc
+index 9ee693fa47..6ad43a79eb 100644
 --- a/v8/src/objects/js-collator.cc
 +++ b/v8/src/objects/js-collator.cc
-@@ -54,6 +54,8 @@ Maybe<CaseFirst> GetCaseFirst(Isolate* isolate,
+@@ -53,6 +53,8 @@ Maybe<CaseFirst> GetCaseFirst(Isolate* isolate,
        CaseFirst::kUndefined);
  }
  
@@ -616,15 +709,17 @@ Enable jumbo build for the following template(s):
  // TODO(gsathya): Consider internalizing the value strings.
  void CreateDataPropertyForOptions(Isolate* isolate,
                                    DirectHandle<JSObject> options,
-@@ -627,3 +629,5 @@ const std::set<std::string>& JSCollator::GetAvailableLocales() {
+@@ -597,3 +599,5 @@ const std::set<std::string>& JSCollator::GetAvailableLocales() {
  
  }  // namespace internal
  }  // namespace v8
 +
 +#undef CreateDataPropertyForOptions
+diff --git a/v8/src/objects/js-duration-format.cc b/v8/src/objects/js-duration-format.cc
+index b8d771a686..f729894034 100644
 --- a/v8/src/objects/js-duration-format.cc
 +++ b/v8/src/objects/js-duration-format.cc
-@@ -1161,7 +1161,7 @@ MaybeDirectHandle<String> FormattedToString(
+@@ -1069,7 +1069,7 @@ MaybeDirectHandle<String> FormattedToString(
    return Intl::FormattedToString(isolate, formatted);
  }
  
@@ -633,7 +728,7 @@ Enable jumbo build for the following template(s):
      Isolate* isolate, const icu::FormattedValue& formatted,
      const std::vector<std::vector<Part>>* parts,
      JSDurationFormat::Separator separator) {
-@@ -1224,7 +1224,7 @@ MaybeDirectHandle<JSArray> JSDurationFormat::FormatToParts(
+@@ -1132,7 +1132,7 @@ MaybeDirectHandle<JSArray> JSDurationFormat::FormatToParts(
      Isolate* isolate, DirectHandle<JSDurationFormat> df,
      DirectHandle<Object> duration) {
    const char* method_name = "Intl.DurationFormat.prototype.formatToParts";
@@ -642,6 +737,8 @@ Enable jumbo build for the following template(s):
        isolate, df, duration, method_name);
  }
  
+diff --git a/v8/src/objects/js-list-format.cc b/v8/src/objects/js-list-format.cc
+index d24c39c394..d685118051 100644
 --- a/v8/src/objects/js-list-format.cc
 +++ b/v8/src/objects/js-list-format.cc
 @@ -250,7 +250,7 @@ DirectHandle<String> IcuFieldIdToType(Isolate* isolate, int32_t field_id) {
@@ -662,26 +759,30 @@ Enable jumbo build for the following template(s):
  }
  
  namespace {
+diff --git a/v8/src/objects/js-plural-rules.cc b/v8/src/objects/js-plural-rules.cc
+index 60041add16..1094a8d5a5 100644
 --- a/v8/src/objects/js-plural-rules.cc
 +++ b/v8/src/objects/js-plural-rules.cc
-@@ -21,6 +21,8 @@
- #include "unicode/strenum.h"
- #pragma GCC diagnostic pop
+@@ -222,6 +222,8 @@ MaybeDirectHandle<String> JSPluralRules::ResolvePluralRange(
+   return Intl::ToString(isolate, result);
+ }
  
 +#define CreateDataPropertyForOptions CreateDataPropertyForOptions_JSPluralRules
 +
- namespace v8 {
- namespace internal {
+ namespace {
  
-@@ -235,3 +237,5 @@ const std::set<std::string>& JSPluralRules::GetAvailableLocales() {
+ void CreateDataPropertyForOptions(Isolate* isolate,
+@@ -386,3 +388,5 @@ const std::set<std::string>& JSPluralRules::GetAvailableLocales() {
  
  }  // namespace internal
  }  // namespace v8
 +
 +#undef CreateDataPropertyForOptions
+diff --git a/v8/src/regexp/experimental/experimental-compiler.cc b/v8/src/regexp/experimental/experimental-compiler.cc
+index 7bee9f1179..391dac8cad 100644
 --- a/v8/src/regexp/experimental/experimental-compiler.cc
 +++ b/v8/src/regexp/experimental/experimental-compiler.cc
-@@ -219,7 +219,7 @@ bool ExperimentalCompiler::CanBeHandled(Tree* tree, Flags flags,
+@@ -219,7 +219,7 @@
    return CanBeHandledVisitor::Check(tree, flags, capture_count);
  }
  
@@ -690,7 +791,7 @@ Enable jumbo build for the following template(s):
  
  // A label in bytecode which starts with no known address. The address *must*
  // be bound with `Bind` before the label goes out of scope.
-@@ -1218,7 +1218,7 @@ class CompileVisitor : private Visitor {
+@@ -1218,7 +1218,7 @@
  
  ZoneList<Instruction> ExperimentalCompiler::Compile(Tree* tree, Flags flags,
                                                      Zone* zone) {
@@ -699,9 +800,11 @@ Enable jumbo build for the following template(s):
  }
  
  }  // namespace regexp
+diff --git a/v8/src/regexp/regexp-compiler-tonode.cc b/v8/src/regexp/regexp-compiler-tonode.cc
+index fd5589921d..190e9ee025 100644
 --- a/v8/src/regexp/regexp-compiler-tonode.cc
 +++ b/v8/src/regexp/regexp-compiler-tonode.cc
-@@ -21,6 +21,8 @@
+@@ -18,6 +18,8 @@
  #include "unicode/utypes.h"
  #endif  // V8_INTL_SUPPORT
  
@@ -709,28 +812,30 @@ Enable jumbo build for the following template(s):
 +
  namespace v8 {
  namespace internal {
- namespace regexp {
-@@ -2419,3 +2421,7 @@ Node* Quantifier::ToNode(int min, int max, bool is_greedy, Tree* body,
- }  // namespace regexp
+ 
+@@ -2110,3 +2112,5 @@ RegExpNode* RegExpQuantifier::ToNode(int min, int max, bool is_greedy,
+ 
  }  // namespace internal
  }  // namespace v8
 +
-+#undef TRACE
-+#undef TRACE_WITH_NODE
 +#undef kMaxCodePoint
+diff --git a/v8/src/sandbox/testing.cc b/v8/src/sandbox/testing.cc
+index 52d7395145..d96f56f433 100644
 --- a/v8/src/sandbox/testing.cc
 +++ b/v8/src/sandbox/testing.cc
-@@ -48,6 +48,7 @@
- #undef MAP_TYPE
+@@ -29,6 +29,7 @@
+ #include <sys/mman.h>
  #include <sys/ucontext.h>
  #include <unistd.h>
 +#undef MAP_TYPE
  
  #include "src/base/platform/platform-linux.h"
  #endif  // V8_OS_LINUX
+diff --git a/v8/src/snapshot/read-only-deserializer.cc b/v8/src/snapshot/read-only-deserializer.cc
+index 24e770f1ab..3568071acb 100644
 --- a/v8/src/snapshot/read-only-deserializer.cc
 +++ b/v8/src/snapshot/read-only-deserializer.cc
-@@ -18,6 +18,8 @@
+@@ -14,6 +14,8 @@
  #include "src/snapshot/read-only-serializer-deserializer.h"
  #include "src/snapshot/snapshot-data.h"
  
@@ -739,15 +844,17 @@ Enable jumbo build for the following template(s):
  namespace v8 {
  namespace internal {
  
-@@ -487,3 +489,5 @@ void ReadOnlyDeserializer::PostProcessNewObjects() {
+@@ -428,3 +430,5 @@ void ReadOnlyDeserializer::PostProcessNewObjects() {
  
  }  // namespace internal
  }  // namespace v8
 +
 +#undef NoExternalReferencesCallback
+diff --git a/v8/src/torque/csa-generator.cc b/v8/src/torque/csa-generator.cc
+index 4495f0b100..cc61f718a6 100644
 --- a/v8/src/torque/csa-generator.cc
 +++ b/v8/src/torque/csa-generator.cc
-@@ -13,6 +13,8 @@
+@@ -12,6 +12,8 @@
  #include "src/torque/types.h"
  #include "src/torque/utils.h"
  
@@ -762,18 +869,31 @@ Enable jumbo build for the following template(s):
  }  // namespace v8::internal::torque
 +
 +#undef GetBitFieldSpecialization
+diff --git a/v8/src/utils/sha-256.cc b/v8/src/utils/sha-256.cc
+index 4b1d2bd42b..f55c0b4aec 100644
+--- a/v8/src/utils/sha-256.cc
++++ b/v8/src/utils/sha-256.cc
+@@ -174,3 +174,6 @@ const uint8_t* SHA256_hash(const void* data, size_t len, uint8_t* digest) {
+ 
+ }  // namespace internal
+ }  // namespace v8
++
++#undef ror
++#undef shr
+diff --git a/v8/src/compiler/turboshaft/wasm-revec-reducer.cc b/v8/src/compiler/turboshaft/wasm-revec-reducer.cc
+index ddf3b81c7a..f6548579c7 100644
 --- a/v8/src/compiler/turboshaft/wasm-revec-reducer.cc
 +++ b/v8/src/compiler/turboshaft/wasm-revec-reducer.cc
-@@ -1799,3 +1799,5 @@ void WasmRevecAnalyzer::Print(const char* info) {
- #undef TRACE
+@@ -1620,3 +1620,5 @@ void WasmRevecAnalyzer::Print(const char* info) {
+ }
  
  }  // namespace v8::internal::compiler::turboshaft
 +
 +#undef TRACE
 --- a/v8/src/maglev/maglev-graph-builder.cc
 +++ b/v8/src/maglev/maglev-graph-builder.cc
-@@ -17805,3 +17805,6 @@ void MaglevGraphBuilder::FlushNodesToBlock() { reducer_.FlushNodesToBlock(); }
- #undef TRACE_CANNOT_INLINE
+@@ -16509,3 +16509,6 @@
+ }
  
  }  // namespace v8::internal::maglev
 +
@@ -781,21 +901,62 @@ Enable jumbo build for the following template(s):
 +#undef FAIL
 --- a/v8/src/maglev/maglev-inlining.cc
 +++ b/v8/src/maglev/maglev-inlining.cc
-@@ -508,4 +508,6 @@ ProcessResult ReturnedValueRepresentationSelector::Process(
-   return ProcessResult::kRevisit;
+@@ -411,4 +411,6 @@
+   return ProcessResult::kContinue;
  }
  
 +#undef TRACE
 +
  }  // namespace v8::internal::maglev
+diff --git a/v8/BUILD.gn b/v8/BUILD.gn
+index d91aea71f1..fe232e23b4 100644
+--- a/v8/BUILD.gn
++++ b/v8/BUILD.gn
+@@ -5344,6 +5344,10 @@ if (!v8_enable_maglev) {
+     "src/maglev/maglev-phi-representation-selector.cc",
+     "src/maglev/maglev-truncation.cc",
+   ]
++  v8_compiler_sources_jumbo_excluded += [
++    # call to 'DestructivelyIntersect' is ambiguous
++    "src/maglev/maglev-known-node-aspects.cc",
++  ]
+ }
+ 
+ if (v8_current_cpu == "x86") {
+@@ -6112,6 +6116,10 @@ v8_source_set("v8_base_without_compiler") {
+       "src/maglev/maglev-truncation.cc",
+       "src/maglev/maglev.cc",
+     ]
++    jumbo_excluded_sources += [
++      # call to 'DestructivelyIntersect' is ambiguous
++      "src/maglev/maglev-known-node-aspects.cc",
++    ]
+     if (v8_current_cpu == "arm") {
+       sources += [
+         "src/maglev/arm/maglev-assembler-arm.cc",
+diff --git a/v8/src/compiler/turboshaft/wasm-shuffle-reducer.cc b/v8/src/compiler/turboshaft/wasm-shuffle-reducer.cc
+index 68e56a28b8..d025caf4cb 100644
 --- a/v8/src/compiler/turboshaft/wasm-shuffle-reducer.cc
 +++ b/v8/src/compiler/turboshaft/wasm-shuffle-reducer.cc
-@@ -1085,3 +1085,5 @@ void WasmShuffleAnalyzer::ProcessNarrowShuffle(const Simd128BinopOp& binop) {
- #undef TRACE
+@@ -518,3 +518,5 @@ void WasmShuffleAnalyzer::ProcessShuffle(const Simd128ShuffleOp& shuffle) {
+ }
  
  }  // namespace v8::internal::compiler::turboshaft
 +
 +#undef TRACE
+diff --git a/v8/src/regexp/regexp-compiler-tonode.cc b/v8/src/regexp/regexp-compiler-tonode.cc
+index 24ff99c950..0a3a077905 100644
+--- a/v8/src/regexp/regexp-compiler-tonode.cc
++++ b/v8/src/regexp/regexp-compiler-tonode.cc
+@@ -2329,4 +2329,6 @@ RegExpNode* RegExpQuantifier::ToNode(int min, int max, bool is_greedy,
+ }  // namespace internal
+ }  // namespace v8
+ 
++#undef TRACE
++#undef TRACE_WITH_NODE
+ #undef kMaxCodePoint
+diff --git a/v8/src/codegen/arm64/instructions-arm64.cc b/v8/src/codegen/arm64/instructions-arm64.cc
+index 4ead67d303..6cad6669c2 100644
 --- a/v8/src/codegen/arm64/instructions-arm64.cc
 +++ b/v8/src/codegen/arm64/instructions-arm64.cc
 @@ -9,6 +9,8 @@
@@ -807,16 +968,18 @@ Enable jumbo build for the following template(s):
  namespace v8 {
  namespace internal {
  
-@@ -457,4 +459,6 @@ const char* SVESizeDecoder::Substitute(const char* string) {
+@@ -415,4 +417,6 @@ uint8_t NEONFormatDecoder::PickBits(const uint8_t bits[]) {
  }  // namespace internal
  }  // namespace v8
  
 +#undef RotateRight
 +
  #endif  // V8_TARGET_ARCH_ARM64
+diff --git a/v8/src/compiler/heap-refs.cc b/v8/src/compiler/heap-refs.cc
+index a962ce78f0..5d0cf0fa43 100644
 --- a/v8/src/compiler/heap-refs.cc
 +++ b/v8/src/compiler/heap-refs.cc
-@@ -41,6 +41,8 @@
+@@ -31,6 +31,8 @@
  #include "src/objects/struct-inl.h"
  #include "src/objects/template-objects-inl.h"
  
@@ -825,12 +988,14 @@ Enable jumbo build for the following template(s):
  namespace v8 {
  namespace internal {
  namespace compiler {
-@@ -2871,3 +2873,5 @@ bool DataHandlerRef::IsFastProxyHandler() const {
+@@ -2653,3 +2655,5 @@ unsigned CodeRef::GetInlinedBytecodeSize() const {
  }  // namespace compiler
  }  // namespace internal
  }  // namespace v8
 +
 +#undef Is64
+diff --git a/v8/src/heap/cppgc-internal/concurrent-marker.cc b/v8/src/heap/cppgc-internal/concurrent-marker.cc
+index 4106b61983..861ba29bec 100644
 --- a/v8/src/heap/cppgc-internal/concurrent-marker.cc
 +++ b/v8/src/heap/cppgc-internal/concurrent-marker.cc
 @@ -11,6 +11,8 @@
@@ -848,52 +1013,17 @@ Enable jumbo build for the following template(s):
  }  // namespace cppgc
 +
 +#undef kDefaultDeadlineCheckInterval
---- a/v8/src/maglev/turbolev-escape-analysis.cc
-+++ b/v8/src/maglev/turbolev-escape-analysis.cc
-@@ -22,6 +22,9 @@
- #include "src/maglev/maglev-ir.h"
- #include "src/objects/fixed-primitive-array.h"
+diff --git a/v8/BUILD.gn b/v8/BUILD.gn
+index a02a5ef742..fa5e8f8795 100644
+--- a/v8/BUILD.gn
++++ b/v8/BUILD.gn
+@@ -6657,9 +6657,6 @@ v8_cluster_source_set("v8_base_without_compiler") {
+       "src/wasm/well-known-imports.cc",
+     ]
+     jumbo_excluded_sources += [
+-      "src/asmjs/asm-js.cc",
+-      "src/asmjs/asm-parser.cc",
+-      "src/asmjs/asm-scanner.cc",
+       "src/wasm/wasm-module.cc",
  
-+#pragma push_macro("TRACE")
-+#undef TRACE
-+
- namespace v8::internal::maglev {
- 
- #define TRACE TRACE_ESCAPE_ANALYSIS
-@@ -2070,3 +2073,6 @@ NODE_BASE_LIST(CHECK_SYNCHRONIZED_OVERLOAD)
- }  // namespace
- 
- }  // namespace v8::internal::maglev
-+
-+#undef TRACE
-+#pragma pop_macro("TRACE")
---- a/v8/src/heap/memory-allocator.cc
-+++ b/v8/src/heap/memory-allocator.cc
-@@ -26,6 +26,7 @@
- 
- #if V8_OS_LINUX
- #include <sys/mman.h>
-+#undef MAP_TYPE
- #endif
- 
- namespace v8::internal {
---- a/v8/src/sandbox/sandbox.cc
-+++ b/v8/src/sandbox/sandbox.cc
-@@ -30,6 +30,7 @@
- 
- #if V8_OS_LINUX
- #include <sys/mman.h>
-+#undef MAP_TYPE
- #endif
- 
- namespace v8 {
---- a/v8/src/utils/sha-256.cc
-+++ b/v8/src/utils/sha-256.cc
-@@ -192,4 +192,7 @@ const uint8_t* SHA256_hash(const void* data, size_t len, uint8_t* digest) {
- }  // namespace internal
- }  // namespace v8
- 
-+#undef ror
-+#undef shr
-+
- #endif  // V8_BORINGSSL_SHA256
+       # Too many marco conflictions

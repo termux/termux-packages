@@ -1,11 +1,11 @@
-TERMUX_PKG_HOMEPAGE="https://pkg.go.dev/golang.org/x/tools/cmd/goimports"
+TERMUX_PKG_HOMEPAGE=https://pkg.go.dev/golang.org/x/tools/cmd/goimports
 TERMUX_PKG_DESCRIPTION="Updates Go import lines, adding missing ones and removing unreferenced ones"
-TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Development"
 TERMUX_PKG_LICENSE="BSD"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
-TERMUX_PKG_VERSION="0.54.0"
-TERMUX_PKG_SRCURL="https://github.com/golang/tools/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=80dc8338045e949a871411cd6a782a7c1aded8cd564ec8e3105df4bcb5f6c43a
+TERMUX_PKG_VERSION="0.52.0"
+TERMUX_PKG_REVISION=1
+TERMUX_PKG_SRCURL=https://github.com/golang/tools/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz
+TERMUX_PKG_SHA256=52846a0ad92cde47a8ed152c5f1908f81daa93114c8fa5c10a8f19352af1a1d9
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_UPDATE_VERSION_REGEXP="^v\K[0-9]+\.[0-9]+\.[0-9]+$"
 TERMUX_PKG_BUILD_IN_SRC=true

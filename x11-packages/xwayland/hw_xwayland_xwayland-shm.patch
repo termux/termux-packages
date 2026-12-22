@@ -1,14 +1,13 @@
---- a/hw/xwayland/xwayland-shm.c
-+++ b/hw/xwayland/xwayland-shm.c
++++ ./hw/xwayland/xwayland-shm.c
 @@ -35,6 +35,7 @@
  #include <errno.h>
  #include <string.h>
  #include <stdlib.h>
 +#include <sys/ioctl.h>
  
- #include "os/osdep.h"
- 
-@@ -95,6 +96,46 @@ create_tmpfile_cloexec(char *tmpname)
+ #include "fb.h"
+ #include "pixmapstr.h"
+@@ -93,6 +94,46 @@
      return os_move_fd(fd);
  }
  
@@ -55,7 +54,7 @@
  /*
   * Create a new, unique, anonymous file of the given size, and
   * return the file descriptor for it. The file descriptor is set
-@@ -144,6 +185,9 @@ os_create_anonymous_file(off_t size)
+@@ -142,6 +183,9 @@
          fcntl(fd, F_ADD_SEALS, F_SEAL_SHRINK);
      } else
  #endif

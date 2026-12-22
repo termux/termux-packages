@@ -2,18 +2,12 @@ TERMUX_PKG_HOMEPAGE=https://github.com/marin-m/SongRec
 TERMUX_PKG_DESCRIPTION="Open-source, unofficial Shazam client"
 TERMUX_PKG_LICENSE="GPL-3.0-only"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="0.8.4"
-TERMUX_PKG_REVISION=1
+TERMUX_PKG_VERSION="0.8.0"
 TERMUX_PKG_SRCURL="https://github.com/marin-m/SongRec/archive/refs/tags/$TERMUX_PKG_VERSION.tar.gz"
-TERMUX_PKG_SHA256=63d9bc99a7eed8d40308c8a655c62b39a4acada90804d7e35b3f2d783639b2d6
+TERMUX_PKG_SHA256=abd2cc74a31c8eb63a5d38c2dee24f56dd559b1fd4cab50d82b66a4b9e164eda
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_DEPENDS="gtk4, alsa-lib, alsa-plugins, openssl, ffmpeg, libc++, gettext, glib, pango, libcairo, dbus, hicolor-icon-theme, gdk-pixbuf, libadwaita, pulseaudio, libsoup3"
-TERMUX_PKG_BUILD_DEPENDS="aosp-libs"
-
-termux_step_configure() {
-	:
-}
 
 termux_step_make() {
 	termux_setup_rust
@@ -23,7 +17,6 @@ termux_step_make() {
 	if [[ "$TERMUX_ON_DEVICE_BUILD" == "true" ]]; then
 		local libintl_h="$TERMUX_PREFIX/include/libintl.h"
 	else
-		termux_setup_proot
 		local libintl_h="$TERMUX_STANDALONE_TOOLCHAIN/sysroot/usr/include/libintl.h"
 	fi
 
@@ -73,21 +66,16 @@ termux_step_make_install() {
 	fi
 	install -Dm 755 "target/${CARGO_TARGET_NAME}/$_dir/songrec" "$TERMUX_PREFIX/bin/songrec"
 
-	install -Dm 644 songrec/assets/freedesktop/re.fossplant.songrec.desktop \
+	install -Dm 644 packaging/rootfs/usr/share/applications/re.fossplant.songrec.desktop \
 					"$TERMUX_PREFIX/share/applications/re.fossplant.songrec.desktop"
 
-	cp -r songrec/assets/icons/hicolor "$TERMUX_PREFIX"/share/icons
+	install -Dm 644 packaging/rootfs/usr/share/icons/hicolor/scalable/apps/re.fossplant.songrec.svg \
+					"$TERMUX_PREFIX/share/icons/hicolor/scalable/apps/re.fossplant.songrec.svg"
 
-	install -Dm 644 songrec/assets/freedesktop/re.fossplant.songrec.metainfo.xml \
+	install -Dm 644 packaging/rootfs/usr/share/metainfo/re.fossplant.songrec.metainfo.xml \
 					"$TERMUX_PREFIX/share/metainfo/re.fossplant.songrec.metainfo.xml"
 
+	cp -r packaging/rootfs/usr/share/man -t "$TERMUX_PREFIX/share/"
+
 	install -Dm 644 README.md -t "$TERMUX_PREFIX/share/doc/songrec"
-
-		# from packaging/xtask-mangen/meson.build
-	if [[ "$TERMUX_ON_DEVICE_BUILD" == "false" ]]; then
-		termux-proot-run \
-			"target/${CARGO_TARGET_NAME}/$_dir/xtask-mangen" \
-			"$TERMUX_PREFIX/share/man/man1"
-	fi
-
 }

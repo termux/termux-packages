@@ -1,12 +1,11 @@
-TERMUX_PKG_HOMEPAGE="https://playwright.dev"
+TERMUX_PKG_HOMEPAGE=https://playwright.dev
 TERMUX_PKG_DESCRIPTION="Browser automation library and test runner for JavaScript/TypeScript"
-TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Development"
 TERMUX_PKG_LICENSE="Apache-2.0"
 TERMUX_PKG_LICENSE_FILE="LICENSE, NOTICE"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
-TERMUX_PKG_VERSION="1.66.1"
+TERMUX_PKG_VERSION="1.64.1"
 TERMUX_PKG_SRCURL="https://github.com/microsoft/playwright/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=817ed32360c929742c40ed3b3e0dfc0e4f2c1a4612c0627fb7d70dcfc79c8a19
+TERMUX_PKG_SHA256=4cf21457cd00395c83b29e7f787b72e8b3bb00cee14728c69ac80a12ae42f089
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_EXCLUDED_ARCHES="i686"
 TERMUX_PKG_DEPENDS="chromium, nodejs | nodejs-lts"

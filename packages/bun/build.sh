@@ -1,9 +1,9 @@
-TERMUX_PKG_HOMEPAGE="https://bun.com"
+TERMUX_PKG_HOMEPAGE=https://bun.com
 TERMUX_PKG_DESCRIPTION="Incredibly fast JavaScript runtime, bundler, test runner, and package manager"
-TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Development"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
-TERMUX_PKG_VERSION="1.5.0"
+TERMUX_PKG_VERSION="1.4.4"
+TERMUX_PKG_REVISION=2
 TERMUX_PKG_SRCURL="git+https://github.com/oven-sh/bun"
 TERMUX_PKG_GIT_BRANCH="bun-v$TERMUX_PKG_VERSION"
 TERMUX_PKG_DEPENDS="libicu"

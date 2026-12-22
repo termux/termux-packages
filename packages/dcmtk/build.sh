@@ -1,16 +1,14 @@
-TERMUX_PKG_HOMEPAGE="https://github.com/DCMTK/dcmtk"
+TERMUX_PKG_HOMEPAGE="https://dicom.offis.de/dcmtk"
 TERMUX_PKG_DESCRIPTION="A collection of libraries and applications implementing large parts the DICOM standard"
 TERMUX_PKG_GROUPS="science"
 TERMUX_PKG_LICENSE="BSD 3-Clause"
 TERMUX_PKG_LICENSE_FILE="COPYRIGHT"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_VERSION="3.7.1"
-TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL="https://github.com/DCMTK/dcmtk/archive/refs/tags/DCMTK-$TERMUX_PKG_VERSION.tar.gz"
 TERMUX_PKG_SHA256=38ac8fceebe201921f6c101493e9611ba12fb5c597db7311df26e95d6d6bf39a
 TERMUX_PKG_DEPENDS="libc++, libiconv, libpng, libtiff, libxml2, openssl, zlib"
 TERMUX_PKG_AUTO_UPDATE=true
-TERMUX_PKG_UPDATE_VERSION_REGEXP="^DCMTK-\K\d+\.\d+\.\d+$"
 # As of 3.6.9, libsndfile and openjpeg are detected but not linked against
 TERMUX_PKG_BUILD_DEPENDS="libsndfile, openjpeg"
 TERMUX_PKG_BUILD_IN_SRC=true

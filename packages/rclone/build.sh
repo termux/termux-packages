@@ -2,9 +2,10 @@ TERMUX_PKG_HOMEPAGE=https://rclone.org/
 TERMUX_PKG_DESCRIPTION="rsync for cloud storage"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="1.76.1"
-TERMUX_PKG_SRCURL="https://github.com/rclone/rclone/releases/download/v${TERMUX_PKG_VERSION}/rclone-v${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=94a46df7e1d2ba67c0d7f55e00906f70da14010a449507df8c6b85d59a6fb6f2
+TERMUX_PKG_VERSION="1.75.2"
+TERMUX_PKG_REVISION=1
+TERMUX_PKG_SRCURL=https://github.com/rclone/rclone/releases/download/v${TERMUX_PKG_VERSION}/rclone-v${TERMUX_PKG_VERSION}.tar.gz
+TERMUX_PKG_SHA256=fa64537e7276196310dbb0bcea6330f03b40e5790197b88f14cce6a19f40eb67
 TERMUX_PKG_AUTO_UPDATE=true
 
 termux_step_make_install() {

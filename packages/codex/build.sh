@@ -1,12 +1,11 @@
-TERMUX_PKG_HOMEPAGE="https://github.com/openai/codex"
+TERMUX_PKG_HOMEPAGE=https://github.com/openai/codex
 TERMUX_PKG_DESCRIPTION="Lightweight coding agent that runs in your terminal"
-TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="AI"
 TERMUX_PKG_LICENSE="Apache-2.0, MIT"
 TERMUX_PKG_LICENSE_FILE="../LICENSE, ../NOTICE"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
-TERMUX_PKG_VERSION="0.179.0"
+TERMUX_PKG_VERSION="0.166.0"
 TERMUX_PKG_SRCURL="https://github.com/openai/codex/archive/refs/tags/rust-v$TERMUX_PKG_VERSION.tar.gz"
-TERMUX_PKG_SHA256=98ef2037f59f44e1f2063ec21db3db1ea317a92c73aba212ee05a7d3227f6f57
+TERMUX_PKG_SHA256=718c86dcd7104919f2820aa79db0fa0083b5f240aa16da704f43e4acf7b544e5
 TERMUX_PKG_DEPENDS="git, libc++, openssl"
 TERMUX_PKG_RECOMMENDS="ripgrep"
 TERMUX_PKG_BUILD_IN_SRC=true
@@ -185,11 +184,6 @@ termux_step_make() {
 		export CARGO_TARGET_${env_name}_RUSTFLAGS+=" -C link-arg=$($CC -print-libgcc-file-name)"
 	fi
 
-	# Reduce memory usage on CI: drop LTO and debuginfo, and cap rustc jobs.
-	export CARGO_PROFILE_RELEASE_LTO=off
-	export CARGO_PROFILE_RELEASE_DEBUG=0
-	local _jobs=2
-
 	local _release_opt="--release"
 	if [ "$TERMUX_DEBUG_BUILD" = "true" ]; then
 		_release_opt=
@@ -199,7 +193,7 @@ termux_step_make() {
 		-p codex-cli \
 		--bin codex \
 		${_release_opt} \
-		--jobs "$_jobs" \
+		--jobs $TERMUX_PKG_MAKE_PROCESSES \
 		--target $CARGO_TARGET_NAME
 
 	# codex runs shell commands and writes files through this helper, which it
@@ -208,7 +202,7 @@ termux_step_make() {
 		-p codex-code-mode-host \
 		--bin codex-code-mode-host \
 		${_release_opt} \
-		--jobs "$_jobs" \
+		--jobs $TERMUX_PKG_MAKE_PROCESSES \
 		--target $CARGO_TARGET_NAME
 }
 

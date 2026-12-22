@@ -1,8 +1,10 @@
+diff --git a/files/usr/share/cinnamon/cinnamon-settings/modules/cs_calendar.py b/files/usr/share/cinnamon/cinnamon-settings/modules/cs_calendar.py
+index 2557d07..5254441 100755
 --- a/files/usr/share/cinnamon/cinnamon-settings/modules/cs_calendar.py
 +++ b/files/usr/share/cinnamon/cinnamon-settings/modules/cs_calendar.py
-@@ -12,8 +12,15 @@ try:
- except:
-     pass
+@@ -7,8 +7,15 @@ import pytz
+ import gi
+ import datetime
  import os
 -gi.require_version('TimezoneMap', '1.0')
 -from gi.repository import TimezoneMap
@@ -18,7 +20,7 @@
  
  class Module:
      name = "calendar"
-@@ -32,11 +39,13 @@ class Module:
+@@ -27,11 +34,13 @@ class Module:
              self.sidePage.add_widget(page)
  
              settings = page.add_section(_("Date and Time"))
@@ -37,7 +39,7 @@
  
              self.tz_selector = TimeZoneSelector()
              settings.add_row(self.tz_selector)
-@@ -74,11 +83,13 @@ class Module:
+@@ -69,11 +78,13 @@ class Module:
      def _on_proxy_ready(self):
          self.zone = self.proxy_handler.get_timezone()
          if self.zone is None:
@@ -54,22 +56,22 @@
              self.tz_selector.set_timezone(self.zone)
              self.tz_selector.connect('timezone-changed', self.on_selector_location_changed)
          can_use_ntp, is_using_ntp = self.proxy_handler.get_ntp()
-@@ -104,6 +115,8 @@ class Module:
+@@ -99,6 +110,8 @@ class Module:
              self.gnome_settings.set_string("clock-format", "12h")
  
      def on_map_location_changed(self, *args):
 +        if not HAS_TIMEZONEMAP:
 +            return
-         self.set_timezone(self.tz_map.get_location().props.zone)
+         zone = self.tz_map.get_location().props.zone
+         if zone == self.zone:
+             return
+@@ -112,7 +125,8 @@ class Module:
+             return
  
-     def on_selector_location_changed(self, *args):
-@@ -119,7 +132,8 @@ class Module:
-             else:
-                 self.zone = zone
+         self.set_timezone(zone)
+-        self.tz_map.set_timezone(zone)
++        if HAS_TIMEZONEMAP:
++            self.tz_map.set_timezone(zone)
  
--            self.tz_map.set_timezone(self.zone)
-+            if HAS_TIMEZONEMAP:
-+                self.tz_map.set_timezone(self.zone)
-             self.tz_selector.set_timezone(self.zone)
- 
-         self.proxy_handler.set_timezone(zone, on_done)
+     def set_timezone(self, zone):
+         self.zone = zone

@@ -104,22 +104,15 @@ jobs:
           esac
         }
 
-        # Pull requests are checked out as a merge commit, so look at the PR branch side only
-        # to avoid picking a newer commit from the base branch.
-        head_ref="HEAD"
-        if [ "${{ github.event_name }}" == "pull_request" ]; then
-          head_ref="HEAD^2"
-        fi
-
-        no_build=false
         if [ "${{ github.event_name }}" != "workflow_dispatch" ]; then
           # GitHub sometimes add merge commits at the end
           # To prevent user confusion, filter them with --no-merges
           # Process tag '%ci:no-build' that may be added as line to commit message.
-          # Forces CI to skip building with status 'passed'
-          if grep -qiP '^\s*%ci:no-build\s*$' <(git log --format="%B" -n 1 --no-merges "$head_ref"); then
-            echo "[!] Skipping build as tag '%ci:no-build' was applied to HEAD commit message."
-            no_build=true
+          # Forces CI to cancel current build with status 'passed'
+          if grep -qiP '^\s*%ci:no-build\s*$' <(git log --format="%B" -n 1 --no-merges "HEAD"); then
+            tar cf artifacts/debs-${{ matrix.target_arch }}.tar debs
+            echo "[!] Force exiting as tag '%ci:no-build' was applied to HEAD commit message."
+            exit 0
           fi
 
           for repo_path in $(jq --raw-output 'del(.pkg_format) | keys | .[]' repo.json); do
@@ -219,13 +212,12 @@ jobs:
           fi
         fi
         echo "skip-building=$skip_building" >> $GITHUB_OUTPUT
-        echo "no-build=$no_build" >> $GITHUB_OUTPUT
 
         free_space='false'
         if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
           free_space=${{ github.event.inputs.free-space }}
         else
-          if grep -qiP '^\s*%ci:free-disk\s*$' <(git log --format="%B" -n 1 --no-merges "$head_ref"); then
+          if grep -qiP '^\s*%ci:free-disk\s*$' <(git log --format="%B" -n 1 --no-merges "HEAD"); then
             free_space=true
           fi
         fi
@@ -264,7 +256,7 @@ jobs:
         fi
 
     - name: Enable zram
-      if: ${{ steps.build-info.outputs.skip-building != 'true' && steps.build-info.outputs.no-build != 'true' }}
+      if: ${{ steps.build-info.outputs.skip-building != 'true' }}
       uses: ./.github/actions/zram
       with:
         algorithm: zstd
@@ -279,22 +271,22 @@ jobs:
         docker buildx prune -af
 
     - name: Load Docker image
-      if: ${{ steps.build-info.outputs.free-space == 'true' && steps.build-info.outputs.skip-building != 'true' && steps.build-info.outputs.no-build != 'true' }}
+      if: ${{ steps.build-info.outputs.free-space == 'true' && steps.build-info.outputs.skip-building != 'true' }}
       run: |
         ./scripts/run-docker.sh true
 
     - name: Free additional disk space (if needed)
-      if: ${{ steps.build-info.outputs.free-space == 'true' && steps.build-info.outputs.skip-building != 'true' && steps.build-info.outputs.no-build != 'true' }}
+      if: ${{ steps.build-info.outputs.free-space == 'true' && steps.build-info.outputs.skip-building != 'true' }}
       run: |
         ./scripts/free-space.sh
 
     - name: List packages that are still installed on the server
-      if: ${{ steps.build-info.outputs.free-space == 'true' && steps.build-info.outputs.skip-building != 'true' && steps.build-info.outputs.no-build != 'true' && runner.debug }}
+      if: ${{ steps.build-info.outputs.free-space == 'true' && steps.build-info.outputs.skip-building != 'true' && runner.debug }}
       run: |
         dpkg-query -W -f='${Installed-size} ${Package}\n' | sort -n
 
     - name: List directory size for debug
-      if: ${{ steps.build-info.outputs.free-space == 'true' && steps.build-info.outputs.skip-building != 'true' && steps.build-info.outputs.no-build != 'true' && runner.debug }}
+      if: ${{ steps.build-info.outputs.free-space == 'true' && steps.build-info.outputs.skip-building != 'true' && runner.debug }}
       run: |
         size() {
           echo "Directory size info for '$1':"
@@ -310,7 +302,7 @@ jobs:
         size /var/
 
     - name: Build packages
-      if: ${{ steps.build-info.outputs.skip-building != 'true' && steps.build-info.outputs.no-build != 'true' }}
+      if: ${{ steps.build-info.outputs.skip-building != 'true' }}
       run: |
         declare -a packages=()
         for repo_path in $(jq --raw-output 'del(.pkg_format) | keys | .[]' repo.json); do
@@ -329,9 +321,6 @@ jobs:
     - name: Generate build artifacts
       if: always()
       run: |
-        if [ "${{ steps.build-info.outputs.no-build }}" == "true" ]; then
-          rm -f ./built_*.txt ./deleted_*.txt
-        fi
         test -d termux-packages/output && mv termux-packages/output/* ./output/
 
         for repo in $(jq --raw-output 'del(.pkg_format) | .[].name' repo.json); do
@@ -374,7 +363,7 @@ jobs:
     - name: AppArmor Logs
       if: always()
       run: |
-        sudo dmesg | grep apparmor || true
+        sudo dmesg | grep apparmor
 
   test-buildorder-random:
     permissions:
@@ -403,10 +392,6 @@ jobs:
       run: ./scripts/bin/test-buildorder-random
 
   upload-test:
-    concurrency:
-      group: ${{ github.workflow }}-upload
-      cancel-in-progress: false
-      queue: max
     permissions:
       contents: read
     if: github.repository == 'termux/termux-packages' && github.ref != 'refs/heads/master'
@@ -415,36 +400,28 @@ jobs:
     steps:
     - name: Clone repository
       uses: actions/checkout@v7
-      with:
-        fetch-depth: 2
     - name: Get *.deb files
       uses: actions/download-artifact@v8
       with:
         path: ./
     - name: Check packages using Packages.bz2
       run: |
-        head_ref="HEAD"
-        if [ "${{ github.event_name }}" == "pull_request" ]; then
-          head_ref="HEAD^2"
-        fi
-
         if [ "${{ github.event_name }}" != "workflow_dispatch" ]; then
           # GitHub sometimes add merge commits at the end
           # To prevent user confusion, filter them with --no-merges
           # Process tag '%ci:no-build' that may be added as line to commit message.
           # Forces CI to cancel current build with status 'passed'
-          if grep -qiP '^\s*%ci:no-build\s*$' <(git log --format="%B" -n 1 --no-merges "$head_ref"); then
+          if grep -qiP '^\s*%ci:no-build\s*$' <(git log --format="%B" -n 1 --no-merges "HEAD"); then
             echo "[!] Force exiting as tag '%ci:no-build' was applied to HEAD commit message."
             exit 0
           fi
         fi
 
-        for arch in aarch64 arm i686 x86_64; do
-          mkdir -p "debs-by-arch/$arch"
-          tar xf "debs-$arch-${{ github.sha }}/debs-$arch-${{ github.sha }}.tar" -C "debs-by-arch/$arch"
+        for archive in debs-*/debs-{aarch64,arm,i686,x86_64}-${{ github.sha }}.tar; do
+          tar xf "$archive"
         done
 
-        ./scripts/utils/termux_check_file_conflicts.sh debs debs-by-arch
+        ./scripts/utils/termux_check_file_conflicts.sh debs
 
   upload:
     concurrency:

@@ -2,13 +2,11 @@ TERMUX_PKG_HOMEPAGE=https://unbound.net/
 TERMUX_PKG_DESCRIPTION="A validating, recursive, caching DNS resolver"
 TERMUX_PKG_LICENSE="BSD 3-Clause"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="1.26.3"
-TERMUX_PKG_REVISION=1
-TERMUX_PKG_SRCURL="https://nlnetlabs.nl/downloads/unbound/unbound-${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=9a5d920d9bfbfda561a9e14fad286f3d76906d037c5a152c75c895539da5df04
+TERMUX_PKG_VERSION="1.26.2"
+TERMUX_PKG_SRCURL=https://nlnetlabs.nl/downloads/unbound/unbound-${TERMUX_PKG_VERSION}.tar.gz
+TERMUX_PKG_SHA256=d8ee7aa6bbb3ff1be7d9e57637d0d0ec2f18273a8efff1a0afe2c665858b96f7
 TERMUX_PKG_AUTO_UPDATE=true
-TERMUX_PKG_DEPENDS="libevent, libnghttp2, libngtcp2 (>= 1.26.0-1), openssl (>= 1:4.1.1), resolv-conf"
-TERMUX_PKG_PRE_DEPENDS="openssl (>= 1:4.1.1)"
+TERMUX_PKG_DEPENDS="libevent, libnghttp2, libngtcp2, openssl, resolv-conf"
 TERMUX_PKG_BUILD_DEPENDS="python, swig"
 TERMUX_PKG_BREAKS="unbound (<< 1.17.1-1)"
 TERMUX_PKG_REPLACES="unbound (<< 1.17.1-1)"
@@ -21,7 +19,6 @@ TERMUX_PKG_EXTRA_CONFIGURE_ARGS="
 ac_cv_func_chown=no
 ac_cv_func_chroot=no
 ac_cv_func_getpwnam=no
---disable-gost
 --enable-event-api
 --enable-ipsecmod
 --enable-linux-ip-local-port-range

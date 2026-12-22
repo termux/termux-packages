@@ -1,3 +1,5 @@
+diff --git a/libcinnamon-desktop/gnome-pnp-ids.c b/libcinnamon-desktop/gnome-pnp-ids.c
+index 622bcf9..ceadf05 100644
 --- a/libcinnamon-desktop/gnome-pnp-ids.c
 +++ b/libcinnamon-desktop/gnome-pnp-ids.c
 @@ -21,15 +21,25 @@
@@ -80,6 +82,8 @@
          G_OBJECT_CLASS (gnome_pnp_ids_parent_class)->finalize (object);
  }
  
+diff --git a/meson.build b/meson.build
+index 8243a5d..b345acd 100644
 --- a/meson.build
 +++ b/meson.build
 @@ -41,7 +41,7 @@ xkbconf = dependency('xkeyboard-config')
@@ -89,9 +93,9 @@
 -udev    = dependency('libudev')
 +udev    = dependency('libudev',         required: false)
  
- # Bubblewrap + seccomp sandbox for external thumbnailers.
- # Coupled: bwrap-only (without seccomp) is not a configuration we ship.
-@@ -67,7 +67,6 @@ cinnamon_deps = [
+ cinnamon_deps = [
+   gdk_pixb,
+@@ -50,7 +50,6 @@ cinnamon_deps = [
    gtk,
    math,
    systemd,
@@ -99,9 +103,9 @@
    x11,
    xext,
    xkbconf,
-@@ -79,6 +78,10 @@ if have_bwrap
-   cinnamon_deps += [seccomp, fontconfig]
- endif
+@@ -58,6 +57,10 @@ cinnamon_deps = [
+   xrandr,
+ ]
  
 +if udev.found()
 +  cinnamon_deps += udev
@@ -110,19 +114,18 @@
  use_alsa = get_option('alsa')
  
  xkb_base = xkbconf.get_variable(pkgconfig: 'xkb_base')
-@@ -103,6 +106,7 @@ conf.set('HAVE_GETTEXT',        true)
+@@ -96,6 +99,7 @@ conf.set('HAVE_GETTEXT',        true)
  conf.set('HAVE_INTROSPECTION',  true)
  conf.set('HAVE_SYSTEMD',        systemd.found())
  conf.set('HAVE_TIMERFD',        cc.has_function('timerfd_create'))
 +conf.set('HAVE_UDEV',           udev.found())
  conf.set('HAVE_XLOCALE',        cc.has_header('xlocale.h'))
  conf.set('HAVE_USELOCALE',      cc.has_function('uselocale'))
- conf.set('HAVE_BWRAP',          have_bwrap)
-@@ -142,6 +146,7 @@ message('\n'.join([
-   '        Use *_DISABLE_DEPRECATED:     @0@'.format(get_option('deprecation_warnings')),
+ ################################################################################
+@@ -136,5 +140,6 @@ message('\n'.join([
+   '        Use PNP files:                ' + pnp_message,
    '        Use ALSA:                     ' + '@0@'.format(use_alsa),
    '        systemd:                      @0@'.format(systemd.found()),
 +  '        udev:                         @0@'.format(udev.found()),
-   '        bubblewrap + seccomp sandbox: @0@'.format(have_bwrap),
    '',
  ]))

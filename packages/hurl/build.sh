@@ -1,10 +1,8 @@
-TERMUX_PKG_HOMEPAGE="https://hurl.dev"
+TERMUX_PKG_HOMEPAGE=https://hurl.dev
 TERMUX_PKG_DESCRIPTION="Command line tool that runs and tests HTTP requests defined in a plain text format"
-TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Networking"
 TERMUX_PKG_LICENSE="Apache-2.0"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="8.1.0"
-TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL="https://github.com/Orange-OpenSource/hurl/archive/refs/tags/${TERMUX_PKG_VERSION}.tar.gz"
 TERMUX_PKG_SHA256=2e45678806a8a1c7307d4b4298b11aab6d947799bdce986c67fd9c693dac98a5
 TERMUX_PKG_AUTO_UPDATE=true

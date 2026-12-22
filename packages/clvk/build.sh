@@ -2,12 +2,11 @@ TERMUX_PKG_HOMEPAGE=https://github.com/kpet/clvk
 TERMUX_PKG_DESCRIPTION="Experimental implementation of OpenCL on Vulkan"
 TERMUX_PKG_LICENSE="Apache-2.0"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_GIT_COMMIT=4e82a06274786c957b15153e88a57f03f9dd9aaa
-TERMUX_PKG_GIT_VERSION_CHECK=false
-TERMUX_PKG_GIT_COMMIT_DATE=20261207
-_COMMIT_TIME=172423
-TERMUX_PKG_VERSION="0.0.20261207.172423"
-TERMUX_PKG_SRCURL="git+https://github.com/kpet/clvk"
+_COMMIT=3c155df22f9c30ef2c096469e9fc382d023aa899
+_COMMIT_DATE=20261020
+_COMMIT_TIME=193740
+TERMUX_PKG_VERSION="0.0.20261020.193740"
+TERMUX_PKG_SRCURL=git+https://github.com/kpet/clvk
 TERMUX_PKG_GIT_BRANCH=main
 TERMUX_PKG_DEPENDS="libc++, vulkan-loader"
 TERMUX_PKG_BUILD_DEPENDS="vulkan-headers, vulkan-loader-android"
@@ -34,7 +33,7 @@ termux_pkg_auto_update() {
 		echo "WARN: Unable to get latest commit from upstream" >&2
 		return
 	fi
-	if [[ "${latest_commit}" == "${TERMUX_PKG_GIT_COMMIT}" ]]; then
+	if [[ "${latest_commit}" == "${_COMMIT}" ]]; then
 		echo "INFO: No update needed. Already at version '${TERMUX_PKG_VERSION}'."
 		return
 	fi
@@ -51,7 +50,7 @@ termux_pkg_auto_update() {
 	local latest_version="0.0.${latest_commit_date}.${latest_commit_time}"
 
 	local current_date_epoch=$(date "+%s")
-	local _COMMIT_DATE_epoch=$(date -d "${TERMUX_PKG_GIT_COMMIT_DATE}" "+%s")
+	local _COMMIT_DATE_epoch=$(date -d "${_COMMIT_DATE}" "+%s")
 	local current_date_diff=$(((current_date_epoch-_COMMIT_DATE_epoch)/(60*60*24)))
 	local cooldown_days=14
 	if [[ "${current_date_diff}" -lt "${cooldown_days}" ]]; then
@@ -72,8 +71,8 @@ termux_pkg_auto_update() {
 	fi
 
 	# unlikely to happen
-	if [[ "${latest_commit_date}" -lt "${TERMUX_PKG_GIT_COMMIT_DATE}" || \
-		"${latest_commit_date}" -eq "${TERMUX_PKG_GIT_COMMIT_DATE}" && "${latest_commit_time}" -lt "${_COMMIT_TIME}" ]]; then
+	if [[ "${latest_commit_date}" -lt "${_COMMIT_DATE}" || \
+		"${latest_commit_date}" -eq "${_COMMIT_DATE}" && "${latest_commit_time}" -lt "${_COMMIT_TIME}" ]]; then
 		termux_error_exit "
 		ERROR: Upstream is older than current package version!
 		ERROR: Please report to upstream!
@@ -95,7 +94,8 @@ termux_pkg_auto_update() {
 }
 
 termux_step_post_get_source() {
-	git checkout "${TERMUX_PKG_GIT_COMMIT}"
+	git fetch --unshallow
+	git checkout "${_COMMIT}"
 	git submodule update --init --recursive --depth=1
 	git clean -ffxd
 	./external/clspv/utils/fetch_sources.py --deps llvm --shallow

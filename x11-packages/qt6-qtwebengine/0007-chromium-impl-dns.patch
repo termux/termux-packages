@@ -11,7 +11,7 @@
  #include "net/dns/dns_config_service_linux.h"
  
  #include <netdb.h>
-@@ -542,3 +546,8 @@ std::unique_ptr<DnsConfigService> DnsConfigService::CreateSystemService() {
+@@ -528,3 +532,8 @@
  }
  
  }  // namespace net
@@ -33,7 +33,7 @@
  #define USE_RES_NINIT
 --- a/src/3rdparty/chromium/net/dns/public/resolv_reader.cc
 +++ b/src/3rdparty/chromium/net/dns/public/resolv_reader.cc
-@@ -61,6 +61,8 @@ std::optional<std::vector<IPEndPoint>> GetNameservers(
+@@ -37,6 +37,8 @@
      const struct __res_state& res) {
    std::vector<IPEndPoint> nameservers;
  
@@ -42,7 +42,7 @@
    if (!(res.options & RES_INIT))
      return std::nullopt;
  
-@@ -117,6 +119,12 @@ std::optional<std::vector<IPEndPoint>> GetNameservers(
+@@ -93,6 +95,12 @@
    }
  #endif
  

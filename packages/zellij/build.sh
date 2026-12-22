@@ -2,10 +2,10 @@ TERMUX_PKG_HOMEPAGE="https://zellij.dev/"
 TERMUX_PKG_DESCRIPTION="A terminal workspace with batteries included"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Jonathan Lei <me@xjonathan.dev>"
-TERMUX_PKG_VERSION="0.46.1"
+TERMUX_PKG_VERSION="0.45.1"
 TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL="https://github.com/zellij-org/zellij/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=f512621f3f54970ba46fc736e0f6581a438db9da1e5c3a8b69b314296f938a80
+TERMUX_PKG_SHA256=5cbe711437d2a61afd9287165f6aca0bcccb9ab1473633665a5b11ed55467852
 TERMUX_PKG_DEPENDS="openssl"
 TERMUX_PKG_BUILD_DEPENDS="zlib"
 TERMUX_PKG_BUILD_IN_SRC=true
@@ -39,8 +39,7 @@ termux_step_pre_configure() {
 }
 
 termux_step_make() {
-	cargo build --jobs ${TERMUX_PKG_MAKE_PROCESSES} --target ${CARGO_TARGET_NAME} --release \
-		--no-default-features --features plugins_from_target,vendored_curl,web_server_capability
+	cargo build --jobs ${TERMUX_PKG_MAKE_PROCESSES} --target ${CARGO_TARGET_NAME} --release
 }
 
 termux_step_make_install() {

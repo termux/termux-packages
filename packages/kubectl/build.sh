@@ -2,9 +2,9 @@ TERMUX_PKG_HOMEPAGE=https://kubernetes.io/
 TERMUX_PKG_DESCRIPTION="Kubernetes.io client binary"
 TERMUX_PKG_LICENSE="Apache-2.0"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="1.38.0"
-TERMUX_PKG_SRCURL="https://dl.k8s.io/v$TERMUX_PKG_VERSION/kubernetes-src.tar.gz"
-TERMUX_PKG_SHA256=82f1b8950c8847204fac4c523b61b984fc5bb564fd0cec2c58e7674587c5fd26
+TERMUX_PKG_VERSION="1.37.2"
+TERMUX_PKG_SRCURL=https://dl.k8s.io/v$TERMUX_PKG_VERSION/kubernetes-src.tar.gz
+TERMUX_PKG_SHA256=d4c61f7fd7adeb0bdfcc58add0ec929646b19314c316a524b2e3c7d3d4c4ff3f
 TERMUX_PKG_AUTO_UPDATE=true
 
 termux_step_get_source() {

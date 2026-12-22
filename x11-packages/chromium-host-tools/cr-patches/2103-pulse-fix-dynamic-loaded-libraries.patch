@@ -1,9 +1,9 @@
 --- a/media/audio/pulse/pulse_util.cc
 +++ b/media/audio/pulse/pulse_util.cc
-@@ -43,8 +43,12 @@ constexpr char kBrowserDisplayName[] = "chromium-browser";
+@@ -44,8 +44,12 @@
  
  #if defined(DLOPEN_PULSEAUDIO)
- constexpr base::FilePath::CharType kPulseLib[] =
+ static const base::FilePath::CharType kPulseLib[] =
 +#ifdef __TERMUX__
 +    FILE_PATH_LITERAL("libpulse.so");
 +#else
@@ -15,7 +15,7 @@
    pa_threaded_mainloop_stop(mainloop);
 --- a/third_party/webrtc/modules/audio_device/linux/pulseaudiosymboltable_linux.cc
 +++ b/third_party/webrtc/modules/audio_device/linux/pulseaudiosymboltable_linux.cc
-@@ -32,7 +32,11 @@
+@@ -30,7 +30,11 @@
  namespace webrtc {
  namespace adm_linux_pulse {
  
