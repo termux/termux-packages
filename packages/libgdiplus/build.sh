@@ -1,0 +1,10 @@
+TERMUX_PKG_HOMEPAGE="https://gitlab.winehq.org/mono/libgdiplus"
+TERMUX_PKG_DESCRIPTION="Open source implementation of the GDI+ API"
+TERMUX_PKG_LICENSE="MIT"
+TERMUX_PKG_MAINTAINER="@CosmyBeyondStars"
+TERMUX_PKG_VERSION="6.2"
+TERMUX_PKG_SRCURL="https://dl.winehq.org/mono/sources/libgdiplus/libgdiplus-${TERMUX_PKG_VERSION}.tar.gz"
+TERMUX_PKG_SHA256=683adb7d99d03f6ee7985173a206a2243f76632682334ced4cae2fcd20c83bc9
+TERMUX_PKG_AUTO_UPDATE=true
+TERMUX_PKG_DEPENDS="fontconfig, freetype, glib, libcairo, libexif, libjpeg-turbo, libpng, libtiff, libx11"
+TERMUX_PKG_BUILD_DEPENDS="gettext, libtool"
