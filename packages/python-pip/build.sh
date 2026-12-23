@@ -7,7 +7,7 @@ TERMUX_PKG_SRCURL="https://github.com/pypa/pip/archive/refs/tags/$TERMUX_PKG_VER
 TERMUX_PKG_SHA256=473560fcf21033b6f9f5cf30429c1a3f9da3839bcc85bb3b7c2e15c819ea03fe
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_UPDATE_TAG_TYPE="newest-tag"
-TERMUX_PKG_UPDATE_VERSION_REGEXP='\d+(?:\.\d+){1,2}(?!b)' # matches '25.3', '25.3.1' but not '26.0b1'
+TERMUX_PKG_UPDATE_VERSION_REGEXP='^\d+(\.\d+){1,2}$' # matches '25.3', '25.3.1' but not '26.0b1'
 TERMUX_PKG_DEPENDS="ca-certificates, python (>= 3.11.1-1)"
 TERMUX_PKG_RECOMMENDS="clang, make, pkg-config"
 TERMUX_PKG_BREAKS="python (<< 3.11.1-1)"

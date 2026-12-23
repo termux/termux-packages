@@ -7,7 +7,7 @@ TERMUX_PKG_VERSION="1.41.0"
 TERMUX_PKG_SRCURL="https://github.com/Azure/azure-dev/archive/refs/tags/azure-dev-cli_${TERMUX_PKG_VERSION}.tar.gz"
 TERMUX_PKG_SHA256=0d7dc570a65122425be514e92422611c0e6dba81da088ce48f6b5009f665ab76
 TERMUX_PKG_AUTO_UPDATE=true
-TERMUX_PKG_UPDATE_VERSION_REGEXP="\d+\.\d+\.\d+"
+TERMUX_PKG_UPDATE_VERSION_REGEXP="^azure-dev-cli_\K\d+\.\d+\.\d+$"
 TERMUX_PKG_BUILD_IN_SRC=true
 
 termux_step_make() {
