@@ -10,7 +10,7 @@ TERMUX_PKG_SRCURL="https://github.com/rustsec/rustsec/archive/refs/tags/cargo-au
 TERMUX_PKG_SHA256=9d3950c98058e14c3ee82d73632581dc12d2e0f655c270169ce95ab3bc9d0cc7
 TERMUX_PKG_DEPENDS="ca-certificates"
 TERMUX_PKG_AUTO_UPDATE=true
-TERMUX_PKG_UPDATE_VERSION_REGEXP="cargo-audit/v\K[0-9]+\.[0-9]+\.[0-9]+"
+TERMUX_PKG_UPDATE_VERSION_REGEXP="^cargo-audit/v\K\d+\.\d+\.\d+$"
 TERMUX_PKG_BUILD_IN_SRC=true
 
 termux_step_pre_configure() {

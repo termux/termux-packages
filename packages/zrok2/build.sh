@@ -7,7 +7,7 @@ TERMUX_PKG_SRCURL="https://github.com/openziti/zrok/releases/download/v${TERMUX_
 TERMUX_PKG_SHA256=764ea725f5d9e0e6d4f408b6f979c4946f4f39c91cd1b7ed7168e341eb323cda
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_AUTO_UPDATE=true
-TERMUX_PKG_UPDATE_VERSION_REGEXP='^v\K2\.\d+\.\d+'
+TERMUX_PKG_UPDATE_VERSION_REGEXP='^v\K2\.\d+\.\d+$'
 
 termux_step_configure() {
 	:

@@ -12,7 +12,7 @@ TERMUX_PKG_NO_STATICSPLIT=true
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_HOSTBUILD=true
 TERMUX_PKG_AUTO_UPDATE=true
-TERMUX_PKG_UPDATE_VERSION_REGEXP="\d+"
+TERMUX_PKG_UPDATE_VERSION_REGEXP="^wasi-sdk-\K\d+$"
 
 termux_step_post_get_source() {
 	# match "clang -print-resource-dir"

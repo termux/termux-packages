@@ -7,7 +7,7 @@ TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL="https://github.com/libexif/libexif/releases/download/v${TERMUX_PKG_VERSION}/libexif-${TERMUX_PKG_VERSION}.tar.gz"
 TERMUX_PKG_SHA256=985d04b8d361fe85acc9a95b949e0bfc4b8b979adace559a6fbdc528be7ec9e5
 TERMUX_PKG_AUTO_UPDATE=true
-TERMUX_PKG_UPDATE_VERSION_REGEXP="\d+.\d+.\d+"
+TERMUX_PKG_UPDATE_VERSION_REGEXP="^v\K\d+\.\d+\.\d+$"
 TERMUX_PKG_BREAKS="libexif-dev"
 TERMUX_PKG_REPLACES="libexif-dev"
 
