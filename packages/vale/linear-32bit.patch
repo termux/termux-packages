@@ -1,0 +1,24 @@
+--- a/internal/regex/linear.go
++++ b/internal/regex/linear.go
+@@ -260,7 +260,7 @@ const (
+ 
+ // tooMuch reports whether asking about s is more work than is ever begun.
+ func (l *lazyLinear) tooMuch(s string) bool {
+-	return l.size*len(s) > linearMost
++	return int64(l.size)*int64(len(s)) > linearMost
+ }
+ 
+ // timed runs a search that cannot be stopped, and gives up waiting for one
+@@ -278,10 +278,10 @@ func timed[T any](re *Regexp, s string, search func() T) T {
+ // Only a large pattern on a long subject can take that long, so only that
+ // is run on a goroutine of its own, and the largest are not begun.
+ func Aside[T any](states, n int, limit time.Duration, search func() T) (T, error) {
+-	if states*n < linearWork || limit <= 0 {
++	if int64(states)*int64(n) < linearWork || limit <= 0 {
+ 		return search(), nil
+ 	}
+-	if states*n > linearMost {
++	if int64(states)*int64(n) > linearMost {
+ 		var none T
+ 		return none, outOfTime(limit)
+ 	}
