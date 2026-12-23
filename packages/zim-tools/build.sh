@@ -1,0 +1,9 @@
+TERMUX_PKG_HOMEPAGE="https://openzim.org"
+TERMUX_PKG_DESCRIPTION="Various ZIM command line tools"
+TERMUX_PKG_LICENSE="GPL-3.0"
+TERMUX_PKG_MAINTAINER="@CosmyBeyondStars"
+TERMUX_PKG_VERSION="3.8.0"
+TERMUX_PKG_SRCURL="https://github.com/openzim/zim-tools/archive/refs/tags/${TERMUX_PKG_VERSION}.tar.gz"
+TERMUX_PKG_SHA256=9681f24b9873691f55807efcb9c3758ad000d2fe70b38ca967dd53495dca1bbe
+TERMUX_PKG_DEPENDS="docopt, gumbo-parser, kainjow-mustache, libicu, libmagic, libzim, zlib"
+TERMUX_PKG_AUTO_UPDATE=true
