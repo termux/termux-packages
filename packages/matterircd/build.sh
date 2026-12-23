@@ -2,9 +2,9 @@ TERMUX_PKG_HOMEPAGE=https://github.com/42wim/matterircd
 TERMUX_PKG_DESCRIPTION="Connect to your mattermost or slack using your IRC-client of choice"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="0.36.0"
+TERMUX_PKG_VERSION="0.37.0"
 TERMUX_PKG_SRCURL="https://github.com/42wim/matterircd/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=08627cb6096d36ec0846fe3a80ddac800199788b9780558c3ac550ae98ba6237
+TERMUX_PKG_SHA256=8538a6994241d3fab5dc74b71db50827d07e1e5bf2debee4f8cc1ca426c7a60a
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_AUTO_UPDATE=true
 
