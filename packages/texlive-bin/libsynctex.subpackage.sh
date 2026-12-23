@@ -4,5 +4,5 @@ include/synctex/
 lib/libsynctex.so*
 lib/pkgconfig/synctex.pc
 "
-TERMUX_SUBPKG_DEPENDS="zlib"
+TERMUX_SUBPKG_DEPENDS="libandroid-complex-math, zlib"
 
