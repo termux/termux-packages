@@ -1,0 +1,469 @@
+--- a/src/ffi.ts
++++ b/src/ffi.ts
+@@ -37,6 +37,20 @@
+ } from "./fff-api.js";
+ import { createGrepCursor, err } from "./fff-api.js";
+ 
++/**
++ * Read a native pointer field exactly.
++ *
++ * `read.ptr` returns a JS Number, which loses precision above 2^53 - 1.
++ * On Android 11+ Bionic/Scudo returns tagged heap pointers (e.g. 0xb4...),
++ * so a rounded pointer causes crashes in later FFI calls. Read the raw u64
++ * as a BigInt instead; Bun FFI and CString both accept BigInt pointers.
++ */
++type NativePtr = Pointer | bigint;
++
++function readPtr(base: NativePtr | number, offset: number): bigint {
++  return read.u64(base, offset);
++}
++
+ /** Grep mode constants matching the C API (u8). */
+ const GREP_MODE_PLAIN = 0;
+ const GREP_MODE_REGEX = 1;
+@@ -375,13 +389,12 @@
+ }
+ 
+ /**
+- * Read a C string from a pointer
+- * Note: read.ptr() returns number but CString expects Pointer - we cast through unknown
++ * Read a C string from a pointer.
++ * BigInt pointers are kept intact for platforms with tagged pointers.
+  */
+-function readCString(pointer: Pointer | number | null): string | null {
+-  if (pointer === null || pointer === 0) return null;
+-  // CString constructor accepts Pointer, but read.ptr returns number
+-  // Cast through unknown for runtime compatibility
++function readCString(pointer: NativePtr | number | null): string | null {
++  if (pointer === null || pointer === 0 || pointer === 0n) return null;
++  // Cast through unknown so both Pointer and bigint addresses are accepted
+   return new CString(pointer as unknown as Pointer).toString();
+ }
+ 
+@@ -430,8 +443,8 @@
+ const FCO_ENABLE_HOME_DIR_SCANNING = 81;
+ 
+ function readResultEnvelope(
+-  resultPtr: Pointer | null,
+-): { success: true; handlePtr: number; intValue: number } | Result<never> {
++  resultPtr: NativePtr | null,
++): { success: true; handlePtr: bigint; intValue: number } | Result<never> {
+   if (resultPtr === null) {
+     return err("FFI returned null pointer");
+   }
+@@ -440,38 +453,38 @@
+   const library = loadLibrary();
+ 
+   if (!success) {
+-    const errorPtr = read.ptr(resultPtr, RES_ERROR);
++    const errorPtr = readPtr(resultPtr, RES_ERROR);
+     const errorMsg = readCString(errorPtr) || "Unknown error";
+     library.symbols.fff_free_result(resultPtr);
+     return err(errorMsg);
+   }
+ 
+-  const handlePtr = read.ptr(resultPtr, RES_HANDLE);
++  const handlePtr = readPtr(resultPtr, RES_HANDLE);
+   const intValue = Number(read.i64(resultPtr, RES_INT_VALUE));
+   library.symbols.fff_free_result(resultPtr);
+   return { success: true, handlePtr, intValue };
+ }
+ 
+ /** Parse a FffResult that carries a bool in int_value (0 = false, nonzero = true). */
+-function parseBoolResult(resultPtr: Pointer | null): Result<boolean> {
++function parseBoolResult(resultPtr: NativePtr | null): Result<boolean> {
+   const envelope = readResultEnvelope(resultPtr);
+   if (!("success" in envelope)) return envelope;
+   return { ok: true, value: envelope.intValue !== 0 };
+ }
+ 
+ /** Parse a FffResult that carries an integer in int_value. */
+-function parseIntResult(resultPtr: Pointer | null): Result<number> {
++function parseIntResult(resultPtr: NativePtr | null): Result<number> {
+   const envelope = readResultEnvelope(resultPtr);
+   if (!("success" in envelope)) return envelope;
+   return { ok: true, value: envelope.intValue };
+ }
+ 
+ /** Parse a FffResult that carries a string in handle (freed with fff_free_string). */
+-function parseStringResult(resultPtr: Pointer | null): Result<string | null> {
++function parseStringResult(resultPtr: NativePtr | null): Result<string | null> {
+   const envelope = readResultEnvelope(resultPtr);
+   if (!("success" in envelope)) return envelope;
+ 
+-  if (envelope.handlePtr === 0) return { ok: true, value: null };
++  if (envelope.handlePtr === 0n) return { ok: true, value: null };
+ 
+   const library = loadLibrary();
+   const str = readCString(envelope.handlePtr);
+@@ -480,11 +493,11 @@
+ }
+ 
+ /** Parse a FffResult that carries a JSON string in handle. */
+-function parseJsonResult<T>(resultPtr: Pointer | null): Result<T> {
++function parseJsonResult<T>(resultPtr: NativePtr | null): Result<T> {
+   const envelope = readResultEnvelope(resultPtr);
+   if (!("success" in envelope)) return envelope;
+ 
+-  if (envelope.handlePtr === 0) return { ok: true, value: undefined as T };
++  if (envelope.handlePtr === 0n) return { ok: true, value: undefined as T };
+ 
+   const library = loadLibrary();
+   const jsonStr = readCString(envelope.handlePtr);
+@@ -500,7 +513,7 @@
+ }
+ 
+ /** Parse a FffResult with no payload (void, success/error only). */
+-function parseVoidResult(resultPtr: Pointer | null): Result<void> {
++function parseVoidResult(resultPtr: NativePtr | null): Result<void> {
+   const envelope = readResultEnvelope(resultPtr);
+   if (!("success" in envelope)) return envelope;
+   return { ok: true, value: undefined };
+@@ -578,17 +591,16 @@
+   const success = read.u8(resultPtr, RES_SUCCESS) !== 0;
+ 
+   if (success) {
+-    const handlePtr = read.ptr(resultPtr, RES_HANDLE);
+-    const handle = handlePtr as unknown as Pointer;
++    const handle = readPtr(resultPtr, RES_HANDLE);
+     library.symbols.fff_free_result(resultPtr);
+ 
+-    if (!handle || handle === (0 as unknown as Pointer)) {
++    if (handle === 0n) {
+       return err("fff_create_instance_with returned null handle");
+     }
+ 
+-    return { ok: true, value: handle };
++    return { ok: true, value: asPtr(handle) };
+   } else {
+-    const errorPtr = read.ptr(resultPtr, RES_ERROR);
++    const errorPtr = readPtr(resultPtr, RES_ERROR);
+     const errorMsg = readCString(errorPtr) || "Unknown error";
+     library.symbols.fff_free_result(resultPtr);
+     return err(errorMsg);
+@@ -660,19 +672,19 @@
+ const SC_SIZE_OF = 48;
+ 
+ /** Cast a number (raw address from pointer math) to Pointer for read.*. */
+-function asPtr(n: number): Pointer {
++function asPtr(n: number | bigint): Pointer {
+   return n as unknown as Pointer;
+ }
+ 
+ /**
+  * Read an FffFileItem struct at the given raw address.
+  */
+-function readFileItemStruct(p: number): FileItem {
++function readFileItemStruct(p: number | bigint): FileItem {
+   const pp = asPtr(p);
+   return {
+-    relativePath: readCString(read.ptr(pp, FI_RELPATH)) ?? "",
+-    fileName: readCString(read.ptr(pp, FI_FNAME)) ?? "",
+-    gitStatus: readCString(read.ptr(pp, FI_GIT)) ?? "",
++    relativePath: readCString(readPtr(pp, FI_RELPATH)) ?? "",
++    fileName: readCString(readPtr(pp, FI_FNAME)) ?? "",
++    gitStatus: readCString(readPtr(pp, FI_GIT)) ?? "",
+     size: Number(read.u64(pp, FI_SIZE)),
+     modified: Number(read.u64(pp, FI_MODIFIED)),
+     accessFrecencyScore: Number(read.i64(pp, FI_ACCESS)),
+@@ -684,7 +696,7 @@
+ /**
+  * Read an FffScore struct at the given raw address.
+  */
+-function readScoreStruct(p: number): Score {
++function readScoreStruct(p: number | bigint): Score {
+   const pp = asPtr(p);
+   return {
+     total: read.i32(pp, SC_TOTAL),
+@@ -696,14 +708,14 @@
+     currentFilePenalty: read.i32(pp, SC_CURFILE),
+     comboMatchBoost: read.i32(pp, SC_COMBO),
+     exactMatch: read.u8(pp, SC_EXACT) !== 0,
+-    matchType: readCString(read.ptr(pp, SC_MTYPE)) ?? "",
++    matchType: readCString(readPtr(pp, SC_MTYPE)) ?? "",
+   };
+ }
+ 
+ /**
+  * Parse an FffSearchResult from a raw pointer, then free native memory.
+  */
+-function parseSearchResult(resultPtr: Pointer | null): Result<SearchResult> {
++function parseSearchResult(resultPtr: NativePtr | null): Result<SearchResult> {
+   if (resultPtr === null) {
+     return err("FFI returned null pointer");
+   }
+@@ -711,7 +723,7 @@
+   const envelope = readResultEnvelope(resultPtr);
+   if (!("success" in envelope)) return envelope;
+ 
+-  if (envelope.handlePtr === 0) {
++  if (envelope.handlePtr === 0n) {
+     return err("fff_search returned null search result");
+   }
+ 
+@@ -719,8 +731,8 @@
+   const count = read.u32(hp, SR_COUNT);
+   const totalMatched = read.u32(hp, SR_MATCHED);
+   const totalFiles = read.u32(hp, SR_TOTAL);
+-  const itemsBase = read.ptr(hp, SR_ITEMS);
+-  const scoresBase = read.ptr(hp, SR_SCORES);
++  const itemsBase = readPtr(hp, SR_ITEMS);
++  const scoresBase = readPtr(hp, SR_SCORES);
+ 
+   // Read location
+   const locTag = read.u8(hp, SR_LOC_TAG);
+@@ -749,8 +761,8 @@
+   const scores: Score[] = [];
+ 
+   for (let i = 0; i < count; i++) {
+-    items.push(readFileItemStruct(itemsBase + i * FI_SIZE_OF));
+-    scores.push(readScoreStruct(scoresBase + i * SC_SIZE_OF));
++    items.push(readFileItemStruct(itemsBase + BigInt(i * FI_SIZE_OF)));
++    scores.push(readScoreStruct(scoresBase + BigInt(i * SC_SIZE_OF)));
+   }
+ 
+   // Free native search result
+@@ -779,11 +791,11 @@
+ /**
+  * Read an FffDirItem struct at the given raw address.
+  */
+-function readDirItemStruct(p: number): DirItem {
++function readDirItemStruct(p: number | bigint): DirItem {
+   const pp = asPtr(p);
+   return {
+-    relativePath: readCString(read.ptr(pp, DI_RELPATH)) ?? "",
+-    dirName: readCString(read.ptr(pp, DI_DIRNAME)) ?? "",
++    relativePath: readCString(readPtr(pp, DI_RELPATH)) ?? "",
++    dirName: readCString(readPtr(pp, DI_DIRNAME)) ?? "",
+     maxAccessFrecency: read.i32(pp, DI_MAX_FRECENCY),
+   };
+ }
+@@ -791,7 +803,7 @@
+ /**
+  * Parse an FffDirSearchResult from a raw FffResult pointer, then free native memory.
+  */
+-function parseDirSearchResult(resultPtr: Pointer | null): Result<DirSearchResult> {
++function parseDirSearchResult(resultPtr: NativePtr | null): Result<DirSearchResult> {
+   if (resultPtr === null) {
+     return err("FFI returned null pointer");
+   }
+@@ -799,7 +811,7 @@
+   const envelope = readResultEnvelope(resultPtr);
+   if (!("success" in envelope)) return envelope;
+ 
+-  if (envelope.handlePtr === 0) {
++  if (envelope.handlePtr === 0n) {
+     return err("fff_search_directories returned null search result");
+   }
+ 
+@@ -815,12 +827,12 @@
+ 
+   for (let i = 0; i < count; i++) {
+     const itemPtr = library.symbols.fff_dir_search_result_get_item(hp, i);
+-    if (itemPtr !== null && (itemPtr as unknown as number) !== 0) {
+-      items.push(readDirItemStruct(itemPtr as unknown as number));
++    if (itemPtr) {
++      items.push(readDirItemStruct(itemPtr));
+     }
+     const scorePtr = library.symbols.fff_dir_search_result_get_score(hp, i);
+-    if (scorePtr !== null && (scorePtr as unknown as number) !== 0) {
+-      scores.push(readScoreStruct(scorePtr as unknown as number));
++    if (scorePtr) {
++      scores.push(readScoreStruct(scorePtr));
+     }
+   }
+ 
+@@ -859,7 +871,7 @@
+ /**
+  * Read an FffMixedItem struct at the given raw address and return a MixedItem.
+  */
+-function readMixedItemStruct(p: number): MixedItem {
++function readMixedItemStruct(p: number | bigint): MixedItem {
+   const pp = asPtr(p);
+   const itemType = read.u8(pp, MI_TYPE);
+ 
+@@ -868,8 +880,8 @@
+     return {
+       type: "directory",
+       item: {
+-        relativePath: readCString(read.ptr(pp, MI_RELPATH)) ?? "",
+-        dirName: readCString(read.ptr(pp, MI_DISPLAY)) ?? "",
++        relativePath: readCString(readPtr(pp, MI_RELPATH)) ?? "",
++        dirName: readCString(readPtr(pp, MI_DISPLAY)) ?? "",
+         maxAccessFrecency: Number(read.i64(pp, MI_ACCESS)),
+       },
+     };
+@@ -879,9 +891,9 @@
+   return {
+     type: "file",
+     item: {
+-      relativePath: readCString(read.ptr(pp, MI_RELPATH)) ?? "",
+-      fileName: readCString(read.ptr(pp, MI_DISPLAY)) ?? "",
+-      gitStatus: readCString(read.ptr(pp, MI_GIT)) ?? "",
++      relativePath: readCString(readPtr(pp, MI_RELPATH)) ?? "",
++      fileName: readCString(readPtr(pp, MI_DISPLAY)) ?? "",
++      gitStatus: readCString(readPtr(pp, MI_GIT)) ?? "",
+       size: Number(read.u64(pp, MI_SIZE)),
+       modified: Number(read.u64(pp, MI_MODIFIED)),
+       accessFrecencyScore: Number(read.i64(pp, MI_ACCESS)),
+@@ -894,7 +906,7 @@
+ /**
+  * Parse an FffMixedSearchResult from a raw FffResult pointer, then free native memory.
+  */
+-function parseMixedSearchResult(resultPtr: Pointer | null): Result<MixedSearchResult> {
++function parseMixedSearchResult(resultPtr: NativePtr | null): Result<MixedSearchResult> {
+   if (resultPtr === null) {
+     return err("FFI returned null pointer");
+   }
+@@ -902,7 +914,7 @@
+   const envelope = readResultEnvelope(resultPtr);
+   if (!("success" in envelope)) return envelope;
+ 
+-  if (envelope.handlePtr === 0) {
++  if (envelope.handlePtr === 0n) {
+     return err("fff_search_mixed returned null search result");
+   }
+ 
+@@ -944,12 +956,12 @@
+ 
+   for (let i = 0; i < count; i++) {
+     const itemPtr = library.symbols.fff_mixed_search_result_get_item(hp, i);
+-    if (itemPtr !== null && (itemPtr as unknown as number) !== 0) {
+-      items.push(readMixedItemStruct(itemPtr as unknown as number));
++    if (itemPtr) {
++      items.push(readMixedItemStruct(itemPtr));
+     }
+     const scorePtr = library.symbols.fff_mixed_search_result_get_score(hp, i);
+-    if (scorePtr !== null && (scorePtr as unknown as number) !== 0) {
+-      scores.push(readScoreStruct(scorePtr as unknown as number));
++    if (scorePtr) {
++      scores.push(readScoreStruct(scorePtr));
+     }
+   }
+ 
+@@ -1025,12 +1037,12 @@
+ /**
+  * Read a C string array (char**) at the given pointer, with `count` elements.
+  */
+-function readCStringArray(base: number, count: number): string[] {
+-  if (count === 0 || base === 0) return [];
++function readCStringArray(base: number | bigint, count: number): string[] {
++  if (count === 0 || base === 0 || base === 0n) return [];
+   const result: string[] = [];
+   const bp = asPtr(base);
+   for (let i = 0; i < count; i++) {
+-    const strPtr = read.ptr(bp, i * 8); // each pointer is 8 bytes
++    const strPtr = readPtr(bp, i * 8); // each pointer is 8 bytes
+     result.push(readCString(strPtr) ?? "");
+   }
+   return result;
+@@ -1039,13 +1051,13 @@
+ /**
+  * Read an FffGrepMatch struct at the given raw address.
+  */
+-function readGrepMatchStruct(p: number): GrepMatch {
++function readGrepMatchStruct(p: number | bigint): GrepMatch {
+   const pp = asPtr(p);
+-  const matchRangesPtr = read.ptr(pp, GM_MATCH_RANGES);
++  const matchRangesPtr = readPtr(pp, GM_MATCH_RANGES);
+   const matchRangesCount = read.u32(pp, GM_MR_COUNT);
+   const matchRanges: [number, number][] = [];
+   for (let i = 0; i < matchRangesCount; i++) {
+-    const base = matchRangesPtr + i * MR_SIZE;
++    const base = matchRangesPtr + BigInt(i * MR_SIZE);
+     const bp = asPtr(base);
+     matchRanges.push([read.u32(bp, MR_START), read.u32(bp, MR_END)]);
+   }
+@@ -1055,10 +1067,10 @@
+   const ctxAfterCount = read.u32(pp, GM_CTX_A_COUNT);
+ 
+   const match: GrepMatch = {
+-    relativePath: readCString(read.ptr(pp, GM_RELPATH)) ?? "",
+-    fileName: readCString(read.ptr(pp, GM_FNAME)) ?? "",
+-    gitStatus: readCString(read.ptr(pp, GM_GIT)) ?? "",
+-    lineContent: readCString(read.ptr(pp, GM_LINE_CONTENT)) ?? "",
++    relativePath: readCString(readPtr(pp, GM_RELPATH)) ?? "",
++    fileName: readCString(readPtr(pp, GM_FNAME)) ?? "",
++    gitStatus: readCString(readPtr(pp, GM_GIT)) ?? "",
++    lineContent: readCString(readPtr(pp, GM_LINE_CONTENT)) ?? "",
+     size: Number(read.u64(pp, GM_SIZE)),
+     modified: Number(read.u64(pp, GM_MODIFIED)),
+     totalFrecencyScore: Number(read.i64(pp, GM_TOTAL_FR)),
+@@ -1075,10 +1087,10 @@
+     match.fuzzyScore = read.u16(pp, GM_FUZZY_SCORE);
+   }
+   if (ctxBeforeCount > 0) {
+-    match.contextBefore = readCStringArray(read.ptr(pp, GM_CTX_BEFORE), ctxBeforeCount);
++    match.contextBefore = readCStringArray(readPtr(pp, GM_CTX_BEFORE), ctxBeforeCount);
+   }
+   if (ctxAfterCount > 0) {
+-    match.contextAfter = readCStringArray(read.ptr(pp, GM_CTX_AFTER), ctxAfterCount);
++    match.contextAfter = readCStringArray(readPtr(pp, GM_CTX_AFTER), ctxAfterCount);
+   }
+   if (read.u8(pp, GM_IS_DEFINITION) !== 0) {
+     match.isDefinition = true;
+@@ -1090,11 +1102,11 @@
+ /**
+  * Parse an FffGrepResult from a raw FffResult pointer, then free native memory.
+  */
+-function parseGrepResult(resultPtr: Pointer | null): Result<GrepResult> {
++function parseGrepResult(resultPtr: NativePtr | null): Result<GrepResult> {
+   const envelope = readResultEnvelope(resultPtr);
+   if (!("success" in envelope)) return envelope;
+ 
+-  if (envelope.handlePtr === 0) {
++  if (envelope.handlePtr === 0n) {
+     return err("grep returned null result");
+   }
+ 
+@@ -1105,13 +1117,13 @@
+   const totalFiles = read.u32(hp, GR_TOTAL_FILES);
+   const filteredFileCount = read.u32(hp, GR_FILTERED);
+   const nextFileOffset = read.u32(hp, GR_NEXT_OFFSET);
+-  const regexErrPtr = read.ptr(hp, GR_REGEX_ERR);
++  const regexErrPtr = readPtr(hp, GR_REGEX_ERR);
+   const regexFallbackError = readCString(regexErrPtr) ?? undefined;
+-  const itemsBase = read.ptr(hp, GR_ITEMS);
++  const itemsBase = readPtr(hp, GR_ITEMS);
+ 
+   const items: GrepMatch[] = [];
+   for (let i = 0; i < count; i++) {
+-    items.push(readGrepMatchStruct(itemsBase + i * GM_SIZE_OF));
++    items.push(readGrepMatchStruct(itemsBase + BigInt(i * GM_SIZE_OF)));
+   }
+ 
+   loadLibrary().symbols.fff_free_grep_result(hp);
+@@ -1342,7 +1354,7 @@
+   const envelope = readResultEnvelope(resultPtr);
+   if (!("success" in envelope)) return envelope;
+ 
+-  if (envelope.handlePtr === 0) {
++  if (envelope.handlePtr === 0n) {
+     return err("scan progress returned null");
+   }
+ 
+@@ -1399,8 +1411,8 @@
+  * Ownership of the batch transfers to JS at callback time, so this MUST be
+  * called exactly once per delivered batch pointer.
+  */
+-export function readWatchEventBatch(batchPtr: Pointer | number | null): WatchEvent[] {
+-  if (batchPtr === null || (batchPtr as unknown as number) === 0) {
++export function readWatchEventBatch(batchPtr: NativePtr | number | null): WatchEvent[] {
++  if (batchPtr === null || batchPtr === 0 || batchPtr === 0n) {
+     return [];
+   }
+ 
+--- a/src/download.ts
++++ b/src/download.ts
+@@ -57,8 +57,9 @@
+   const packageName = getNpmPackageName();
+ 
+   try {
+-    // Use createRequire to resolve the platform package's location
+-    const require = createRequire(join(getPackageDir(), "package.json"));
++    // Resolve from the current file location first so bundled/standalone
++    // layouts can ship the native package in a sibling node_modules directory.
++    const require = createRequire(join(getCurrentDir(), "package.json"));
+     const packageJsonPath = require.resolve(`${packageName}/package.json`);
+     const packageDir = dirname(packageJsonPath);
+     const binaryPath = join(packageDir, getLibFilename());

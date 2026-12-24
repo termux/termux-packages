@@ -4,6 +4,7 @@ TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="AI"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="2.6.7"
+TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL="https://github.com/anomalyco/opencode/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
 TERMUX_PKG_SHA256=0f77d5d2b259c8149bc89bbb5ef4d18cc659f336c64bca553aa8f103f2ef1f1c
 TERMUX_PKG_AUTO_UPDATE=true
@@ -175,6 +176,16 @@ termux_step_make() {
 		--filter '@opencode/cli' --filter '@opencode/app' \
 		--os='*' --cpu='*' --libc='*' --ignore-scripts
 
+	# Android's Scudo tags heap pointers above 2^53; @ff-labs/fff-bun reads
+	# pointer fields with read.ptr() (JS Number), rounding them and crashing the
+	# next FFI call. Backport the BigInt pointer fix (upstream fff#1052) and
+	# resolve the packaged Android native library from the bundle directory.
+	local fff_pkg
+	fff_pkg="$(find node_modules/.bun -path '*/node_modules/@ff-labs/fff-bun' -type d)"
+	[[ "$(printf '%s\n' "$fff_pkg" | wc -l)" == 1 && -n "$fff_pkg" ]] ||
+		termux_error_exit "Expected exactly one @ff-labs/fff-bun package dir, got: $fff_pkg"
+	patch -p1 -d "$fff_pkg" -i "$TERMUX_PKG_BUILDER_DIR/android-fff-pointers.diff"
+
 	__swap_native "*/@opentui/core-linux-${_ARCH}-musl/libopentui.so" "$_LIBOPENTUI"
 	__swap_native "*/@opencode/pty-linux-${_ARCH}-musl/bin/opencode-pty" "$_PTY_BIN"
 	__swap_native "*/bun-pty/rust-pty/target/release/${_PTY_LIB}" "$_RUST_PTY_LIB"
@@ -195,9 +206,17 @@ termux_step_make_install() {
 	local out="$TERMUX_PKG_SRCDIR/packages/cli/dist/cli-linux-${_ARCH}-android/lib"
 	[[ -f "$out/index.js" ]] || termux_error_exit "Bundle not found in $out"
 
+	# @ff-labs/fff-bun resolves the Android native library through the package
+	# lookup from its bundle directory, so ship it alongside the bundle.
+	local fff_android
+	fff_android="$(find "$TERMUX_PKG_SRCDIR/node_modules/.bun" -path '*/node_modules/@ff-labs/fff-bin-android-arm64' -type d)"
+	[[ "$(printf '%s\n' "$fff_android" | wc -l)" == 1 && -n "$fff_android" ]] ||
+		termux_error_exit "Expected exactly one @ff-labs/fff-bin-android-arm64 dir, got: $fff_android"
+
 	rm -rf "$_INSTALL_DIR"
-	install -d "$_INSTALL_DIR"
+	install -d "$_INSTALL_DIR/node_modules/@ff-labs"
 	cp -a "$out/." "$_INSTALL_DIR/"
+	cp -a "$fff_android" "$_INSTALL_DIR/node_modules/@ff-labs/"
 	find "$_INSTALL_DIR" -type f -name 'opencode-pty*' -exec chmod 0755 {} +
 	: > "$_INSTALL_DIR/bunfig.toml"
 
