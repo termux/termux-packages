@@ -3,6 +3,7 @@ TERMUX_PKG_DESCRIPTION="A simple editor for simple needs (Microsoft Edit)"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_VERSION="2.1.0"
+TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL="https://github.com/microsoft/edit/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
 TERMUX_PKG_SHA256=fc67be6f84c0fbc864610195ed8c96f806cc47836edfd0e1205a743fc7ecbd3c
 TERMUX_PKG_DEPENDS="libicu"
