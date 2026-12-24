@@ -100,8 +100,13 @@
     <signal name="recalc-clear-caches" return="void" when="last">
     </signal>
   </class>
-  <boxed name="GnmAction" get-type="gnm_action_get_type"/>
-  <boxed name="GnmAppExtraUI" get-type="gnm_app_extra_ui_get_type"/>
+  <class name="GnmAction" get-type="gnm_action_get_type" parents="GObject">
+    <signal name="activate" return="void" when="last">
+      <param type="WorkbookControl"/>
+    </signal>
+  </class>
+  <class name="GnmAppExtraUI" get-type="gnm_app_extra_ui_get_type" parents="GObject">
+  </class>
   <boxed name="GnmCell" get-type="gnm_cell_get_type"/>
   <boxed name="CellSpanInfo" get-type="cell_span_info_get_type"/>
   <boxed name="GnmCellCopy" get-type="gnm_cell_copy_get_type"/>
@@ -110,6 +115,8 @@
   <boxed name="ColRowInfo" get-type="col_row_info_get_type"/>
   <class name="GnmCmdContextStderr" get-type="gnm_cmd_context_stderr_get_type" parents="GObject">
     <implements name="GOCmdContext"/>
+  </class>
+  <class name="GnmFont" get-type="gnm_font_get_type" parents="GObject">
   </class>
   <enum name="GnmHAlign" get-type="gnm_align_h_get_type">
     <member name="GNM_HALIGN_GENERAL" nick="general" value="1"/>
@@ -273,7 +280,14 @@
   </class>
   <class name="Workbook" get-type="workbook_get_type" parents="GODoc,GObject">
     <property name="recalc-mode" type="gboolean" flags="227" default-value="TRUE"/>
-    <property name="being-loaded" type="gboolean" flags="227" default-value="TRUE"/>
+    <property name="being-loaded" type="gboolean" flags="227" default-value="FALSE"/>
+    <property name="read-only" type="gboolean" flags="227" default-value="FALSE"/>
+    <property name="iteration-enabled" type="gboolean" flags="227" default-value="TRUE"/>
+    <property name="iteration-max-number" type="gint" flags="227" default-value="100"/>
+    <property name="iteration-tolerance" type="gdouble" flags="227" default-value="0.001000"/>
+    <property name="recursive-dirty" type="gboolean" flags="227" default-value="TRUE"/>
+    <property name="file-format-level" type="GOFileFormatLevel" flags="227" default-value="GO_FILE_FL_NEW"/>
+    <property name="file-export-format-level" type="GOFileFormatLevel" flags="227" default-value="GO_FILE_FL_NEW"/>
     <signal name="sheet-order-changed" return="void" when="last">
     </signal>
     <signal name="sheet-added" return="void" when="last">
@@ -281,7 +295,8 @@
     <signal name="sheet-deleted" return="void" when="last">
     </signal>
   </class>
-  <boxed name="WorkbookSheetState" get-type="workbook_sheet_state_get_type"/>
+  <class name="WorkbookSheetState" get-type="workbook_sheet_state_get_type" parents="GObject">
+  </class>
   <boxed name="GnmCriteria" get-type="gnm_criteria_get_type"/>
   <boxed name="GnmExpr" get-type="gnm_expr_get_type"/>
   <boxed name="GnmExprArrayCorner" get-type="gnm_expr_array_corner_get_type"/>
@@ -289,7 +304,8 @@
   <boxed name="GnmExprSharer" get-type="gnm_expr_sharer_get_type"/>
   <boxed name="GnmExprDeriv" get-type="gnm_expr_deriv_info_get_type"/>
   <boxed name="GnmNamedExpr" get-type="gnm_named_expr_get_type"/>
-  <boxed name="GnmNamedExprCollection" get-type="gnm_named_expr_collection_get_type"/>
+  <class name="GnmNamedExprCollection" get-type="gnm_named_expr_collection_get_type" parents="GObject">
+  </class>
   <class name="GnmFTCategoryGroup" get-type="gnm_ft_category_group_get_type" parents="GObject">
   </class>
   <class name="GnmFTCategory" get-type="gnm_ft_category_get_type" parents="GObject">
@@ -298,7 +314,8 @@
   </class>
   <class name="GnmFTMember" get-type="gnm_ft_member_get_type" parents="GObject">
   </class>
-  <boxed name="GnmFuncGroup" get-type="gnm_func_group_get_type"/>
+  <class name="GnmFuncGroup" get-type="gnm_func_group_get_type" parents="GObject">
+  </class>
   <class name="GnmFunc" get-type="gnm_func_get_type" parents="GObject">
     <property name="name" type="gchararray" flags="235" default-value="NULL"/>
     <property name="translation-domain" type="gchararray" flags="227" default-value="NULL"/>
@@ -346,7 +363,8 @@
     <member name="GNM_VALIDATION_OP_LT" nick="lt" value="5"/>
     <member name="GNM_VALIDATION_OP_GTE" nick="gte" value="6"/>
     <member name="GNM_VALIDATION_OP_LTE" nick="lte" value="7"/>
-  </enum>  <boxed name="GnmValidation" get-type="gnm_validation_get_type"/>
+  </enum>  <class name="GnmValidation" get-type="gnm_validation_get_type" parents="GObject">
+  </class>
   <class name="WorkbookControl" get-type="workbook_control_get_type" parents="GODocControl,GObject">
     <implements name="GOCmdContext"/>
     <property name="view" type="WorkbookView" flags="227"/>
@@ -364,12 +382,12 @@
     <property name="scg" type="SheetControlGUI" flags="227"/>
     <property name="wbcg" type="WBCGtk" flags="227"/>
     <property name="constant-format" type="GOFormat" flags="227"/>
+    <signal name="activate" return="void" when="last" action="1">
+    </signal>
     <signal name="changed" return="void" when="last">
     </signal>
     <signal name="update" return="void" when="last">
       <param type="gboolean"/>
-    </signal>
-    <signal name="activate" return="void" when="last" action="1">
     </signal>
   </class>
   <enum name="GnmUpdateType" get-type="gnm_update_type_get_type">
@@ -489,6 +507,7 @@
     <property name="locale" type="gchararray" flags="227" default-value="NULL"/>
     <property name="transliterate-mode" type="GnmStfTransliterateMode" flags="227" default-value="GNM_STF_TRANSLITERATE_MODE_ESCAPE"/>
     <property name="format" type="GnmStfFormatMode" flags="227" default-value="GNM_STF_FORMAT_AUTO"/>
+    <property name="formulas" type="gboolean" flags="227" default-value="FALSE"/>
   </class>
   <class name="GnmHLink" get-type="gnm_hlink_get_type" parents="GObject" abstract="1">
     <property name="sheet" type="GnmSheet" flags="234"/>
@@ -542,7 +561,9 @@
   </enum>  <boxed name="GnmPrintInformation" get-type="gnm_print_information_get_type"/>
   <boxed name="GnmPrintHF" get-type="gnm_print_hf_get_type"/>
   <boxed name="GnmPrintHFRenderInfo" get-type="gnm_print_hf_render_info_get_type"/>
-  <boxed name="GnmPageBreaks" get-type="gnm_page_breaks_get_type"/>
+  <class name="GnmPageBreaks" get-type="gnm_page_breaks_get_type" parents="GObject">
+    <property name="is-vert" type="gboolean" flags="235" default-value="FALSE"/>
+  </class>
   <boxed name="GnmRange" get-type="gnm_range_get_type"/>
   <boxed name="GnmSheetRange" get-type="gnm_sheet_range_get_type"/>
   <enum name="GnmSearchReplaceScope" get-type="gnm_search_replace_scope_get_type">
@@ -564,6 +585,22 @@
     <property name="sheet" type="GnmSheet" flags="227"/>
     <property name="scope" type="GnmSearchReplaceScope" flags="227" default-value="GNM_SRS_SHEET"/>
     <property name="range-text" type="gchararray" flags="227" default-value="NULL"/>
+    <signal name="failure" return="void" when="last">
+      <param type="GnmCell"/>
+      <param type="gchararray"/>
+      <param type="gchararray"/>
+    </signal>
+    <signal name="query-cell" return="gint" when="last">
+      <param type="GnmCell"/>
+      <param type="gchararray"/>
+      <param type="gchararray"/>
+    </signal>
+    <signal name="query-comment" return="gint" when="last">
+      <param type="GnmSheet"/>
+      <param type="GnmCellPos"/>
+      <param type="gchararray"/>
+      <param type="gchararray"/>
+    </signal>
   </class>
   <class name="SheetControl" get-type="sheet_control_get_type" parents="GObject">
   </class>
@@ -641,7 +678,6 @@
   <boxed name="GnmStyleCond" get-type="gnm_style_cond_get_type"/>
   <class name="GnmStyleConditions" get-type="gnm_style_conditions_get_type" parents="GObject">
   </class>
-  <boxed name="GnmFont" get-type="gnm_font_get_type"/>
   <class name="GnmUndoColrowRestoreStateGroup" get-type="gnm_undo_colrow_restore_state_group_get_type" parents="GOUndo,GObject">
   </class>
   <class name="GnmUndoColrowSetSizes" get-type="gnm_undo_colrow_set_sizes_get_type" parents="GOUndo,GObject">
@@ -682,11 +718,6 @@
     <property name="alpha" type="gdouble" flags="3" default-value="0.050000"/>
     <property name="labels" type="gboolean" flags="3" default-value="FALSE"/>
     <property name="replication" type="gint" flags="3" default-value="1"/>
-  </class>
-  <class name="GnmAutoExpressionTool" get-type="gnm_auto_expression_tool_get_type" parents="GnmGenericAnalysisTool,GnmAnalysisTool,GObject">
-    <property name="multiple" type="gboolean" flags="3" default-value="FALSE"/>
-    <property name="below" type="gboolean" flags="3" default-value="FALSE"/>
-    <property name="function" type="gchararray" flags="227" default-value="NULL"/>
   </class>
   <class name="GnmChiSquaredTool" get-type="gnm_chi_squared_tool_get_type" parents="GnmAnalysisTool,GObject">
     <property name="alpha" type="gdouble" flags="3" default-value="0.050000"/>
