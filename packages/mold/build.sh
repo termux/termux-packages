@@ -2,10 +2,9 @@ TERMUX_PKG_HOMEPAGE=https://github.com/rui314/mold
 TERMUX_PKG_DESCRIPTION="mold: A Modern Linker"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="3.0.0"
+TERMUX_PKG_VERSION="3.1.0"
 TERMUX_PKG_SRCURL="https://github.com/rui314/mold/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=1dee837e227b0c3f2661def602ef8ddc0b889ae5b1d28c1ddec5f29e08e5ceb5
-TERMUX_PKG_DEPENDS="zlib"
+TERMUX_PKG_SHA256=316190e9f5cb3d022f530fd745da2f969d6fcbdc922c7fbd25416f0e608fb399
 # mold-wrapper.so uses <spawn.h>, but its symbols are dlopened
 TERMUX_PKG_BUILD_DEPENDS="libandroid-spawn"
 TERMUX_PKG_BUILD_IN_SRC=true
