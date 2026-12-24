@@ -3,7 +3,7 @@ TERMUX_PKG_DESCRIPTION="Diagram editor for flowcharts, UML, network diagrams and
 TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Multimedia"
 TERMUX_PKG_LICENSE="GPL-3.0"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
-TERMUX_PKG_VERSION="33.0.6"
+TERMUX_PKG_VERSION="33.0.9"
 # The release tarballs do not contain the "drawio" submodule (web editor), so a git checkout is required.
 TERMUX_PKG_SRCURL="git+https://github.com/jgraph/drawio-desktop"
 TERMUX_PKG_GIT_BRANCH="v${TERMUX_PKG_VERSION}"
