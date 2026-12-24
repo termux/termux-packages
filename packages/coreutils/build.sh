@@ -2,10 +2,9 @@ TERMUX_PKG_HOMEPAGE=https://www.gnu.org/software/coreutils/
 TERMUX_PKG_DESCRIPTION="Basic file, shell and text manipulation utilities from the GNU project"
 TERMUX_PKG_LICENSE="GPL-3.0"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION=9.12
-TERMUX_PKG_REVISION=1
+TERMUX_PKG_VERSION=9.13
 TERMUX_PKG_SRCURL="https://mirrors.kernel.org/gnu/coreutils/coreutils-${TERMUX_PKG_VERSION}.tar.xz"
-TERMUX_PKG_SHA256=a480198559733e9b3da999e90543ac6f888a2caa544d8d664c5a1f17e528e210
+TERMUX_PKG_SHA256=10eecd69e248a3c78c8103acbedb28eaa40e8d411f0f2bc779ba1c016daa78f9
 TERMUX_PKG_DEPENDS="libandroid-selinux, libandroid-support, libgmp, libiconv, openssl (>= 1:4.1.1)"
 TERMUX_PKG_PRE_DEPENDS="openssl (>= 1:4.1.1)"
 TERMUX_PKG_BREAKS="chroot, busybox (<< 1.30.1-4)"
