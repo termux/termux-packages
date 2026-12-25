@@ -1,0 +1,108 @@
+Point host paths (sockets, compose plugin, certs, managed config) at the prefix.
+
+diff --git a/extensions/compose/src/detect.ts b/extensions/compose/src/detect.ts
+index 3fd23a6..bcd0ff1 100644
+--- a/extensions/compose/src/detect.ts
++++ b/extensions/compose/src/detect.ts
+@@ -29,7 +29,7 @@ import type { OS } from './os';
+ 
+ export class Detect {
+   static readonly WINDOWS_SOCKET_PATH = '//./pipe/docker_engine';
+-  static readonly UNIX_SOCKET_PATH = '/var/run/docker.sock';
++  static readonly UNIX_SOCKET_PATH = '@TERMUX_PREFIX@/var/run/docker.sock';
+ 
+   constructor(
+     private os: OS,
+diff --git a/extensions/docker/packages/extension/src/docker-api.ts b/extensions/docker/packages/extension/src/docker-api.ts
+index 80b2f1a..243b65c 100644
+--- a/extensions/docker/packages/extension/src/docker-api.ts
++++ b/extensions/docker/packages/extension/src/docker-api.ts
+@@ -19,4 +19,4 @@
+ export const UNIX_SCHEME = 'unix://';
+ export const NPIPE_SCHEME = 'npipe://';
+ export const WINDOWS_NPIPE = '//./pipe/docker_engine';
+-export const UNIX_SOCKET_PATH = '/var/run/docker.sock';
++export const UNIX_SOCKET_PATH = '@TERMUX_PREFIX@/var/run/docker.sock';
+diff --git a/extensions/podman/packages/extension/src/certificate-detection/certificate-detection-service.ts b/extensions/podman/packages/extension/src/certificate-detection/certificate-detection-service.ts
+index d8465fd..bc05663 100644
+--- a/extensions/podman/packages/extension/src/certificate-detection/certificate-detection-service.ts
++++ b/extensions/podman/packages/extension/src/certificate-detection/certificate-detection-service.ts
+@@ -50,7 +50,7 @@ const DEFAULT_CONFIG: CertificateDetectionConfig = {
+   excludedExtensions: ['.pem', '.cer'],
+   validCertExtensions: ['.crt', '.cert', '.key'],
+   certDirectories: {
+-    system: ['/etc/containers/certs.d'],
++    system: ['@TERMUX_PREFIX@/etc/containers/certs.d'],
+     user: ['$HOME/.config/containers/certs.d'],
+   },
+   followSymlinks: false,
+diff --git a/extensions/podman/packages/extension/src/extension.ts b/extensions/podman/packages/extension/src/extension.ts
+index 57f967f..bffeb16 100644
+--- a/extensions/podman/packages/extension/src/extension.ts
++++ b/extensions/podman/packages/extension/src/extension.ts
+@@ -613,11 +613,7 @@ function calcLinuxSocketPath(machineName: string): string {
+ }
+ 
+ function getLinuxSocketPath(): string {
+-  // grab user id of the user
+-  const userInfo = os.userInfo();
+-  const uid = userInfo.uid;
+-
+-  return `/run/user/${uid}/podman/podman.sock`;
++  return `${process.env.XDG_RUNTIME_DIR ?? '@TERMUX_PREFIX@/tmp'}/podman/podman.sock`;
+ }
+ 
+ // on linux, socket is started by the system service on a path like /run/user/1000/podman/podman.sock
+diff --git a/extensions/podman/packages/extension/src/utils/warnings.ts b/extensions/podman/packages/extension/src/utils/warnings.ts
+index 63c7133..130de77 100644
+--- a/extensions/podman/packages/extension/src/utils/warnings.ts
++++ b/extensions/podman/packages/extension/src/utils/warnings.ts
+@@ -23,7 +23,7 @@ const DEFAULT_TIMEOUT = 5000;
+ 
+ // Default socket paths
+ const windowsSocketPath = '//./pipe/docker_engine';
+-const defaultSocketPath = '/var/run/docker.sock';
++const defaultSocketPath = '@TERMUX_PREFIX@/var/run/docker.sock';
+ 
+ // Async function that checks to see if the current Docker socket is a disguised Podman socket
+ export async function isDisguisedPodman(): Promise<boolean> {
+diff --git a/packages/main/src/plugin/contribution-manager.ts b/packages/main/src/plugin/contribution-manager.ts
+index 7b39bec..46f9419 100644
+--- a/packages/main/src/plugin/contribution-manager.ts
++++ b/packages/main/src/plugin/contribution-manager.ts
+@@ -188,8 +188,7 @@ export class ContributionManager {
+       binaries.push('/usr/local/bin/docker-compose');
+       binaries.push('/opt/homebrew/bin/docker-compose');
+     } else if (isUnixLike()) {
+-      binaries.push('/usr/bin/docker-compose');
+-      binaries.push('/usr/local/bin/docker-compose');
++      binaries.push('@TERMUX_PREFIX@/libexec/docker/cli-plugins/docker-compose');
+     }
+ 
+     // ok, now check if one of them exists
+diff --git a/packages/main/src/plugin/docker/docker-compatibility.ts b/packages/main/src/plugin/docker/docker-compatibility.ts
+index c2f5413..f790faf 100644
+--- a/packages/main/src/plugin/docker/docker-compatibility.ts
++++ b/packages/main/src/plugin/docker/docker-compatibility.ts
+@@ -34,7 +34,7 @@ import { isMac, isWindows } from '/@/util.js';
+ @injectable()
+ export class DockerCompatibility {
+   static readonly WINDOWS_NPIPE = '//./pipe/docker_engine';
+-  static readonly UNIX_SOCKET_PATH = '/var/run/docker.sock';
++  static readonly UNIX_SOCKET_PATH = '@TERMUX_PREFIX@/var/run/docker.sock';
+ 
+   static readonly ENABLED_FULL_KEY =
+     `${DockerCompatibilitySettings.SectionName}.${DockerCompatibilitySettings.Enabled}`;
+diff --git a/product.json b/product.json
+index 3193c34..54e7325 100644
+--- a/product.json
++++ b/product.json
+@@ -9,7 +9,7 @@
+     "managed": {
+       "macOS": "/Library/Application Support/io.podman_desktop.PodmanDesktop",
+       "windows": "%PROGRAMDATA%\\Podman Desktop",
+-      "linux": "/usr/share/podman-desktop",
++      "linux": "@TERMUX_PREFIX@/share/podman-desktop",
+       "flatpak": "/run/host/usr/share/podman-desktop"
+     }
+   },

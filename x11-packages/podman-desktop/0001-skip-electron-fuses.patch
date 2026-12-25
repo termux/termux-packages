@@ -1,0 +1,16 @@
+Electron is the system package, so there is no bundled binary to flip fuses on.
+
+diff --git a/.electron-builder.config.cjs b/.electron-builder.config.cjs
+index ab1bce0..0436cd5 100644
+--- a/.electron-builder.config.cjs
++++ b/.electron-builder.config.cjs
+@@ -161,9 +161,6 @@ const config = {
+       }
+     }
+   },
+-  afterPack: async context => {
+-    await addElectronFuses(context);
+-  },
+   files: ['packages/**/dist/**', 'extensions/**/builtin/*.cdix/**', 'packages/main/src/assets/**'],
+   portable: {
+     artifactName: `${product.artifactName}${artifactNameSuffix}-\${version}-\${arch}.\${ext}`,
