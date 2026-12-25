@@ -6,7 +6,7 @@ TERMUX_PKG_VERSION=(
 	12.4
 	8.1.3.1
 )
-TERMUX_PKG_REVISION=3
+TERMUX_PKG_REVISION=4
 TERMUX_PKG_SRCURL=(
 	"https://github.com/jellyfin/jellyfin/archive/refs/tags/v${TERMUX_PKG_VERSION[0]}.tar.gz"
 	"https://github.com/jellyfin/jellyfin-web/archive/refs/tags/v${TERMUX_PKG_VERSION[0]}.zip"
@@ -120,6 +120,8 @@ termux_step_pre_configure() {
 		--disable-outdevs \
 		--enable-indev=lavfi \
 		--enable-lto=auto \
+		--enable-jni \
+		--enable-mediacodec \
 		--enable-iconv \
 		--enable-zlib \
 		--enable-libfreetype \

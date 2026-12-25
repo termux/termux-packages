@@ -39,6 +39,8 @@ printf '%s\n' "./configure --prefix='\${_FFMPEG_PREFIX}'
 --target-os=android
 --disable-static
 --enable-shared
+--enable-jni
+--enable-mediacodec
 $FF_CONFIGURE
 \${_EXTRA_CONFIGURE_FLAGS}
 --disable-vulkan" | sed "s/'/\"/g;$ ! s/$/ \\\\/"
