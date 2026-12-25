@@ -1,0 +1,43 @@
+# Rune on android: bionic spells errno as __errno and has
+# std::os::android in place of std::os::linux.
+# Applied by build.sh to the Rune git checkout, before the cfg swap.
+
+diff --git a/crates/rune-devtools/src/tooling/headless/inspect/sigterm.rs b/crates/rune-devtools/src/tooling/headless/inspect/sigterm.rs
+index e9e6221dad..9e8e4e2659 100644
+--- a/crates/rune-devtools/src/tooling/headless/inspect/sigterm.rs
++++ b/crates/rune-devtools/src/tooling/headless/inspect/sigterm.rs
+@@ -15,7 +15,7 @@ const BYTE_SHUTDOWN: u8 = 2;
+ fn errno_ptr() -> *mut libc::c_int {
+     // SAFETY: `__errno_location` returns the calling thread's `errno` slot and is
+     // async-signal-safe.
+-    unsafe { libc::__errno_location() }
++    unsafe { libc::__errno() }
+ }
+ 
+ #[cfg(any(
+diff --git a/crates/rune-devtools/src/tooling/inspect_socket/transport/loopback.rs b/crates/rune-devtools/src/tooling/inspect_socket/transport/loopback.rs
+index fc84c0db7b..0c0764633b 100644
+--- a/crates/rune-devtools/src/tooling/inspect_socket/transport/loopback.rs
++++ b/crates/rune-devtools/src/tooling/inspect_socket/transport/loopback.rs
+@@ -371,7 +371,7 @@ impl LoopbackEndpoint {
+         #[cfg(target_os = "android")]
+         use std::os::android::net::SocketAddrExt;
+         #[cfg(target_os = "linux")]
+-        use std::os::linux::net::SocketAddrExt;
++        use std::os::android::net::SocketAddrExt;
+         use std::os::unix::net::{SocketAddr as UnixSocketAddr, UnixListener, UnixStream};
+ 
+         let sock_addr = UnixSocketAddr::from_abstract_name(name.as_bytes()).map_err(|err| {
+diff --git a/crates/rune-rand/src/os.rs b/crates/rune-rand/src/os.rs
+index 52353ebdba..13e6c87aa0 100644
+--- a/crates/rune-rand/src/os.rs
++++ b/crates/rune-rand/src/os.rs
+@@ -130,7 +130,7 @@ fn fill_os_random_inner(dest: &mut [u8]) -> Result<(), EntropyError> {
+ ))]
+ fn last_errno() -> i32 {
+     // SAFETY: `__errno_location` returns the calling thread's `errno` slot pointer.
+-    let ptr = unsafe { libc::__errno_location() };
++    let ptr = unsafe { libc::__errno() };
+     if ptr.is_null() {
+         0
+     } else {

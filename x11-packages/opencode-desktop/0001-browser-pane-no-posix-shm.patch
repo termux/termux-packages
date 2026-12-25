@@ -1,0 +1,43 @@
+# browser-pane on android: bionic has no shm_open/shm_unlink and only
+# has memfd_create from API 30, so call the memfd syscall directly and
+# stub the POSIX shm fallback. Applied before build.sh swaps the cfgs.
+
+diff --git a/packages/desktop/crates/browser-pane/src/transport/cpu_slots/os.rs b/packages/desktop/crates/browser-pane/src/transport/cpu_slots/os.rs
+index 7dde42e..a2b5929 100644
+--- a/packages/desktop/crates/browser-pane/src/transport/cpu_slots/os.rs
++++ b/packages/desktop/crates/browser-pane/src/transport/cpu_slots/os.rs
+@@ -85,7 +85,7 @@ fn ftruncate_all(fd: i32, len: usize) -> bool {
+     }
+ }
+ 
+-#[cfg(unix)]
++#[cfg(all(unix, not(target_os = "linux")))]
+ #[allow(unsafe_code)]
+ fn create_unlinked_posix_shm(len: usize) -> Option<OwnedFd> {
+     use ring::rand::{SecureRandom, SystemRandom};
+@@ -145,17 +145,23 @@ fn create_unlinked_posix_shm(len: usize) -> Option<OwnedFd> {
+     None
+ }
+ 
++#[cfg(target_os = "linux")]
++fn create_unlinked_posix_shm(_len: usize) -> Option<OwnedFd> {
++    None
++}
++
+ #[cfg(target_os = "linux")]
+ #[allow(unsafe_code)]
+ fn create_unix_shm_fd(len: usize) -> Option<OwnedFd> {
+     use std::os::fd::{AsRawFd, FromRawFd};
+     // SAFETY: NUL-terminated name and valid `MFD_CLOEXEC | MFD_ALLOW_SEALING` flags.
+     let raw = unsafe {
+-        libc::memfd_create(
++        libc::syscall(
++            libc::SYS_memfd_create,
+             c"oc-browser-cpu".as_ptr(),
+             libc::MFD_CLOEXEC | libc::MFD_ALLOW_SEALING,
+         )
+-    };
++    } as libc::c_int;
+     if raw >= 0 {
+         // SAFETY: `raw` is a freshly created anonymous memfd owned by this caller.
+         let fd = unsafe { OwnedFd::from_raw_fd(raw) };
