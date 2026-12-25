@@ -34,19 +34,13 @@ termux_step_pre_configure() {
 	cargo vendor vendor-termux
 	find ./vendor-termux \
 		-mindepth 1 -maxdepth 1 -type d \
-		! -wholename ./vendor-termux/cc \
 		! -wholename ./vendor-termux/rustls-platform-verifier \
 		! -wholename ./vendor-termux/sonic-rs \
 		! -wholename ./vendor-termux/sonic-simd \
 		-exec rm -rf '{}' \;
 
-	local patch="$TERMUX_PKG_BUILDER_DIR/rust-cc-do-not-concatenate-all-the-CFLAGS.diff"
-	local dir="vendor-termux/cc"
-	echo "Applying patch: $patch"
-	patch -p1 -d "$dir" < "$patch"
-
-	patch="$TERMUX_PKG_BUILDER_DIR/sonic-simd-32-bit-x86.diff"
-	dir="vendor-termux/sonic-simd"
+	local patch="$TERMUX_PKG_BUILDER_DIR/sonic-simd-32-bit-x86.diff"
+	local dir="vendor-termux/sonic-simd"
 	echo "Applying patch: $patch"
 	patch -p1 -d "$dir" < "$patch"
 
@@ -64,7 +58,6 @@ termux_step_pre_configure() {
 	cat <<-EOL >> Cargo.toml
 
 		[patch.crates-io]
-		cc = { path = "./vendor-termux/cc" }
 		rustls-platform-verifier = { path = "./vendor-termux/rustls-platform-verifier" }
 		sonic-rs = { path = "./vendor-termux/sonic-rs" }
 		sonic-simd = { path = "./vendor-termux/sonic-simd" }

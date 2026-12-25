@@ -107,15 +107,27 @@ termux_setup_toolchain_30() {
 	if [[ "${TERMUX_ARCH}" == "arm" ]]; then
 		CARGO_TARGET_NAME="armv7-linux-androideabi"
 	fi
-	local env_host="${CARGO_TARGET_NAME//-/_}"
-	export CARGO_TARGET_${env_host@U}_LINKER="${CC}"
-	export CARGO_TARGET_${env_host@U}_RUSTFLAGS="-L${TERMUX__PREFIX__LIB_DIR} -C link-arg=-Wl,-rpath=${TERMUX__PREFIX__LIB_DIR} -C link-arg=-Wl,--enable-new-dtags"
-	export CFLAGS_${env_host}="${CPPFLAGS} ${CFLAGS}"
-	export CC_x86_64_unknown_linux_gnu="gcc"
-	export CFLAGS_x86_64_unknown_linux_gnu="-O2"
-	export PKG_CONFIG_x86_64_unknown_linux_gnu="/usr/bin/pkg-config"
-	export PKG_CONFIG_LIBDIR_x86_64_unknown_linux_gnu="/usr/lib/pkgconfig"
+	export CARGO_TARGET_ENV="${CARGO_TARGET_NAME//-/_}"
+	export "CARGO_TARGET_${CARGO_TARGET_ENV@U}_LINKER"="${CC}"
+	export "CARGO_TARGET_${CARGO_TARGET_ENV@U}_RUSTFLAGS"="-L${TERMUX__PREFIX__LIB_DIR} -C link-arg=-Wl,-rpath=${TERMUX__PREFIX__LIB_DIR} -C link-arg=-Wl,--enable-new-dtags"
+	export "CC_${CARGO_TARGET_ENV}"="${CC}"
+	export "CXX_${CARGO_TARGET_ENV}"="${CXX}"
+	export "AR_${CARGO_TARGET_ENV}"="${AR}"
+	export "RANLIB_${CARGO_TARGET_ENV}"="${RANLIB}"
+	export "CFLAGS_${CARGO_TARGET_ENV}"="${CPPFLAGS} ${CFLAGS}"
+	export "CXXFLAGS_${CARGO_TARGET_ENV}"="${CPPFLAGS} ${CXXFLAGS}"
 	export RUST_BACKTRACE="full"
+	if [[ "${TERMUX_ON_DEVICE_BUILD}" == "false" ]]; then
+		local env_build="x86_64_unknown_linux_gnu"
+		export "CC_${env_build}"="gcc"
+		export "CXX_${env_build}"="g++"
+		export "AR_${env_build}"="ar"
+		export "RANLIB_${env_build}"="ranlib"
+		export "CFLAGS_${env_build}"="-O2"
+		export "CXXFLAGS_${env_build}"="-O2"
+		export "PKG_CONFIG_${env_build}"="/usr/bin/pkg-config"
+		export "PKG_CONFIG_LIBDIR_${env_build}"="/usr/lib/pkgconfig"
+	fi
 
 	export ac_cv_func_getpwent=no
 	export ac_cv_func_endpwent=yes
