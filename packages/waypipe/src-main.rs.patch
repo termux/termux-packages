@@ -1,0 +1,67 @@
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -2183,7 +2183,7 @@ fn setup_secctx(
+     signal_received: &AtomicBool,
+ ) -> Result<(OsString, FileCleanup, OwnedFd), String> {
+     let xdg_runtime = std::env::var_os("XDG_RUNTIME_DIR");
+-    let mut secctx_sock_path = PathBuf::from(xdg_runtime.as_deref().unwrap_or(OsStr::new("/tmp/")));
++    let mut secctx_sock_path = PathBuf::from(xdg_runtime.as_deref().unwrap_or(OsStr::new("@TERMUX_PREFIX@/tmp/")));
+     secctx_sock_path.push(format!("waypipe-secctx-{}", std::process::id()));
+ 
+     debug!(
+@@ -2393,8 +2393,8 @@ fn parse_args() -> Result<CliOptions, String> {
+                 .value_name("path")
+                 .help(
+                     "Set the socket path to either create or connect to.\n\
+-                  - server default: /tmp/waypipe-server.sock\n\
+-                  - client default: /tmp/waypipe-client.sock\n\
++                  - server default: @TERMUX_PREFIX@/tmp/waypipe-server.sock\n\
++                  - client default: @TERMUX_PREFIX@/tmp/waypipe-client.sock\n\
+                   - ssh: sets the prefix for client and server socket paths\n\
+                   - vsock: [[s]CID:]port",
+                 )
+@@ -2759,7 +2759,7 @@ fn main() -> ExitCode {
+             let rand_tag = get_rand_tag()?;
+             let mut client_sock_path = OsString::new();
+             let client_sock =
+-                match client_socket.unwrap_or(SocketSpec::Unix(PathBuf::from("/tmp/waypipe"))) {
++                match client_socket.unwrap_or(SocketSpec::Unix(PathBuf::from("@TERMUX_PREFIX@/tmp/waypipe"))) {
+                     SocketSpec::Unix(path) => {
+                         client_sock_path.push(&path);
+                         client_sock_path.push(OsStr::new("-client-"));
+@@ -2770,7 +2770,7 @@ fn main() -> ExitCode {
+                     SocketSpec::VSock(v) => SocketSpec::VSock(v),
+                 };
+             let mut server_sock_path = OsString::new();
+-            match server_socket.unwrap_or(SocketSpec::Unix(PathBuf::from("/tmp/waypipe"))) {
++            match server_socket.unwrap_or(SocketSpec::Unix(PathBuf::from("@TERMUX_PREFIX@/tmp/waypipe"))) {
+                 SocketSpec::Unix(path) => {
+                     server_sock_path.push(&path);
+                     server_sock_path.push(OsStr::new("-server-"));
+@@ -2889,7 +2889,7 @@ fn main() -> ExitCode {
+         Some(("client", _submatch)) => {
+             debug!("Starting client main process");
+             let socket_path: SocketSpec = client_socket
+-                .unwrap_or(SocketSpec::Unix(PathBuf::from("/tmp/waypipe-client.sock")));
++                .unwrap_or(SocketSpec::Unix(PathBuf::from("@TERMUX_PREFIX@/tmp/waypipe-client.sock")));
+ 
+             run_client(
+                 None,
+@@ -2918,7 +2918,7 @@ fn main() -> ExitCode {
+                 };
+                 (shell.clone(), a)
+             } else {
+-                (OsString::from("/bin/sh"), OsString::from("-sh"))
++                (OsString::from("@TERMUX_PREFIX@/bin/sh"), OsString::from("-sh"))
+             };
+ 
+             let (command, argv0): (Vec<&std::ffi::OsStr>, &std::ffi::OsStr) =
+@@ -2933,7 +2933,7 @@ fn main() -> ExitCode {
+             let argv0 = if *login_shell { argv0 } else { command[0] };
+ 
+             let socket_path: SocketSpec = server_socket
+-                .unwrap_or(SocketSpec::Unix(PathBuf::from("/tmp/waypipe-server.sock")));
++                .unwrap_or(SocketSpec::Unix(PathBuf::from("@TERMUX_PREFIX@/tmp/waypipe-server.sock")));
+ 
+             if oneshot {
+                 run_server_oneshot(&command, argv0, &opts, unlink, &socket_path, &cwd)
