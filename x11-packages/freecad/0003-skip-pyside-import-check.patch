@@ -1,0 +1,14 @@
+Host Python cannot import the target PySide6 when cross-compiling
+diff --git a/cMake/FindPySide6.cmake b/cMake/FindPySide6.cmake
+index ac5e837..5b642a6 100644
+--- a/cMake/FindPySide6.cmake
++++ b/cMake/FindPySide6.cmake
+@@ -45,7 +45,7 @@ if(PySide6_FOUND)
+         list(APPEND _pyside6_qtsvgwidgets_consumers BUILD_MATERIAL)
+     endif()
+ 
+-    if(BUILD_GUI AND _pyside6_qtsvgwidgets_consumers)
++    if(BUILD_GUI AND _pyside6_qtsvgwidgets_consumers AND NOT CMAKE_CROSSCOMPILING)
+         execute_process(
+             COMMAND ${Python3_EXECUTABLE} -c "import PySide6.QtSvgWidgets"
+             RESULT_VARIABLE PYSIDE6_QTSVGWIDGETS_IMPORT_FAILED

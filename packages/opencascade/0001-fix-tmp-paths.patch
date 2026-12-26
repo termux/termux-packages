@@ -1,0 +1,53 @@
+Use the prefix tmp directory instead of /tmp
+diff --git a/src/ApplicationFramework/TKCDF/CDF/CDF_FWOSDriver.cxx b/src/ApplicationFramework/TKCDF/CDF/CDF_FWOSDriver.cxx
+index 1d99217..05e2e3a 100644
+--- a/src/ApplicationFramework/TKCDF/CDF/CDF_FWOSDriver.cxx
++++ b/src/ApplicationFramework/TKCDF/CDF/CDF_FWOSDriver.cxx
+@@ -180,7 +180,7 @@ TCollection_ExtendedString CDF_FWOSDriver::DefaultFolder()
+     }
+     else
+     {
+-      theDefaultFolder = TCollection_ExtendedString("/tmp");
++      theDefaultFolder = TCollection_ExtendedString("@TERMUX_PREFIX@/tmp");
+     }
+ #endif
+   }
+diff --git a/src/ApplicationFramework/TKCDF/LDOM/LDOMParser.cxx b/src/ApplicationFramework/TKCDF/LDOM/LDOMParser.cxx
+index 9de461d..211a214 100644
+--- a/src/ApplicationFramework/TKCDF/LDOM/LDOMParser.cxx
++++ b/src/ApplicationFramework/TKCDF/LDOM/LDOMParser.cxx
+@@ -66,7 +66,7 @@ inline
+   #ifdef _WIN32
+   aTraceFileName = TCollection_AsciiString(getenv("TEMP")) + "\\ldom.trace";
+   #else
+-  aTraceFileName = "/tmp/ldom.trace";
++  aTraceFileName = "@TERMUX_PREFIX@/tmp/ldom.trace";
+   #endif
+   ff = fopen(aTraceFileName.ToCString(), ff ? "at" : "wt");
+   const char* aDataType;
+diff --git a/src/FoundationClasses/TKernel/OSD/OSD_Directory.cxx b/src/FoundationClasses/TKernel/OSD/OSD_Directory.cxx
+index 5dd5219..31ebb18 100644
+--- a/src/FoundationClasses/TKernel/OSD/OSD_Directory.cxx
++++ b/src/FoundationClasses/TKernel/OSD/OSD_Directory.cxx
+@@ -151,7 +151,7 @@ OSD_Directory OSD_Directory::BuildTemporary()
+   return aDir;
+ #else
+   // create a temporary directory with 0700 permissions
+-  char aTmpName[] = "/tmp/CSFXXXXXX";
++  char aTmpName[] = "@TERMUX_PREFIX@/tmp/CSFXXXXXX";
+   if (nullptr == mkdtemp(aTmpName))
+   {
+     return OSD_Directory(); // can't create a directory
+diff --git a/src/FoundationClasses/TKernel/OSD/OSD_File.cxx b/src/FoundationClasses/TKernel/OSD/OSD_File.cxx
+index 1998338..cc387eb 100644
+--- a/src/FoundationClasses/TKernel/OSD/OSD_File.cxx
++++ b/src/FoundationClasses/TKernel/OSD/OSD_File.cxx
+@@ -763,7 +763,7 @@ void OSD_File::BuildTemporary()
+   close(dummy);                                    // close dummy file
+   unlink("dummy");                                 // removes dummy file
+   #else
+-  char aTmpName[] = "/tmp/CSFXXXXXX";
++  char aTmpName[] = "@TERMUX_PREFIX@/tmp/CSFXXXXXX";
+   myFileChannel   = mkstemp(aTmpName);
+   const TCollection_AsciiString aName(aTmpName);
+   const OSD_Path                aPath(aName);
