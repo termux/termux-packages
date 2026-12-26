@@ -1,0 +1,38 @@
+Never fetch prebuilt CLI tools; they come from source-built packages.
+
+diff --git a/extensions/compose/src/download.ts b/extensions/compose/src/download.ts
+index d5cec46..3bd3b1f 100644
+--- a/extensions/compose/src/download.ts
++++ b/extensions/compose/src/download.ts
+@@ -70,6 +70,7 @@ export class ComposeDownload {
+   // Download compose from the artifact metadata: ComposeGithubReleaseArtifactMetadata
+   // this will download it to the storage bin folder as well as make it executeable
+   async download(release: ComposeGithubReleaseArtifactMetadata): Promise<void> {
++    throw new Error('Downloads are disabled. Run: pkg install docker-compose');
+     // Get asset id
+     const assetId = await this.composeGitHubReleases.getReleaseAssetId(release.id, platform(), arch());
+ 
+diff --git a/extensions/kind/src/kind-installer.ts b/extensions/kind/src/kind-installer.ts
+index 791c787..641c4eb 100644
+--- a/extensions/kind/src/kind-installer.ts
++++ b/extensions/kind/src/kind-installer.ts
+@@ -171,6 +171,7 @@ export class KindInstaller {
+   }
+ 
+   async download(release: KindGithubReleaseArtifactMetadata): Promise<string> {
++    throw new Error('Downloads are disabled. Run: pkg install kind');
+     // Get asset id
+     const assetId = await this.getReleaseAssetId(release.id, os.platform(), os.arch());
+ 
+diff --git a/extensions/kubectl-cli/src/download.ts b/extensions/kubectl-cli/src/download.ts
+index df900fc..203b8f8 100644
+--- a/extensions/kubectl-cli/src/download.ts
++++ b/extensions/kubectl-cli/src/download.ts
+@@ -67,6 +67,7 @@ export class KubectlDownload {
+   // this will download it to the storage bin folder as well as make it executable
+   // return the path where the file has been downloaded
+   async download(release: KubectlGithubReleaseArtifactMetadata): Promise<string> {
++    throw new Error('Downloads are disabled. Run: pkg install kubectl');
+     // Get asset id
+     const url = await this.kubectlGitHubReleases.getReleaseAssetURL(release.tag, platform(), arch());
+ 
