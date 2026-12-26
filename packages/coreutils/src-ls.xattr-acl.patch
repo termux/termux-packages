@@ -1,0 +1,14 @@
+ls only marks POSIX ACLs when built with libacl. Detect them from extended attributes, which does not need it.
+
+--- a/src/ls.c
++++ b/src/ls.c
+@@ -119,6 +119,9 @@
+ # endif
+ #endif
+ 
++#undef USE_ACL
++#define USE_ACL 1
++
+ #define PROGRAM_NAME (ls_mode == LS_LS ? "ls" \
+                       : (ls_mode == LS_MULTI_COL \
+                          ? "dir" : "vdir"))
