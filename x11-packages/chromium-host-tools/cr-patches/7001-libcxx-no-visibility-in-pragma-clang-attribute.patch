@@ -1,0 +1,31 @@
+--- a/third_party/libc++/src/include/__configuration/compiler.h
++++ b/third_party/libc++/src/include/__configuration/compiler.h
+@@ -33,7 +33,7 @@
+ // Warn if a compiler version is used that is not supported anymore
+ // LLVM RELEASE Update the minimum compiler versions
+ #  if defined(_LIBCPP_CLANG_VER)
+-#    if _LIBCPP_CLANG_VER < 2101
++#    if _LIBCPP_CLANG_VER < 2101 && !defined(__ANDROID__)
+ #      warning "Libc++ only supports Clang 21 and later"
+ #    endif
+ #  elif defined(_LIBCPP_APPLE_CLANG_VER)
+--- a/third_party/libc++/src/include/__configuration/namespace.h
++++ b/third_party/libc++/src/include/__configuration/namespace.h
+@@ -49,11 +49,16 @@
+ #endif
+ 
+ #ifdef _LIBCPP_COMPILER_CLANG_BASED
++#  if defined(__ANDROID__) && defined(_LIBCPP_CLANG_VER) && _LIBCPP_CLANG_VER < 2200
++#    define _LIBCPP_EXPLICIT_ABI_VISIBILITY
++#  else
++#    define _LIBCPP_EXPLICIT_ABI_VISIBILITY __visibility__("hidden"),
++#  endif
+ #  define _LIBCPP_END_EXPLICIT_ABI_ANNOTATIONS                                                                         \
+     _LIBCPP_PUSH_ABI_PRAGMA_DIAGNOSTICS                                                                                \
+     _Pragma(_LIBCPP_TOSTRING(clang attribute _LibcxxExplicitABIAnnotations.push(                                       \
+         __attribute__((__exclude_from_explicit_instantiation__,                                                        \
+-                       __visibility__("hidden"),                                                                       \
++                       _LIBCPP_EXPLICIT_ABI_VISIBILITY                                                                 \
+                        __abi_tag__(_LIBCPP_TOSTRING(_LIBCPP_ODR_SIGNATURE)))),                                         \
+         apply_to = function))) _LIBCPP_POP_ABI_PRAGMA_DIAGNOSTICS
+ 
