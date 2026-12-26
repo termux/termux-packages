@@ -4,9 +4,8 @@ TERMUX_PKG_LICENSE="Apache-2.0, NCSA"
 TERMUX_PKG_LICENSE_FILE="llvm/LICENSE.TXT"
 TERMUX_PKG_MAINTAINER="@finagolfin"
 # Keep flang version and revision in sync when updating (enforced by check in termux_step_pre_configure).
-TERMUX_PKG_VERSION="21.1.8"
-TERMUX_PKG_REVISION=3
-TERMUX_PKG_SHA256=4633a23617fa31a3ea51242586ea7fb1da7140e426bd62fc164261fe036aa142
+TERMUX_PKG_VERSION="23.1.7"
+TERMUX_PKG_SHA256=dad1251bcc0b96000c6dc68097b571b7de9794cb77c30c0adbd35d297de6923c
 TERMUX_PKG_AUTO_UPDATE=false
 TERMUX_PKG_SRCURL="https://github.com/llvm/llvm-project/releases/download/llvmorg-${TERMUX_PKG_VERSION}/llvm-project-${TERMUX_PKG_VERSION}.src.tar.xz"
 TERMUX_PKG_HOSTBUILD=true
@@ -25,6 +24,10 @@ TERMUX_PKG_REPLACES="gcc, libclang, libclang-dev, libllvm-dev"
 TERMUX_PKG_GROUPS="base-devel"
 
 # See https://llvm.org/docs/CMake.html:
+# LLVM_ENABLE_PER_TARGET_RUNTIME_DIR=ON: the LLVM 22+ driver resolves
+# compiler-rt under lib/clang/<ver>/lib/<triple>/, but the build default
+# is OFF for Android (installing to lib/linux/*-aarch64.a) — the
+# installed clang would then fail to link (builtins not found).
 TERMUX_PKG_EXTRA_CONFIGURE_ARGS="
 -DANDROID_PLATFORM_LEVEL=$TERMUX_PKG_API_LEVEL
 -DLLVM_ENABLE_PIC=ON
@@ -36,6 +39,7 @@ TERMUX_PKG_EXTRA_CONFIGURE_ARGS="
 -DCLANG_TOOL_C_INDEX_TEST_BUILD=OFF
 -DCOMPILER_RT_USE_BUILTINS_LIBRARY=ON
 -DLLVM_LINK_LLVM_DYLIB=ON
+-DLLVM_ENABLE_PER_TARGET_RUNTIME_DIR=ON
 -DLLDB_ENABLE_PYTHON=ON
 -DLLDB_PYTHON_RELATIVE_PATH=lib/python${TERMUX_PYTHON_VERSION}/site-packages
 -DLLDB_PYTHON_EXE_RELATIVE_PATH=bin/python${TERMUX_PYTHON_VERSION}
@@ -111,8 +115,24 @@ termux_step_pre_configure() {
 	TERMUX_PKG_EXTRA_CONFIGURE_ARGS+=" -DDEFAULT_SYSROOT=$default_sysroot"
 	TERMUX_PKG_EXTRA_CONFIGURE_ARGS+=" -DCLANG_PREFIX_SUBDIR=$TERMUX__PREFIX_SUBDIR"
 
-	local llvm_projects="clang;clang-tools-extra;compiler-rt;lld;lldb;mlir;openmp;polly"
+	local llvm_projects="clang;clang-tools-extra;lld;lldb;mlir;polly"
+	local llvm_runtimes="compiler-rt;openmp"
 	TERMUX_PKG_EXTRA_CONFIGURE_ARGS+=" -DLLVM_ENABLE_PROJECTS=$llvm_projects"
+	TERMUX_PKG_EXTRA_CONFIGURE_ARGS+=" -DLLVM_ENABLE_RUNTIMES=$llvm_runtimes"
+	# The bootstrapping runtimes sub-build is configured by CMake
+	# ExternalProject, which forwards compilers/target triple but not
+	# CMAKE_SYSTEM_NAME/PROCESSOR/VERSION. Without them the sub-build
+	# defaults to the host (Linux) system, CMake's ANDROID var stays
+	# false (libomp misses the nl_types stub headers: kmp_i18n.cpp
+	# catopen errors at API 24), Android arch detection falls back
+	# to arm/armeabi (LIBOMP_ARCH unknown), and Android-Determine
+	# requires CMAKE_SYSTEM_VERSION to be the API integer when
+	# detection from the plain cross clang fails. Forward all three
+	# explicitly. Validated by diag Variant H (bootstrapping
+	# configure + omp build).
+	local cmake_proc="$TERMUX_ARCH"
+	test "$cmake_proc" == "arm" && cmake_proc='armv7-a'
+	TERMUX_PKG_EXTRA_CONFIGURE_ARGS+=" -DRUNTIMES_CMAKE_ARGS=-DCMAKE_SYSTEM_NAME=Android;-DANDROID_PLATFORM_LEVEL=$TERMUX_PKG_API_LEVEL;-DCMAKE_SYSTEM_VERSION=$TERMUX_PKG_API_LEVEL;-DCMAKE_SYSTEM_PROCESSOR=$cmake_proc"
 
 	# see CMakeLists.txt and tools/clang/CMakeLists.txt
 	TERMUX_PKG_EXTRA_CONFIGURE_ARGS+=" -DLLVM_TARGET_ARCH=$llvm_target_arch"

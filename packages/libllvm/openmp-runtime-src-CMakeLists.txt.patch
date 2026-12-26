@@ -1,0 +1,20 @@
+diff --git a/openmp/runtime/src/CMakeLists.txt b/openmp/runtime/src/CMakeLists.txt
+--- a/openmp/runtime/src/CMakeLists.txt
++++ b/openmp/runtime/src/CMakeLists.txt
+@@ -12,7 +12,15 @@
+ 
+ # The generated headers will be placed in clang's resource if using it to
+ # compile openmp in a runtimes-bootstrapping build.
+-if(LLVM_TREE_AVAILABLE AND LLVM_RUNTIMES_BUILD)
++# Termux cross-builds with the NDK clang, not the just-built clang:
++# generating into the just-built resource dir either forces a
++# -resource-dir injection that breaks the cross compiler's builtin
++# headers, or finds the stale previous-version omp.h from the cross
++# compiler's own resource dir. Use the resource dir only when the
++# compiler actually is the just-built Clang; otherwise generate into
++# this binary dir (already first on the include path; install rules
++# still copy the headers to the resource destination).
++if(LLVM_TREE_AVAILABLE AND LLVM_RUNTIMES_BUILD AND CMAKE_CXX_COMPILER MATCHES "^${LLVM_BINARY_DIR}/")
+   set(LIBOMP_HEADERS_INTDIR ${LLVM_BINARY_DIR}/${LIBOMP_HEADERS_INSTALL_PATH})
+ else()
+   set(LIBOMP_HEADERS_INTDIR ${CMAKE_CURRENT_BINARY_DIR})
