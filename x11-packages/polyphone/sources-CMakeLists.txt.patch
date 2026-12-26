@@ -1,0 +1,20 @@
+--- a/sources/CMakeLists.txt
++++ b/sources/CMakeLists.txt
+@@ -99,7 +99,7 @@ if(POLYPHONE_BUILD_EDITOR)
+             "-framework AudioUnit" "-framework AudioToolbox" "-framework Cocoa")
+     else()
+         find_package(PkgConfig REQUIRED)
+-        set(modules alsa jack zlib ogg vorbis vorbisfile vorbisenc sndfile)
++        set(modules libpulse libpulse-simple zlib ogg vorbis vorbisfile vorbisenc sndfile)
+         if(POLYPHONE_WOLFSSL)
+             list(APPEND modules wolfssl)
+         else()
+@@ -139,7 +139,7 @@ if(POLYPHONE_BUILD_EDITOR)
+     elseif(APPLE)
+         target_compile_definitions(polyphone_definitions INTERFACE __MACOSX_CORE__ TARGET_OS_IPHONE=0)
+     else()
+-        target_compile_definitions(polyphone_definitions INTERFACE __LINUX_ALSASEQ__ __UNIX_JACK__ __LINUX_ALSA__)
++        target_compile_definitions(polyphone_definitions INTERFACE __LINUX_PULSE__)
+     endif()
+ 
+     # Soundfonts, samples, import and export: without the widgets of Qt (the build fails if they are included), the

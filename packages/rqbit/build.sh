@@ -5,7 +5,6 @@ TERMUX_PKG_MAINTAINER="DevGitPit <106362593+DevGitPit@users.noreply.github.com>"
 TERMUX_PKG_VERSION="9.1.0"
 TERMUX_PKG_REVISION=1
 TERMUX_PKG_AUTO_UPDATE=true
-TERMUX_PKG_UPDATE_TAG_TYPE="latest-release-tag"
 TERMUX_PKG_SRCURL="https://github.com/ikatson/rqbit/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
 TERMUX_PKG_SHA256=5bf15132fa6f7395ea94c7428d53070aaf72f2adb9b5387c27ecd496830abfb3
 TERMUX_PKG_BUILD_DEPENDS="nodejs"

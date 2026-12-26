@@ -8,7 +8,6 @@ TERMUX_PKG_SRCURL="https://github.com/tramhao/termusic/archive/refs/tags/v${TERM
 TERMUX_PKG_SHA256=661e1c39135f6eeb01cb6df199b8dcdd902ac456e96bd204ea4fda7ec6ae41ef
 TERMUX_PKG_DEPENDS="alsa-lib, glib, gstreamer, gst-plugins-base, gst-plugins-good, mpv | mpv-x"
 TERMUX_PKG_AUTO_UPDATE=true
-TERMUX_PKG_UPDATE_TAG_TYPE="latest-release-tag"
 TERMUX_PKG_BUILD_IN_SRC=true
 
 termux_step_pre_configure() {

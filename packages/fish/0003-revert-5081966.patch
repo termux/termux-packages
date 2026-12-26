@@ -4,9 +4,9 @@ and are both still necessary.
 
 --- a/build.rs
 +++ b/build.rs
-@@ -49,6 +49,9 @@ fn main() {
-     #[cfg(feature = "gettext-extract")]
-     rsconf::rebuild_if_env_changed("FISH_GETTEXT_EXTRACTION_FILE");
+@@ -43,6 +43,9 @@ fn main() {
+ 
+     fish_build_helper::rebuild_if_embedded_path_changed("share");
  
 +    rsconf::rebuild_if_path_changed("src/libc.c");
 +    cc::Build::new().file("src/libc.c").compile("flibc.a");
@@ -16,15 +16,15 @@ and are both still necessary.
      // Keep verbose mode on until we've ironed out rust build script stuff
 --- a/src/lib.rs
 +++ b/src/lib.rs
-@@ -40,6 +40,8 @@ pub mod io;
+@@ -39,6 +39,8 @@ pub mod io;
  pub mod job_group;
  pub mod key;
  pub mod kill;
 +#[allow(non_snake_case)]
 +pub mod libc;
  pub mod locale;
+ pub mod localization;
  pub mod nix;
- pub mod null_terminated_array;
 diff --git a/src/libc.c b/src/libc.c
 new file mode 100644
 index 0000000..c12ffd2

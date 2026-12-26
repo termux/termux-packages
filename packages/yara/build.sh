@@ -10,7 +10,7 @@ TERMUX_PKG_DEPENDS="libandroid-posix-semaphore, libmagic, openssl"
 TERMUX_PKG_BREAKS="yara-dev"
 TERMUX_PKG_REPLACES="yara-dev"
 TERMUX_PKG_AUTO_UPDATE=true
-TERMUX_PKG_UPDATE_VERSION_REGEXP="\d+\.\d+\.\d+"
+TERMUX_PKG_UPDATE_VERSION_REGEXP="^v\K\d+\.\d+\.\d+$"
 TERMUX_PKG_EXTRA_CONFIGURE_ARGS="--enable-magic"
 
 termux_step_pre_configure() {

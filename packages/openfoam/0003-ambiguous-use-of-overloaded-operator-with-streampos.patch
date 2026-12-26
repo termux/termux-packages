@@ -4,7 +4,7 @@ ensightMeshReader.C:249:33: error: use of overloaded operator '<<' is ambiguous 
 
 --- a/src/OpenFOAM/primitives/ints/int64/int64.H
 +++ b/src/OpenFOAM/primitives/ints/int64/int64.H
-@@ -42,6 +42,7 @@
+@@ -42,6 +42,7 @@ SourceFiles
  #include <cstdint>
  #include <climits>
  #include <cstdlib>
@@ -12,18 +12,19 @@ ensightMeshReader.C:249:33: error: use of overloaded operator '<<' is ambiguous 
  
  #include "direction.H"
  #include "pTraits.H"
-@@ -129,6 +130,8 @@
-     Ostream& operator<<(Ostream& os, const long val);
- #endif
+@@ -133,6 +134,8 @@ inline bool read(const std::string& str, int64_t& val)
+     return readInt64(str, val);
+ }
  
 +Ostream& operator<<(Ostream& os, const std::streampos val);
 +
  
- //- Template specialization for pTraits<int64_t>
- template<>
+ Istream& operator>>(Istream& is, int64_t& val);
+ Ostream& operator<<(Ostream& os, const int64_t val);
+
 --- a/src/OpenFOAM/primitives/ints/int64/int64IO.C
 +++ b/src/OpenFOAM/primitives/ints/int64/int64IO.C
-@@ -195,4 +195,10 @@
+@@ -198,4 +198,10 @@ Foam::Ostream& Foam::operator<<(Ostream& os, const long val)
  #endif
  
  

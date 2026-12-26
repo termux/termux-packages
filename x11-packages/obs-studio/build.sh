@@ -4,16 +4,15 @@ TERMUX_PKG_LICENSE="GPL-2.0-or-later"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_API_LEVEL=26
 TERMUX_PKG_VERSION=(
-	"33.0.1"
+	"33.0.3"
 	"5.7.6"
 )
-TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL=(
 	"https://github.com/obsproject/obs-studio/archive/refs/tags/${TERMUX_PKG_VERSION[0]}.tar.gz"
 	"https://github.com/obsproject/obs-websocket/archive/refs/tags/${TERMUX_PKG_VERSION[1]}.tar.gz"
 )
 TERMUX_PKG_SHA256=(
-	9174ee0e3677c92d0d060bdce4c5d44dfee9fd3afddfb6333f098fd029b8de2b
+	b0eff217a972e1dd9951ce24d66595c723dde847461b16de07eb33d75ec34659
 	15a8287ddb4833821e44b0c3db5b2f0acf3d2b5f0c1efe1fbd821c2bf9aa7d44
 )
 TERMUX_PKG_DEPENDS="ffmpeg, libcurl, libdatachannel, libfdk-aac, libjansson, luajit, mesa, pulseaudio, qt6-qtbase, qt6-qtsvg, mbedtls, qrcodegen, librnnoise, libx11, libxcb, libxkbcommon, zlib, glib, libuuid, fontconfig, freetype, libx264, vulkan-loader, libxext, libxfixes, libxcomposite, libxinerama, libxrandr, libxrender, libxcursor, libxdamage, libandroid-glob, libandroid-spawn"
@@ -36,7 +35,7 @@ TERMUX_PKG_EXTRA_CONFIGURE_ARGS="
 -DENABLE_WEBSOCKET=ON
 -DENABLE_LIBFDK=ON
 -DENABLE_RNNOISE=ON
--DENABLE_SCRIPTING_PYTHON=OFF
+-DENABLE_SCRIPTING_PYTHON=ON
 -DENABLE_FREETYPE=ON
 -DENABLE_NEW_MPEGTS_OUTPUT=OFF
 -DENABLE_FFMPEG_NVENC=OFF

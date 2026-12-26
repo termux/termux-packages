@@ -2,17 +2,17 @@ TERMUX_PKG_HOMEPAGE=https://vencord.dev
 TERMUX_PKG_DESCRIPTION="Vesktop is a custom Discord desktop app"
 TERMUX_PKG_LICENSE="GPL-3.0-or-later"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="1.7.2"
+TERMUX_PKG_VERSION="1.7.3"
 _VENMIC_VERSION=7.2.5
 TERMUX_PKG_SRCURL=(
 	"https://github.com/Vencord/Vesktop/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
 	"https://github.com/Vencord/venmic/archive/refs/tags/v${_VENMIC_VERSION}.tar.gz"
 )
 TERMUX_PKG_SHA256=(
-	48f38100d7135626d880be366c126f26f9cfa81d3c266209c87d7f4de791ba66
+	d91c46a02ef7e8fc33f24a9b89c5400cb3daf007e49fd19820f1a0dd5f2debf4
 	25a458a183dbcfb34aed648dee904ca5082ca3f47c8d7f9ac7e5cdc8a9d836a4
 )
-TERMUX_PKG_DEPENDS="electron43, glib, libx11, pipewire, pulseaudio, xdg-utils"
+TERMUX_PKG_DEPENDS="electron43, glib, libx11, pipewire, pulseaudio"
 TERMUX_PKG_BUILD_DEPENDS="electron43-headers, pkg-config"
 TERMUX_ELECTRON_MAJOR=43
 TERMUX_PKG_BUILD_IN_SRC=true
@@ -114,9 +114,6 @@ termux_step_make_install() {
 	rm -rf "$dest"
 	mkdir -p "$dest/resources"
 	cp -r "$TERMUX_PKG_TMPDIR"/app.asar* "$dest/resources/"
-
-	mkdir -p "$dest/bin"
-	ln -sf "$TERMUX_PREFIX/bin/xdg-utils-xdg-open" "$dest/bin/xdg-open"
 
 	sed -e "s|@TERMUX_PREFIX@|${TERMUX_PREFIX}|g" \
 		"$TERMUX_PKG_BUILDER_DIR/vesktop-shim.sh" \

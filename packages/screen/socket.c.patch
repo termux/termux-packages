@@ -1,16 +1,24 @@
-diff -uNr screen-5.0.0/socket.c screen-5.0.0.mod/socket.c
---- screen-5.0.0/socket.c	2024-08-28 22:55:03.000000000 +0300
-+++ screen-5.0.0.mod/socket.c	2024-12-22 03:05:24.793315420 +0200
-@@ -46,6 +46,8 @@
- #include <unistd.h>
- #include <signal.h>
+--- a/socket.c
++++ b/socket.c
+@@ -49,6 +49,8 @@
+ #include <stdlib.h>
+ #include <time.h>
  
 +#include <termux-auth.h>
 +
  #if ENABLE_PAM
    #include <security/pam_appl.h>
  #else
-@@ -1202,6 +1204,21 @@
+@@ -60,7 +62,7 @@
+     #define PW_OPENBSD 1	/* getpwnam_shadow()    */
+   #elif defined(__FreeBSD__) || defined(__NetBSD__) || defined(__APPLE__)
+     #define PW_BSDPWD  1	/* getpwnam() via pwd.h */
+-  #else
++  #elif !defined(__ANDROID__)
+     #include <shadow.h>
+     #if defined(__has_include)
+       #if __has_include(<crypt.h>)
+@@ -1283,6 +1285,21 @@ static bool CheckPassword(const char *password) {
  	return ret;
  }
  
@@ -31,4 +39,4 @@ diff -uNr screen-5.0.0/socket.c screen-5.0.0.mod/socket.c
 +
  #else /* ENABLE_PAM */
  
- static bool CheckPassword(const char *password) {
+ /* Compare two strings without leaking the position of the first difference. */

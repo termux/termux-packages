@@ -8,7 +8,6 @@ TERMUX_PKG_SRCURL="https://github.com/loichyan/nerdfix/archive/refs/tags/v${TERM
 TERMUX_PKG_SHA256=e56f648db6bfa9a08d4b2adbf3862362ff66010f32c80dc076c0c674b36efd3c
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_AUTO_UPDATE=true
-TERMUX_PKG_UPDATE_TAG_TYPE=latest-release-tag
 
 termux_step_pre_configure() {
 	# do not pin the version of the rust toolchain

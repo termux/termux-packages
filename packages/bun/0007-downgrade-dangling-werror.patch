@@ -1,0 +1,15 @@
+Upstream compiles JavaScriptCore aot/ with -Werror=dangling.
+NDK r30 clang flags a dangling-gsl pattern in AOTWalkLoops.cpp.
+Keep -Werror=switch but drop -Werror=dangling.
+
+--- a/scripts/build/deps/webkit.ts
++++ b/scripts/build/deps/webkit.ts
+@@ -1988,7 +1988,7 @@ function jscGroup(
+           // (aot/AOT.cmake has the same flags).
+           return {
+             path,
+-            cflags: [...extra, "-Werror=switch", "-Werror=dangling"],
++            cflags: [...extra, "-Werror=switch"],
+             pch: join(JSC, prefix.header),
+             ...(bundled !== undefined && { bundled }),
+           };

@@ -12,7 +12,7 @@ TERMUX_PKG_REPLACES="typst-lsp"
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_EXCLUDED_ARCHES="i686"
 TERMUX_PKG_AUTO_UPDATE=true
-TERMUX_PKG_UPDATE_VERSION_REGEXP='\d+\.\d+\.\d*[02468](?!-)' # https://github.com/Myriad-Dreamin/tinymist#versioning-and-release-cycle
+TERMUX_PKG_UPDATE_VERSION_REGEXP='^v\K\d+\.\d+\.\d*[02468]$' # https://github.com/Myriad-Dreamin/tinymist#versioning-and-release-cycle
 
 
 termux_step_pre_configure() {

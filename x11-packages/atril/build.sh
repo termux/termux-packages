@@ -2,10 +2,10 @@ TERMUX_PKG_HOMEPAGE=https://mate-desktop.org
 TERMUX_PKG_DESCRIPTION="MATE document viewer"
 TERMUX_PKG_LICENSE="GPL-2.0"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="1.28.8"
+TERMUX_PKG_VERSION="1.28.10"
 # https://pub.mate-desktop.org/releases/${TERMUX_PKG_VERSION%.*}/atril-${TERMUX_PKG_VERSION}.tar.xz
 TERMUX_PKG_SRCURL="https://github.com/mate-desktop/atril/releases/download/v${TERMUX_PKG_VERSION}/atril-${TERMUX_PKG_VERSION}.tar.xz"
-TERMUX_PKG_SHA256=6dfa1a1c9236304fa6543757317016fd7120df2eef601b80966cf629a2a05a47
+TERMUX_PKG_SHA256=c176c0f505fe46c305c6cd60216cde42ba680aef7bb9cc33d3b25e5a9756a315
 # links with poppler-glib, not poppler
 TERMUX_PKG_DEPENDS="atk, caja, djvulibre, gdk-pixbuf, glib, gtk3, harfbuzz, libarchive, libc++, libcairo, libgepub, libice, libsecret, libsm, libspectre, libsoup3, libsynctex, libtiff, libxml2, mate-desktop, pango, poppler, webkit2gtk-4.1, zlib"
 TERMUX_PKG_BUILD_DEPENDS="g-ir-scanner, glib-cross, texlive-bin"

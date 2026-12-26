@@ -1,0 +1,85 @@
+Upstream tag 9.12 includes this header but does not ship it:
+https://github.com/Ardour/ardour/commit/531e02a5e1f8519651730d84114a9a1a29943f6a
+
+--- /dev/null
++++ b/libs/pbd/pbd/serializable_list.h
+@@ -0,0 +1,79 @@
++/*
++ * Copyright (C) 2026 Robin Gareus <robin@gareus.org>
++ *
++ * This program is free software; you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation; either version 2 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License along
++ * with this program; if not, write to the Free Software Foundation, Inc.,
++ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
++ */
++
++#pragma once
++
++#include <list>
++#include <sstream>
++#include <string>
++
++#include "pbd/string_convert.h"
++#include "pbd/xml++.h"
++
++namespace PBD
++{
++
++template <class T>
++struct SerializableList : public std::list<T> {
++	XMLNode& get_state () const
++	{
++		XMLNode* node = new XMLNode ("list");
++		if (!std::list<T>::empty ()) {
++			std::stringstream str;
++			for (auto const& v : *this) {
++				str << PBD::to_string (v) << "\n";
++			}
++
++			XMLNode* content_node = new XMLNode ("");
++			content_node->set_content (str.str ());
++			node->add_child_nocopy (*content_node);
++		}
++		return *node;
++	}
++
++	int set_state (XMLNode const& node, int)
++	{
++		if (node.children ().empty ()) {
++			return -1;
++		}
++
++		XMLNode* content_node = node.children ().front ();
++
++		if (content_node->content ().empty ()) {
++			return -1;
++		}
++
++		std::list<T>::clear ();
++
++		std::stringstream str (content_node->content ());
++		std::string       sv;
++
++		while (str) {
++			T v;
++			str >> sv;
++			if (!str || !PBD::string_to<T> (sv, v)) {
++				break;
++			}
++			std::list<T>::push_back (v);
++		}
++
++		return 0;
++	}
++};
++
++} /* namespace PBD */

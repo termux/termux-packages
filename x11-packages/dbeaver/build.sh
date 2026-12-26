@@ -3,7 +3,7 @@ TERMUX_PKG_DESCRIPTION="Free universal database tool and SQL client (Community E
 TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Databases"
 TERMUX_PKG_LICENSE="Apache-2.0"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
-TERMUX_PKG_VERSION="26.3.0"
+TERMUX_PKG_VERSION="26.3.1"
 
 # Built from four source trees: dbeaver, dbeaver-common (parent POM),
 # datadam-api (API module required by product/aggregate/pom.xml since 26.2.1)
@@ -14,8 +14,8 @@ TERMUX_PKG_VERSION="26.3.0"
 # and rewritten by termux_pkg_auto_update() at the end of this file. The
 # update fails if the dbeaver-common/datadam-api release branch or the SWT
 # tag of the new release is missing.
-_COMMON_COMMIT="4cf28367bd8de1ef0c25ed6b7ec475a44d4ae88a"
-_DATADAM_COMMIT="8a4b5b59397385d1059ae366b23dfe46d68da835"
+_COMMON_COMMIT="27d3b83a55a1f7a0a3dc5fcfccf77ff41b4f6764"
+_DATADAM_COMMIT="5773475d6d32921b7abdb8721f1121fc0759109b"
 _SWT_TAG="R4_42"
 
 TERMUX_PKG_SRCURL=(
@@ -26,9 +26,9 @@ TERMUX_PKG_SRCURL=(
 	"https://download.java.net/java/GA/jdk25/bd75d5f9689641da8e1daabeccb5528b/36/GPL/openjdk-25_linux-x64_bin.tar.gz"
 )
 TERMUX_PKG_SHA256=(
-	15ca2e3421a884f8d5efafd6aef25b8bd49f285735ef3f6926231d2289548b92
-	4c166707bb57d43500f4716c8ce1f2cf423c1cd61ee7a32e4b2029ddd1dc9b40
-	f08a85d2f060a8b2cf4379abc48fe1a3cf78ecee32a35b276dbdbeddf0052ef0
+	2e57cf7928c7c8a44d9ab17e78b63c50fffe1f866aa35f48306ee88b9af2b850
+	5e8a145052846193f92104b4eb8034a8966a0ea792f7eb9c7c3e6e437482d4a9
+	2cba6af8e01a5b923366c1363b299fdc11829e24d78753776f009580723d9258
 	6d89adf87eff1a00559e93adb2bcac7551504bd114a9e1b4c154b4096ab5c716
 	59cdcaf255add4721de38eb411d4ecfe779356b61fb671aee63c7dec78054c2b
 )

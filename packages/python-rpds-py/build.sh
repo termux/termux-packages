@@ -3,14 +3,14 @@ TERMUX_PKG_DESCRIPTION="Python bindings to Rust's persistent data structures (rp
 TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Python"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
-TERMUX_PKG_VERSION="2026.11.1"
+TERMUX_PKG_VERSION="2026.12.2"
 TERMUX_PKG_SRCURL="https://github.com/crate-py/rpds/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=7bc144d53398a21ec8863bc0a70e7179cdb60f59859e27198a75aa1a9808c942
+TERMUX_PKG_SHA256=5e8fe02a39391430050295f450cfadf6bfe0c660f23b618a52612cc47a50d141
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_DEPENDS="python, python-pip"
 TERMUX_PKG_BUILD_IN_SRC=true
-TERMUX_PKG_UPDATE_TAG_TYPE="newest-tag"
-TERMUX_PKG_PYTHON_COMMON_BUILD_DEPS="maturin"
+TERMUX_PKG_UPDATE_TAG_TYPE="latest-release-tag"
+TERMUX_PKG_PYTHON_COMMON_BUILD_DEPS="maturin==1.16.0"
 
 termux_step_make_install() {
 	termux_setup_rust

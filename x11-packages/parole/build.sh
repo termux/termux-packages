@@ -2,11 +2,10 @@ TERMUX_PKG_HOMEPAGE=https://docs.xfce.org/apps/parole/start
 TERMUX_PKG_DESCRIPTION="Parole is a media player for the Xfce desktop environment, written using the GStreamer framework."
 TERMUX_PKG_LICENSE="GPL-2.0"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="4.20.0"
-TERMUX_PKG_REVISION=1
+TERMUX_PKG_VERSION="4.20.1"
 
 TERMUX_PKG_SRCURL="https://archive.xfce.org/src/apps/parole/${TERMUX_PKG_VERSION%.*}/parole-${TERMUX_PKG_VERSION}.tar.xz"
-TERMUX_PKG_SHA256=5cf753e670d6518701133eb860d8bceb3a08a496af6a2b7cc67b93320230c983
+TERMUX_PKG_SHA256=727e84f80f82d50c6d31d5f1d721393624812efd2d59fdd44d872daaf4e549a6
 TERMUX_PKG_AUTO_UPDATE=true
 # gstreamer all plugins for all support in parole
 TERMUX_PKG_DEPENDS="dbus, dbus-glib, gdk-pixbuf, glib, gst-libav, gst-plugins-bad, gst-plugins-base, gst-plugins-good, gst-plugins-ugly, gstreamer, gtk3, libcairo, libnotify, libx11, libxfce4ui, libxfce4util, taglib, xfconf"

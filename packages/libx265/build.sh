@@ -2,9 +2,9 @@ TERMUX_PKG_HOMEPAGE=https://www.x265.org/
 TERMUX_PKG_DESCRIPTION="H.265/HEVC video stream encoder library"
 TERMUX_PKG_LICENSE="GPL-2.0"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="4.3"
+TERMUX_PKG_VERSION="4.4"
 TERMUX_PKG_SRCURL="https://github.com/Multicorewareinc/x265/releases/download/${TERMUX_PKG_VERSION}/x265_${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=83c53e4c8bbb8f1e33ed59e10a7d621d1d7801ca853910c3eb41f038b8ffb121
+TERMUX_PKG_SHA256=b33b181351b004994cc02a92b4d24f389c2d666caf5edb8a96a43422e0989aee
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_DEPENDS="libandroid-posix-semaphore, libc++"
 TERMUX_PKG_BREAKS="libx265-dev"
@@ -13,7 +13,7 @@ TERMUX_PKG_REPLACES="libx265-dev"
 termux_step_pre_configure() {
 	# Do not forget to bump revision of reverse dependencies and rebuild them
 	# after SOVERSION is changed.
-	local _SOVERSION=217
+	local _SOVERSION=224
 
 	local v=$(sed -En 's/^.*set\(X265_BUILD ([0-9]+).*$/\1/p' \
 			source/CMakeLists.txt)

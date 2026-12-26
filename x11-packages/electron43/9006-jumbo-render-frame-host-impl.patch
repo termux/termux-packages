@@ -1,0 +1,11 @@
+--- a/content/browser/renderer_host/render_frame_host_impl.cc
++++ b/content/browser/renderer_host/render_frame_host_impl.cc
+@@ -13185,7 +13185,7 @@ void RenderFrameHostImpl::CommitNavigation(
+     // for MHTML subframes, so don't hand them out to MHTML documents at all.
+     if (navigation_request->IsMhtmlOrSubframe() &&
+         base::FeatureList::IsEnabled(
+-            features::kMhtmlDataOnlySchemeSpecificFactories)) {
++            ::features::kMhtmlDataOnlySchemeSpecificFactories)) {
+       std::erase_if(
+           subresource_loader_factories->pending_scheme_specific_factories(),
+           [](const auto& entry) { return entry.first != url::kDataScheme; });
