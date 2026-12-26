@@ -1,5 +1,9 @@
 import("vulkan.gni")
 
+import("//build/config/termux.gni")
+
+assert(prebuilt_toolset_path != "")
+
 action("swiftshader_libvulkan") {
   _lib_name = "libvk_swiftshader.so"
   output_file = "${root_build_dir}/${_lib_name}"
@@ -7,7 +11,7 @@ action("swiftshader_libvulkan") {
   args = [
     "bash", "-c", 
     "cp -f" + " " +
-    "/data/data/com.termux/files/usr/opt/chromium-host-tools/$_lib_name" + " " +
+    prebuilt_toolset_path + "/$_lib_name" + " " +
     "$output_file",
   ]
   outputs = [ output_file ]
@@ -20,7 +24,7 @@ action("icd_file") {
   args = [
     "bash", "-c", 
     "cp -f" + " " +
-    "/data/data/com.termux/files/usr/opt/chromium-host-tools/$_icd_file_name" + " " +
+    prebuilt_toolset_path + "/$_icd_file_name" + " " +
     "$output_icd_file",
   ]
   outputs = [ output_icd_file ]
