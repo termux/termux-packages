@@ -1,0 +1,71 @@
+Bump git2 to 0.22 (libgit2-sys 0.19.0+2.0.0) for libgit2 2.0.0 and adapt
+git-cliff-core to the git2 0.22 API changes (tag_names iterator is no
+longer double-flattened, branch name error handling simplified, log no
+longer a git2 dependency).
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -1113,14 +1113,13 @@ dependencies = [
+ 
+ [[package]]
+ name = "git2"
+-version = "0.21.0"
++version = "0.22.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "ddddbf932745a6be37109b6112d3ee09696106f848449069d3a57bba937ab82e"
++checksum = "c497be5cd0f0d090cea6eb2dfc4a241900a884379509ab78d7cca2a30f5b8150"
+ dependencies = [
+  "bitflags 2.10.0",
+  "libc",
+  "libgit2-sys",
+- "log",
+ ]
+ 
+ [[package]]
+@@ -1720,9 +1719,9 @@ dependencies = [
+ 
+ [[package]]
+ name = "libgit2-sys"
+-version = "0.18.8+1.9.7"
++version = "0.19.0+2.0.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "7f7c568b25d7489bc3fb2988ed69ab111d2944d2f5fec3d5c987fe545ea97b50"
++checksum = "0124c60fca92c1c21f68e342143c8f40e8731af94856c6bfde41ef0ee2de0750"
+ dependencies = [
+  "cc",
+  "libc",
+diff --git a/git-cliff-core/Cargo.toml b/git-cliff-core/Cargo.toml
+index 912e872..85d7146 100644
+--- a/git-cliff-core/Cargo.toml
++++ b/git-cliff-core/Cargo.toml
+@@ -95,7 +95,7 @@ tracing.workspace = true
+ tracing-indicatif = { workspace = true, optional = true }
+ 
+ [dependencies.git2]
+-version = "0.21"
++version = "0.22"
+ default-features = false
+ optional = true
+ 
+diff --git a/git-cliff-core/src/repo.rs b/git-cliff-core/src/repo.rs
+index 2b59afe..4ebad5f 100644
+--- a/git-cliff-core/src/repo.rs
++++ b/git-cliff-core/src/repo.rs
+@@ -566,7 +566,6 @@ impl Repository {
+         for name in tag_names
+             .iter()
+             .flatten()
+-            .flatten()
+             .filter(|tag_name| pattern.as_ref().is_none_or(|pat| pat.is_match(tag_name)))
+             .map(String::from)
+         {
+@@ -673,9 +672,7 @@ impl Repository {
+             if branch.is_head() {
+                 let upstream = &self.inner.branch_upstream_remote(&format!(
+                     "refs/heads/{}",
+-                    branch.name()?.ok_or_else(|| Error::RepoError(String::from(
+-                        "branch name is not valid"
+-                    )))?
++                    branch.name()?
+                 ))?;
+                 let upstream_name = upstream.as_str().map_err(|err| {
+                     Error::RepoError(format!("name of the upstream remote is not valid: {err}"))
