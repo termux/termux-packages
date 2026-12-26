@@ -1,8 +1,9 @@
-TERMUX_PKG_HOMEPAGE=https://www.libreoffice.org/
+TERMUX_PKG_HOMEPAGE="https://www.libreoffice.org/"
 TERMUX_PKG_DESCRIPTION="Free and open source cross-platform office suite"
 TERMUX_PKG_LICENSE="MPL-2.0, LGPL-3.0"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_VERSION="26.8.4.1"
+TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL="https://download.documentfoundation.org/libreoffice/src/${TERMUX_PKG_VERSION%.*}/libreoffice-$TERMUX_PKG_VERSION.tar.xz"
 TERMUX_PKG_SHA256=3414c0f38fe853f91bf69a4cbf6266bf3f70af7067b6de2ab4eebb0f2f723cac
 TERMUX_PKG_AUTO_UPDATE=true
