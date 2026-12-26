@@ -9,6 +9,9 @@ load(
 load("@rules_cc//cc/common:cc_common.bzl", "cc_common")
 load("@rules_cc//cc:defs.bzl", "CcToolchainConfigInfo")
 
+_TOOLCHAIN_ROOT = Label("@termux-toolchain//:toolchain").workspace_root
+_PREFIX_ROOT = Label("@termux-prefix//:prefix").workspace_root
+
 all_link_actions = [
     ACTION_NAMES.cpp_link_executable,
     ACTION_NAMES.cpp_link_dynamic_library,
@@ -77,10 +80,10 @@ def _impl(ctx):
                 flag_groups = [
                     flag_group(
                         flags = [
-                            # "--verbose",
                             "-fPIC",
-                            "--sysroot=external/+new_local_repository+termux-toolchain/sysroot",
-                            "-isystemexternal/+new_local_repository+termux-prefix/include",
+                            "-fstack-protector-strong",
+                            "--sysroot=" + _TOOLCHAIN_ROOT + "/sysroot",
+                            "-isystem" + _PREFIX_ROOT + "/include",
                             "-no-canonical-prefixes",
                         ],
                     ),
@@ -99,8 +102,11 @@ def _impl(ctx):
                     flag_group(
                         flags = [
                             "-Wl,-rpath=@TERMUX_PREFIX@/lib",
-                            "-Lexternal/+new_local_repository+termux-prefix/lib",
-                            "--sysroot=external/+new_local_repository+termux-toolchain/sysroot/",
+                            "-Wl,--enable-new-dtags",
+                            "-Wl,--as-needed",
+                            "-Wl,-z,relro,-z,now",
+                            "-L" + _PREFIX_ROOT + "/lib",
+                            "--sysroot=" + _TOOLCHAIN_ROOT + "/sysroot/",
                             "-lc++_shared",
                         ],
                     ),

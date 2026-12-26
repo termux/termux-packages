@@ -14,19 +14,19 @@
 +package(default_visibility = ["//visibility:public"])
 +filegroup(
 +    name = "prefix",
-+    srcs = glob(["**"], exclude = ["share/**"])
++    srcs = glob(["include/**", "lib/**"], allow_empty = True)
 +)
 +"""
 +)
 +
 +new_local_repository_(
 +    name = "termux-toolchain",
-+    path = "@TERMUX_PREFIX@/tmp/custom-toolchain",
++    path = "@TERMUX_STANDALONE_TOOLCHAIN@",
 +    build_file_content = """
 +package(default_visibility = ["//visibility:public"])
 +filegroup(
 +    name = "toolchain",
-+    srcs = glob(["**"])
++    srcs = glob(["bin/**", "include/**", "lib/**", "lib64/**", "sysroot/**"], allow_empty = True)
 +)
 +"""
 +)

@@ -41,12 +41,11 @@ toolchain(
     name = "@TERMUX_ARCH@_linux_toolchain",
     exec_compatible_with = [
         "@platforms//os:linux",
-        "@platforms//cpu:x86_64",
     ],
     target_compatible_with = [
         "@//termux-cross/platforms:termux",
         "@platforms//os:linux",
-        "@platforms//cpu:@TERMUX_ARCH@",
+        "@platforms//cpu:@TERMUX_CPU@",
     ],
     toolchain = ":@TERMUX_ARCH@_toolchain",
     toolchain_type = "@bazel_tools//tools/cpp:toolchain_type",
