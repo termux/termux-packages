@@ -1,23 +1,32 @@
 diff -uNr procps-ng-4.0.7/library/readproc.c procps-ng-4.0.7.mod/library/readproc.c
 --- procps-ng-4.0.7/library/readproc.c	2026-07-07 08:30:50.000000000 +0000
 +++ procps-ng-4.0.7.mod/library/readproc.c	2026-09-19 13:14:57.235565496 +0000
-@@ -1301,6 +1301,21 @@
+@@ -1301,6 +1301,30 @@
      if(p->nlwp > 1)
        p->wchan = ~0ul;
  
-+    // Termux patch to use argv0 instead of executable name,
-+    // since that will soon (at time of writing) always be
-+    // /system/bin/linker64.
-+    char** cmdline_vec = file2strvec(PT->pidfd, "cmdline");
-+    if (cmdline_vec) {
-+        if (cmdline_vec[0] && *cmdline_vec[0]) {
-+            char *argv0 = strdup(cmdline_vec[0]);
-+            if (argv0) {
-+                free(p->cmd);
-+                p->cmd = argv0;
++    // Termux patch to recover executable name when /proc/<pid>/stat reports
++    // linker64/linker or a linker64-truncated path starting with '/'.
++    if (p->cmd && (p->cmd[0] == '/' || strcmp(p->cmd, "linker64") == 0 || strcmp(p->cmd, "linker") == 0)) {
++        char** cmdline_vec = file2strvec(PT->pidfd, "cmdline");
++        if (cmdline_vec) {
++            const char *arg = cmdline_vec[0];
++            if (arg && (strcmp(arg, "/system/bin/linker64") == 0 || strcmp(arg, "/system/bin/linker") == 0 ||
++                        strcmp(arg, "linker64") == 0 || strcmp(arg, "linker") == 0) &&
++                cmdline_vec[1] && *cmdline_vec[1]) {
++                arg = cmdline_vec[1];
 +            }
++            if (arg && *arg) {
++                const char *base = strrchr(arg, '/');
++                const char *name = (base && base[1]) ? base + 1 : arg;
++                char *cmd = strdup(name);
++                if (cmd) {
++                    free(p->cmd);
++                    p->cmd = cmd;
++                }
++            }
++            free(*cmdline_vec);
 +        }
-+        free(*cmdline_vec);
 +    }
 +
      /* some number->text resolving which is time consuming */
