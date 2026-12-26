@@ -6,6 +6,10 @@ start_time="$(date +%10s.%3N)"
 
 TERMUX_SCRIPTDIR=$(realpath "$(dirname "$0")/../")
 . "$TERMUX_SCRIPTDIR/scripts/properties.sh"
+# Intentionally ignore local TERMUX_MIRRORS_CONF so PR linting validates strictly against repo mirrors.conf
+unset TERMUX_MIRRORS_CONF
+# shellcheck source=scripts/build/get_source/termux_resolve_mirror_urls.sh
+. "$TERMUX_SCRIPTDIR/scripts/build/get_source/termux_resolve_mirror_urls.sh"
 
 check_package_license() {
 	local pkg_licenses license license_ok=true
@@ -502,6 +506,18 @@ lint_package() {
 					;;
 					git+file:) protocol_type="Local Git repository";;
 					git+*) protocol_type="Git/NON-HTTPS (acceptable)";;
+					mirror:)
+						local -a _resolved_mirrors=()
+						if ! termux_resolve_mirror_urls "$url" _resolved_mirrors > /dev/null 2>&1; then
+							tarball_type="invalid"
+							printf -v lint_msg '%s\n' \
+								"FAIL (Unknown or malformed mirror://<mirror-name>/ URL)" \
+								"  Url: $url" \
+								"  Check scripts/build/mirrors.conf for supported mirror names."
+						else
+							protocol_type="Mirror"
+						fi
+					;;
 					*) protocol_type="NON-HTTPS (acceptable)";;
 				esac
 
@@ -571,11 +587,38 @@ lint_package() {
 					*) # Known host, known pattern, or host with no checked tarball URL patterns.
 						# $user and $repo corresponds to those URL components for e.g. GitHub.
 						# but it may not do so for other tarball hosts, they are included for additional context.
-						echo "PASS - (${tarball_type+"${tarball_type}/"}${protocol_type}) ${host}/${user}/${repo}"
+						echo "PASS - (${tarball_type:+"${tarball_type}/"}${protocol_type}) ${host}/${user}/${repo}"
 					;;
 				esac
 			done
 			unset i url protocol host user repo ref_path protocol_type tarball_type lint_msg
+
+			if (( ${#TERMUX_PKG_SRCURL_FALLBACKS[@]} )); then
+				echo -n "TERMUX_PKG_SRCURL_FALLBACKS: "
+				if (( ${#TERMUX_PKG_SRCURL[@]} > 1 && ${#TERMUX_PKG_SRCURL_FALLBACKS[@]} != ${#TERMUX_PKG_SRCURL[@]} )); then
+					echo "FAIL (Length of TERMUX_PKG_SRCURL_FALLBACKS does not match TERMUX_PKG_SRCURL)"
+					pkg_lint_error=true
+				else
+					local fb_entry fb_url fb_ok=true
+					local -a fb_urls=() _fb_resolved=()
+					for fb_entry in "${TERMUX_PKG_SRCURL_FALLBACKS[@]}"; do
+						fb_urls=()
+						IFS=$' \t\n' read -r -a fb_urls <<< "$fb_entry"
+						for fb_url in "${fb_urls[@]}"; do
+							if [[ "$fb_url" == mirror://* ]] && ! termux_resolve_mirror_urls "$fb_url" _fb_resolved > /dev/null 2>&1; then
+								echo "FAIL (Unknown or malformed mirror://<mirror-name>/ URL in TERMUX_PKG_SRCURL_FALLBACKS: $fb_url)"
+								pkg_lint_error=true
+								fb_ok=false
+								break 2
+							fi
+						done
+					done
+					if [[ "$fb_ok" == "true" ]]; then
+						echo "PASS"
+					fi
+					unset fb_entry fb_url fb_ok fb_urls _fb_resolved
+				fi
+			fi
 
 			echo -n "TERMUX_PKG_SHA256: "
 			if (( ${#TERMUX_PKG_SHA256} )); then
