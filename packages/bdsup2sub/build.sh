@@ -26,7 +26,7 @@ termux_step_make() {
 	find . -name "*.class" | LC_ALL=C sort > "$TERMUX_PKG_TMPDIR/classes.list"
 	jar --create --file "${_BUILD_JARFILE}" --manifest Manifest.txt \
 		--date="$(date -u -d "@$SOURCE_DATE_EPOCH" +%FT%TZ)" \
-		"@$TERMUX_PKG_TMPDIR/classes.list"
+		"@$TERMUX_PKG_TMPDIR/classes.list" icon_32.png help.htm help.ini
 }
 
 termux_step_make_install() {
