@@ -1,8 +1,9 @@
-TERMUX_PKG_HOMEPAGE=https://www.tug.org/texlive/
+TERMUX_PKG_HOMEPAGE="https://www.tug.org/texlive/"
 TERMUX_PKG_DESCRIPTION="Wrapper around texlive's install-tl script"
 TERMUX_PKG_LICENSE="GPL-2.0"
 TERMUX_PKG_MAINTAINER="Henrik Grimler @Grimler91"
 TERMUX_PKG_VERSION="20260301"
+TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL="https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/${TERMUX_PKG_VERSION:0:4}/install-tl-unx.tar.gz"
 TERMUX_PKG_SHA256=5cc0703d6fe49f00a2932c4e3bcee37a11cc0a969ae9fcbf9cad6f0d984d6363
 TERMUX_PKG_PLATFORM_INDEPENDENT=true
@@ -62,6 +63,9 @@ termux_step_make_install() {
 		echo "set -gx OSFONTDIR $TERMUX_PREFIX/share/fonts/TTF"
 		echo "set -gx TRFONTS $TERMUX_PREFIX/share/groff/current/font/devps $TERMUX_PREFIX/share/groff/site-font/devps"
 	} > $TERMUX_PREFIX/etc/fish/conf.d/texlive.fish
+
+	install -Dm600 "$TERMUX_PKG_BUILDER_DIR"/_texdoc \
+		"$TERMUX_PREFIX"/share/zsh/site-functions/_texdoc
 }
 
 termux_step_create_debscripts() {
