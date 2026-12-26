@@ -1,0 +1,19 @@
+Android SELinux blocks hard links (`linkat` -> `EACCES`) for app processes,
+causing Unison's NFS-safe `rename` (openfile + link) lock acquisition to
+always fail with "archives are locked". Use `O_CREAT | O_EXCL` directly.
+
+--- a/src/lock.ml
++++ b/src/lock.ml
+@@ -43,10 +43,7 @@ let acquire name =
+   Util.convertUnixErrorsToTransient
+     "Lock.acquire"
+     (fun () ->
+-       match Sys.unix with
+-       | true -> (* O_EXCL is broken under NFS... *)
+-           rename (unique name (Unix.getpid ()) 0o600) name
+-       | _ ->
+-           create name 0o600)
++       (* Android SELinux blocks hard links (EACCES); use O_CREAT | O_EXCL *)
++       create name 0o600)
+ 
+ let release name = try System.unlink name with Unix.Unix_error _ -> ()
