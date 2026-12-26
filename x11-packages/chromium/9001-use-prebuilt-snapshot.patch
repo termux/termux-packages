@@ -1,20 +1,28 @@
 --- a/tools/v8_context_snapshot/BUILD.gn
 +++ b/tools/v8_context_snapshot/BUILD.gn
-@@ -38,7 +38,7 @@ buildflag_header("buildflags") {
+@@ -12,6 +12,7 @@
+ import("//build/buildflag_header.gni")
+ import("//build/config/c++/c++.gni")
+ import("//build/config/compiler/compiler.gni")
++import("//build/config/termux.gni")
+ import("//v8/gni/snapshot_toolchain.gni")
+ 
+ if (is_android) {
+@@ -38,7 +39,7 @@ buildflag_header("buildflags") {
    ]
  }
  
 -if (use_v8_context_snapshot) {
-+if (use_v8_context_snapshot && false) {
++if (use_v8_context_snapshot && prebuilt_toolset_path == "") {
    action("generate_v8_context_snapshot") {
      script = "//build/gn_run_binary.py"
  
-@@ -127,3 +127,20 @@ if (use_v8_context_snapshot) {
+@@ -127,3 +128,20 @@ if (use_v8_context_snapshot) {
      }
    }
  }
 +
-+if (use_v8_context_snapshot) {
++if (use_v8_context_snapshot && prebuilt_toolset_path != "") {
 +  action("generate_v8_context_snapshot") {
 +    script = "//v8/tools/run.py"
 +    output_file = "$root_out_dir/$v8_context_snapshot_filename"
@@ -22,7 +30,7 @@
 +    args = [
 +      "bash", "-c", 
 +      "cp -f" + " " +
-+      "@TERMUX_PREFIX@/opt/chromium-host-tools/$output_path" + " " +
++      prebuilt_toolset_path + "/$output_path" + " " +
 +      "$output_path",
 +    ]
 +    outputs = [ output_file ]

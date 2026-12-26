@@ -1,6 +1,14 @@
 --- a/third_party/pdfium/BUILD.gn
 +++ b/third_party/pdfium/BUILD.gn
-@@ -229,7 +229,31 @@ group("pdfium_public_headers") {
+@@ -4,6 +4,7 @@
+ 
+ import("//build/config/clang/clang.gni")
+ import("//build/config/gclient_args.gni")
++import("//build/config/termux.gni")
+ import("//testing/test.gni")
+ import("pdfium.gni")
+ 
+@@ -229,7 +230,31 @@ group("pdfium_public_headers") {
    ]
  }
  
@@ -23,7 +31,7 @@
 +
 +config("pdfium_prebuilt") {
 +  lib_dirs = [ ]
-+  libs = [ "@TERMUX_PREFIX@/opt/chromium-host-tools/obj/third_party/pdfium/libpdfium.a" ]
++  libs = [ prebuilt_toolset_path + "/obj/third_party/pdfium/libpdfium.a" ]
 +
 +  configs = [ ":pdfium_public_config" ]
 +  visibility = [ ":pdfium" ]
