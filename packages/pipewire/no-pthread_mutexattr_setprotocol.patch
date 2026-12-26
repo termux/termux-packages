@@ -1,0 +1,16 @@
+`pthread_mutexattr_setprotocol` is only available in bionic starting from Android API 28.
+
+--- a/spa/plugins/support/loop.c
++++ b/spa/plugins/support/loop.c
+@@ -1383,9 +1383,11 @@ impl_init(const struct spa_handle_factory *factory,
+ 
+ 	CHECK(pthread_mutexattr_init(&attr), error_exit);
+ 	CHECK(pthread_mutexattr_settype(&attr, PTHREAD_MUTEX_RECURSIVE), error_exit_free_attr);
++#if !defined(__ANDROID__) || __ANDROID_API__ >= 28
+ 	if (impl->prio_inherit)
+ 		CHECK(pthread_mutexattr_setprotocol(&attr, PTHREAD_PRIO_INHERIT),
+ 					error_exit_free_attr)
++#endif
+ 	CHECK(pthread_mutex_init(&impl->lock, &attr), error_exit_free_attr);
+ 	pthread_mutexattr_destroy(&attr);
+ 
