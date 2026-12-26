@@ -1,0 +1,15 @@
+In libgit2 2.0.0, git_status_list is a deprecated typedef for struct git_status.
+Forward-declare struct git_status instead of struct git_status_list to avoid
+conflicting with git2/deprecated.h.
+
+--- a/src/version/partschecker.h
++++ b/src/version/partschecker.h
+@@ -78,7 +78,7 @@
+ protected:
+ 	static int doMerge(struct git_repository * repository, const QString & remoteSha);
+ 	static bool checkIfClean(const QString & repoPath, const QString &shaFromDatabase, struct git_repository *repository, PartsCheckerResult &partsCheckerResult);
+-	static void getChanges(struct git_status_list *status_list, PartsCheckerResult & partsCheckerResult);
++	static void getChanges(struct git_status *status_list, PartsCheckerResult & partsCheckerResult);
+ 
+ };
+ 
