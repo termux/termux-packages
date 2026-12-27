@@ -1,0 +1,86 @@
+Backport of https://github.com/Radarr/Radarr/commit/c19675ac70a10b9ba464c33433463c553794a9fe
+(with RecordConnectionFailure updated to pass all 4 args explicitly so it stays non-escalating)
+
+diff -ruN a/src/NzbDrone.Core/Download/DownloadService.cs b/src/NzbDrone.Core/Download/DownloadService.cs
+--- a/src/NzbDrone.Core/Download/DownloadService.cs	2026-12-26 06:25:44.130669013 +0530
++++ b/src/NzbDrone.Core/Download/DownloadService.cs	2026-12-26 06:25:44.238669013 +0530
+@@ -117,7 +117,7 @@
+             {
+                 if (ex.InnerException is TooManyRequestsException http429)
+                 {
+-                    _indexerStatusService.RecordFailure(remoteMovie.Release.IndexerId, http429.RetryAfter);
++                    _indexerStatusService.RecordFailure(remoteMovie.Release.IndexerId, http429.RetryAfter, http429.RetryAfter != TimeSpan.Zero);
+                 }
+                 else
+                 {
+diff -ruN a/src/NzbDrone.Core/Indexers/HttpIndexerBase.cs b/src/NzbDrone.Core/Indexers/HttpIndexerBase.cs
+--- a/src/NzbDrone.Core/Indexers/HttpIndexerBase.cs	2026-12-26 06:25:43.582669014 +0530
++++ b/src/NzbDrone.Core/Indexers/HttpIndexerBase.cs	2026-12-26 06:25:44.198669013 +0530
+@@ -215,7 +215,7 @@
+             catch (TooManyRequestsException ex)
+             {
+                 var retryTime = ex.RetryAfter != TimeSpan.Zero ? ex.RetryAfter : minimumBackoff;
+-                _indexerStatusService.RecordFailure(Definition.Id, retryTime);
++                _indexerStatusService.RecordFailure(Definition.Id, retryTime, ex.RetryAfter != TimeSpan.Zero);
+ 
+                 _logger.Warn("API Request Limit reached for {0}. Disabled for {1}", this, retryTime);
+             }
+diff -ruN a/src/NzbDrone.Core/ThingiProvider/Status/ProviderStatusServiceBase.cs b/src/NzbDrone.Core/ThingiProvider/Status/ProviderStatusServiceBase.cs
+--- a/src/NzbDrone.Core/ThingiProvider/Status/ProviderStatusServiceBase.cs	2026-12-26 06:25:43.106669014 +0530
++++ b/src/NzbDrone.Core/ThingiProvider/Status/ProviderStatusServiceBase.cs	2026-12-26 06:25:44.166669013 +0530
+@@ -13,7 +13,7 @@
+     {
+         List<TModel> GetBlockedProviders();
+         void RecordSuccess(int providerId);
+-        void RecordFailure(int providerId, TimeSpan minimumBackOff = default(TimeSpan));
++        void RecordFailure(int providerId, TimeSpan minimumBackOff = default(TimeSpan), bool exactRetryAfter = false);
+         void RecordConnectionFailure(int providerId);
+     }
+ 
+@@ -82,7 +82,7 @@
+             }
+         }
+ 
+-        protected virtual void RecordFailure(int providerId, TimeSpan minimumBackOff, bool escalate)
++        protected virtual void RecordFailure(int providerId, TimeSpan minimumBackOff, bool escalate, bool exactRetryAfter = false)
+         {
+             if (providerId <= 0)
+             {
+@@ -111,7 +111,7 @@
+                     status.EscalationLevel = Math.Min(MaximumEscalationLevel, status.EscalationLevel + 1);
+                 }
+ 
+-                if (minimumBackOff != TimeSpan.Zero)
++                if (minimumBackOff != TimeSpan.Zero && !exactRetryAfter)
+                 {
+                     while (status.EscalationLevel < MaximumEscalationLevel && CalculateBackOffPeriod(status) < minimumBackOff)
+                     {
+@@ -119,7 +119,11 @@
+                     }
+                 }
+ 
+-                if (!inGracePeriod || minimumBackOff != TimeSpan.Zero)
++                if (exactRetryAfter)
++                {
++                    status.DisabledTill = now + minimumBackOff;
++                }
++                else if (!inGracePeriod || minimumBackOff != TimeSpan.Zero)
+                 {
+                     status.DisabledTill = now + CalculateBackOffPeriod(status);
+                 }
+@@ -139,12 +143,12 @@
+             }
+         }
+ 
+-        public virtual void RecordFailure(int providerId, TimeSpan minimumBackOff = default(TimeSpan))
++        public virtual void RecordFailure(int providerId, TimeSpan minimumBackOff = default(TimeSpan), bool exactRetryAfter = false)
+         {
+-            RecordFailure(providerId, minimumBackOff, true);
++            RecordFailure(providerId, minimumBackOff, !exactRetryAfter, exactRetryAfter);
+         }
+ 
+         public virtual void RecordConnectionFailure(int providerId)
+         {
+-            RecordFailure(providerId, default(TimeSpan), false);
++            RecordFailure(providerId, default(TimeSpan), false, false);
+         }
