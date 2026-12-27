@@ -149,7 +149,7 @@ termux_github_api_get_tag() {
 			API path: ${api_path}
 			HTTP code: ${http_code}
 			\`\`\`
-			${response:0:2000}
+			${response}
 			\`\`\`
 			${CI:+::endgroup::}
 		EndOfError

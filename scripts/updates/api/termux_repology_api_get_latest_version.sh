@@ -27,7 +27,7 @@ termux_repology_api_get_latest_version() {
 			${CI:+::group::}ERROR: Unexpected API response.
 			Codepath: ${FUNCNAME[0]}
 			\`\`\`
-			$(head -c 2000 "$TERMUX_REPOLOGY_DATA_FILE")
+			$(<"$TERMUX_REPOLOGY_DATA_FILE")
 			\`\`\`
 			${CI:+::endgroup::}
 		EndOfError
