@@ -150,7 +150,7 @@ jobs:
                     echo "$(basename "${file%%.subpackage.sh}")" >> ./built_$(subpkg_repo_name "$file" "$repo")_subpackages.txt
                   done
                 else
-                  echo "$pkg" >> ./deleted_${repo}_packages
+                  echo "$pkg" >> ./deleted_${repo}_packages.txt
                 fi
               fi
             done<<<${CHANGED_FILES}
@@ -494,26 +494,57 @@ jobs:
             done
             shopt -u nullglob
 
-            # Publishing repository changes.
             if [ "$uploaded_files" = "true" ]; then
               if ! aptly_add_to_repo; then
                 exit 1
               fi
 
               # Usually temporary directory is deleted automatically, but in certain cases it is left.
-              aptly_delete_dir
-
               # Final part to make changes appear in web root.
-              if ! aptly_publish_repo; then
+              if ! aptly_publish_repo_and_staging; then
+                exit 1
+              fi
+            fi
+          fi
+        done
+
+        # Remove packages that were deleted or moved out of the repo directory,
+        # only after new packages have been added to all repos.
+        for repo in $(jq --raw-output 'del(.pkg_format) | keys | .[]' repo.json); do
+          export REPOSITORY_NAME=$(jq --raw-output '.["'$repo'"].name' repo.json)
+          export REPOSITORY_DISTRIBUTION=$(jq --raw-output '.["'$repo'"].distribution' repo.json)
+          removed_packages=false
+
+          if [ -f debs/deleted_${REPOSITORY_NAME}_packages.txt ] && aptly_prepare_removal; then
+            explicit_static_packages=$(find "$repo" -mindepth 1 -maxdepth 2 \( -type d -name '*-static' -o -name '*-static.subpackage.sh' \) -printf '%f\n' | sed 's/\.subpackage\.sh$//')
+
+            while read -r pkg; do
+              if grep -qxF "$pkg" debs/built_${REPOSITORY_NAME}_packages.txt 2>/dev/null ||
+                { grep -qxF "${pkg%-static}" debs/built_${REPOSITORY_NAME}_packages.txt 2>/dev/null &&
+                  compgen -G "debs/${pkg}_*.deb" > /dev/null; }; then
+                continue
+              fi
+
+              if ! git diff --quiet HEAD FETCH_HEAD -- "$repo/$pkg" ":(glob)$repo/*/$pkg.subpackage.sh"; then
+                echo "'$pkg' has changed on master since this commit, not removing."
+                continue
+              fi
+
+              names=("$pkg")
+              if ! grep -qxF "$pkg-static" <<< "$explicit_static_packages"; then
+                names+=("$pkg-static")
+              fi
+
+              if ! aptly_remove_package "${names[@]}"; then
                 exit 1
               fi
 
-              # Publish to staging repo if we haven't already
-              if [[ "$REPOSITORY_DISTRIBUTION" != "staging" ]]; then
-                REPOSITORY_DISTRIBUTION=staging
-                if ! aptly_publish_repo; then
-                  exit 1
-                fi
+              removed_packages=true
+            done < debs/deleted_${REPOSITORY_NAME}_packages.txt
+
+            if [ "$removed_packages" = "true" ]; then
+              if ! aptly_publish_repo_and_staging; then
+                exit 1
               fi
             fi
           fi
