@@ -1,0 +1,20 @@
+The temporary file descriptor must not stay owned by a FILE: closing it later
+aborts htags on bionic (fdsan).
+
+--- a/libdb/bt_open.c
++++ b/libdb/bt_open.c
+@@ -400,7 +400,13 @@ tmp(void)
+ {
+ #ifndef _WIN32
+ 	FILE *fp = tmpfile();
+-	return fp ? fileno(fp) : -1;
++	int fd;
++
++	if (fp == NULL)
++		return -1;
++	fd = dup(fileno(fp));
++	fclose(fp);
++	return fd;
+ #else
+ 	int fd;
+ 	char *envtmp;
