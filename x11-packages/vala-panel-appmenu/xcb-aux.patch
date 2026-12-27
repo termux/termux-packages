@@ -1,0 +1,23 @@
+X property values are not NUL terminated, and a focus change from no window has
+to be reported too: without these the menus of the focused window are missing.
+
+--- a/glib/xcb-aux.c
++++ b/glib/xcb-aux.c
+@@ -227,7 +227,7 @@ char *vala_panel_xcb_aux_get_utf8_prop(void *connection, uint32_t window, const
+ 	if (reply != NULL && prop_is_text(self->conn, reply) && xcb_get_property_value_length(reply) > 0) {
+ 		const char *raw = xcb_get_property_value(reply);
+ 		if (raw[0] != '\0')
+-			value = g_strdup(raw);
++			value = g_strndup(raw, xcb_get_property_value_length(reply));
+ 	}
+ 	g_clear_pointer(&reply, free);
+ 	return value;
+@@ -882,7 +882,7 @@ static void emit_changes(XcbAux *self)
+ 	g_autoptr(GList) closed = collect_closed(self);
+ 	g_autoptr(GList) opened = collect_opened(self);
+ 
+-	gboolean announce_active = self->active != self->active_reported && self->active_reported != 0;
++	gboolean announce_active = self->active != self->active_reported;
+ 	self->active_reported    = self->active;
+ 
+ 	for (GList *i = closed; i != NULL; i = g_list_next(i)) {
