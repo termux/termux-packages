@@ -2,10 +2,9 @@ TERMUX_PKG_HOMEPAGE="https://www.vapoursynth.com/"
 TERMUX_PKG_DESCRIPTION="Video processing framework with simplicity in mind"
 TERMUX_PKG_LICENSE="LGPL-2.1-or-later"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="82"
-TERMUX_PKG_REVISION=1
+TERMUX_PKG_VERSION="83"
 TERMUX_PKG_SRCURL="https://github.com/vapoursynth/vapoursynth/archive/refs/tags/R${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=8994fbcfa2fcaa5dc94109e547060521f60829a0899747e98e351bed72bd9611
+TERMUX_PKG_SHA256=9f024aa7398a10b3a88a592c41f9b9928a9c62ab6017599ebdb3902ae7cfdfd0
 TERMUX_PKG_DEPENDS="libzimg, python"
 TERMUX_PKG_PYTHON_COMMON_BUILD_DEPS="build, 'Cython>=3.3.0', meson-python, wheel"
 TERMUX_PKG_AUTO_UPDATE=true
