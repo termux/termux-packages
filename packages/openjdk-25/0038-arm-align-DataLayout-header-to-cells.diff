@@ -1,0 +1,30 @@
+From: MarcaDian <noreply@github.com>
+Subject: [PATCH] arm: align the DataLayout header to cells
+
+The u8 in the header union makes the compiler assume DataLayout is 8-byte
+aligned under the ARM EABI, while profile cells are intptr_t and put a
+DataLayout at 8k+4 on 32-bit. The byte cmpxchg that DataLayout::set_flag_at()
+does is emulated with a 4-byte CAS on align_down(dest, 4), which clang folds
+into dest & ~7 on that assumption. The CAS then lands on the previous cell,
+_flags never changes, and the retry loop spins forever without reaching a
+safepoint. GCC does not fold it, so only clang builds hang.
+
+Origin: https://github.com/MorpheApp/morphe-jvm/blob/main/openjdk-25/morphe-0001-arm-align-DataLayout-header-to-cells.patch
+Fixes: https://github.com/termux/termux-packages/issues/33790
+---
+ src/hotspot/share/oops/methodData.hpp | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+--- a/src/hotspot/share/oops/methodData.hpp
++++ b/src/hotspot/share/oops/methodData.hpp
+@@ -86,7 +86,9 @@
+   // 32 bits of trap history (none/one reason/many reasons),
+   // and a bci, which is used to tie this piece of data to a
+   // specific bci in the bytecodes.
+-  union {
++  // Data layouts sit on cell (intptr_t) boundaries, so on 32-bit platforms the u8 must not
++  // raise the alignment the compiler assumes, or byte CAS on _flags hits the wrong word.
++  union __attribute__((packed, aligned(sizeof(intptr_t)))) {
+     u8 _bits;
+     struct {
+       u1 _tag;
