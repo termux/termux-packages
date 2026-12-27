@@ -1,7 +1,6 @@
-diff -u -r ../global-6.5.2/libutil/makepath.c ./libutil/makepath.c
---- ../global-6.5.2/libutil/makepath.c	2015-12-16 00:02:48.000000000 -0500
-+++ ./libutil/makepath.c	2015-12-25 21:36:31.333892462 -0500
-@@ -122,6 +122,9 @@
+--- a/libutil/makepath.c
++++ b/libutil/makepath.c
+@@ -126,6 +126,9 @@ makepath_with_tilde(const char *file)
  		 * ~/dir/...
  		 */
  		if (*++file == '/') {
@@ -11,7 +10,7 @@ diff -u -r ../global-6.5.2/libutil/makepath.c ./libutil/makepath.c
  			uid_t uid;
  			file++;
  			uid = getuid();
-@@ -129,11 +132,15 @@
+@@ -133,11 +136,15 @@ makepath_with_tilde(const char *file)
  				if (pw->pw_uid == uid)
  					break;
  			}
@@ -27,7 +26,7 @@ diff -u -r ../global-6.5.2/libutil/makepath.c ./libutil/makepath.c
  			const char *name = strmake(file, "/");
  			file = locatestring(file, "/", MATCH_FIRST);
  			if (file != NULL)
-@@ -144,12 +151,15 @@
+@@ -148,12 +155,15 @@ makepath_with_tilde(const char *file)
  				if (!strcmp(pw->pw_name, name))
  					break;
  			}
