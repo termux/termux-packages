@@ -21,13 +21,13 @@ termux_repology_api_get_latest_version() {
 
 	local tag_name
 	# We are performing a key match for `$pkg` (function `$1`) in the repology data file and return its value.
-	if ! tag_name="$(jq --exit-status --raw-output --arg pkg "$1" '.[$pkg] // "null"' "$TERMUX_REPOLOGY_DATA_FILE")"; then
+	if ! tag_name="$(jq --exit-status --raw-output --arg pkg "$1" '.[$pkg] // "null"' "$TERMUX_REPOLOGY_DATA_FILE" 2>/dev/null)"; then
 		# If the input failed to parse log it for the issue.
 		termux_error_exit <<-EndOfError
-			${CI:+::group::}ERROR: Response seems to be invalid JSON.
+			${CI:+::group::}ERROR: Unexpected API response.
 			Codepath: ${FUNCNAME[0]}
-			\`\`\`json
-			$(<"$TERMUX_REPOLOGY_DATA_FILE")
+			\`\`\`
+			$(head -c 2000 "$TERMUX_REPOLOGY_DATA_FILE")
 			\`\`\`
 			${CI:+::endgroup::}
 		EndOfError

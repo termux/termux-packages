@@ -106,7 +106,7 @@ termux_github_api_get_tag() {
 	local tag_name="" err=0
 	case "${http_code}" in
 		200)
-			tag_name="$(jq --exit-status --raw-output "${jq_filter}" <<< "${response}")" || err=1
+			tag_name="$(jq --exit-status --raw-output "${jq_filter}" <<< "${response}" 2>/dev/null)" || err=1
 		;;
 		404)
 			termux_error_exit <<-EndOfError
@@ -122,7 +122,7 @@ termux_github_api_get_tag() {
 			EndOfError
 		;;
 		*)
-			if jq --exit-status "has(\"message\") and .message == \"Not Found\"" <<< "${response}"; then
+			if jq --exit-status "has(\"message\") and .message == \"Not Found\"" <<< "${response}" > /dev/null 2>&1; then
 				termux_error_exit <<-EndOfError
 					No '${tag_type}' found. (${api_url})
 					HTTP code: ${http_code}
@@ -143,12 +143,13 @@ termux_github_api_get_tag() {
 	# If the input failed to parse log it for the issue.
 	if (( err )); then
 		termux_error_exit <<-EndOfError
-			${CI:+::group::}ERROR: Response seems to be invalid JSON.
+			${CI:+::group::}ERROR: Unexpected API response.
 			Codepath: ${FUNCNAME[0]}
 			API url : ${api_url}
 			API path: ${api_path}
-			\`\`\`json
-			${response}
+			HTTP code: ${http_code}
+			\`\`\`
+			${response:0:2000}
 			\`\`\`
 			${CI:+::endgroup::}
 		EndOfError
