@@ -1,0 +1,158 @@
+From 1be86953a1db5146967b016b016d77033fbc66ca Mon Sep 17 00:00:00 2001
+From: Bart Schaefer <schaefer@zsh.org>
+Date: Wed, 24 Jan 2024 17:27:41 -0800
+Subject: [PATCH] 52468: save and restore state of correct TTY when using read
+ -s / -d
+
+(cherry picked from commit 3406089647393c7593e37ee0661a179a9d848c49)
+---
+ ChangeLog     |  3 +++
+ Src/builtin.c | 30 +++++++++++++++---------------
+ Src/utils.c   | 14 ++++++++++++++
+ 3 files changed, 32 insertions(+), 15 deletions(-)
+
+diff --git a/ChangeLog b/ChangeLog
+index 2e0e29051..c76e49bd0 100644
+--- a/ChangeLog
++++ b/ChangeLog
+@@ -1597,6 +1597,9 @@
+ 
+ 2024-01-24  Bart Schaefer  <schaefer@zsh.org>
+ 
++	* 52468: Src/builtin.c, Src/utils.c: save and restore state of
++	correct TTY when using read -s / -d
++
+ 	* 52492: Src/math.c: prevent indexing error when using recursive
+ 	arithmetic in array subscript (operator stops on operand error)
+ 
+diff --git a/Src/builtin.c b/Src/builtin.c
+index 8329f59e3..f7f379870 100644
+--- a/Src/builtin.c
++++ b/Src/builtin.c
+@@ -6387,9 +6387,9 @@ bin_read(char *name, char **args, Options ops, UNUSED(int func))
+     } else
+ 	readfd = izle = 0;
+ 
+-    if (OPT_ISSET(ops,'s') && SHTTY == readfd) {
++    if (OPT_ISSET(ops,'s') && isatty(readfd)) {
+ 	struct ttyinfo ti;
+-	gettyinfo(&ti);
++	fdgettyinfo(readfd, &ti);
+ 	saveti = ti;
+ 	resettty = 1;
+ #ifdef HAS_TIO
+@@ -6397,7 +6397,7 @@ bin_read(char *name, char **args, Options ops, UNUSED(int func))
+ #else
+ 	ti.sgttyb.sg_flags &= ~ECHO;
+ #endif
+-	settyinfo(&ti);
++	fdsettyinfo(readfd, &ti);
+     }
+ 
+     /* handle prompt */
+@@ -6435,9 +6435,9 @@ bin_read(char *name, char **args, Options ops, UNUSED(int func))
+         delim = (unsigned char) ((delimstr[0] == Meta) ?
+ 			delimstr[1] ^ 32 : delimstr[0]);
+ #endif
+-	if (SHTTY == readfd) {
++	if (isatty(readfd)) {
+ 	    struct ttyinfo ti;
+-	    gettyinfo(&ti);
++	    fdgettyinfo(readfd, &ti);
+ 	    if (! resettty) {
+ 	      saveti = ti;
+ 	      resettty = 1;
+@@ -6449,7 +6449,7 @@ bin_read(char *name, char **args, Options ops, UNUSED(int func))
+ #else
+ 	    ti.sgttyb.sg_flags |= CBREAK;
+ #endif
+-	    settyinfo(&ti);
++	    fdsettyinfo(readfd, &ti);
+ 	}
+     }
+     if (OPT_ISSET(ops,'t')) {
+@@ -6484,8 +6484,8 @@ bin_read(char *name, char **args, Options ops, UNUSED(int func))
+ 			   timeout)) {
+ 		if (keys && !zleactive && !isem)
+ 		    settyinfo(&shttyinfo);
+-		else if (resettty && SHTTY != -1)
+-		    settyinfo(&saveti);
++		else if (resettty)
++		    fdsettyinfo(readfd, &saveti);
+ 		if (haso) {
+ 		    fclose(shout);
+ 		    shout = oshout;
+@@ -6596,7 +6596,7 @@ bin_read(char *name, char **args, Options ops, UNUSED(int func))
+ 	    if (isem)
+ 		while (val > 0 && read(SHTTY, &d, 1) == 1 && d != '\n');
+ 	    else if (resettty) {
+-		settyinfo(&shttyinfo);
++		fdsettyinfo(readfd, &saveti);
+ 		resettty = 0;
+ 	    }
+ 	    if (haso) {
+@@ -6625,8 +6625,8 @@ bin_read(char *name, char **args, Options ops, UNUSED(int func))
+ 	    setsparam(reply, metafy(buf, bptr - buf, META_REALLOC));
+ 	else
+ 	    zfree(buf, bptr - buf + 1);
+-	if (resettty && SHTTY != -1)
+-	    settyinfo(&saveti);
++	if (resettty)
++	    fdsettyinfo(readfd, &saveti);
+ 	return eof;
+     }
+ 
+@@ -6836,8 +6836,8 @@ bin_read(char *name, char **args, Options ops, UNUSED(int func))
+ 	    *pp++ = NULL;
+ 	    setaparam(reply, p);
+ 	}
+-	if (resettty && SHTTY != -1)
+-	    settyinfo(&saveti);
++	if (resettty)
++	    fdsettyinfo(readfd, &saveti);
+ 	return c == EOF;
+     }
+     buf = bptr = (char *)zalloc(bsiz = 64);
+@@ -6965,8 +6965,8 @@ bin_read(char *name, char **args, Options ops, UNUSED(int func))
+ 	    break;
+     }
+     *bptr = '\0';
+-    if (resettty && SHTTY != -1)
+-	settyinfo(&saveti);
++    if (resettty)
++	fdsettyinfo(readfd, &saveti);
+     /* final assignment of reply, etc. */
+     if (OPT_ISSET(ops,'e') || OPT_ISSET(ops,'E')) {
+ 	zputs(buf, stdout);
+diff --git a/Src/utils.c b/Src/utils.c
+index 44ad6b9f9..0dc452e3c 100644
+--- a/Src/utils.c
++++ b/Src/utils.c
+@@ -1744,6 +1744,13 @@ freestr(void *a)
+ /**/
+ mod_export void
+ gettyinfo(struct ttyinfo *ti)
++{
++    fdgettyinfo(SHTTY, ti);
++}
++
++/**/
++mod_export void
++fdgettyinfo(int SHTTY, struct ttyinfo *ti)
+ {
+     if (SHTTY != -1) {
+ #ifdef HAVE_TERMIOS_H
+@@ -1769,6 +1776,13 @@ gettyinfo(struct ttyinfo *ti)
+ /**/
+ mod_export void
+ settyinfo(struct ttyinfo *ti)
++{
++    fdsettyinfo(SHTTY, ti);
++}
++
++/**/
++mod_export void
++fdsettyinfo(int SHTTY, struct ttyinfo *ti)
+ {
+     if (SHTTY != -1) {
+ #ifdef HAVE_TERMIOS_H
