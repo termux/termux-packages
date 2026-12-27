@@ -2,7 +2,7 @@ TERMUX_PKG_HOMEPAGE=https://github.com/tab-gl/aid-cli
 TERMUX_PKG_DESCRIPTION="Ace ID CLI: sign in and manage Ace ID sessions from the terminal"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Ace Yash <aceyash-dev@proton.me>"
-TERMUX_PKG_VERSION="2.2.1"
+TERMUX_PKG_VERSION="2.2.2"
 TERMUX_PKG_SKIP_SRC_EXTRACT=true
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_EXCLUDED_ARCHES="i686"
@@ -19,9 +19,9 @@ termux_step_pre_configure() {
 		*) termux_error_exit "Unsupported architecture: $TERMUX_ARCH" ;;
 	esac
 	case "$TERMUX_ARCH" in
-		aarch64) _AID_SHA256=ec5670e5d6c7b47ce99c023b2b11abbe7a5e21f8adbb4236b0d9459741977b50 ;;
-		arm) _AID_SHA256=fcd38290b78f5d69f8ee1bbe48768e9585c607b4eae626babd70a4f05a7ef2f1 ;;
-		x86_64) _AID_SHA256=26082d7cee46ee283a66868e765088effe7cbfe1961ef5d650f607ccb2f5f198 ;;
+		aarch64) _AID_SHA256=cde0b9a1a8bd69076043f09aabedb6eca4a9d445cb858cfcfc6c2f044bb8a2fc ;;
+		arm) _AID_SHA256=6ddabfb8d4f8a587a66773dec1da1b78ac025ccef3f2870615a2b49f152571b9 ;;
+		x86_64) _AID_SHA256=8287e6beaabaf849dffb66f742feb0e5c9f7995cfe990c198f076e09e22da20e ;;
 	esac
 	termux_download \
 		"https://dl.ace-base.cc/aid/v${TERMUX_PKG_VERSION}/${_AID_ASSET}" \
