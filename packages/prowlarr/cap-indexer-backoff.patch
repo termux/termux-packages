@@ -1,0 +1,101 @@
+diff -ruN a/src/NzbDrone.Core/Indexers/HttpIndexerBase.cs b/src/NzbDrone.Core/Indexers/HttpIndexerBase.cs
+--- a/src/NzbDrone.Core/Indexers/HttpIndexerBase.cs	2026-12-25 07:54:25.713465047 +0530
++++ b/src/NzbDrone.Core/Indexers/HttpIndexerBase.cs	2026-12-25 07:54:42.421465041 +0530
+@@ -3,6 +3,7 @@
+ using System.Linq;
+ using System.Net;
+ using System.Net.Http;
++using System.Net.Sockets;
+ using System.Text;
+ using System.Threading.Tasks;
+ using FluentValidation.Results;
+@@ -525,7 +526,15 @@
+             }
+             catch (HttpRequestException ex)
+             {
+-                _indexerStatusService.RecordFailure(Definition.Id);
++                if (ex.InnerException != null && IsNetworkError(ex.InnerException))
++                {
++                    _indexerStatusService.RecordNetworkFailure(Definition.Id);
++                }
++                else
++                {
++                    _indexerStatusService.RecordFailure(Definition.Id);
++                }
++
+                 _logger.Warn(ex, "Unable to connect to indexer [{0}]. This is typically caused by DNS/SSL issues. Check DNS settings, ensure IPv6 is working or disabled, and consider using different DNS servers or a VPN. See: 'https://wiki.servarr.com/prowlarr/troubleshooting#dns-ssl-connection-issues'", url);
+             }
+             catch (TaskCanceledException ex)
+@@ -545,6 +554,16 @@
+             return result;
+         }
+ 
++        public static bool IsNetworkError(Exception e) => e switch
++        {
++            AggregateException a => a.Flatten().InnerExceptions is { Count: > 0 } inner && inner.All(IsNetworkError),
++            SocketException s => s.SocketErrorCode is SocketError.HostNotFound
++                or SocketError.TryAgain
++                or SocketError.NetworkDown
++                or SocketError.NetworkUnreachable,
++            _ => false
++        };
++
+         public override IndexerCapabilities GetCapabilities()
+         {
+             return Capabilities ?? ((IndexerDefinition)Definition).Capabilities;
+diff -ruN a/src/NzbDrone.Core/Indexers/IndexerStatusService.cs b/src/NzbDrone.Core/Indexers/IndexerStatusService.cs
+--- a/src/NzbDrone.Core/Indexers/IndexerStatusService.cs	2026-12-25 07:54:26.793465047 +0530
++++ b/src/NzbDrone.Core/Indexers/IndexerStatusService.cs	2026-12-25 07:54:35.241465044 +0530
+@@ -4,6 +4,7 @@
+ using NzbDrone.Common.EnvironmentInfo;
+ using NzbDrone.Core.Messaging.Events;
+ using NzbDrone.Core.Parser.Model;
++using NzbDrone.Core.ThingiProvider.Events;
+ using NzbDrone.Core.ThingiProvider.Status;
+ 
+ namespace NzbDrone.Core.Indexers
+@@ -16,6 +17,7 @@
+ 
+         void UpdateRssSyncStatus(int indexerId, ReleaseInfo releaseInfo);
+         void UpdateCookies(int indexerId, IDictionary<string, string> cookies, DateTime? expiration);
++        void RecordNetworkFailure(int indexerId);
+     }
+ 
+     public class IndexerStatusService : ProviderStatusServiceBase<IIndexer, IndexerStatus>, IIndexerStatusService
+@@ -65,5 +67,36 @@
+                 }
+             }
+         }
++
++        public void RecordNetworkFailure(int indexerId)
++        {
++            if (indexerId <= 0)
++            {
++                return;
++            }
++
++            lock (_syncRoot)
++            {
++                var now = DateTime.UtcNow;
++                var previous = GetProviderStatus(indexerId).DisabledTill;
++                RecordConnectionFailure(indexerId);
++
++                var status = GetProviderStatus(indexerId);
++                var limit = now.AddMinutes(15);
++                var result = status.DisabledTill > limit ? limit : status.DisabledTill;
++
++                if (previous > now && (result == null || previous > result))
++                {
++                    result = previous;
++                }
++
++                if (result != status.DisabledTill)
++                {
++                    status.DisabledTill = result;
++                    _providerStatusRepository.Upsert(status);
++                    _eventAggregator.PublishEvent(new ProviderStatusChangedEvent<IIndexer>(indexerId, status));
++                }
++            }
++        }
+     }
+ }
