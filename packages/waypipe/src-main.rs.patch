@@ -1,0 +1,188 @@
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -1064,7 +1064,7 @@ impl Drop for XCleanup {
+         })));
+ 
+         debug!(
+-            "Trying to unlink socket created at: /tmp/.X11-unix/X{}",
++            "Trying to unlink socket created at: @TERMUX_PREFIX@/tmp/.X11-unix/X{}",
+             self.display
+         );
+         if let Err(e) = unistd::unlinkat(
+@@ -1073,7 +1073,7 @@ impl Drop for XCleanup {
+             unistd::UnlinkatFlags::NoRemoveDir,
+         ) {
+             error!(
+-                "Failed to unlink display socket at: /tmp/.X11-unix/X{}: {:?}",
++                "Failed to unlink display socket at: @TERMUX_PREFIX@/tmp/.X11-unix/X{}: {:?}",
+                 self.display, e
+             )
+         }
+@@ -1081,7 +1081,7 @@ impl Drop for XCleanup {
+         /* Unlock the lock file last, in the reverse of acquisition order, to
+          * try to reduce cases where multiple processes race to set up all sockets */
+         debug!(
+-            "Trying to unlink lock file created at: /tmp/.X{}-lock",
++            "Trying to unlink lock file created at: @TERMUX_PREFIX@/tmp/.X{}-lock",
+             self.display
+         );
+         if let Err(e) = unistd::unlinkat(
+@@ -1090,7 +1090,7 @@ impl Drop for XCleanup {
+             unistd::UnlinkatFlags::NoRemoveDir,
+         ) {
+             error!(
+-                "Failed to unlink lock file at: /tmp/.X{}-lock: {:?}",
++                "Failed to unlink lock file at: @TERMUX_PREFIX@/tmp/.X{}-lock: {:?}",
+                 self.display, e
+             )
+         }
+@@ -1102,7 +1102,7 @@ impl Drop for XCleanup {
+ /** Select the next available X display, creating a lock file
+  * and binding sockets for it. */
+ fn choose_x_display(cwd: &OwnedFd) -> Result<(XSocketInfo, XCleanup), String> {
+-    let tmp_fd = open_folder(Path::new("/tmp/"))?;
++    let tmp_fd = open_folder(Path::new("@TERMUX_PREFIX@/tmp/"))?;
+ 
+     match stat::mkdirat(
+         &tmp_fd,
+@@ -1112,7 +1112,7 @@ fn choose_x_display(cwd: &OwnedFd) -> Result<(XSocketInfo, XCleanup), String> {
+         Err(Errno::EEXIST) | Ok(()) => (),
+         Err(e) => {
+             return Err(tag!(
+-                "Failed to create subfolder '.X11-unix' of '/tmp': {}",
++                "Failed to create subfolder '.X11-unix' of '@TERMUX_PREFIX@/tmp': {}",
+                 e
+             ));
+         }
+@@ -1124,7 +1124,7 @@ fn choose_x_display(cwd: &OwnedFd) -> Result<(XSocketInfo, XCleanup), String> {
+         dir_flags() | fcntl::OFlag::O_CLOEXEC | fcntl::OFlag::O_NOCTTY,
+         nix::sys::stat::Mode::empty(),
+     )
+-    .map_err(|x| tag!("Failed to open subfolder '.X11-unix' of '/tmp': {}", x))?;
++    .map_err(|x| tag!("Failed to open subfolder '.X11-unix' of '@TERMUX_PREFIX@/tmp': {}", x))?;
+ 
+     /* Creating the non-abstract unix socket now (and binding it last) simplifies
+      * the error handling paths slightly. */
+@@ -1145,10 +1145,10 @@ fn choose_x_display(cwd: &OwnedFd) -> Result<(XSocketInfo, XCleanup), String> {
+         cwd: &OwnedFd,
+         display: u8,
+     ) -> Result<Option<OwnedFd>, String> {
+-        let mut abstract_path_buf = [0u8; 32];
++        let mut abstract_path_buf = [0u8; 108];
+         let abstract_path = Path::new(OsStr::from_bytes(write_with_buffer(
+             &mut abstract_path_buf,
+-            |x| write!(x, "/tmp/.X11-unix/X{}", display).expect("not too long"),
++            |x| write!(x, "@TERMUX_PREFIX@/tmp/.X11-unix/X{}", display).expect("not too long"),
+         )));
+ 
+         let abstract_addr =
+@@ -1206,7 +1206,7 @@ fn choose_x_display(cwd: &OwnedFd) -> Result<(XSocketInfo, XCleanup), String> {
+         let reg_addr = socket::UnixAddr::new(regular_sockname).expect("filename should be short");
+ 
+         if let Err(e) = unistd::fchdir(x11_unix_fd) {
+-            return Err(tag!("Failed to visit folder '/tmp/.X11-unix': {:?}", e));
++            return Err(tag!("Failed to visit folder '@TERMUX_PREFIX@/tmp/.X11-unix': {:?}", e));
+         }
+ 
+         let r = socket::bind(unix_socket.as_raw_fd(), &reg_addr);
+@@ -1216,7 +1216,7 @@ fn choose_x_display(cwd: &OwnedFd) -> Result<(XSocketInfo, XCleanup), String> {
+         match r {
+             Err(Errno::EADDRINUSE) => {
+                 debug!(
+-                    "Skipping X display number {}, unix socket at /tmp/.X11-unix/{:?} already in use",
++                    "Skipping X display number {}, unix socket at @TERMUX_PREFIX@/tmp/.X11-unix/{:?} already in use",
+                     display, regular_sockname
+                 );
+                 return Ok(None);
+@@ -1224,7 +1224,7 @@ fn choose_x_display(cwd: &OwnedFd) -> Result<(XSocketInfo, XCleanup), String> {
+             Ok(()) => (),
+             Err(e) => {
+                 return Err(tag!(
+-                    "Failed to bind unix socket at /tmp/.X11-unix/{:?}: {}",
++                    "Failed to bind unix socket at @TERMUX_PREFIX@/tmp/.X11-unix/{:?}: {}",
+                     display,
+                     e
+                 ));
+@@ -1261,7 +1261,7 @@ fn choose_x_display(cwd: &OwnedFd) -> Result<(XSocketInfo, XCleanup), String> {
+             }
+             Ok(v) => v,
+             Err(e) => {
+-                return Err(tag!("Failed to create X lock file in '/tmp': {}", e));
++                return Err(tag!("Failed to create X lock file in '@TERMUX_PREFIX@/tmp': {}", e));
+             }
+         };
+ 
+@@ -1287,7 +1287,7 @@ fn choose_x_display(cwd: &OwnedFd) -> Result<(XSocketInfo, XCleanup), String> {
+                 )
+             })?;
+             return Err(tag!(
+-                "Failed to write pid to X lock file in '/tmp': {:?}",
++                "Failed to write pid to X lock file in '@TERMUX_PREFIX@/tmp': {:?}",
+                 e
+             ));
+         }
+@@ -2183,7 +2183,7 @@ fn setup_secctx(
+     signal_received: &AtomicBool,
+ ) -> Result<(OsString, FileCleanup, OwnedFd), String> {
+     let xdg_runtime = std::env::var_os("XDG_RUNTIME_DIR");
+-    let mut secctx_sock_path = PathBuf::from(xdg_runtime.as_deref().unwrap_or(OsStr::new("/tmp/")));
++    let mut secctx_sock_path = PathBuf::from(xdg_runtime.as_deref().unwrap_or(OsStr::new("@TERMUX_PREFIX@/tmp/")));
+     secctx_sock_path.push(format!("waypipe-secctx-{}", std::process::id()));
+ 
+     debug!(
+@@ -2393,8 +2393,8 @@ fn main() -> Result<ExitCode, String> {
+                 .value_name("path")
+                 .help(
+                     "Set the socket path to either create or connect to.\n\
+-                  - server default: /tmp/waypipe-server.sock\n\
+-                  - client default: /tmp/waypipe-client.sock\n\
++                  - server default: @TERMUX_PREFIX@/tmp/waypipe-server.sock\n\
++                  - client default: @TERMUX_PREFIX@/tmp/waypipe-client.sock\n\
+                   - ssh: sets the prefix for client and server socket paths\n\
+                   - vsock: [[s]CID:]port",
+                 )
+@@ -2759,7 +2759,7 @@ fn main() -> Result<ExitCode, String> {
+             let rand_tag = get_rand_tag()?;
+             let mut client_sock_path = OsString::new();
+             let client_sock =
+-                match client_socket.unwrap_or(SocketSpec::Unix(PathBuf::from("/tmp/waypipe"))) {
++                match client_socket.unwrap_or(SocketSpec::Unix(PathBuf::from("@TERMUX_PREFIX@/tmp/waypipe"))) {
+                     SocketSpec::Unix(path) => {
+                         client_sock_path.push(&path);
+                         client_sock_path.push(OsStr::new("-client-"));
+@@ -2770,7 +2770,7 @@ fn main() -> Result<ExitCode, String> {
+                     SocketSpec::VSock(v) => SocketSpec::VSock(v),
+                 };
+             let mut server_sock_path = OsString::new();
+-            match server_socket.unwrap_or(SocketSpec::Unix(PathBuf::from("/tmp/waypipe"))) {
++            match server_socket.unwrap_or(SocketSpec::Unix(PathBuf::from("@TERMUX_PREFIX@/tmp/waypipe"))) {
+                 SocketSpec::Unix(path) => {
+                     server_sock_path.push(&path);
+                     server_sock_path.push(OsStr::new("-server-"));
+@@ -2889,7 +2889,7 @@ fn main() -> Result<ExitCode, String> {
+         Some(("client", _submatch)) => {
+             debug!("Starting client main process");
+             let socket_path: SocketSpec = client_socket
+-                .unwrap_or(SocketSpec::Unix(PathBuf::from("/tmp/waypipe-client.sock")));
++                .unwrap_or(SocketSpec::Unix(PathBuf::from("@TERMUX_PREFIX@/tmp/waypipe-client.sock")));
+ 
+             run_client(
+                 None,
+@@ -2918,7 +2918,7 @@ fn main() -> Result<ExitCode, String> {
+                 };
+                 (shell.clone(), a)
+             } else {
+-                (OsString::from("/bin/sh"), OsString::from("-sh"))
++                (OsString::from("@TERMUX_PREFIX@/bin/sh"), OsString::from("-sh"))
+             };
+ 
+             let (command, argv0): (Vec<&std::ffi::OsStr>, &std::ffi::OsStr) =
+@@ -2933,7 +2933,7 @@ fn main() -> Result<ExitCode, String> {
+             let argv0 = if *login_shell { argv0 } else { command[0] };
+ 
+             let socket_path: SocketSpec = server_socket
+-                .unwrap_or(SocketSpec::Unix(PathBuf::from("/tmp/waypipe-server.sock")));
++                .unwrap_or(SocketSpec::Unix(PathBuf::from("@TERMUX_PREFIX@/tmp/waypipe-server.sock")));
+ 
+             if oneshot {
+                 run_server_oneshot(&command, argv0, &opts, unlink, &socket_path, &cwd)

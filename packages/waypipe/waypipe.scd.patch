@@ -1,0 +1,97 @@
+--- a/waypipe.scd
++++ b/waypipe.scd
+@@ -29,14 +29,14 @@ will act like a Wayland compositor, letting Wayland applications that are
+ run remotely be displayed locally.
+ 
+ When run as *waypipe client*, it will open a socket (by default at
+-_/tmp/waypipe-client.sock_) and will connect to the local Wayland compositor
++_@TERMUX_PREFIX@/tmp/waypipe-client.sock_) and will connect to the local Wayland compositor
+ and forward all Wayland applications which were linked to it over the socket
+ by a matching *waypipe server* instance.
+ 
+ When run as *waypipe server*, it will run the command that follows in its
+ command line invocation, set up its own Wayland compositor socket, and
+ try to connect to its matching *waypipe client* socket (by default
+-_/tmp/waypipe-server.sock_) and try to forward all the Wayland clients
++_@TERMUX_PREFIX@/tmp/waypipe-server.sock_) and try to forward all the Wayland clients
+ that connect to fake compositor socket to the matching *waypipe client*.
+ 
+ The *waypipe bench* mode can be used to estimate which compression options
+@@ -72,11 +72,11 @@ compressible as images containing pictures.
+ 
+ *-s S, --socket S*
+ 	Use *S* as the path for the Unix socket. The default socket path for
+-	server mode is _/tmp/waypipe-server.sock_; for client mode, it is
+-	_/tmp/waypipe-client.sock_; and in ssh mode, *S* gives the prefix used by
++	server mode is _@TERMUX_PREFIX@/tmp/waypipe-server.sock_; for client mode, it is
++	_@TERMUX_PREFIX@/tmp/waypipe-client.sock_; and in ssh mode, *S* gives the prefix used by
+ 	both the client and the server for their socket paths. (The actual socket
+ 	paths in ssh mode add a randomized suffix to *S*.) The default prefix in ssh
+-	mode is _/tmp/waypipe_.
++	mode is _@TERMUX_PREFIX@/tmp/waypipe_.
+ 
+ 	When vsock is enabled use *S* to specify a CID and a port number.
+ 
+@@ -195,9 +195,9 @@ the server _exserv_, displaying the result on the local system.
+ One can obtain similar behavior by explicitly running waypipe and ssh:
+ 
+ ```
+-	waypipe --socket /tmp/socket-client client  &
+-	ssh -R /tmp/socket-server:/tmp/socket-client user@exserv \\
+-		waypipe --socket /tmp/socket-server server -- weston-flower
++	waypipe --socket @TERMUX_PREFIX@/tmp/socket-client client  &
++	ssh -R @TERMUX_PREFIX@/tmp/socket-server:@TERMUX_PREFIX@/tmp/socket-client user@exserv \\
++		waypipe --socket @TERMUX_PREFIX@/tmp/socket-server server -- weston-flower
+ 	kill %1
+ ```
+ 
+@@ -205,23 +205,23 @@ Waypipe may be run locally without an SSH connection by specifying matching
+ socket paths. For example:
+ 
+ ```
+-	waypipe --socket /tmp/waypipe.sock client &
+-	waypipe --socket /tmp/waypipe.sock server weston-simple-dmabuf-egl
++	waypipe --socket @TERMUX_PREFIX@/tmp/waypipe.sock client &
++	waypipe --socket @TERMUX_PREFIX@/tmp/waypipe.sock server weston-simple-dmabuf-egl
+ 	kill %1
+-	rm /tmp/waypipe.sock
++	rm @TERMUX_PREFIX@/tmp/waypipe.sock
+ ```
+ 
+ Using transports other than SSH is a bit more complicated. A recipe with ncat
+ to connect to _remote_ from computer _local_:
+ 
+ ```
+-    $ waypipe --socket /tmp/waypipe-remote.sock client &
+-    $ ncat --ssl -lk 12345 --sh-exec 'ncat -U /tmp/waypipe-remote.sock' &
++    $ waypipe --socket @TERMUX_PREFIX@/tmp/waypipe-remote.sock client &
++    $ ncat --ssl -lk 12345 --sh-exec 'ncat -U @TERMUX_PREFIX@/tmp/waypipe-remote.sock' &
+     $ ssh user@remote
+ 
+-    > ncat -lkU /tmp/waypipe-local.sock --sh-exec 'ncat --ssl local 12345' &
++    > ncat -lkU @TERMUX_PREFIX@/tmp/waypipe-local.sock --sh-exec 'ncat --ssl local 12345' &
+     > waypipe --display wayland-local \\
+-                --socket /tmp/waypipe-local.sock server -- sleep inf &
++                --socket @TERMUX_PREFIX@/tmp/waypipe-local.sock server -- sleep inf &
+     > WAYLAND_DISPLAY=wayland-local application
+ ```
+ 
+@@ -229,14 +229,14 @@ Given a certificate file, socat can also provide an encrypted connection
+ (remove 'verify=0' to check certificates):
+ 
+ ```
+-    $ waypipe --socket /tmp/waypipe-remote.sock client &
++    $ waypipe --socket @TERMUX_PREFIX@/tmp/waypipe-remote.sock client &
+     $ socat openssl-listen:12345,reuseaddr,cert=certificate.pem,verify=0,fork \\
+-        unix-connect:/tmp/waypipe-remote.sock
++        unix-connect:@TERMUX_PREFIX@/tmp/waypipe-remote.sock
+     $ ssh user@remote
+ 
+-    > socat unix-listen:/tmp/waypipe-local.sock,reuseaddr,fork \\
++    > socat unix-listen:@TERMUX_PREFIX@/tmp/waypipe-local.sock,reuseaddr,fork \\
+         openssl-connect:local:12345,verify=0 &
+-    > waypipe --socket /tmp/waypipe-local.sock server -- application
++    > waypipe --socket @TERMUX_PREFIX@/tmp/waypipe-local.sock server -- application
+ ```
+ 
+ Many applications require specific environment variables to use Wayland instead
