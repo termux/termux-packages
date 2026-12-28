@@ -2,9 +2,9 @@ TERMUX_PKG_HOMEPAGE=https://www.leocad.org/
 TERMUX_PKG_DESCRIPTION="CAD application for creating virtual LEGO models "
 TERMUX_PKG_LICENSE="GPL-2.0-only"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="26.09"
+TERMUX_PKG_VERSION="26.12"
 TERMUX_PKG_SRCURL="https://github.com/leozide/leocad/archive/refs/tags/v$TERMUX_PKG_VERSION.tar.gz"
-TERMUX_PKG_SHA256=01c78e274cb2e3d496d6e904333f1cff88afb94929b5c9c7eb42bc018f3a530b
+TERMUX_PKG_SHA256=d8284071adb53b6a16971235a1877da3572e6fee247f21b4b423390c9b058e5c
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_DEPENDS="hicolor-icon-theme, libc++, opengl, qt6-qtbase, zlib"
@@ -14,10 +14,10 @@ TERMUX_PKG_BUILD_DEPENDS="qt6-qtbase-cross-tools, qt6-qttools"
 termux_step_post_get_source() {
 	# get a needed component in a similar way to Arch Linux
 	# https://gitlab.archlinux.org/archlinux/packaging/packages/leocad/-/blob/05be871130139255863e1c1426c0dafa6f4b2659/PKGBUILD#L28
-	LIB_VER="26.08"
+	LIB_VER="26.11"
 	LIB_URL="https://github.com/leozide/leocad/releases/download/v$TERMUX_PKG_VERSION/Library-$LIB_VER.zip"
 	LIB_ARCHIVE="${TERMUX_PKG_CACHEDIR}/Library-$LIB_VER.zip"
-	LIB_SHA256=7cddc89e0437555c317a0e663df73b0e73da2297939eebf8a199308ddad5ed76
+	LIB_SHA256=ecb634dbd6df4b8eecdd0309850a4aa9b1b646ac7cc984da80f8213606f9d49d
 	termux_download "$LIB_URL" "$LIB_ARCHIVE" "$LIB_SHA256"
 	unzip -q "$LIB_ARCHIVE" -d "$TERMUX_PKG_SRCDIR"
 }
