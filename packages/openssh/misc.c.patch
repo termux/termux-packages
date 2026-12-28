@@ -1,3 +1,7 @@
+mkdir_path() walks the path from "/" one component at a time, but Android apps
+may only search, not read, "/data" and "/data/data", so the directories are
+opened with O_PATH.
+
 --- a/misc.c
 +++ b/misc.c
 @@ -1948,7 +1948,7 @@ mktemp_proto(char *s, size_t len)
@@ -25,14 +29,21 @@
  		/* stdin is pointed to /dev/null at this point */
  		if ((flags & SSH_SUBPROCESS_STDERR_DISCARD) != 0 &&
  		    dup2(STDIN_FILENO, STDERR_FILENO) == -1) {
-@@ -3365,8 +3367,8 @@ mkdir_path(const char *target, mode_t mode)
+@@ -3365,7 +3367,7 @@ mkdir_path(const char *target, mode_t mode)
  	dir = odir = xstrdup(target);
  
  	if (*dir == '/' &&
 -	    (fd = open("/", O_RDONLY|O_DIRECTORY)) == -1) {
--		error_f("open(\"/\"): %s", strerror(errno));
-+	    (fd = open("@TERMUX_PREFIX@/", O_RDONLY|O_DIRECTORY)) == -1) {
-+		error_f("open(\"@TERMUX_PREFIX@/\"): %s", strerror(errno));
++	    (fd = open("/", O_PATH|O_DIRECTORY)) == -1) {
+ 		error_f("open(\"/\"): %s", strerror(errno));
  		free(odir);
  		return -1;
- 	}
+@@ -3386,7 +3388,7 @@ mkdir_path(const char *target, mode_t mode)
+ 		}
+ 
+ 		/* descend */
+-		if ((fd2 = openat(fd, dir, O_RDONLY|O_DIRECTORY)) == -1) {
++		if ((fd2 = openat(fd, dir, O_PATH|O_DIRECTORY)) == -1) {
+ 			error_f("open(\"%.*s\"): %s",
+ 			    subpath_len, target, strerror(errno));
+ 			goto out;
