@@ -1,0 +1,25 @@
+--- a/netsurf/frontends/gtk/fetch.c
++++ b/netsurf/frontends/gtk/fetch.c
+@@ -85,9 +85,9 @@ void gtk_fetch_filetype_init(const char *mimefile)
+ 	hash_add(mime_hash, "bmp", "image/bmp");
+ 
+ 	/* first, check to see if /etc/mime.types in preference */
+-	if ((stat("/etc/mime.types", &statbuf) == 0) &&
++	if ((stat("@TERMUX_PREFIX@/etc/mime.types", &statbuf) == 0) &&
+ 	    S_ISREG(statbuf.st_mode)) {
+-		mimefile = "/etc/mime.types";
++		mimefile = "@TERMUX_PREFIX@/etc/mime.types";
+ 	}
+ 
+ 	fh = fopen(mimefile, "r");
+--- a/netsurf/frontends/gtk/gui.c
++++ b/netsurf/frontends/gtk/gui.c
+@@ -987,7 +987,7 @@ static nserror nsgtk_setup(int argc, char** argv, char **respath)
+ 		.pma = true,
+ 	});
+ 
+-	filepath_sfinddef(respath, buf, "mime.types", "/etc/");
++	filepath_sfinddef(respath, buf, "mime.types", "@TERMUX_PREFIX@/etc/");
+ 	gtk_fetch_filetype_init(buf);
+ 
+ 	save_complete_init();
