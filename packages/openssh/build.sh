@@ -79,7 +79,7 @@ termux_step_post_make_install() {
 	mkdir -p "$TERMUX_PREFIX/var/run"
 	echo "OpenSSH needs this directory to put sshd.pid in" > "$TERMUX_PREFIX/var/run/README.openssh"
 	# Install ssh-copy-id:
-	echo "#!$TERMUX_PREFIX/bin/sh" > "$TERMUX_PREFIX/bin/ssh-copy-id"
+	echo "#!$TERMUX_PREFIX/bin/bash" > "$TERMUX_PREFIX/bin/ssh-copy-id"
 	tail -n+2 "$TERMUX_PKG_SRCDIR/contrib/ssh-copy-id" >> "$TERMUX_PREFIX/bin/ssh-copy-id"
 	sed -i -e "s|SANE_SH:-.*|SANE_SH:-$TERMUX_PREFIX/bin/bash}|g" "$TERMUX_PREFIX/bin/ssh-copy-id"
 	chmod 0700 "$TERMUX_PREFIX/bin/ssh-copy-id"
