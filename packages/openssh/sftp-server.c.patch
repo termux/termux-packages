@@ -1,7 +1,6 @@
-diff -uNr openssh-portable-V_9_5_P1/sftp-server.c openssh-portable-V_9_5_P1.mod/sftp-server.c
---- openssh-portable-V_9_5_P1/sftp-server.c	2023-10-04 07:34:10.000000000 +0300
-+++ openssh-portable-V_9_5_P1.mod/sftp-server.c	2023-11-23 16:29:34.271209449 +0200
-@@ -1281,7 +1281,9 @@
+--- a/sftp-server.c
++++ b/sftp-server.c
+@@ -1369,7 +1369,9 @@ process_rename(uint32_t id)
  	if (lstat(oldpath, &sb) == -1)
  		status = errno_to_portable(errno);
  	else if (S_ISREG(sb.st_mode)) {
@@ -11,7 +10,7 @@ diff -uNr openssh-portable-V_9_5_P1/sftp-server.c openssh-portable-V_9_5_P1.mod/
  		if (link(oldpath, newpath) == -1) {
  			if (errno == EOPNOTSUPP || errno == ENOSYS
  #ifdef EXDEV
-@@ -1291,6 +1293,7 @@
+@@ -1379,6 +1381,7 @@ process_rename(uint32_t id)
  			    || errno == LINK_OPNOTSUPP_ERRNO
  #endif
  			    ) {
@@ -19,7 +18,7 @@ diff -uNr openssh-portable-V_9_5_P1/sftp-server.c openssh-portable-V_9_5_P1.mod/
  				struct stat st;
  
  				/*
-@@ -1304,6 +1307,7 @@
+@@ -1392,6 +1395,7 @@ process_rename(uint32_t id)
  					else
  						status = SSH2_FX_OK;
  				}
@@ -27,7 +26,7 @@ diff -uNr openssh-portable-V_9_5_P1/sftp-server.c openssh-portable-V_9_5_P1.mod/
  			} else {
  				status = errno_to_portable(errno);
  			}
-@@ -1313,6 +1317,7 @@
+@@ -1401,6 +1405,7 @@ process_rename(uint32_t id)
  			unlink(newpath);
  		} else
  			status = SSH2_FX_OK;

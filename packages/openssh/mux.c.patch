@@ -1,7 +1,6 @@
-diff -uNr openssh-portable-V_9_5_P1/mux.c openssh-portable-V_9_5_P1.mod/mux.c
---- openssh-portable-V_9_5_P1/mux.c	2023-10-04 07:34:10.000000000 +0300
-+++ openssh-portable-V_9_5_P1.mod/mux.c	2023-11-23 16:29:34.264542664 +0200
-@@ -1325,6 +1325,22 @@
+--- a/mux.c
++++ b/mux.c
+@@ -1381,6 +1381,22 @@ muxserver_listen(struct ssh *ssh)
  	}
  
  	/* Now atomically "move" the mux socket into position */
@@ -24,7 +23,7 @@ diff -uNr openssh-portable-V_9_5_P1/mux.c openssh-portable-V_9_5_P1.mod/mux.c
  	if (link(options.control_path, orig_control_path) != 0) {
  		if (errno != EEXIST) {
  			fatal_f("link mux listener %s => %s: %s",
-@@ -1337,6 +1353,7 @@
+@@ -1393,6 +1409,7 @@ muxserver_listen(struct ssh *ssh)
  		goto disable_mux_master;
  	}
  	unlink(options.control_path);

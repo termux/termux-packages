@@ -1,8 +1,6 @@
-diff --git a/sshd.c b/sshd.c
-index da2aba936..f67d80a8e 100644
 --- a/sshd.c
 +++ b/sshd.c
-@@ -1341,7 +1341,8 @@ main(int ac, char **av)
+@@ -1387,7 +1387,8 @@ main(int ac, char **av)
  	saved_argc = ac;
  	rexec_argc = ac;
  	saved_argv = xcalloc(ac + 1, sizeof(*saved_argv));
@@ -12,7 +10,7 @@ index da2aba936..f67d80a8e 100644
  		saved_argv[i] = xstrdup(av[i]);
  	saved_argv[i] = NULL;
  
-@@ -1350,10 +1351,10 @@ main(int ac, char **av)
+@@ -1396,10 +1397,10 @@ main(int ac, char **av)
  	compat_init_setproctitle(ac, av);
  	av = saved_argv;
  #endif
@@ -25,7 +23,7 @@ index da2aba936..f67d80a8e 100644
  	/* Ensure that fds 0, 1 and 2 are open or directed to /dev/null */
  	sanitise_stdfd();
  
-@@ -1484,9 +1485,10 @@ main(int ac, char **av)
+@@ -1530,9 +1531,10 @@ main(int ac, char **av)
  			exit(1);
  		}
  	}
@@ -37,7 +35,7 @@ index da2aba936..f67d80a8e 100644
  	closefrom(STDERR_FILENO + 1);
  
  	/* Reserve fds we'll need later for reexec things */
-@@ -1753,17 +1755,19 @@ main(int ac, char **av)
+@@ -1801,17 +1803,19 @@ main(int ac, char **av)
  	/* Ensure privsep directory is correctly configured. */
  	need_chroot = ((getuid() == 0 || geteuid() == 0) ||
  	    options.kerberos_authentication);
@@ -58,7 +56,7 @@ index da2aba936..f67d80a8e 100644
  #ifdef HAVE_CYGWIN
  		if (check_ntsec(_PATH_PRIVSEP_CHROOT_DIR) &&
  		    (sb.st_uid != getuid () ||
-@@ -1773,6 +1777,7 @@ main(int ac, char **av)
+@@ -1821,6 +1825,7 @@ main(int ac, char **av)
  #endif
  			fatal("%s must be owned by root and not group or "
  			    "world-writable.", _PATH_PRIVSEP_CHROOT_DIR);
@@ -66,7 +64,7 @@ index da2aba936..f67d80a8e 100644
  	}
  
  	if (test_flag > 1)
-@@ -1795,9 +1800,10 @@ main(int ac, char **av)
+@@ -1843,9 +1848,10 @@ main(int ac, char **av)
  	 * to create a file, and we can't control the code in every
  	 * module which might be used).
  	 */
@@ -78,7 +76,7 @@ index da2aba936..f67d80a8e 100644
  	/* Prepare arguments for sshd-session */
  	if (rexec_argc < 0)
  		fatal("rexec_argc %d < 0", rexec_argc);
-@@ -1843,7 +1849,7 @@ main(int ac, char **av)
+@@ -1891,7 +1897,7 @@ main(int ac, char **av)
  	already_daemon = daemonized();
  	if (!(debug_flag || inetd_flag || no_daemon_flag || already_daemon)) {
  
@@ -87,7 +85,7 @@ index da2aba936..f67d80a8e 100644
  			fatal("daemon() failed: %.200s", strerror(errno));
  
  		disconnect_controlling_tty();
-@@ -1855,9 +1861,10 @@ main(int ac, char **av)
+@@ -1903,9 +1909,10 @@ main(int ac, char **av)
  	 * Chdir to the root directory so that the current disk can be
  	 * unmounted if desired.
  	 */

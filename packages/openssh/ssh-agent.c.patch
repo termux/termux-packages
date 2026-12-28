@@ -1,7 +1,6 @@
-diff -uNr openssh-portable-V_10_5_P1/ssh-agent.c openssh-portable-V_10_5_P1.mod/ssh-agent.c
---- openssh-portable-V_10_5_P1/ssh-agent.c	2026-09-19 09:23:23.732781576 +0000
-+++ openssh-portable-V_10_5_P1.mod/ssh-agent.c	2026-09-19 09:23:23.758370575 +0000
-@@ -83,7 +83,7 @@
+--- a/ssh-agent.c
++++ b/ssh-agent.c
+@@ -84,7 +84,7 @@
  #include "version.h"
  
  #ifndef DEFAULT_ALLOWED_PROVIDERS
@@ -10,7 +9,7 @@ diff -uNr openssh-portable-V_10_5_P1/ssh-agent.c openssh-portable-V_10_5_P1.mod/
  #endif
  #ifndef DEFAULT_WEBSAFE_ALLOWLIST
  # define DEFAULT_WEBSAFE_ALLOWLIST "ssh:*"
-@@ -2277,11 +2277,18 @@
+@@ -2461,11 +2461,18 @@ main(int ac, char **av)
  	/* Ensure that fds 0, 1 and 2 are open or directed to /dev/null */
  	sanitise_stdfd();
  
@@ -27,5 +26,5 @@ diff -uNr openssh-portable-V_10_5_P1/ssh-agent.c openssh-portable-V_10_5_P1.mod/
  	platform_disable_tracing(0);	/* strict=no */
 +#endif
  
- #ifdef RLIMIT_NOFILE
- 	if (getrlimit(RLIMIT_NOFILE, &rlim) == -1)
+ 	if ((pw = getpwuid(getuid())) == NULL)
+ 		fatal("No user exists for uid %lu", (u_long)getuid());

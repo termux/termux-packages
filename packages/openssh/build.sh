@@ -2,10 +2,9 @@ TERMUX_PKG_HOMEPAGE=https://www.openssh.com/
 TERMUX_PKG_DESCRIPTION="Secure shell for logging into a remote machine"
 TERMUX_PKG_LICENSE="BSD"
 TERMUX_PKG_MAINTAINER="Joshua Kahn <tom@termux.dev>"
-TERMUX_PKG_VERSION="10.6p2"
-TERMUX_PKG_REVISION=2
+TERMUX_PKG_VERSION="10.7p1"
 TERMUX_PKG_SRCURL="https://ftp.openbsd.org/pub/OpenBSD/OpenSSH/portable/openssh-${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=9ae44872090cf2f06b3cf9ff147e7f16f309671340763ed2f99248398ae29d5b
+TERMUX_PKG_SHA256=16f91007ae0b9730bafaa2d5f2ecf085e03e815d2c4283c325b4bfbb20d12460
 TERMUX_PKG_DEPENDS="krb5, ldns, libandroid-support, libedit, openssh-sftp-server, openssl, termux-auth, zlib"
 TERMUX_PKG_SUGGESTS="termux-services"
 TERMUX_PKG_CONFLICTS="dropbear"
@@ -27,7 +26,7 @@ TERMUX_PKG_EXTRA_CONFIGURE_ARGS="
 --disable-wtmpx
 --sysconfdir=$TERMUX_PREFIX/etc/ssh
 --with-cflags=-Dfd_mask=int
---with-ldns
+--with-experimental-ldns
 --with-libedit
 --with-mantype=man
 --without-ssh1

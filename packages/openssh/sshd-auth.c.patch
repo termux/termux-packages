@@ -1,6 +1,6 @@
 --- a/sshd-auth.c
 +++ b/sshd-auth.c
-@@ -439,7 +439,7 @@
+@@ -446,7 +446,7 @@ main(int ac, char **av)
  	struct ssh *ssh = NULL;
  	extern char *optarg;
  	extern int optind;
@@ -9,7 +9,7 @@
  	int sock_in = -1, sock_out = -1, rexeced_flag = 0;
  	u_int i;
  	mode_t new_umask;
-@@ -448,6 +448,19 @@
+@@ -455,6 +455,19 @@ main(int ac, char **av)
  	uint64_t timing_secret = 0;
  
  	closefrom(PRIVSEP_MIN_FREE_FD);
@@ -29,7 +29,7 @@
  	sigemptyset(&sigmask);
  	sigprocmask(SIG_SETMASK, &sigmask, NULL);
  
-@@ -627,7 +640,18 @@
+@@ -635,7 +648,18 @@ main(int ac, char **av)
  
  	/* Store privilege separation user for later use if required. */
  	privsep_chroot = (getuid() == 0 || geteuid() == 0);
