@@ -2,9 +2,9 @@ TERMUX_PKG_HOMEPAGE=https://www.khronos.org/openxr/
 TERMUX_PKG_DESCRIPTION="Open standard that provides a common set of APIs for developing XR applications"
 TERMUX_PKG_LICENSE="Apache-2.0"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="1.1.65"
-TERMUX_PKG_SRCURL="https://github.com/KhronosGroup/OpenXR-SDK-Source/releases/download/release-$TERMUX_PKG_VERSION/OpenXR-SDK-Source-release-$TERMUX_PKG_VERSION.tar.gz"
-TERMUX_PKG_SHA256=24594e93e43c93f734c55f6f857ed3950583f087636c36e1548ca7759bdbf329
+TERMUX_PKG_VERSION="1.1.67"
+TERMUX_PKG_SRCURL="https://github.com/KhronosGroup/OpenXR-SDK-Source/archive/refs/tags/release-$TERMUX_PKG_VERSION.tar.gz"
+TERMUX_PKG_SHA256=c5d52f3c934b37f7ef94726ef7b1fe44d9a84ac1f2ec79ec7a53adaad68303eb
 # configuration error if jsoncpp and jsoncpp-static are not both installed simultaneously
 TERMUX_PKG_DEPENDS="jsoncpp, libc++, libx11, vulkan-icd, libxrandr, libxxf86vm, opengl"
 TERMUX_PKG_AUTO_UPDATE=true
