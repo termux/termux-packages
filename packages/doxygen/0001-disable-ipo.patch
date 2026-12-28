@@ -5,10 +5,10 @@
 
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -38,7 +38,7 @@
+@@ -39,7 +39,7 @@
  option(enable_lex_debug "Enable debugging info for lexical scanners in release builds [development]" OFF)
  
- if(CMAKE_BUILD_TYPE STREQUAL "Release")
+ if(CMAKE_BUILD_TYPE STREQUAL "Release" AND NOT DEFINED CMAKE_INTERPROCEDURAL_OPTIMIZATION)
 -  if (CYGWIN OR MINGW OR NOT "${CMAKE_TOOLCHAIN_FILE}" STREQUAL "")
 +  if (CYGWIN OR MINGW OR NOT "${CMAKE_TOOLCHAIN_FILE}" STREQUAL "" OR CMAKE_CROSSCOMPILING)
      set(CMAKE_INTERPROCEDURAL_OPTIMIZATION FALSE)
