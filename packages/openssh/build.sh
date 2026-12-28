@@ -155,6 +155,16 @@ termux_step_create_debscripts() {
 	echo "echo \"\""
 	echo "echo \"Alternatively, the 'ssha', 'sftpa' and 'scpa' wrapper\""
 	echo "echo \"scripts start ssh-agent on demand without termux-services.\""
+	echo ""
+	echo "pid=\$(cat \"$TERMUX_PREFIX/var/run/sshd.pid\" 2>/dev/null)"
+	echo "if [ -n \"\$pid\" ] && [ \"\$(cat /proc/\$pid/comm 2>/dev/null)\" = sshd ]; then"
+	echo "	if sshd -t; then"
+	echo "		echo \"Restarting sshd\""
+	echo "		kill -HUP \$pid"
+	echo "	else"
+	echo "		echo \"Not restarting sshd: configuration check failed\""
+	echo "	fi"
+	echo "fi"
 	echo "exit 0"
 	} > postinst
 	chmod 0700 postinst
