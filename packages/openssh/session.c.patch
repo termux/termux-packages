@@ -1,7 +1,6 @@
-diff -uNr openssh-portable-V_9_5_P1/session.c openssh-portable-V_9_5_P1.mod/session.c
---- openssh-portable-V_9_5_P1/session.c	2023-10-04 07:34:10.000000000 +0300
-+++ openssh-portable-V_9_5_P1.mod/session.c	2023-11-23 16:29:34.271209449 +0200
-@@ -139,6 +139,8 @@
+--- a/session.c
++++ b/session.c
+@@ -143,6 +143,8 @@ extern struct sshbuf *loginmsg;
  extern struct sshauthopt *auth_opts;
  extern char *tun_fwd_ifnames; /* serverloop.c */
  
@@ -10,7 +9,7 @@ diff -uNr openssh-portable-V_9_5_P1/session.c openssh-portable-V_9_5_P1.mod/sess
  /* original command from peer. */
  const char *original_command = NULL;
  
-@@ -265,7 +267,7 @@
+@@ -249,7 +251,7 @@ prepare_auth_info_file(struct passwd *pw, struct sshbuf *info)
  		return;
  
  	temporarily_use_uid(pw);
@@ -19,7 +18,7 @@ diff -uNr openssh-portable-V_9_5_P1/session.c openssh-portable-V_9_5_P1.mod/sess
  	if ((fd = mkstemp(auth_info_file)) == -1) {
  		error_f("mkstemp: %s", strerror(errno));
  		goto out;
-@@ -793,6 +795,11 @@
+@@ -746,6 +748,11 @@ do_motd(void)
  	char buf[256];
  
  	if (options.print_motd) {
@@ -31,7 +30,7 @@ diff -uNr openssh-portable-V_9_5_P1/session.c openssh-portable-V_9_5_P1.mod/sess
  #ifdef HAVE_LOGIN_CAP
  		f = fopen(login_getcapstr(lc, "welcome", "/etc/motd",
  		    "/etc/motd"), "r");
-@@ -804,7 +811,14 @@
+@@ -757,7 +764,14 @@ do_motd(void)
  				fputs(buf, stdout);
  			fclose(f);
  		}
@@ -46,7 +45,7 @@ diff -uNr openssh-portable-V_9_5_P1/session.c openssh-portable-V_9_5_P1.mod/sess
  }
  
  
-@@ -1050,11 +1064,13 @@
+@@ -1003,11 +1017,13 @@ do_setup_env(struct ssh *ssh, Session *s, const char *shell)
  # endif /* HAVE_CYGWIN */
  #endif /* HAVE_LOGIN_CAP */
  
@@ -60,7 +59,7 @@ diff -uNr openssh-portable-V_9_5_P1/session.c openssh-portable-V_9_5_P1.mod/sess
  
  	/* Normal systems set SHELL by default. */
  	child_set_env(&env, &envsize, "SHELL", shell);
-@@ -1098,6 +1114,33 @@
+@@ -1057,6 +1073,33 @@ do_setup_env(struct ssh *ssh, Session *s, const char *shell)
  		    auth_sock_name);
  
  
