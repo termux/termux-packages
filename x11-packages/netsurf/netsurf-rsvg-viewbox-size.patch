@@ -1,0 +1,42 @@
+Size SVG images that have only a viewBox from it, otherwise they fail to render.
+
+--- a/netsurf/content/handlers/image/rsvg246.c
++++ b/netsurf/content/handlers/image/rsvg246.c
+@@ -159,15 +159,28 @@ static void rsvg__get_demensions(const rsvg_content *svgc,
+ 		*width = rwidth;
+ 		*height = rheight;
+ 	} else {
+-		RsvgRectangle ink_rect;
+-		RsvgRectangle logical_rect;
+-		rsvg_handle_get_geometry_for_element(svgc->rsvgh,
+-						     NULL,
+-						     &ink_rect,
+-						     &logical_rect,
+-						     NULL);
+-		*width = ink_rect.width;
+-		*height = ink_rect.height;
++		gboolean has_viewbox;
++		RsvgRectangle viewbox;
++
++		rsvg_handle_get_intrinsic_dimensions(svgc->rsvgh,
++						     NULL, NULL,
++						     NULL, NULL,
++						     &has_viewbox,
++						     &viewbox);
++		if (has_viewbox) {
++			*width = viewbox.width;
++			*height = viewbox.height;
++		} else {
++			RsvgRectangle ink_rect;
++			RsvgRectangle logical_rect;
++			rsvg_handle_get_geometry_for_element(svgc->rsvgh,
++							     NULL,
++							     &ink_rect,
++							     &logical_rect,
++							     NULL);
++			*width = ink_rect.width;
++			*height = ink_rect.height;
++		}
+ 	}
+ #else
+ 	RsvgDimensionData rsvgsize;

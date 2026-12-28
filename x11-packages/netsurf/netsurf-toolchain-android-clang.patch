@@ -1,0 +1,12 @@
+--- a/netsurf/Makefile.tools
++++ b/netsurf/Makefile.tools
+@@ -93,6 +93,9 @@ else
+     # (ie, Debian, Apple, etc)
+     TOOLCHAIN := clang
+   endif
++  ifeq ($(findstring clang version,$(ccvsn)),clang version)
++    TOOLCHAIN := clang
++  endif
+   ifeq ($(word 2,$(ccvsn)),LLVM)
+     # Apple version is "Apple LLVM" to be differntly awkward
+     TOOLCHAIN := clang
