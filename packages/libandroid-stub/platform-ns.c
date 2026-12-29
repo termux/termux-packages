@@ -98,6 +98,9 @@ static void link_platform_namespaces(struct android_namespace_t *ns) {
         memcpy(name, line + 10, length);
         name[length] = '\0';
 
+        if (strncmp(name, "vndk", 4) == 0)
+            continue;
+
         if (!(platform = get_exported_namespace(name)))
             continue;
 
