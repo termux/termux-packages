@@ -146,6 +146,7 @@ termux_step_host_build() {
 		. "$TERMUX_SCRIPTDIR/packages/lua-lgi/build.sh"
 		TERMUX_PKG_SRCDIR="$LUA_LGI" termux_step_get_source
 		for patch in "$TERMUX_SCRIPTDIR/packages/lua-lgi"/*.patch; do
+			[[ -e "$patch" ]] || continue
 			patch -p1 -d "$LUA_LGI" < "$patch"
 		done
 	)
