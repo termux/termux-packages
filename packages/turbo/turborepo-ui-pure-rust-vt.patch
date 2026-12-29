@@ -2,35 +2,27 @@ Replace turborepo-ghostty, whose libghostty-vt build needs zig and
 symbols missing before Android API 29, with a pure-Rust stand-in that
 renders task output as plain text.
 
---- a/crates/turborepo-ui/Cargo.toml
-+++ b/crates/turborepo-ui/Cargo.toml
-@@ -24,7 +24,6 @@ tui = [
-   "dep:nix",
-   "dep:ratatui",
-   "dep:tempfile",
--  "dep:turborepo-ghostty",
-   "dep:which",
-   "dep:clipboard-win",
-   "dep:windows-sys",
-@@ -47,7 +46,6 @@ thiserror = { workspace = true }
- tokio = { workspace = true }
+--- a/crates/turborepo-tui/Cargo.toml
++++ b/crates/turborepo-tui/Cargo.toml
+@@ -24,7 +24,6 @@ thiserror = { workspace = true }
+ tokio = { workspace = true, features = ["rt", "macros", "sync", "time"] }
  tracing = { workspace = true }
  turbopath = { workspace = true }
--turborepo-ghostty = { workspace = true, optional = true }
+-turborepo-ghostty = { workspace = true }
  turborepo-log = { workspace = true }
  turborepo-stdio = { workspace = true }
- turborepo-types = { workspace = true }
---- a/crates/turborepo-ui/src/tui/mod.rs
-+++ b/crates/turborepo-ui/src/tui/mod.rs
-@@ -16,6 +16,7 @@ mod spinner;
- mod table;
- mod task;
- mod term_output;
+ turborepo-style = { workspace = true }
+--- a/crates/turborepo-tui/src/lib.rs
++++ b/crates/turborepo-tui/src/lib.rs
+@@ -24,6 +24,7 @@ mod term_output;
+ mod tui_sink;
+ mod update;
+ mod view;
 +mod vt;
  
- pub use app::{run_app, spawn_run_app, terminal_big_enough};
  use clipboard::copy_to_clipboard;
-@@ -45,7 +46,7 @@ pub enum Error {
+ use debouncer::Debouncer;
+@@ -54,7 +55,7 @@ pub enum Error {
      #[error("Unable to persist preferences.")]
      Preferences(#[from] preferences::Error),
      #[error(transparent)]
@@ -39,8 +31,8 @@ renders task output as plain text.
      #[error("Failed to spawn TUI thread: {0}")]
      ThreadSpawn(std::io::Error),
      #[error("TUI thread exited unexpectedly")]
---- a/crates/turborepo-ui/src/tui/pane.rs
-+++ b/crates/turborepo-ui/src/tui/pane.rs
+--- a/crates/turborepo-tui/src/pane.rs
++++ b/crates/turborepo-tui/src/pane.rs
 @@ -4,7 +4,7 @@ use ratatui::{
      text::Line,
      widgets::{Block, Widget},
@@ -48,26 +40,27 @@ renders task output as plain text.
 -use turborepo_ghostty::TerminalWidget;
 +use super::vt::TerminalWidget;
  
- use super::{PANE_LEFT_PADDING_WITH_SIDEBAR, TerminalOutput, app::LayoutSections};
+ use super::{PANE_LEFT_PADDING_WITH_SIDEBAR, TerminalOutput, app::LayoutSections, keymap::hints};
  
---- a/crates/turborepo-ui/src/tui/term_output.rs
-+++ b/crates/turborepo-ui/src/tui/term_output.rs
+--- a/crates/turborepo-tui/src/term_output.rs
++++ b/crates/turborepo-tui/src/term_output.rs
 @@ -3,7 +3,7 @@ use std::{
      io::{BufWriter, Seek, SeekFrom, Write},
  };
  
 -use turborepo_ghostty as ghostty;
 +use super::vt as ghostty;
+ use turborepo_log::CacheOutcome;
+ use turborepo_ui::has_bare_lf;
  
- use super::{
-     Error,
 --- /dev/null
-+++ b/crates/turborepo-ui/src/tui/vt.rs
-@@ -0,0 +1,265 @@
++++ b/crates/turborepo-tui/src/vt.rs
+@@ -0,0 +1,266 @@
 +#![allow(
 +    clippy::all,
 +    missing_docs,
 +    dead_code,
++    unreachable_pub,
 +    reason = "stand-in for the libghostty-vt bindings"
 +)]
 +
