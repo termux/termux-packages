@@ -1,0 +1,81 @@
+druntime uses the glibc layouts of stat_t and dirent on 32-bit Android. Bionic
+ones are bigger: stat() overwrites the caller's stack and readdir() returns
+wrong names.
+
+--- a/runtime/druntime/src/core/sys/posix/dirent.d
++++ b/runtime/druntime/src/core/sys/posix/dirent.d
+@@ -47,8 +47,16 @@ version (linux)
+ {
+     struct dirent
+     {
+-        ino_t       d_ino;
+-        off_t       d_off;
++        version (CRuntime_Bionic)
++        {
++            ulong       d_ino;
++            long        d_off;
++        }
++        else
++        {
++            ino_t       d_ino;
++            off_t       d_off;
++        }
+         ushort      d_reclen;
+         ubyte       d_type;
+         char[256]   d_name = 0;
+--- a/runtime/druntime/src/core/sys/posix/sys/stat.d
++++ b/runtime/druntime/src/core/sys/posix/sys/stat.d
+@@ -33,6 +33,12 @@ version (RISCV64) version = RISCV_Any;
+ version (SPARC)   version = SPARC_Any;
+ version (SPARC64) version = SPARC_Any;
+ 
++version (CRuntime_Bionic)
++{
++    version (X86) version = Bionic32;
++    version (ARM) version = Bionic32;
++}
++
+ version (Posix):
+ extern (C) nothrow @nogc:
+ @system:
+@@ -66,7 +72,39 @@ S_TYPEISSHM(buf)
+ 
+ version (linux)
+ {
+-    version (X86)
++    version (Bionic32)
++    {
++        struct stat_t
++        {
++            ulong       st_dev;
++            ubyte[4]    __pad0;
++            uint        __st_ino;
++            mode_t      st_mode;
++            nlink_t     st_nlink;
++            uid_t       st_uid;
++            gid_t       st_gid;
++            ulong       st_rdev;
++            ubyte[4]    __pad3;
++            long        st_size;
++            uint        st_blksize;
++            ulong       st_blocks;
++            timespec    st_atim;
++            timespec    st_mtim;
++            timespec    st_ctim;
++            ulong       st_ino;
++            extern(D) @safe @property inout pure nothrow
++            {
++                ref inout(time_t) st_atime() return { return st_atim.tv_sec; }
++                ref inout(time_t) st_mtime() return { return st_mtim.tv_sec; }
++                ref inout(time_t) st_ctime() return { return st_ctim.tv_sec; }
++            }
++        }
++        version (X86)
++            static assert(stat_t.sizeof == 96);
++        else
++            static assert(stat_t.sizeof == 104);
++    }
++    else version (X86)
+     {
+         struct stat_t
+         {
