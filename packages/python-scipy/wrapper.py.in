@@ -22,6 +22,8 @@ It will operate as follows:
 6. Ignore `-fvisibility=hidden`.
   It is not supported by flang-new, and ignoring it will not break the functionality,
   as scipy also uses version script for shared libraries.
+7. Ignore `-Werror=...`.
+  Meson adds them to compiler checks, flang-new only supports `-Werror`.
 """
 
 COMPLIER_PATH = "@COMPILER@"
@@ -33,7 +35,7 @@ def main(argv: typing.List[str]):
   while i < len(argv):
     arg = argv[i]
     if arg in ["-Minform=inform", "-lflang", "-lpgmath", "-MD", "-fvisibility=hidden"] \
-        or arg.startswith("-fdiagnostics-color"):
+        or arg.startswith(("-fdiagnostics-color", "-Werror=")):
       pass
     elif arg == "-Oz":
       argv_new.append("-O2")
