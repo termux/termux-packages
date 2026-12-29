@@ -4,6 +4,7 @@ TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="AI"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="2.6.7"
+TERMUX_PKG_REVISION=2
 TERMUX_PKG_SRCURL="https://github.com/anomalyco/opencode/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
 TERMUX_PKG_SHA256=0f77d5d2b259c8149bc89bbb5ef4d18cc659f336c64bca553aa8f103f2ef1f1c
 TERMUX_PKG_AUTO_UPDATE=true
@@ -128,6 +129,34 @@ __swap_native() {
 	cp -f "$replacement" "$found"
 }
 
+__install_libopentui_slots() {
+	# Strip the bionic build into all linux slots and empty the rest, so Bun bundles one asset.
+	local strip_bin="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip"
+	local stripped="$TERMUX_PKG_TMPDIR/libopentui-stripped.so"
+	local bionic_slot="core-linux-${_ARCH}-musl/libopentui.so"
+	local slots=() slot
+
+	[[ -x "$strip_bin" ]] || termux_error_exit "Missing llvm-strip: $strip_bin"
+	cp -f "$_LIBOPENTUI" "$stripped"
+	"$strip_bin" --strip-unneeded "$stripped"
+	[[ "$(stat -c %s "$stripped")" -lt "$(stat -c %s "$_LIBOPENTUI")" ]] ||
+		termux_error_exit "Stripping libopentui.so did not shrink it"
+
+	mapfile -t slots < <(find node_modules/.bun -path '*/@opentui/core-*/*' \
+		\( -name libopentui.so -o -name libopentui.dylib -o -name opentui.dll \) | sort)
+	[[ "${#slots[@]}" -ge 2 ]] ||
+		termux_error_exit "Expected several @opentui/core-* slots, got: ${slots[*]:-none}"
+	printf '%s\n' "${slots[@]}" | grep -qF "$bionic_slot" ||
+		termux_error_exit "Missing bionic slot $bionic_slot in: ${slots[*]}"
+
+	for slot in "${slots[@]}"; do
+		case "$slot" in
+			*/core-linux-*) cp -f "$stripped" "$slot" ;;
+			*) : > "$slot" ;;
+		esac
+	done
+}
+
 __build_web_ui() {
 	local desktop="$TERMUX_PKG_SRCDIR/packages/desktop"
 	local tools="$TERMUX_PKG_CACHEDIR/web-ui-tools"
@@ -175,7 +204,7 @@ termux_step_make() {
 		--filter '@opencode/cli' --filter '@opencode/app' \
 		--os='*' --cpu='*' --libc='*' --ignore-scripts
 
-	__swap_native "*/@opentui/core-linux-${_ARCH}-musl/libopentui.so" "$_LIBOPENTUI"
+	__install_libopentui_slots
 	__swap_native "*/@opencode/pty-linux-${_ARCH}-musl/bin/opencode-pty" "$_PTY_BIN"
 	__swap_native "*/bun-pty/rust-pty/target/release/${_PTY_LIB}" "$_RUST_PTY_LIB"
 
