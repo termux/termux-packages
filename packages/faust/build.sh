@@ -70,7 +70,8 @@ termux_step_post_make_install() {
 
 	mv usage.sh faustusage.sh
 	# find all ASCII scripts
-	local faustscripts=$(find . -type f -exec grep -Iq . {} \; -print)
+	local faustscripts=$(find . -type f \( -name 'faust*' -o -name encoderunitypackage \
+		-o -name filename2ident -o -name sound2reader \) -exec grep -Iq . {} \; -print)
 
 	sed -i 's/usage.sh/faustusage.sh/g' $faustscripts
 
