@@ -1,0 +1,60 @@
+On Android 8.1 (4.4 kernel) seccomp raises SIGSYS on userfaultfd instead of
+failing the syscall, so try it in a child process first.
+
+--- a/port/cpl_userfaultfd.cpp
++++ b/port/cpl_userfaultfd.cpp
+@@ -33,6 +33,7 @@
+ #include <sys/syscall.h>
+ #include <sys/types.h>
+ #include <sys/utsname.h>
++#include <sys/wait.h>
+ #include <linux/userfaultfd.h>
+ 
+ #include "cpl_conv.h"
+@@ -369,6 +370,35 @@ static void signal_handler(int signal)
+     return;
+ }
+ 
++static bool CPLIsUserFaultFDAllowedInChild()
++{
++    const pid_t pid = fork();
++    if (pid == 0)
++    {
++        signal(SIGSYS, SIG_DFL);
++        const long fd =
++            syscall(__NR_userfaultfd, O_CLOEXEC | UFFD_USER_MODE_ONLY);
++        _exit(fd < 0 && errno != EINVAL);
++    }
++    if (pid < 0)
++        return false;
++
++    int status = 0;
++    for (int i = 0; i < 200; i++)
++    {
++        const pid_t ret = waitpid(pid, &status, WNOHANG);
++        if (ret == pid)
++            return WIFEXITED(status) && WEXITSTATUS(status) == 0;
++        if (ret < 0 && errno != EINTR)
++            return false;
++        usleep(1000);
++    }
++
++    kill(pid, SIGKILL);
++    waitpid(pid, &status, 0);
++    return false;
++}
++
+ bool CPLIsUserFaultMappingSupported()
+ {
+     // Check the Linux kernel version.  Linux 4.3 or newer is needed for
+@@ -393,6 +423,10 @@ bool CPLIsUserFaultMappingSupported()
+     if (!nEnableUserFaultFD)
+         return false;
+ 
++    static const bool bAllowedInChild = CPLIsUserFaultFDAllowedInChild();
++    if (!bAllowedInChild)
++        return false;
++
+     // Since kernel 5.2, raw userfaultfd is disabled since if the fault
+     // originates from the kernel, that could lead to easier exploitation of
+     // kernel bugs. Since kernel 5.11, UFFD_USER_MODE_ONLY can be used to
