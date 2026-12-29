@@ -1,38 +1,29 @@
 --- a/gopher/gopher.c
 +++ b/gopher/gopher.c
-@@ -1056,7 +1056,7 @@
-      FILE    *tmpfile;
-      char    inputline[512];
-      char    *view = NULL;
--     char    mkstemp_template[] = "/tmp/gopher-XXXXXX";
-+     char    mkstemp_template[] = "@TERMUX_PREFIX@/tmp/gopher-XXXXXX";
-      int     mkstemp_fd = -1;
-      boolean WritePipe = FALSE,
-              ForkOff   = FALSE;
-@@ -1109,7 +1109,7 @@
-                tmpfilename = strdup(mkstemp_template);
-                tmpfile = fdopen(mkstemp_fd, "w");
- #else  /* ! HAVE_MKSTEMP */
--	       tmpfilename = tempnam("/tmp","gopher");
-+	       tmpfilename = tempnam("@TERMUX_PREFIX@/tmp","gopher");
-                tmpfile = fopen(tmpfilename, "w");
- #endif /* HAVE_MKSTEMP */
+@@ -1151,7 +1151,7 @@ showbackground(GopherObj *ZeGopher, const char *view, const char *command)
+      boolean ok;
+ 
+      if (*command != '|') {
+-	  f = FIOmktemp("/tmp", &tmpname);
++	  f = FIOmktemp("@TERMUX_PREFIX@/tmp", &tmpname);
+ 	  if (f == NULL) {
+ 	       CursesErrorMsg("Couldn't make a temporary file");
+ 	       return;
+@@ -1269,7 +1269,7 @@ showfile(GopherObj *ZeGopher)
+ #ifdef VMS
+ 	       tmpfilename = tempnam(NULL,NULL);
+ #else /* !VMS */
+-	       tmpfile = FIOmktemp("/tmp", &tmpfilename);
++	       tmpfile = FIOmktemp("@TERMUX_PREFIX@/tmp", &tmpfilename);
  #endif /* VMS */
-@@ -3060,7 +3060,7 @@
-                          
- {
-      char *tmpfilename;
--     char mkstemp_template[] = "/tmp/gopher-XXXXXX";
-+     char mkstemp_template[] = "@TERMUX_PREFIX@/tmp/gopher-XXXXXX";
-      int  mkstemp_fd = -1;
-      FILE *tmpfile;
-      Blockobj *bl;
-@@ -3092,7 +3092,7 @@
-      Gopenfile = tmpfilename;
-      tmpfile = fdopen(mkstemp_fd, "w");
- #else /* ! HAVE_MKSTEMP */
--     Gopenfile = tmpfilename = tempnam("/tmp", "gopher");
-+     Gopenfile = tmpfilename = tempnam("@TERMUX_PREFIX@/tmp", "gopher");
-      tmpfile = fopen(tmpfilename, "w");
- #endif /* HAVE_MKSTEMP */
+ 
+ #if defined(VMS)  && defined(VMSRecords)
+@@ -3126,7 +3126,7 @@ describe_gopher(const char *banner, GopherStruct *ZeGopher, FILE *gripefile)
+ #ifdef VMS
+ 	  tmpfile = FIOmktemp(NULL, &tmpfilename);
+ #else  /* ! VMS */
+-	  tmpfile = FIOmktemp("/tmp", &tmpfilename);
++	  tmpfile = FIOmktemp("@TERMUX_PREFIX@/tmp", &tmpfilename);
  #endif /* VMS */
+ 	  if (tmpfile == NULL) {
+ 	       CursesErrorMsg("Couldn't make a temporary file");

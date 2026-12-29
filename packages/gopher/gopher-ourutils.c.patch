@@ -1,0 +1,11 @@
+--- a/gopher/ourutils.c
++++ b/gopher/ourutils.c
+@@ -1593,7 +1593,7 @@ Save_open(const char *saveto, boolean piped, boolean istext, char **tmpname)
+      *tmpname = NULL;
+ #ifndef VMS
+      if (piped) {
+-	  f = FIOmktemp("/tmp", tmpname);
++	  f = FIOmktemp("@TERMUX_PREFIX@/tmp", tmpname);
+ 	  if (f == NULL)
+ 	       CursesErrorMsg("Couldn't make a temporary file");
+ 	  return(f);
