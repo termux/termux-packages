@@ -1,0 +1,22 @@
+Mats wrapping external data have no refcount, which crashes extraction before an in-place layer.
+
+--- a/src/net.cpp
++++ b/src/net.cpp
+@@ -635,7 +635,7 @@ int NetPrivate::do_forward_layer(const Layer* layer, std::vector<Mat>& blob_mats
+         if (opt.lightmode)
+         {
+             // deep copy for inplace forward if data is shared
+-            if (layer->support_inplace && *bottom_blob_ref.refcount != 1)
++            if (layer->support_inplace && (!bottom_blob_ref.refcount || *bottom_blob_ref.refcount != 1))
+             {
+                 bottom_blob = bottom_blob_ref.clone(opt.blob_allocator);
+                 if (bottom_blob.empty())
+@@ -692,7 +692,7 @@ int NetPrivate::do_forward_layer(const Layer* layer, std::vector<Mat>& blob_mats
+             if (opt.lightmode)
+             {
+                 // deep copy for inplace forward if data is shared
+-                if (layer->support_inplace && *bottom_blob_ref.refcount != 1)
++                if (layer->support_inplace && (!bottom_blob_ref.refcount || *bottom_blob_ref.refcount != 1))
+                 {
+                     bottom_blobs[i] = bottom_blob_ref.clone(opt.blob_allocator);
+                     if (bottom_blobs[i].empty())
