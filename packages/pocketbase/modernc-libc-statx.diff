@@ -1,0 +1,33 @@
+Android seccomp kills the process with SIGSYS on statx instead of returning
+ENOSYS, so the fallback to fstatat64 on 32-bit is never reached.
+
+--- a/vendor/modernc.org/libc/ccgo_linux_386.go
++++ b/vendor/modernc.org/libc/ccgo_linux_386.go
+@@ -134716,12 +134716,6 @@ func X__fstatat(tls *TLS, fd int32, path uintptr, st uintptr, flag int32) (r int
+ 	}
+ 	var ret int32
+ 	_ = ret
+-	if uint32(4) < uint32(8) {
+-		ret = _fstatat_statx(tls, fd, path, st, flag)
+-		if ret != -int32(ENOSYS) {
+-			return X__syscall_ret(tls, Uint32FromInt32(ret))
+-		}
+-	}
+ 	ret = _fstatat_kstat(tls, fd, path, st, flag)
+ 	return X__syscall_ret(tls, Uint32FromInt32(ret))
+ }
+--- a/vendor/modernc.org/libc/ccgo_linux_arm.go
++++ b/vendor/modernc.org/libc/ccgo_linux_arm.go
+@@ -134420,12 +134420,6 @@ func X__fstatat(tls *TLS, fd int32, path uintptr, st uintptr, flag int32) (r int
+ 	}
+ 	var ret int32
+ 	_ = ret
+-	if uint32(4) < uint32(8) {
+-		ret = _fstatat_statx(tls, fd, path, st, flag)
+-		if ret != -int32(ENOSYS) {
+-			return X__syscall_ret(tls, Uint32FromInt32(ret))
+-		}
+-	}
+ 	ret = _fstatat_kstat(tls, fd, path, st, flag)
+ 	return X__syscall_ret(tls, Uint32FromInt32(ret))
+ }
