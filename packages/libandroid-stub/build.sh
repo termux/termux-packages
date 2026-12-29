@@ -3,7 +3,7 @@ TERMUX_PKG_DESCRIPTION="Stub libandroid.so for non-Android certified environment
 TERMUX_PKG_LICENSE="NCSA"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_GENERATE_REPOLOGY_METADATA=false
-TERMUX_PKG_REVISION=5
+TERMUX_PKG_REVISION=6
 # Version should be equal to TERMUX_NDK_{VERSION_NUM,REVISION} in
 # scripts/properties.sh
 TERMUX_PKG_VERSION=30
@@ -18,6 +18,7 @@ termux_step_make() {
 	local common_flags=(
 		$CFLAGS $LDFLAGS
 		-Wno-deprecated-declarations
+		-DTERMUX_PREFIX="\"$TERMUX_PREFIX\""
 		-Wl,--no-use-android-relr-tags
 		-Wl,--pack-dyn-relocs=android
 	)
