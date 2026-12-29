@@ -6,6 +6,7 @@ TERMUX_PKG_VERSION="3.6.30"
 TERMUX_PKG_SRCURL="https://gitlab.com/saalen/astyle/-/archive/${TERMUX_PKG_VERSION}/astyle-${TERMUX_PKG_VERSION}.tar.gz"
 TERMUX_PKG_SHA256=cc124d699ecc7ffe0bce44a3869fb0c5468b45b2a1a7c636cfc1a4d909e60b13
 TERMUX_PKG_AUTO_UPDATE=true
+TERMUX_PKG_UPDATE_VERSION_REGEXP="^\d+\.\d+(\.\d+)?$"
 
 termux_step_post_get_source() {
 	# There is an experimental wxWidgets based GUI.
