@@ -32,7 +32,7 @@ termux_get_repo_files() {
 		esac
 
 		(
-			local attempt delay=5
+			local attempt failed delay=5
 			if [[ "${CI-false}" == "true" ]]; then
 				delay=30
 			fi
@@ -46,15 +46,22 @@ termux_get_repo_files() {
 					fi
 
 					if [[ "$TERMUX_REPO_PKG_FORMAT" == "debian" ]]; then
+						failed=false
 						for arch in all "${TERMUX_ARCH}"; do
 							PACKAGES_HASH="$(./scripts/get_hash_from_file.py "${RELEASE_FILE}" "${arch}" "${TERMUX_REPO_COMPONENT[$idx]}")"
 
 							# If packages_hash = "" then the repo probably doesn't contain debs for $arch
-							[[ -n "$PACKAGES_HASH" ]] && \
-								termux_download "${repo_base}/${TERMUX_REPO_COMPONENT[$idx]}/binary-$arch/Packages" \
-										"${TERMUX_COMMON_CACHEDIR}-$arch/${dl_prefix}-Packages" "$PACKAGES_HASH" && \
+							[[ -n "$PACKAGES_HASH" ]] || continue
+							termux_download "${repo_base}/${TERMUX_REPO_COMPONENT[$idx]}/binary-$arch/Packages" \
+									"${TERMUX_COMMON_CACHEDIR}-$arch/${dl_prefix}-Packages" "$PACKAGES_HASH" && \
 								exit 0
+							failed=true
 						done
+						if [[ "$failed" == "true" ]]; then
+							echo "Failed to download the package index, probably the repository is being updated. Retrying in $delay seconds."
+							sleep "$delay"
+							continue
+						fi
 					fi
 					exit 0
 				fi
