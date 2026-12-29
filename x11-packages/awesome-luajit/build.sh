@@ -145,6 +145,7 @@ termux_step_host_build() {
 		. "$TERMUX_SCRIPTDIR/packages/luajit-lgi/build.sh"
 		TERMUX_PKG_SRCDIR="$LUAJIT_LGI" termux_step_get_source
 		for patch in "$TERMUX_SCRIPTDIR/packages/luajit-lgi"/*.patch; do
+			[[ -e "$patch" ]] || continue
 			patch -p1 -d "$LUAJIT_LGI" < "$patch"
 		done
 	)
