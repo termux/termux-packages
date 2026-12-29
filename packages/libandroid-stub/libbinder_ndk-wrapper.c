@@ -7,6 +7,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include <android/binder_ibinder.h>
 #include <android/binder_parcel.h>
@@ -223,6 +224,13 @@ static struct {
 static pthread_once_t loaded_once = PTHREAD_ONCE_INIT;
 static uint32_t cached_env_threads = 0;
 
+static bool is_prefix_library(void *handle) {
+    Dl_info info;
+    void *sym = dlsym(handle, "AStatus_newOk");
+    return sym && dladdr(sym, &info) && info.dli_fname &&
+        !strncmp(info.dli_fname, TERMUX_PREFIX "/", sizeof(TERMUX_PREFIX));
+}
+
 static void load_stubs(void) {
     // Cache environment variables once during initialization
     const char *env = getenv("ANDROID_BINDER_THREAD_POOL_SIZE");
@@ -235,6 +243,10 @@ static void load_stubs(void) {
     void* handle = platform_dlopen(LIB, RTLD_LOCAL);
     if (!handle)
         handle = platform_dlopen("libbinder_ndk.so", RTLD_LOCAL);
+    if (handle && is_prefix_library(handle)) {
+        dlclose(handle);
+        handle = NULL;
+    }
     if (!handle)
         return;
 
