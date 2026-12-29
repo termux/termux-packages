@@ -109,7 +109,7 @@
 +#endif
 --- a/src/config/rcxml.c
 +++ b/src/config/rcxml.c
-@@ -704,6 +704,7 @@ fill_tablet_button_map(xmlNode *node)
+@@ -709,6 +709,7 @@ fill_tablet_button_map(xmlNode *node)
  	tablet_button_mapping_add(map_from, map_to);
  }
  
@@ -117,7 +117,7 @@
  static int
  get_accel_profile(const char *s)
  {
-@@ -976,6 +977,7 @@ fill_libinput_category(xmlNode *node)
+@@ -981,6 +982,7 @@ fill_libinput_category(xmlNode *node)
  		}
  	}
  }
@@ -125,7 +125,7 @@
  
  static void
  set_font_attr(struct font *font, const char *nodename, const char *content)
-@@ -1149,8 +1151,10 @@ entry(xmlNode *node, char *nodename, char *content)
+@@ -1158,8 +1160,10 @@ entry(xmlNode *node, char *nodename, char *content)
  		fill_mouse_context(node);
  	} else if (!strcasecmp(nodename, "touch")) {
  		fill_touch(node);
@@ -136,15 +136,15 @@
  	} else if (!strcasecmp(nodename, "regions")) {
  		fill_regions(node);
  	} else if (!strcasecmp(nodename, "fields.windowSwitcher")) {
-@@ -1910,6 +1914,7 @@ post_processing(void)
- 	if (!rc.font_osd.name) {
- 		rc.font_osd.name = xstrdup("sans");
+@@ -1931,6 +1935,7 @@ post_processing(void)
+ 	if (!rc.font_regiondrop.name) {
+ 		rc.font_regiondrop.name = xstrdup("sans");
  	}
 +#if WLR_HAS_LIBINPUT_BACKEND
  	if (!libinput_category_get_default()) {
  		/* So we set default values of <tap> and <scrollFactor> */
  		struct libinput_category *l = libinput_category_create();
-@@ -1926,6 +1931,7 @@ post_processing(void)
+@@ -1947,6 +1952,7 @@ post_processing(void)
  			l->scroll_factor = mouse_scroll_factor;
  		}
  	}
@@ -152,7 +152,7 @@
  
  	int nr_workspaces = wl_list_length(&rc.workspace_config.workspaces);
  	if (nr_workspaces < rc.workspace_config.min_nr_workspaces) {
-@@ -2154,12 +2160,14 @@ rcxml_finish(void)
+@@ -2176,12 +2182,14 @@ rcxml_finish(void)
  		zfree(touch_config);
  	}
  
