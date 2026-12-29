@@ -3,6 +3,7 @@ TERMUX_PKG_DESCRIPTION="A utility that provides information about a computer sys
 TERMUX_PKG_LICENSE="LGPL-2.0-or-later"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_VERSION="6.7.5"
+TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL="https://download.kde.org/stable/plasma/${TERMUX_PKG_VERSION}/kinfocenter-${TERMUX_PKG_VERSION}.tar.xz"
 TERMUX_PKG_SHA256=e3aeb4b6f7237fddff4e68f4d7d715772cc47bd0ac376febe24ae3d717680416
 TERMUX_PKG_AUTO_UPDATE=true
