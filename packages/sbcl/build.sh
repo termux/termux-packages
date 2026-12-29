@@ -3,15 +3,15 @@ TERMUX_PKG_DESCRIPTION="A high performance Common Lisp compiler"
 TERMUX_PKG_LICENSE="custom"
 TERMUX_PKG_LICENSE_FILE="COPYING"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="2.6.11"
+TERMUX_PKG_VERSION="2.7.0"
 # sourceforge archive is a precompiled SBCL release for GNU/Linux to use as host Lisp for bootstrapping
 TERMUX_PKG_SRCURL=(
 	https://github.com/sbcl/sbcl/archive/refs/tags/sbcl-${TERMUX_PKG_VERSION}.tar.gz
 	https://sourceforge.net/projects/sbcl/files/sbcl/${TERMUX_PKG_VERSION}/sbcl-${TERMUX_PKG_VERSION}-x86-64-linux-binary.tar.bz2
 )
 TERMUX_PKG_SHA256=(
-	b9b5d742d42a4b066039cf29deeffee27a47f600470666edecf325de4dbea7e3
-	acce0d9dc21925a43668ff127d7cd322cde14ffb359b87144569805185a68dae
+	946e6f02f08d6b6557a06af7497a14edf1311a32cbf34cc9a8a4780f2af01c62
+	06efc469b07df986cedc094b671ad3235a8e3ce2c7985241bd3157236c98924a
 )
 TERMUX_PKG_DEPENDS="zstd"
 # TERMUX_ON_DEVICE_BUILD=true  build dependencies: ecl, strace
