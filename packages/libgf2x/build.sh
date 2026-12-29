@@ -13,4 +13,5 @@ TERMUX_PKG_UPDATE_VERSION_REGEXP='\d+\.\d+\.\d+(?!rc)'
 
 termux_step_pre_configure() {
 	autoreconf -fi
+	export CC_FOR_BUILD="gcc -std=gnu17 -Wno-error=implicit-function-declaration"
 }
