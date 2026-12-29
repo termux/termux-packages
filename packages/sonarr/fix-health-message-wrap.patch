@@ -1,0 +1,210 @@
+--- a/frontend/src/System/Status/Health/Health.module.css
++++ b/frontend/src/System/Status/Health/Health.module.css
+@@ -24,3 +24,7 @@
+ 
+   white-space: normal;
+ }
++
++.continuation thead {
++  display: none;
++}
+--- a/frontend/src/System/Status/Health/Health.tsx
++++ b/frontend/src/System/Status/Health/Health.tsx
+@@ -20,6 +20,8 @@
+ import useHealth from './useHealth';
+ import styles from './Health.module.css';
+ 
++const PATH_REGEX = /(?:^|\s)(?:\/|[A-Za-z]:\\)\S+/;
++
+ const columns: Column[] = [
+   {
+     className: styles.status,
+@@ -47,6 +49,8 @@
+     useTestAllDownloadClients();
+ 
+   const healthIssues = !!data.length;
++  const regularIssues = data.filter((item) => !PATH_REGEX.test(item.message));
++  const pathIssues = data.filter((item) => PATH_REGEX.test(item.message));
+ 
+   const handleTestAllDownloadClientsPress = useCallback(() => {
+     testAllDownloadClients();
+@@ -56,6 +60,78 @@
+     testAllIndexers();
+   }, [testAllIndexers]);
+ 
++  const renderHealthRow = (item: (typeof data)[number]) => {
++    const source = item.source;
++
++    let kind: IconKind = kinds.WARNING;
++
++    switch (item.type.toLowerCase()) {
++      case 'error':
++        kind = kinds.DANGER;
++        break;
++      default:
++      case 'warning':
++        kind = kinds.WARNING;
++        break;
++      case 'notice':
++        kind = kinds.INFO;
++        break;
++    }
++
++    return (
++      <TableRow key={`health${item.message}`}>
++        <TableRowCell>
++          <Icon
++            name={icons.DANGER}
++            kind={kind}
++            title={titleCase(item.type)}
++          />
++        </TableRowCell>
++
++        <TableRowCell className={styles.message}>
++          {item.message}
++        </TableRowCell>
++
++        <TableRowCell>
++          <IconButton
++            name={icons.WIKI}
++            to={item.wikiUrl}
++            title={translate('ReadTheWikiForHealthIssue', {
++              message: item.message,
++            })}
++            aria-label={translate('ReadTheWikiForHealthIssue', {
++              message: item.message,
++            })}
++          />
++
++          <HealthItemLink source={source} />
++
++          {source === 'IndexerStatusCheck' ||
++          source === 'IndexerLongTermStatusCheck' ? (
++            <SpinnerIconButton
++              name={icons.TEST}
++              title={translate('TestAllIndexers')}
++              aria-label={translate('TestAllIndexers')}
++              isSpinning={isTestingAllIndexers}
++              onPress={handleTestAllIndexersPress}
++            />
++          ) : null}
++
++          {source === 'DownloadClientCheck' ||
++          source === 'DownloadClientStatusCheck' ? (
++            <SpinnerIconButton
++              name={icons.TEST}
++              title={translate('TestAllClients')}
++              aria-label={translate('TestAllClients')}
++              isSpinning={isTestingAllDownloadClients}
++              onPress={handleTestAllDownloadClientsPress}
++            />
++          ) : null}
++        </TableRowCell>
++      </TableRow>
++    );
++  };
++
+   return (
+     <FieldSet
+       legend={
+@@ -78,81 +154,25 @@
+ 
+       {healthIssues ? (
+         <>
+-          <Table columns={columns}>
+-            <TableBody>
+-              {data.map((item) => {
+-                const source = item.source;
+-
+-                let kind: IconKind = kinds.WARNING;
+-
+-                switch (item.type.toLowerCase()) {
+-                  case 'error':
+-                    kind = kinds.DANGER;
+-                    break;
+-                  default:
+-                  case 'warning':
+-                    kind = kinds.WARNING;
+-                    break;
+-                  case 'notice':
+-                    kind = kinds.INFO;
+-                    break;
+-                }
+-
+-                return (
+-                  <TableRow key={`health${item.message}`}>
+-                    <TableRowCell>
+-                      <Icon
+-                        name={icons.DANGER}
+-                        kind={kind}
+-                        title={titleCase(item.type)}
+-                      />
+-                    </TableRowCell>
+-
+-                    <TableRowCell className={styles.message}>
+-                      {item.message}
+-                    </TableRowCell>
+-
+-                    <TableRowCell>
+-                      <IconButton
+-                        name={icons.WIKI}
+-                        to={item.wikiUrl}
+-                        title={translate('ReadTheWikiForHealthIssue', {
+-                          message: item.message,
+-                        })}
+-                        aria-label={translate('ReadTheWikiForHealthIssue', {
+-                          message: item.message,
+-                        })}
+-                      />
+-
+-                      <HealthItemLink source={source} />
+-
+-                      {source === 'IndexerStatusCheck' ||
+-                      source === 'IndexerLongTermStatusCheck' ? (
+-                        <SpinnerIconButton
+-                          name={icons.TEST}
+-                          title={translate('TestAllIndexers')}
+-                          aria-label={translate('TestAllIndexers')}
+-                          isSpinning={isTestingAllIndexers}
+-                          onPress={handleTestAllIndexersPress}
+-                        />
+-                      ) : null}
+-
+-                      {source === 'DownloadClientCheck' ||
+-                      source === 'DownloadClientStatusCheck' ? (
+-                        <SpinnerIconButton
+-                          name={icons.TEST}
+-                          title={translate('TestAllClients')}
+-                          aria-label={translate('TestAllClients')}
+-                          isSpinning={isTestingAllDownloadClients}
+-                          onPress={handleTestAllDownloadClientsPress}
+-                        />
+-                      ) : null}
+-                    </TableRowCell>
+-                  </TableRow>
+-                );
+-              })}
+-            </TableBody>
+-          </Table>
++          <div>
++            {regularIssues.length ? (
++              <Table columns={columns}>
++                <TableBody>
++                  {regularIssues.map((item) => renderHealthRow(item))}
++                </TableBody>
++              </Table>
++            ) : null}
++
++            {pathIssues.length ? (
++              <div className={regularIssues.length ? styles.continuation : undefined}>
++                <Table columns={columns}>
++                  <TableBody>
++                    {pathIssues.map((item) => renderHealthRow(item))}
++                  </TableBody>
++                </Table>
++              </div>
++            ) : null}
++          </div>
+ 
+           <Alert kind={kinds.INFO}>
+             <InlineMarkdown
