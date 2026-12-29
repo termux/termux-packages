@@ -1,20 +1,6 @@
-diff --git a/converter/other/anytopnm b/converter/other/anytopnm
-index acf8813..335312a 100755
 --- a/converter/other/anytopnm
 +++ b/converter/other/anytopnm
-@@ -511,10 +511,7 @@ else
-     inputFile="-"
- fi
- 
--tempdir="${TMPDIR-/tmp}/anytopnm.$$"
--mkdir -m 0700 $tempdir || \
--  { echo "Could not create temporary file. Exiting."; exit 1;}
--trap 'rm -rf $tempdir' 0
-+tempdir=$(mktemp -d -t anytopnm.XXXXXXXXXX) || exit 1
- 
- # Take out all spaces
- # Find the filename extension for last-ditch efforts later
-@@ -537,12 +534,17 @@ typeDescription=`file "$file" | cut -d: -f2- | cut -c2-`
+@@ -562,12 +562,17 @@ typeDescription=`file "$file" | cut -d: -f2- | cut -c2-`
  determineType "$file" "$mimeType" "$typeDescription" "$fileExtension"
  
  if [ "$filetype" = "unknown" ]; then
@@ -35,39 +21,9 @@ index acf8813..335312a 100755
 +fi
 +
  exit 0
-diff --git a/editor/pamstretch-gen b/editor/pamstretch-gen
-index ba0e818..250fca0 100755
---- a/editor/pamstretch-gen
-+++ b/editor/pamstretch-gen
-@@ -31,9 +31,7 @@ if [ "$1" = "" ]; then
-   exit 1
- fi
- 
--tempdir="${TMPDIR-/tmp}/pamstretch-gen.$$"
--mkdir -m 0700 $tempdir || \
--  { echo "Could not create temporary file. Exiting."; exit 1;}
-+tempfile=$(mktemp @TERMUX_PREFIX@/tmp/pnmig.XXXXXXXXXX) || exit 1
- trap 'rm -rf $tempdir' 0 1 3 15
- 
- tempfile=$tempdir/pnmig
-diff --git a/editor/pnmmargin b/editor/pnmmargin
-index 0f57d1d..e0d3625 100755
 --- a/editor/pnmmargin
 +++ b/editor/pnmmargin
-@@ -11,11 +11,7 @@
- # documentation.  This software is provided "as is" without express or
- # implied warranty.
- 
--tempdir="${TMPDIR-/tmp}/pnmmargin.$$"
--mkdir -m 0700 $tempdir || \
--  { echo "Could not create temporary file. Exiting." 1>&2; exit 1;}
--trap 'rm -rf $tempdir' 0 1 3 15
--
-+tempdir=$(mktemp -d -t ppmmargin.XXXXXXX) || exit 1
- tmp1=$tempdir/pnmm1
- tmp2=$tempdir/pnmm2
- tmp3=$tempdir/pnmm3
-@@ -90,6 +86,7 @@ else
+@@ -99,6 +99,7 @@ else
          -white | -black )
          pnmpad $plainopt $color \
              -left=$size -right=$size -top=$size -bottom=$size $tmp1
@@ -75,14 +31,12 @@ index 0f57d1d..e0d3625 100755
          exit
          ;;
          * )
-@@ -103,4 +100,4 @@ else
+@@ -112,4 +113,4 @@ else
      pnmcat -tb $plainopt $tmp3 $tmp4 $tmp3
  fi
  
 -
 +rm -rf "$tempdir"
-diff --git a/editor/ppmfade b/editor/ppmfade
-index 027fc79..8eb094f 100755
 --- a/editor/ppmfade
 +++ b/editor/ppmfade
 @@ -40,6 +40,7 @@ exec perl -w -x -S -- "$0" "$@"
@@ -91,9 +45,9 @@ index 027fc79..8eb094f 100755
  use strict;
 +use File::Temp "tempdir";
  
- my $SPREAD =  1;
- my $SHIFT =   2;
-@@ -137,20 +138,26 @@ if ($first_file ne "undefined") {
+ sub doVersionHack($) {
+     my ($argvR) = @_;
+@@ -149,20 +150,26 @@ if ($first_file ne "undefined") {
  
  print("Frames are " . $width . "W x " . $height . "H\n");
  
@@ -124,7 +78,7 @@ index 027fc79..8eb094f 100755
  }
  
  #
-@@ -158,14 +165,14 @@ if ($last_file eq "undefined") {
+@@ -170,14 +177,14 @@ if ($last_file eq "undefined") {
  #
  
  # Here's what our temporary files are:
@@ -147,7 +101,7 @@ index 027fc79..8eb094f 100755
  
  my $i;    # Frame number
  for ($i = 1; $i <= $nframes; $i++) {
-@@ -173,147 +180,147 @@ for ($i = 1; $i <= $nframes; $i++) {
+@@ -185,147 +192,147 @@ for ($i = 1; $i <= $nframes; $i++) {
      if ($mode eq $SPREAD) {
          if ($i <= 10) {
              my $n = $spline20[$i] * 100;
@@ -348,22 +302,3 @@ index 027fc79..8eb094f 100755
 +system("rm $tmpdir/junk*$$.ppm");
  
  exit(0);
-diff --git a/editor/ppmshadow b/editor/ppmshadow
-index 62cdf8b..72e1b22 100755
---- a/editor/ppmshadow
-+++ b/editor/ppmshadow
-@@ -97,9 +97,10 @@ sub makeConvolutionKernel($$) {
- 
- 
- my $tmpdir = $ENV{TMPDIR} || "/tmp";
--my $ourtmp = "$tmpdir/ppmshadow$$";
--mkdir($ourtmp, 0777) or
--    die("Unable to create directory for temporary files '$ourtmp");
-+my $ourtmp; chomp($ourtmp = `mktemp -d -t PPMshadow.XXXXXX`);
-+if ($? >> 8) {
-+    die "Can't create directory for temporary files";
-+}
- 
- #   Process command line options
- 
-
