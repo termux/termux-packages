@@ -1,0 +1,616 @@
+This patch is a backport of two upstream PRs.
+git2 0.20 -> 0.21: https://github.com/gitui-org/gitui/pull/2962
+git2 0.21 -> 0.22: https://github.com/gitui-org/gitui/pull/3087
+
+diff --git a/Cargo.lock b/Cargo.lock
+index b830bdc7..6f23613d 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -1095,9 +1095,9 @@ dependencies = [
+ 
+ [[package]]
+ name = "git2"
+-version = "0.20.4"
++version = "0.22.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "7b88256088d75a56f8ecfa070513a775dd9107f6530ef14919dac831af9cfe2b"
++checksum = "c497be5cd0f0d090cea6eb2dfc4a241900a884379509ab78d7cca2a30f5b8150"
+ dependencies = [
+  "bitflags 2.10.0",
+  "libc",
+@@ -2389,9 +2389,9 @@ checksum = "bcc35a38544a891a5f7c865aca548a982ccb3b8650a5b06d0fd33a10283c56fc"
+ 
+ [[package]]
+ name = "libgit2-sys"
+-version = "0.18.3+1.9.2"
++version = "0.19.0+2.0.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "c9b3acc4b91781bb0b3386669d325163746af5f6e4f73e6d2d630e09a35f3487"
++checksum = "0124c60fca92c1c21f68e342143c8f40e8731af94856c6bfde41ef0ee2de0750"
+ dependencies = [
+  "cc",
+  "libc",
+diff --git a/asyncgit/Cargo.toml b/asyncgit/Cargo.toml
+index 8863ba65..dbe9b1f2 100644
+--- a/asyncgit/Cargo.toml
++++ b/asyncgit/Cargo.toml
+@@ -22,7 +22,7 @@ crossbeam-channel = "0.5"
+ dirs = "6.0"
+ easy-cast = "0.5"
+ fuzzy-matcher = "0.3"
+-git2 = "0.20"
++git2 = { version = "0.22", features = ["https", "ssh"] }
+ git2-hooks = { path = "../git2-hooks", version = "0.7" }
+ gix = { version = "0.78.0", default-features = false, features = [
+   "mailmap",
+diff --git a/asyncgit/src/sync/branch/mod.rs b/asyncgit/src/sync/branch/mod.rs
+index 6490142b..52e45904 100644
+--- a/asyncgit/src/sync/branch/mod.rs
++++ b/asyncgit/src/sync/branch/mod.rs
+@@ -160,7 +160,9 @@ pub fn get_branches_info(
+ 				.branch_upstream_remote(&reference)
+ 				.ok()
+ 				.as_ref()
+-				.and_then(git2::Buf::as_str)
++				.and_then(|upstream_remote| {
++					git2::Buf::as_str(upstream_remote).ok()
++				})
+ 				.map(String::from);
+ 
+ 			let name_bytes = branch.name_bytes()?;
+@@ -332,7 +334,7 @@ pub fn checkout_branch(
+ 		Some(&mut git2::build::CheckoutBuilder::new()),
+ 	)?;
+ 
+-	let branch_ref = branch_ref.name().ok_or_else(|| {
++	let branch_ref = branch_ref.name().map_err(|_| {
+ 		Error::Generic(String::from("branch ref not found"))
+ 	});
+ 
+@@ -855,7 +857,6 @@ mod test_delete_branch {
+ 				.unwrap()
+ 				.0
+ 				.name()
+-				.unwrap()
+ 				.unwrap(),
+ 			"branch2"
+ 		);
+@@ -870,7 +871,6 @@ mod test_delete_branch {
+ 				.unwrap()
+ 				.0
+ 				.name()
+-				.unwrap()
+ 				.unwrap(),
+ 			"master"
+ 		);
+diff --git a/asyncgit/src/sync/branch/rename.rs b/asyncgit/src/sync/branch/rename.rs
+index 41241231..9d8a733a 100644
+--- a/asyncgit/src/sync/branch/rename.rs
++++ b/asyncgit/src/sync/branch/rename.rs
+@@ -47,7 +47,6 @@ mod test {
+ 				.unwrap()
+ 				.0
+ 				.name()
+-				.unwrap()
+ 				.unwrap(),
+ 			"branch1"
+ 		);
+@@ -63,7 +62,6 @@ mod test {
+ 				.unwrap()
+ 				.0
+ 				.name()
+-				.unwrap()
+ 				.unwrap(),
+ 			"AnotherName"
+ 		);
+diff --git a/asyncgit/src/sync/commit.rs b/asyncgit/src/sync/commit.rs
+index b88f055c..1a9ffd11 100644
+--- a/asyncgit/src/sync/commit.rs
++++ b/asyncgit/src/sync/commit.rs
+@@ -70,7 +70,7 @@ pub(crate) fn signature_allow_undefined_name(
+ 				config.get_entry("user.name"),
+ 				config.get_entry("user.email"),
+ 			) {
+-				if let Some(email) = email_entry.value() {
++				if let Ok(email) = email_entry.value() {
+ 					return Signature::now("unknown", email);
+ 				}
+ 			};
+diff --git a/asyncgit/src/sync/commit_files.rs b/asyncgit/src/sync/commit_files.rs
+index c03d7c13..954c3075 100644
+--- a/asyncgit/src/sync/commit_files.rs
++++ b/asyncgit/src/sync/commit_files.rs
+@@ -112,7 +112,7 @@ pub fn get_compare_commits_diff(
+ 		opts.interhunk_lines(options.interhunk_lines);
+ 	}
+ 	if let Some(p) = &pathspec {
+-		opts.pathspec(p.clone());
++		opts.pathspec(p.clone())?;
+ 	}
+ 
+ 	let diff: Diff<'_> = repo.diff_tree_to_tree(
+@@ -152,7 +152,7 @@ pub(crate) fn get_commit_diff<'a>(
+ 		opts.interhunk_lines(options.interhunk_lines);
+ 	}
+ 	if let Some(p) = &pathspec {
+-		opts.pathspec(p.clone());
++		opts.pathspec(p.clone())?;
+ 	}
+ 	opts.show_binary(true);
+ 
+diff --git a/asyncgit/src/sync/commit_filter.rs b/asyncgit/src/sync/commit_filter.rs
+index 229e41d0..6ae9ba4c 100644
+--- a/asyncgit/src/sync/commit_filter.rs
++++ b/asyncgit/src/sync/commit_filter.rs
+@@ -170,7 +170,11 @@ pub fn filter_commit_by_search(
+ 				.fields
+ 				.contains(SearchFields::MESSAGE_SUMMARY)
+ 				.then(|| {
+-					commit.summary().map(|msg| filter.match_text(msg))
++					commit
++						.summary()
++						.ok()
++						.flatten()
++						.map(|msg| filter.match_text(msg))
+ 				})
+ 				.flatten()
+ 				.unwrap_or_default();
+@@ -180,7 +184,11 @@ pub fn filter_commit_by_search(
+ 				.fields
+ 				.contains(SearchFields::MESSAGE_BODY)
+ 				.then(|| {
+-					commit.body().map(|msg| filter.match_text(msg))
++					commit
++						.body()
++						.ok()
++						.flatten()
++						.map(|msg| filter.match_text(msg))
+ 				})
+ 				.flatten()
+ 				.unwrap_or_default();
+@@ -206,7 +214,7 @@ pub fn filter_commit_by_search(
+ 				let author = get_author_of_commit(&commit, &mailmap);
+ 				[author.email(), author.name()].iter().any(
+ 					|opt_haystack| {
+-						opt_haystack.is_some_and(|haystack| {
++						opt_haystack.as_ref().is_ok_and(|haystack| {
+ 							filter.match_text(haystack)
+ 						})
+ 					},
+diff --git a/asyncgit/src/sync/commits_info.rs b/asyncgit/src/sync/commits_info.rs
+index 89d847c8..772b73a0 100644
+--- a/asyncgit/src/sync/commits_info.rs
++++ b/asyncgit/src/sync/commits_info.rs
+@@ -20,7 +20,7 @@ pub struct CommitId(Oid);
+ 
+ impl Default for CommitId {
+ 	fn default() -> Self {
+-		Self(Oid::zero())
++		Self(Oid::ZERO_SHA1)
+ 	}
+ }
+ 
+@@ -146,6 +146,7 @@ pub fn get_commits_info(
+ 			let message = get_message(&c, Some(message_length_limit));
+ 			let author = get_author_of_commit(&c, &mailmap)
+ 				.name()
++				.ok()
+ 				.map_or_else(
+ 					|| String::from("<unknown>"),
+ 					String::from,
+diff --git a/asyncgit/src/sync/config.rs b/asyncgit/src/sync/config.rs
+index cc3761c9..8623b1aa 100644
+--- a/asyncgit/src/sync/config.rs
++++ b/asyncgit/src/sync/config.rs
+@@ -136,7 +136,7 @@ pub fn get_config_string_repo(
+ 	};
+ 
+ 	if entry.has_value() {
+-		Ok(entry.value().map(std::string::ToString::to_string))
++		Ok(entry.value().ok().map(std::string::ToString::to_string))
+ 	} else {
+ 		Ok(None)
+ 	}
+diff --git a/asyncgit/src/sync/cred.rs b/asyncgit/src/sync/cred.rs
+index 29f6f0ff..26fefdae 100644
+--- a/asyncgit/src/sync/cred.rs
++++ b/asyncgit/src/sync/cred.rs
+@@ -42,7 +42,9 @@ pub fn need_username_password(repo_path: &RepoPath) -> Result<bool> {
+ 		repo.find_remote(&get_default_remote_in_repo(&repo)?)?;
+ 	let url = remote
+ 		.pushurl()
+-		.or_else(|| remote.url())
++		.ok()
++		.flatten()
++		.or_else(|| remote.url().ok())
+ 		.ok_or(Error::UnknownRemote)?
+ 		.to_owned();
+ 	let is_http = url.starts_with("http");
+@@ -58,11 +60,8 @@ pub fn need_username_password_for_fetch(
+ 	let repo = repo(repo_path)?;
+ 	let remote = repo
+ 		.find_remote(&get_default_remote_for_fetch_in_repo(&repo)?)?;
+-	let url = remote
+-		.url()
+-		.or_else(|| remote.url())
+-		.ok_or(Error::UnknownRemote)?
+-		.to_owned();
++	let url =
++		remote.url().map_err(|_| Error::UnknownRemote)?.to_owned();
+ 	let is_http = url.starts_with("http");
+ 	Ok(is_http)
+ }
+@@ -78,7 +77,9 @@ pub fn need_username_password_for_push(
+ 		.find_remote(&get_default_remote_for_push_in_repo(&repo)?)?;
+ 	let url = remote
+ 		.pushurl()
+-		.or_else(|| remote.url())
++		.ok()
++		.flatten()
++		.or_else(|| remote.url().ok())
+ 		.ok_or(Error::UnknownRemote)?
+ 		.to_owned();
+ 	let is_http = url.starts_with("http");
+@@ -93,6 +94,7 @@ pub fn extract_username_password(
+ 	let url = repo
+ 		.find_remote(&get_default_remote_in_repo(&repo)?)?
+ 		.url()
++		.ok()
+ 		.ok_or(Error::UnknownRemote)?
+ 		.to_owned();
+ 	let mut helper = CredentialHelper::new(&url);
+@@ -122,6 +124,7 @@ pub fn extract_username_password_for_fetch(
+ 	let url = repo
+ 		.find_remote(&get_default_remote_for_fetch_in_repo(&repo)?)?
+ 		.url()
++		.ok()
+ 		.ok_or(Error::UnknownRemote)?
+ 		.to_owned();
+ 	let mut helper = CredentialHelper::new(&url);
+@@ -151,6 +154,7 @@ pub fn extract_username_password_for_push(
+ 	let url = repo
+ 		.find_remote(&get_default_remote_for_push_in_repo(&repo)?)?
+ 		.url()
++		.ok()
+ 		.ok_or(Error::UnknownRemote)?
+ 		.to_owned();
+ 	let mut helper = CredentialHelper::new(&url);
+diff --git a/asyncgit/src/sync/diff.rs b/asyncgit/src/sync/diff.rs
+index c13fc476..1ac70aa3 100644
+--- a/asyncgit/src/sync/diff.rs
++++ b/asyncgit/src/sync/diff.rs
+@@ -165,7 +165,7 @@ pub(crate) fn get_diff_raw<'a>(
+ 		opt.ignore_whitespace(options.ignore_whitespace);
+ 		opt.interhunk_lines(options.interhunk_lines);
+ 	}
+-	opt.pathspec(p);
++	opt.pathspec(p)?;
+ 	opt.reverse(reverse);
+ 
+ 	let diff = if stage {
+diff --git a/asyncgit/src/sync/hooks.rs b/asyncgit/src/sync/hooks.rs
+index fe3438f6..f24d5dd3 100644
+--- a/asyncgit/src/sync/hooks.rs
++++ b/asyncgit/src/sync/hooks.rs
+@@ -179,7 +179,9 @@ pub fn hooks_pre_push(
+ 	let git_remote = repo.find_remote(remote)?;
+ 	let url = git_remote
+ 		.pushurl()
+-		.or_else(|| git_remote.url())
++		.ok()
++		.flatten()
++		.or_else(|| git_remote.url().ok())
+ 		.ok_or_else(|| {
+ 			crate::error::Error::Generic(format!(
+ 				"remote '{remote}' has no URL configured"
+diff --git a/asyncgit/src/sync/mod.rs b/asyncgit/src/sync/mod.rs
+index 2a5f413e..1648a5de 100644
+--- a/asyncgit/src/sync/mod.rs
++++ b/asyncgit/src/sync/mod.rs
+@@ -297,7 +297,6 @@ pub mod tests {
+ 			set_search_path(ConfigLevel::System, path).unwrap();
+ 			set_search_path(ConfigLevel::Global, path).unwrap();
+ 			set_search_path(ConfigLevel::XDG, path).unwrap();
+-			set_search_path(ConfigLevel::ProgramData, path).unwrap();
+ 		});
+ 	}
+ 
+diff --git a/asyncgit/src/sync/remotes/mod.rs b/asyncgit/src/sync/remotes/mod.rs
+index b32810dd..655879f4 100644
+--- a/asyncgit/src/sync/remotes/mod.rs
++++ b/asyncgit/src/sync/remotes/mod.rs
+@@ -102,7 +102,7 @@ pub fn get_remote_url(
+ 	let repo = repo(repo_path)?;
+ 	let remote = repo.find_remote(remote_name)?.clone();
+ 	let url = remote.url();
+-	if let Some(u) = url {
++	if let Ok(u) = url {
+ 		return Ok(Some(u.to_string()));
+ 	}
+ 	Ok(None)
+@@ -161,7 +161,7 @@ pub(crate) fn get_default_remote_for_fetch_in_repo(
+ 	if let Some(branch) = branch {
+ 		let remote_name = bytes2string(branch.name_bytes()?)?;
+ 
+-		let entry_name = format!("branch.{}.remote", &remote_name);
++		let entry_name = format!("branch.{remote_name}.remote");
+ 
+ 		if let Ok(entry) = config.get_entry(&entry_name) {
+ 			return bytes2string(entry.value_bytes());
+@@ -211,8 +211,7 @@ pub(crate) fn get_default_remote_for_push_in_repo(
+ 	if let Some(branch) = branch {
+ 		let remote_name = bytes2string(branch.name_bytes()?)?;
+ 
+-		let entry_name =
+-			format!("branch.{}.pushRemote", &remote_name);
++		let entry_name = format!("branch.{remote_name}.pushRemote");
+ 
+ 		if let Ok(entry) = config.get_entry(&entry_name) {
+ 			return bytes2string(entry.value_bytes());
+@@ -222,7 +221,7 @@ pub(crate) fn get_default_remote_for_push_in_repo(
+ 			return bytes2string(entry.value_bytes());
+ 		}
+ 
+-		let entry_name = format!("branch.{}.remote", &remote_name);
++		let entry_name = format!("branch.{remote_name}.remote");
+ 
+ 		if let Ok(entry) = config.get_entry(&entry_name) {
+ 			return bytes2string(entry.value_bytes());
+@@ -243,7 +242,7 @@ pub(crate) fn get_default_remote_in_repo(
+ 	// if `origin` exists return that
+ 	let found_origin = remotes
+ 		.iter()
+-		.any(|r| r.is_some_and(|r| r == DEFAULT_REMOTE_NAME));
++		.any(|r| r.is_ok_and(|r| r == DEFAULT_REMOTE_NAME));
+ 	if found_origin {
+ 		return Ok(DEFAULT_REMOTE_NAME.into());
+ 	}
+@@ -252,8 +251,8 @@ pub(crate) fn get_default_remote_in_repo(
+ 	if remotes.len() == 1 {
+ 		let first_remote = remotes
+ 			.iter()
+-			.next()
+ 			.flatten()
++			.next()
+ 			.map(String::from)
+ 			.ok_or_else(|| {
+ 				Error::Generic("no remote found".into())
+diff --git a/asyncgit/src/sync/remotes/push.rs b/asyncgit/src/sync/remotes/push.rs
+index 69e954e1..65042382 100644
+--- a/asyncgit/src/sync/remotes/push.rs
++++ b/asyncgit/src/sync/remotes/push.rs
+@@ -496,7 +496,7 @@ mod tests {
+ 			.branches(None)
+ 			.unwrap()
+ 			.map(std::result::Result::unwrap)
+-			.map(|(i, _)| i.name().unwrap().unwrap().to_string())
++			.map(|(i, _)| i.name().unwrap().to_string())
+ 			.any(|i| &i == "test_branch"));
+ 
+ 		// Delete the remote branch
+@@ -516,7 +516,7 @@ mod tests {
+ 			.branches(None)
+ 			.unwrap()
+ 			.map(std::result::Result::unwrap)
+-			.map(|(i, _)| i.name().unwrap().unwrap().to_string())
++			.map(|(i, _)| i.name().unwrap().to_string())
+ 			.any(|i| &i == "test_branch"));
+ 	}
+ }
+diff --git a/asyncgit/src/sync/remotes/tags.rs b/asyncgit/src/sync/remotes/tags.rs
+index 138977b8..05c597b5 100644
+--- a/asyncgit/src/sync/remotes/tags.rs
++++ b/asyncgit/src/sync/remotes/tags.rs
+@@ -89,7 +89,9 @@ pub fn tags_missing_remote(
+ 
+ 	let mut local_tags = tags
+ 		.iter()
+-		.filter_map(|tag| tag.map(|tag| format!("refs/tags/{tag}")))
++		.filter_map(|tag| {
++			tag.ok().map(|tag| format!("refs/tags/{tag}"))
++		})
+ 		.collect::<HashSet<_>>();
+ 	let remote_tags =
+ 		remote_tag_refs(repo_path, remote, basic_credential)?;
+diff --git a/asyncgit/src/sync/repository.rs b/asyncgit/src/sync/repository.rs
+index c49795fb..dca71672 100644
+--- a/asyncgit/src/sync/repository.rs
++++ b/asyncgit/src/sync/repository.rs
+@@ -55,7 +55,7 @@ impl From<&str> for RepoPath {
+ }
+ 
+ pub fn repo(repo_path: &RepoPath) -> Result<Repository> {
+-	let repo = Repository::open_ext(
++	let mut repo = Repository::open_ext(
+ 		repo_path.gitpath(),
+ 		RepositoryOpenFlags::FROM_ENV,
+ 		Vec::<&Path>::new(),
+diff --git a/asyncgit/src/sync/reset.rs b/asyncgit/src/sync/reset.rs
+index 41422559..2c3a4406 100644
+--- a/asyncgit/src/sync/reset.rs
++++ b/asyncgit/src/sync/reset.rs
+@@ -32,7 +32,7 @@ pub fn reset_workdir(repo_path: &RepoPath, path: &str) -> Result<()> {
+ 		.update_index(true) // windows: needs this to be true WTF?!
+ 		.remove_untracked(true)
+ 		.force()
+-		.path(path);
++		.path(path)?;
+ 
+ 	repo.checkout_index(None, Some(&mut checkout_opts))?;
+ 	Ok(())
+diff --git a/asyncgit/src/sync/sign.rs b/asyncgit/src/sync/sign.rs
+index da5079f7..bde0fc53 100644
+--- a/asyncgit/src/sync/sign.rs
++++ b/asyncgit/src/sync/sign.rs
+@@ -239,7 +239,7 @@ impl Sign for GPGSign {
+ 		if !output.status.success() {
+ 			return Err(SignError::Shellout(format!(
+ 				"failed to sign data, program '{}' exited non-zero: {}",
+-				&self.program,
++				self.program,
+ 				std::str::from_utf8(&output.stderr)
+ 					.unwrap_or("[error could not be read from stderr]")
+ 			)));
+@@ -250,7 +250,7 @@ impl Sign for GPGSign {
+ 
+ 		if !stderr.contains("\n[GNUPG:] SIG_CREATED ") {
+ 			return Err(SignError::Shellout(
+-				format!("failed to sign data, program '{}' failed, SIG_CREATED not seen in stderr", &self.program),
++				format!("failed to sign data, program '{}' failed, SIG_CREATED not seen in stderr", self.program),
+ 			));
+ 		}
+ 
+diff --git a/asyncgit/src/sync/submodules.rs b/asyncgit/src/sync/submodules.rs
+index f3fcfeb0..7cd1f69c 100644
+--- a/asyncgit/src/sync/submodules.rs
++++ b/asyncgit/src/sync/submodules.rs
+@@ -65,7 +65,7 @@ fn submodule_to_info(s: &Submodule, r: &Repository) -> SubmoduleInfo {
+ 		path: s.path().to_path_buf(),
+ 		id: s.workdir_id().map(CommitId::from),
+ 		head_id: s.head_id().map(CommitId::from),
+-		url: s.url().map(String::from),
++		url: s.url().ok().flatten().map(String::from),
+ 		status,
+ 	}
+ }
+diff --git a/asyncgit/src/sync/tree.rs b/asyncgit/src/sync/tree.rs
+index a6fdfbe5..4afb3b5b 100644
+--- a/asyncgit/src/sync/tree.rs
++++ b/asyncgit/src/sync/tree.rs
+@@ -161,7 +161,7 @@ mod tests {
+ 			.map(|f| TreeFile {
+ 				path: PathBuf::from(f),
+ 				filemode: 0,
+-				id: Oid::zero(),
++				id: Oid::ZERO_SHA1,
+ 			})
+ 			.collect::<Vec<_>>();
+ 
+@@ -186,7 +186,7 @@ mod tests {
+ 			.map(|f| TreeFile {
+ 				path: PathBuf::from(f),
+ 				filemode: 0,
+-				id: Oid::zero(),
++				id: Oid::ZERO_SHA1,
+ 			})
+ 			.collect::<Vec<_>>();
+ 
+@@ -210,7 +210,7 @@ mod tests {
+ 			.map(|f| TreeFile {
+ 				path: PathBuf::from(f),
+ 				filemode: 0,
+-				id: Oid::zero(),
++				id: Oid::ZERO_SHA1,
+ 			})
+ 			.collect::<Vec<_>>();
+ 
+diff --git a/git2-hooks/Cargo.toml b/git2-hooks/Cargo.toml
+index a6aae611..84127168 100644
+--- a/git2-hooks/Cargo.toml
++++ b/git2-hooks/Cargo.toml
+@@ -13,7 +13,7 @@ categories = ["development-tools"]
+ keywords = ["git"]
+ 
+ [dependencies]
+-git2 = ">=0.17"
++git2 = "0.22"
+ gix-path = "0.11"
+ log = "0.4"
+ shellexpand = "3.1"
+diff --git a/git2-hooks/src/lib.rs b/git2-hooks/src/lib.rs
+index de077122..72716cef 100644
+--- a/git2-hooks/src/lib.rs
++++ b/git2-hooks/src/lib.rs
+@@ -837,7 +837,7 @@ exit 2
+ 		let res = hooks_prepare_commit_msg(
+ 			&repo,
+ 			None,
+-			PrepareCommitMsgSource::Commit(git2::Oid::zero()),
++			PrepareCommitMsgSource::Commit(git2::Oid::ZERO_SHA1),
+ 			&mut msg,
+ 		)
+ 		.unwrap();
+diff --git a/git2-testing/Cargo.toml b/git2-testing/Cargo.toml
+index dd83204f..7a65b365 100644
+--- a/git2-testing/Cargo.toml
++++ b/git2-testing/Cargo.toml
+@@ -13,6 +13,6 @@ keywords = ["git"]
+ 
+ [dependencies]
+ env_logger = "0.11"
+-git2 = ">=0.17"
++git2 = "0.22"
+ log = "0.4"
+ tempfile = "3"
+diff --git a/git2-testing/src/lib.rs b/git2-testing/src/lib.rs
+index 40e16790..e771a159 100644
+--- a/git2-testing/src/lib.rs
++++ b/git2-testing/src/lib.rs
+@@ -82,6 +82,5 @@ fn sandbox_config_files() {
+ 		set_search_path(ConfigLevel::System, path).unwrap();
+ 		set_search_path(ConfigLevel::Global, path).unwrap();
+ 		set_search_path(ConfigLevel::XDG, path).unwrap();
+-		set_search_path(ConfigLevel::ProgramData, path).unwrap();
+ 	});
+ }
+diff --git a/src/app.rs b/src/app.rs
+index 8626aa3b..ddb157af 100644
+--- a/src/app.rs
++++ b/src/app.rs
+@@ -161,7 +161,7 @@ impl App {
+ 		key_config: KeyConfig,
+ 	) -> Result<Self> {
+ 		let repo = RefCell::new(cliargs.repo_path.clone());
+-		log::trace!("open repo at: {:?}", &repo);
++		log::trace!("open repo at: {repo:?}");
+ 
+ 		let repo_path_text =
+ 			repo_work_dir(&repo.borrow()).unwrap_or_default();
+diff --git a/src/components/commitlist.rs b/src/components/commitlist.rs
+index a8406015..e97754ec 100644
+--- a/src/components/commitlist.rs
++++ b/src/components/commitlist.rs
+@@ -558,7 +558,7 @@ impl CommitList {
+ 
+ 		// commit msg
+ 		txt.push(Span::styled(
+-			format!("{:message_width$}", &e.msg),
++			format!("{:message_width$}", e.msg),
+ 			style_msg,
+ 		));
+ 
+diff --git a/src/components/utils/statustree.rs b/src/components/utils/statustree.rs
+index 3f0b4d6d..05a0407a 100644
+--- a/src/components/utils/statustree.rs
++++ b/src/components/utils/statustree.rs
+@@ -442,7 +442,7 @@ impl StatusTree {
+ 			if matches!(item_kind, FileTreeItemKind::Path(PathCollapsed(collapsed)) if collapsed)
+ 			{
+ 				// we encountered an inner path that is still collapsed
+-				inner_collapsed = Some(format!("{}/", &item_path));
++				inner_collapsed = Some(format!("{item_path}/"));
+ 			}
+ 
+ 			if prefix
+diff --git a/src/ui/reflow.rs b/src/ui/reflow.rs
+index 2238c445..6947bed1 100644
+--- a/src/ui/reflow.rs
++++ b/src/ui/reflow.rs
+@@ -44,7 +44,7 @@ impl<'a> LineComposer<'a> for WordWrapper<'a, '_> {
+ 			return None;
+ 		}
+ 		std::mem::swap(&mut self.current_line, &mut self.next_line);
+-		self.next_line.truncate(0);
++		self.next_line.clear();
+ 
+ 		let mut current_line_width = self
+ 			.current_line
+@@ -175,7 +175,7 @@ impl<'a> LineComposer<'a> for LineTruncator<'a, '_> {
+ 			return None;
+ 		}
+ 
+-		self.current_line.truncate(0);
++		self.current_line.clear();
+ 		let mut current_line_width = 0;
+ 
+ 		let mut skip_rest = false;
