@@ -1,0 +1,14 @@
+Use rename(2) instead of link(2) to avoid hardlinks.
+diff --git a/src/terminal/TerminalClientMain.cpp b/src/terminal/TerminalClientMain.cpp
+index 0c522d2ed..d4c5514ab 100644
+--- a/src/terminal/TerminalClientMain.cpp
++++ b/src/terminal/TerminalClientMain.cpp
+@@ -1511,7 +1511,7 @@ int TerminalClientMain(int argc, char** argv,
+         sessionInfo.id = idpasskeypair.first;
+         sessionInfo.passkey = idpasskeypair.second;
+         sessionInfo.savedAt = (int64_t)time(NULL);
+-        saveSession(sessionInfo, /*replaceExisting=*/false);
++        saveSession(sessionInfo, /*replaceExisting=*/true);
+       } catch (const std::exception& se) {
+         LOG(WARNING) << "Could not save session '" << sessionName
+                      << "': " << se.what();
