@@ -23,6 +23,7 @@ termux_step_pre_configure() {
 	export KFLAGS="-DNOGETUSERSHELL -UNOTIMEH -DTIMEH -DUSE_FILE_R"
 	LDFLAGS+=" -lcrypt"
 	export LNKFLAGS="$LDFLAGS"
+	export CC_FOR_BUILD="${CC_FOR_BUILD:-gcc} -std=gnu17 -Wno-error=implicit-int"
 }
 
 termux_step_make_install() {
