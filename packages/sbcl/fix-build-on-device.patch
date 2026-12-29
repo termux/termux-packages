@@ -33,7 +33,7 @@ contains some code from https://bugs.launchpad.net/sbcl/+bug/1956852
            (all-headers)
 --- a/make-config.sh
 +++ b/make-config.sh
-@@ -384,7 +384,7 @@ echo //ensuring the existence of output/ directory
+@@ -406,7 +406,7 @@ echo //ensuring the existence of output/ directory
  if [ ! -d output ] ; then mkdir output; fi
  
  echo //guessing default target CPU architecture from host architecture
@@ -42,7 +42,7 @@ contains some code from https://bugs.launchpad.net/sbcl/+bug/1956852
  then
      uname_arch=`adb shell uname -m`
  else
-@@ -483,7 +483,7 @@ then
+@@ -505,7 +505,7 @@ then
      esac
      HOST_TAG=$sbcl_os-x86_64
      TOOLCHAIN=$NDK/toolchains/llvm/prebuilt/$HOST_TAG
@@ -51,7 +51,7 @@ contains some code from https://bugs.launchpad.net/sbcl/+bug/1956852
      echo "CC=$CC; export CC" >> output/build-config
      echo "NDK=$NDK" > output/ndk-config
      echo "HOST_TAG=$HOST_TAG" >> output/ndk-config
-@@ -598,7 +598,7 @@ case "$sbcl_os" in
+@@ -620,7 +620,7 @@ case "$sbcl_os" in
  		printf ' :largefile' >> $ltf
  		;;
          esac
@@ -62,7 +62,7 @@ contains some code from https://bugs.launchpad.net/sbcl/+bug/1956852
              link_or_copy $sbcl_arch-android-os.h target-arch-os.h
 --- a/src/code/run-program.lisp
 +++ b/src/code/run-program.lisp
-@@ -1387,19 +1387,16 @@ Windows specific options:
+@@ -1392,19 +1392,16 @@ Windows specific options:
            (t
             (fail "invalid option: ~S" object))))))
  

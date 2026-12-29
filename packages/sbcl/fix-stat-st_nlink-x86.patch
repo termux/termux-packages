@@ -32,17 +32,3 @@ of contrib/sb-posix/posix-tests.lisp pass successfully on 64-bit Android-x86.
                (uid-t uid "uid_t" "st_uid")
                ;; Linux/MIPS uses unsigned long instead of dev_t here.
                #-(or mips android)
---- a/src/runtime/wrap.h
-+++ b/src/runtime/wrap.h
-@@ -68,7 +68,11 @@ typedef short wst_nlink_t;
- typedef short wst_uid_t;
- typedef short wst_gid_t;
- #else
-+#if defined(LISP_FEATURE_ANDROID) && defined(LISP_FEATURE_X86_64)
-+typedef unsigned long wst_nlink_t;
-+#else
- typedef nlink_t wst_nlink_t;
-+#endif
- typedef uid_t wst_uid_t;
- typedef gid_t wst_gid_t;
- #endif

@@ -1,0 +1,13 @@
+The FALLBACK-SIGSEGV-HANDLER-NON-LISP-THREAD test crashes on Android, and the
+other two fallback handler tests crash qemu in termux-proot-run.
+
+--- a/tests/signal-redirect.impure.lisp
++++ b/tests/signal-redirect.impure.lisp
+@@ -12,6 +12,7 @@
+ ;;;; more information.
+ 
+ #+(or :win32 (not :sb-thread)) (invoke-restart 'run-tests::skip-file)
++#+android (invoke-restart 'run-tests::skip-file)
+ 
+ #+sb-thread (sb-impl::finalizer-thread-stop)
+ (use-package :sb-alien)
