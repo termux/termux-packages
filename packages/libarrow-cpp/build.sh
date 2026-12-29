@@ -3,6 +3,7 @@ TERMUX_PKG_DESCRIPTION="C++ libraries for Apache Arrow"
 TERMUX_PKG_LICENSE="Apache-2.0"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_VERSION="27.0.0"
+TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL="https://github.com/apache/arrow/archive/refs/tags/apache-arrow-${TERMUX_PKG_VERSION}.tar.gz"
 TERMUX_PKG_SHA256=a8c85e5fbac1f21ca3e720268d5cbf371acf02aeaaf01b9a63bc967f342d4d63
 TERMUX_PKG_AUTO_UPDATE=true
