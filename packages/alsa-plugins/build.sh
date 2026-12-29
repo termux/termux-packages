@@ -15,6 +15,7 @@ TERMUX_PKG_EXTRA_CONFIGURE_ARGS="
 --with-tmpdir=$TERMUX_PREFIX/tmp
 --disable-oss
 --disable-arcamav
+--disable-libav
 "
 
 termux_step_pre_configure() {
