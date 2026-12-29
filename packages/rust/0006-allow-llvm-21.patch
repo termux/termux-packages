@@ -1,0 +1,713 @@
+Revert https://github.com/rust-lang/rust/pull/163572 (compiler and bootstrap only)
+to keep building against LLVM 21. Remove once libllvm is 22 or newer.
+
+diff --git a/compiler/rustc_codegen_llvm/src/back/llvm_backend.rs b/compiler/rustc_codegen_llvm/src/back/llvm_backend.rs
+index 69d63c52e..3358aac6f 100644
+--- a/compiler/rustc_codegen_llvm/src/back/llvm_backend.rs
++++ b/compiler/rustc_codegen_llvm/src/back/llvm_backend.rs
+@@ -216,12 +216,11 @@ fn init(&mut self, sess: &EarlySession) -> CodegenBackendInit {
+         // Intrinsics whose fallback body will not be used by the LLVM backend.
+         let replaced_intrinsics = {
+             #[rustfmt::skip]
+-            let will_not_use_fallback = vec![
++            let mut will_not_use_fallback = vec![
+                 // These are mapped to LLVM intrinsics instead.
+                 sym::unchecked_funnel_shl,
+                 sym::unchecked_funnel_shr,
+                 sym::carrying_mul_add,
+-                sym::carryless_mul,
+                 sym::integer_max,
+                 sym::integer_min,
+ 
+@@ -243,6 +242,10 @@ fn init(&mut self, sess: &EarlySession) -> CodegenBackendInit {
+                 sym::copysignf16, sym::copysignf32, sym::copysignf64, sym::copysignf128,
+             ];
+ 
++            if llvm_util::get_version() >= (22, 0, 0) {
++                will_not_use_fallback.push(sym::carryless_mul);
++            }
++
+             will_not_use_fallback
+         };
+ 
+diff --git a/compiler/rustc_codegen_llvm/src/builder.rs b/compiler/rustc_codegen_llvm/src/builder.rs
+index c36118af3..9e8692d38 100644
+--- a/compiler/rustc_codegen_llvm/src/builder.rs
++++ b/compiler/rustc_codegen_llvm/src/builder.rs
+@@ -948,7 +948,9 @@ fn store_with_flags(
+                     self.set_metadata_node(store, llvm::MD_nontemporal, &[one]);
+                 }
+             }
+-            if flags.contains(MemFlags::CAPTURES_READ_ONLY) {
++            if flags.contains(MemFlags::CAPTURES_READ_ONLY)
++                && crate::llvm_util::get_version() >= (22, 0, 0)
++            {
+                 assert!(
+                     self.type_kind(self.val_ty(val)) == TypeKind::Pointer,
+                     "CAPTURED_READ_ONLY is only supported on pointer stores"
+@@ -1893,10 +1895,14 @@ fn call_lifetime_intrinsic(&mut self, intrinsic: &'static str, ptr: &'ll Value,
+             return;
+         }
+ 
+-        // LLVM 22 requires the lifetime intrinsic to act directly on the alloca,
+-        // there can't be an addrspacecast in between.
+-        let ptr = unsafe { llvm::LLVMRustStripPointerCasts(ptr) };
+-        self.call_intrinsic(intrinsic, &[self.val_ty(ptr)], &[ptr]);
++        if crate::llvm_util::get_version() >= (22, 0, 0) {
++            // LLVM 22 requires the lifetime intrinsic to act directly on the alloca,
++            // there can't be an addrspacecast in between.
++            let ptr = unsafe { llvm::LLVMRustStripPointerCasts(ptr) };
++            self.call_intrinsic(intrinsic, &[self.val_ty(ptr)], &[ptr]);
++        } else {
++            self.call_intrinsic(intrinsic, &[self.val_ty(ptr)], &[self.cx.const_u64(size), ptr]);
++        }
+     }
+ }
+ impl<'a, 'll, CX: Borrow<SCx<'ll>>> GenericBuilder<'a, 'll, CX> {
+diff --git a/compiler/rustc_codegen_llvm/src/context.rs b/compiler/rustc_codegen_llvm/src/context.rs
+index 40d5e0857..32ae8bde8 100644
+--- a/compiler/rustc_codegen_llvm/src/context.rs
++++ b/compiler/rustc_codegen_llvm/src/context.rs
+@@ -199,6 +199,33 @@ fn init_module<'ll, 'tcx>(tcx: TyCtxt<'tcx>, llcx: llvm::Context<'ll>, llmod: ll
+     let mut target_data_layout = sess.target.data_layout.to_string();
+     let llvm_version = llvm_util::get_version();
+ 
++    if llvm_version < (22, 0, 0) {
++        if sess.target.arch == Arch::Avr {
++            // LLVM 22.0 updated the default layout on avr: https://github.com/llvm/llvm-project/pull/153010
++            target_data_layout = target_data_layout.replace("n8:16", "n8")
++        }
++        if sess.target.arch == Arch::Nvptx64 {
++            // LLVM 22 updated the NVPTX layout to indicate 256-bit vector load/store: https://github.com/llvm/llvm-project/pull/155198
++            target_data_layout = target_data_layout.replace("-i256:256", "");
++        }
++        if sess.target.arch == Arch::PowerPC64 {
++            // LLVM 22 updated the ABI alignment for double on AIX: https://github.com/llvm/llvm-project/pull/144673
++            target_data_layout = target_data_layout.replace("-f64:32:64", "");
++
++            // LLVM 22 fixed the data layout calculation for targets that default to ELFv1
++            // when the ABI is set to ELFv2. With LLVM 21, the ELFv1 datalayout must be used,
++            // which will overalign function entries.
++            // https://github.com/llvm/llvm-project/pull/149725
++            if sess.target.llvm_target == "powerpc64-unknown-linux-gnu" {
++                target_data_layout = target_data_layout.replace("-Fn32", "-Fi64");
++            }
++        }
++        if sess.target.arch == Arch::AmdGpu {
++            // LLVM 22 specified ELF mangling in the amdgpu data layout:
++            // https://github.com/llvm/llvm-project/pull/163011
++            target_data_layout = target_data_layout.replace("-m:e", "");
++        }
++    }
+     if llvm_version < (23, 0, 0) {
+         if sess.target.arch == Arch::S390x {
+             // LLVM 23 updated the s390x layout to specify the stack alignment: https://github.com/llvm/llvm-project/pull/176041
+diff --git a/compiler/rustc_codegen_llvm/src/intrinsic.rs b/compiler/rustc_codegen_llvm/src/intrinsic.rs
+index 594f4cbcf..ea8e123e6 100644
+--- a/compiler/rustc_codegen_llvm/src/intrinsic.rs
++++ b/compiler/rustc_codegen_llvm/src/intrinsic.rs
+@@ -138,6 +138,7 @@ fn codegen_intrinsic_call(
+         let simple = call_simple_intrinsic(self, name, args);
+         let llval = match name {
+             _ if simple.is_some() => simple.unwrap(),
++            // Need at least LLVM 22 for `min/maximumnum` to not crash LLVM.
+             sym::minimum_number_nsz_f16
+             | sym::minimum_number_nsz_f32
+             | sym::minimum_number_nsz_f64
+@@ -145,7 +146,9 @@ fn codegen_intrinsic_call(
+             | sym::maximum_number_nsz_f16
+             | sym::maximum_number_nsz_f32
+             | sym::maximum_number_nsz_f64
+-            | sym::maximum_number_nsz_f128 => {
++            | sym::maximum_number_nsz_f128
++                if llvm_version >= (22, 0, 0) =>
++            {
+                 let intrinsic_name = if name.as_str().starts_with("min") {
+                     "llvm.minimumnum"
+                 } else {
+@@ -405,6 +408,26 @@ fn codegen_intrinsic_call(
+                 pair
+             }
+ 
++            // FIXME move into the branch below when LLVM 22 is the lowest version we support.
++            sym::carryless_mul if llvm_version >= (22, 0, 0) => {
++                let ty = args[0].layout.ty;
++                if !ty.is_integral() {
++                    let err = tcx.dcx().emit_err(InvalidMonomorphization::BasicIntegerType {
++                        span,
++                        name,
++                        ty,
++                    });
++                    return IntrinsicResult::Err(err);
++                }
++                let (size, _) = ty.int_size_and_signed(self.tcx);
++                let width = size.bits();
++                let llty = self.type_ix(width);
++
++                let lhs = args[0].immediate();
++                let rhs = args[1].immediate();
++                self.call_intrinsic("llvm.clmul", &[llty], &[lhs, rhs])
++            }
++
+             sym::ctlz
+             | sym::ctlz_nonzero
+             | sym::cttz
+@@ -412,7 +435,6 @@ fn codegen_intrinsic_call(
+             | sym::ctpop
+             | sym::bswap
+             | sym::bitreverse
+-            | sym::carryless_mul
+             | sym::integer_max
+             | sym::integer_min
+             | sym::saturating_add
+@@ -455,11 +477,6 @@ fn codegen_intrinsic_call(
+                     sym::bitreverse => {
+                         self.call_intrinsic("llvm.bitreverse", &[llty], &[args[0].immediate()])
+                     }
+-                    sym::carryless_mul => {
+-                        let lhs = args[0].immediate();
+-                        let rhs = args[1].immediate();
+-                        self.call_intrinsic("llvm.clmul", &[llty], &[lhs, rhs])
+-                    }
+                     sym::integer_min | sym::integer_max => {
+                         let lhs = args[0].immediate();
+                         let rhs = args[1].immediate();
+@@ -2067,6 +2084,8 @@ macro_rules! require_int_or_uint_ty {
+         };
+     }
+ 
++    let llvm_version = crate::llvm_util::get_version();
++
+     /// Converts a vector mask, where each element has a bit width equal to the data elements it is used with,
+     /// down to an i1 based mask that can be used by llvm intrinsics.
+     ///
+@@ -2613,16 +2632,22 @@ fn llvm_vector_ty<'ll>(cx: &CodegenCx<'ll, '_>, elem_ty: Ty<'_>, vec_len: u64) -
+         // Type of the vector of elements:
+         let llvm_elem_vec_ty = llvm_vector_ty(bx, element_ty0, in_len);
+ 
+-        let call = bx.call_intrinsic(
+-            "llvm.masked.gather",
+-            &[llvm_elem_vec_ty, llvm_pointer_vec_ty],
+-            &[args[1].immediate(), mask, args[0].immediate()],
+-        );
+-        crate::attributes::apply_to_callsite(
+-            call,
+-            crate::llvm::AttributePlace::Argument(0),
+-            &[crate::llvm::CreateAlignmentAttr(bx.llcx, alignment)],
+-        );
++        let args: &[&'ll Value] = if llvm_version < (22, 0, 0) {
++            let alignment = bx.const_i32(alignment as i32);
++            &[args[1].immediate(), alignment, mask, args[0].immediate()]
++        } else {
++            &[args[1].immediate(), mask, args[0].immediate()]
++        };
++
++        let call =
++            bx.call_intrinsic("llvm.masked.gather", &[llvm_elem_vec_ty, llvm_pointer_vec_ty], args);
++        if llvm_version >= (22, 0, 0) {
++            crate::attributes::apply_to_callsite(
++                call,
++                crate::llvm::AttributePlace::Argument(0),
++                &[crate::llvm::CreateAlignmentAttr(bx.llcx, alignment)],
++            )
++        }
+         return Ok(call);
+     }
+ 
+@@ -2713,16 +2738,22 @@ fn llvm_alignment<'ll, 'tcx>(
+         // Type of the vector of elements:
+         let llvm_elem_vec_ty = llvm_vector_ty(bx, values_elem, values_len);
+ 
+-        let call = bx.call_intrinsic(
+-            "llvm.masked.load",
+-            &[llvm_elem_vec_ty, llvm_pointer],
+-            &[args[1].immediate(), mask, args[2].immediate()],
+-        );
+-        crate::attributes::apply_to_callsite(
+-            call,
+-            crate::llvm::AttributePlace::Argument(0),
+-            &[crate::llvm::CreateAlignmentAttr(bx.llcx, alignment)],
+-        );
++        let args: &[&'ll Value] = if llvm_version < (22, 0, 0) {
++            let alignment = bx.const_i32(alignment as i32);
++
++            &[args[1].immediate(), alignment, mask, args[2].immediate()]
++        } else {
++            &[args[1].immediate(), mask, args[2].immediate()]
++        };
++
++        let call = bx.call_intrinsic("llvm.masked.load", &[llvm_elem_vec_ty, llvm_pointer], args);
++        if llvm_version >= (22, 0, 0) {
++            crate::attributes::apply_to_callsite(
++                call,
++                crate::llvm::AttributePlace::Argument(0),
++                &[crate::llvm::CreateAlignmentAttr(bx.llcx, alignment)],
++            )
++        }
+         return Ok(call);
+     }
+ 
+@@ -2794,16 +2825,21 @@ fn llvm_alignment<'ll, 'tcx>(
+         // Type of the vector of elements:
+         let llvm_elem_vec_ty = llvm_vector_ty(bx, values_elem, values_len);
+ 
+-        let call = bx.call_intrinsic(
+-            "llvm.masked.store",
+-            &[llvm_elem_vec_ty, llvm_pointer],
+-            &[args[2].immediate(), args[1].immediate(), mask],
+-        );
+-        crate::attributes::apply_to_callsite(
+-            call,
+-            crate::llvm::AttributePlace::Argument(1),
+-            &[crate::llvm::CreateAlignmentAttr(bx.llcx, alignment)],
+-        );
++        let args: &[&'ll Value] = if llvm_version < (22, 0, 0) {
++            let alignment = bx.const_i32(alignment as i32);
++            &[args[2].immediate(), args[1].immediate(), alignment, mask]
++        } else {
++            &[args[2].immediate(), args[1].immediate(), mask]
++        };
++
++        let call = bx.call_intrinsic("llvm.masked.store", &[llvm_elem_vec_ty, llvm_pointer], args);
++        if llvm_version >= (22, 0, 0) {
++            crate::attributes::apply_to_callsite(
++                call,
++                crate::llvm::AttributePlace::Argument(1),
++                &[crate::llvm::CreateAlignmentAttr(bx.llcx, alignment)],
++            )
++        }
+         return Ok(call);
+     }
+ 
+@@ -2879,17 +2915,24 @@ fn llvm_alignment<'ll, 'tcx>(
+ 
+         // Type of the vector of elements:
+         let llvm_elem_vec_ty = llvm_vector_ty(bx, element_ty0, in_len);
+-
++        let args: &[&'ll Value] = if llvm_version < (22, 0, 0) {
++            let alignment = bx.const_i32(alignment as i32);
++            &[args[0].immediate(), args[1].immediate(), alignment, mask]
++        } else {
++            &[args[0].immediate(), args[1].immediate(), mask]
++        };
+         let call = bx.call_intrinsic(
+             "llvm.masked.scatter",
+             &[llvm_elem_vec_ty, llvm_pointer_vec_ty],
+-            &[args[0].immediate(), args[1].immediate(), mask],
+-        );
+-        crate::attributes::apply_to_callsite(
+-            call,
+-            crate::llvm::AttributePlace::Argument(1),
+-            &[crate::llvm::CreateAlignmentAttr(bx.llcx, alignment)],
++            args,
+         );
++        if llvm_version >= (22, 0, 0) {
++            crate::attributes::apply_to_callsite(
++                call,
++                crate::llvm::AttributePlace::Argument(1),
++                &[crate::llvm::CreateAlignmentAttr(bx.llcx, alignment)],
++            )
++        }
+         return Ok(call);
+     }
+ 
+@@ -3371,11 +3414,17 @@ macro_rules! arith_unary {
+                 &[vec_ty],
+                 &[args[0].immediate(), args[1].immediate(), args[2].immediate()],
+             )),
+-            sym::simd_carryless_mul => Ok(bx.call_intrinsic(
+-                llvm_intrinsic,
+-                &[vec_ty],
+-                &[args[0].immediate(), args[1].immediate()],
+-            )),
++            sym::simd_carryless_mul => {
++                if crate::llvm_util::get_version() >= (22, 0, 0) {
++                    Ok(bx.call_intrinsic(
++                        llvm_intrinsic,
++                        &[vec_ty],
++                        &[args[0].immediate(), args[1].immediate()],
++                    ))
++                } else {
++                    span_bug!(span, "`simd_carryless_mul` needs LLVM 22 or higher");
++                }
++            }
+             _ => unreachable!(),
+         };
+     }
+diff --git a/compiler/rustc_codegen_llvm/src/llvm_util.rs b/compiler/rustc_codegen_llvm/src/llvm_util.rs
+index 09305eba0..fd792803c 100644
+--- a/compiler/rustc_codegen_llvm/src/llvm_util.rs
++++ b/compiler/rustc_codegen_llvm/src/llvm_util.rs
+@@ -263,7 +263,7 @@ pub(crate) fn to_llvm_features<'a>(target: &Target, s: &'a str) -> Option<LLVMFe
+                 // Filter out features that are not supported by the current LLVM version
+                 "fpmr" => None, // only existed in 18
+                 // Withdrawn by ARM; removed from LLVM in 22
+-                "tme" => None,
++                "tme" if major >= 22 => None,
+                 s => Some(LLVMFeature::new(s)),
+             }
+         }
+@@ -271,6 +271,10 @@ pub(crate) fn to_llvm_features<'a>(target: &Target, s: &'a str) -> Option<LLVMFe
+             "fp16" => Some(LLVMFeature::new("fullfp16")),
+             s => Some(LLVMFeature::new(s)),
+         },
++        Arch::Bpf => match s {
++            "allows-misaligned-mem-access" if major < 22 => None,
++            s => Some(LLVMFeature::new(s)),
++        },
+         Arch::Nvptx64 => match s {
+             "sm_101" if major >= 24 => Some(LLVMFeature::new("sm_110")),
+             "sm_101a" if major >= 24 => Some(LLVMFeature::new("sm_110a")),
+@@ -291,30 +295,43 @@ pub(crate) fn to_llvm_features<'a>(target: &Target, s: &'a str) -> Option<LLVMFe
+             "leoncasa" => Some(LLVMFeature::new("hasleoncasa")),
+             s => Some(LLVMFeature::new(s)),
+         },
+-        Arch::X86 | Arch::X86_64 => match s {
+-            "sse4.2" => Some(LLVMFeature::with_dependencies(
+-                "sse4.2",
+-                smallvec![TargetFeatureFoldStrength::EnableOnly("crc32")],
+-            )),
+-            "pclmulqdq" => Some(LLVMFeature::new("pclmul")),
+-            "rdrand" => Some(LLVMFeature::new("rdrnd")),
+-            "bmi1" => Some(LLVMFeature::new("bmi")),
+-            "cmpxchg16b" => Some(LLVMFeature::new("cx16")),
+-            "lahfsahf" => Some(LLVMFeature::new("sahf")),
+-            "apxf" => Some(LLVMFeature::with_dependencies(
+-                "egpr",
+-                smallvec![
+-                    TargetFeatureFoldStrength::Both("push2pop2"),
+-                    TargetFeatureFoldStrength::Both("ppx"),
+-                    TargetFeatureFoldStrength::Both("ndd"),
+-                    TargetFeatureFoldStrength::Both("ccmp"),
+-                    TargetFeatureFoldStrength::Both("cf"),
+-                    TargetFeatureFoldStrength::Both("nf"),
+-                    TargetFeatureFoldStrength::Both("zu"),
+-                ],
+-            )),
++        Arch::Wasm32 | Arch::Wasm64 => match s {
++            "gc" if major < 22 => None,
+             s => Some(LLVMFeature::new(s)),
+         },
++        Arch::X86 | Arch::X86_64 => {
++            match s {
++                "sse4.2" => Some(LLVMFeature::with_dependencies(
++                    "sse4.2",
++                    smallvec![TargetFeatureFoldStrength::EnableOnly("crc32")],
++                )),
++                "pclmulqdq" => Some(LLVMFeature::new("pclmul")),
++                "rdrand" => Some(LLVMFeature::new("rdrnd")),
++                "bmi1" => Some(LLVMFeature::new("bmi")),
++                "cmpxchg16b" => Some(LLVMFeature::new("cx16")),
++                "lahfsahf" => Some(LLVMFeature::new("sahf")),
++                // Enable the evex512 target feature if an avx512 target feature is enabled.
++                s if s.starts_with("avx512") && major < 22 => Some(LLVMFeature::with_dependencies(
++                    s,
++                    smallvec![TargetFeatureFoldStrength::EnableOnly("evex512")],
++                )),
++                "avx10.1" if major < 22 => Some(LLVMFeature::new("avx10.1-512")),
++                "avx10.2" if major < 22 => Some(LLVMFeature::new("avx10.2-512")),
++                "apxf" => Some(LLVMFeature::with_dependencies(
++                    "egpr",
++                    smallvec![
++                        TargetFeatureFoldStrength::Both("push2pop2"),
++                        TargetFeatureFoldStrength::Both("ppx"),
++                        TargetFeatureFoldStrength::Both("ndd"),
++                        TargetFeatureFoldStrength::Both("ccmp"),
++                        TargetFeatureFoldStrength::Both("cf"),
++                        TargetFeatureFoldStrength::Both("nf"),
++                        TargetFeatureFoldStrength::Both("zu"),
++                    ],
++                )),
++                s => Some(LLVMFeature::new(s)),
++            }
++        }
+         _ => Some(LLVMFeature::new(s)),
+     }
+ }
+@@ -380,11 +397,18 @@ fn update_target_reliable_float_cfg(target: &Target, cfg: &mut TargetConfig) {
+     let (major, _, _) = version;
+ 
+     cfg.has_reliable_f16 = match (target_arch, target_os) {
++        // Unsupported <https://github.com/llvm/llvm-project/issues/94434> (fixed in llvm22)
++        (Arch::Arm64EC, _) if major < 22 => false,
+         // MinGW ABI bugs <https://gcc.gnu.org/bugzilla/show_bug.cgi?id=115054> resolved in GCC 16
+         // but our toolchain hasn't been updated.
+         (Arch::X86_64, Os::Windows) if *target_env == Env::Gnu && *target_abi != CfgAbi::Llvm => {
+             false
+         }
++        // Infinite recursion <https://github.com/llvm/llvm-project/issues/97981>
++        (Arch::CSky, _) if major < 22 => false, // (fixed in llvm22)
++        (Arch::PowerPC | Arch::PowerPC64, _) if major < 22 => false, // (fixed in llvm22)
++        (Arch::Sparc | Arch::Sparc64, _) if major < 22 => false, // (fixed in llvm22)
++        (Arch::Wasm32 | Arch::Wasm64, _) if major < 22 => false, // (fixed in llvm22)
+         // `f16` support only requires that symbols converting to and from `f32` are available. We
+         // provide these in `compiler-builtins`, so `f16` should be available on all platforms that
+         // do not have other ABI issues or LLVM crashes.
+@@ -424,6 +448,8 @@ fn update_target_reliable_float_cfg(target: &Target, cfg: &mut TargetConfig) {
+         (Arch::PowerPC64, Os::Aix) => false,
+         // ABI bugs on BE without +vsx <https://github.com/rust-lang/rust/issues/125109>.
+         (Arch::PowerPC64, _) => cfg.internal_target_features.contains(&sym::vsx),
++        // ABI unsupported  <https://github.com/llvm/llvm-project/issues/41838> (fixed in llvm22)
++        (Arch::Sparc, _) if major < 22 => false,
+         // MinGW ABI bugs <https://gcc.gnu.org/bugzilla/show_bug.cgi?id=115054> (fixed in llvm23)
+         (Arch::X86_64, Os::Windows)
+             if *target_env == Env::Gnu && *target_abi != CfgAbi::Llvm && major < 23 =>
+diff --git a/compiler/rustc_llvm/llvm-wrapper/PassWrapper.cpp b/compiler/rustc_llvm/llvm-wrapper/PassWrapper.cpp
+index e6cb3c991..c83dbb9ff 100644
+--- a/compiler/rustc_llvm/llvm-wrapper/PassWrapper.cpp
++++ b/compiler/rustc_llvm/llvm-wrapper/PassWrapper.cpp
+@@ -5,8 +5,10 @@
+ #include "llvm/ADT/DenseSet.h"
+ #include "llvm/ADT/SmallVector.h"
+ #include "llvm/Analysis/Lint.h"
+-#include "llvm/Analysis/RuntimeLibcallInfo.h"
+ #include "llvm/Analysis/TargetLibraryInfo.h"
++#if LLVM_VERSION_GE(22, 0)
++#include "llvm/Analysis/RuntimeLibcallInfo.h"
++#endif
+ #include "llvm/Bitcode/BitcodeWriter.h"
+ #include "llvm/Bitcode/BitcodeWriterPass.h"
+ #include "llvm/CodeGen/CommandFlags.h"
+@@ -26,7 +28,11 @@
+ #include "llvm/Passes/RunCodeGen.h"
+ #endif
+ #include "llvm/Passes/StandardInstrumentations.h"
++#if LLVM_VERSION_GE(22, 0)
+ #include "llvm/Plugins/PassPlugin.h"
++#else
++#include "llvm/Passes/PassPlugin.h"
++#endif
+ #include "llvm/Support/CBindingWrapping.h"
+ #include "llvm/Support/FileSystem.h"
+ #include "llvm/Support/Program.h"
+@@ -97,7 +103,11 @@ LLVMRustCreateMCSubtargetInfo(const char *TripleStr, const char *CPU,
+     return nullptr;
+   }
+ 
++#if LLVM_VERSION_GE(22, 0)
+   return TheTarget->createMCSubtargetInfo(Trip, CPU, Features);
++#else
++  return TheTarget->createMCSubtargetInfo(Trip.str(), CPU, Features);
++#endif
+ }
+ 
+ extern "C" bool LLVMRustMCSubtargetInfoCheckFeatures(MCSubtargetInfo *MCInfo,
+@@ -521,9 +531,11 @@ LLVMRustWriteOutputFile(LLVMTargetMachineRef Target, LLVMModuleRef M,
+   if (DisableSimplifyLibCalls)
+     TLII.disableAllFunctions();
+   PM->add(new TargetLibraryInfoWrapperPass(TLII));
++#if LLVM_VERSION_GE(22, 0)
+   PM->add(new RuntimeLibraryInfoWrapper(
+       TargetTriple, Options->ExceptionModel, Options->FloatABIType,
+       Options->EABIVersion, Options->MCOptions.ABIName, Options->VecLib));
++#endif
+ 
+   // TargetMachine::addPassesToEmitFile stores pointers to the output streams
+   // in a couple of places inside of the object. Explicitly delete the PM after
+@@ -716,24 +728,43 @@ extern "C" LLVMRustResult LLVMRustOptimize(
+   }
+ 
+   std::optional<PGOOptions> PGOOpt;
++#if LLVM_VERSION_LT(22, 0)
++  auto FS = vfs::getRealFileSystem();
++#endif
+   if (PGOGenPath) {
+     assert(!PGOUsePath && !PGOSampleUsePath);
+     PGOOpt = PGOOptions(
++#if LLVM_VERSION_GE(22, 0)
+         PGOGenPath, "", "", "", PGOOptions::IRInstr, PGOOptions::NoCSAction,
++#else
++        PGOGenPath, "", "", "", FS, PGOOptions::IRInstr, PGOOptions::NoCSAction,
++#endif
+         PGOOptions::ColdFuncOpt::Default, DebugInfoForProfiling);
+   } else if (PGOUsePath) {
+     assert(!PGOSampleUsePath);
+     PGOOpt = PGOOptions(
++#if LLVM_VERSION_GE(22, 0)
+         PGOUsePath, "", "", "", PGOOptions::IRUse, PGOOptions::NoCSAction,
++#else
++        PGOUsePath, "", "", "", FS, PGOOptions::IRUse, PGOOptions::NoCSAction,
++#endif
+         PGOOptions::ColdFuncOpt::Default, DebugInfoForProfiling);
+   } else if (PGOSampleUsePath) {
+     PGOOpt =
++#if LLVM_VERSION_GE(22, 0)
+         PGOOptions(PGOSampleUsePath, "", "", "", PGOOptions::SampleUse,
++#else
++        PGOOptions(PGOSampleUsePath, "", "", "", FS, PGOOptions::SampleUse,
++#endif
+                    PGOOptions::NoCSAction, PGOOptions::ColdFuncOpt::Default,
+                    DebugInfoForProfiling);
+   } else if (DebugInfoForProfiling) {
+     PGOOpt =
++#if LLVM_VERSION_GE(22, 0)
+         PGOOptions("", "", "", "", PGOOptions::NoAction, PGOOptions::NoCSAction,
++#else
++        PGOOptions("", "", "", "", FS, PGOOptions::NoAction, PGOOptions::NoCSAction,
++#endif
+                    PGOOptions::ColdFuncOpt::Default, DebugInfoForProfiling);
+   }
+ 
+@@ -1403,7 +1434,11 @@ LLVMRustCreateThinLTOData(LLVMRustThinLTOModule *modules, size_t num_modules,
+   // being lifted from `lib/LTO/LTO.cpp` as well
+   DenseMap<GlobalValue::GUID, const GlobalValueSummary *> PrevailingCopy;
+   for (auto &I : Ret->Index) {
++#if LLVM_VERSION_GE(22, 0)
+     const auto &SummaryList = I.second.getSummaryList();
++#else
++    const auto &SummaryList = I.second.SummaryList;
++#endif
+     if (SummaryList.size() > 1)
+       PrevailingCopy[I.first] = getFirstDefinitionForLinker(SummaryList);
+   }
+@@ -1436,7 +1471,11 @@ LLVMRustCreateThinLTOData(LLVMRustThinLTOModule *modules, size_t num_modules,
+   // linkage will stay as external, and internal will stay as internal.
+   std::set<GlobalValue::GUID> ExportedGUIDs;
+   for (auto &List : Ret->Index) {
++#if LLVM_VERSION_GE(22, 0)
+     const auto &SummaryList = List.second.getSummaryList();
++#else
++    const auto &SummaryList = List.second.SummaryList;
++#endif
+     for (auto &GVS : SummaryList) {
+       if (GlobalValue::isLocalLinkage(GVS->linkage()))
+         continue;
+diff --git a/compiler/rustc_llvm/llvm-wrapper/RustWrapper.cpp b/compiler/rustc_llvm/llvm-wrapper/RustWrapper.cpp
+index b1d3b2131..4692570c4 100644
+--- a/compiler/rustc_llvm/llvm-wrapper/RustWrapper.cpp
++++ b/compiler/rustc_llvm/llvm-wrapper/RustWrapper.cpp
+@@ -1149,10 +1149,16 @@ LLVMRustDICreateVectorType(LLVMDIBuilderRef Builder, uint64_t Size,
+                            uint32_t AlignInBits, LLVMMetadataRef Type,
+                            LLVMMetadataRef Subscripts,
+                            LLVMMetadataRef BitStride) {
++#if LLVM_VERSION_GE(22, 0)
+   return wrap(unwrap(Builder)->createVectorType(
+       Size, AlignInBits, unwrapDI<DIType>(Type),
+       DINodeArray(unwrapDI<MDTuple>(Subscripts)),
+       unwrapDI<Metadata>(BitStride)));
++#else
++  return wrap(unwrap(Builder)->createVectorType(
++      Size, AlignInBits, unwrapDI<DIType>(Type),
++      DINodeArray(unwrapDI<MDTuple>(Subscripts))));
++#endif
+ }
+ 
+ extern "C" LLVMMetadataRef
+@@ -1515,11 +1521,13 @@ extern "C" void LLVMRustContextConfigureDiagnosticHandler(
+           RemarkStreamer(std::move(RemarkStreamer)),
+           LlvmRemarkStreamer(std::move(LlvmRemarkStreamer)) {}
+ 
++#if LLVM_VERSION_GE(22, 0)
+     ~RustDiagnosticHandler() {
+       if (RemarkStreamer) {
+         RemarkStreamer->releaseSerializer();
+       }
+     }
++#endif
+ 
+     virtual bool handleDiagnostics(const DiagnosticInfo &DI) override {
+       // If this diagnostic is one of the optimization remark kinds, we can
+@@ -1615,8 +1623,14 @@ extern "C" void LLVMRustContextConfigureDiagnosticHandler(
+     // Do not delete the file after we gather remarks
+     RemarkFile->keep();
+ 
++#if LLVM_VERSION_GE(22, 0)
+     auto RemarkSerializer = remarks::createRemarkSerializer(
+         llvm::remarks::Format::YAML, RemarkFile->os());
++#else
++    auto RemarkSerializer = remarks::createRemarkSerializer(
++        llvm::remarks::Format::YAML, remarks::SerializerMode::Separate,
++        RemarkFile->os());
++#endif
+     if (Error E = RemarkSerializer.takeError()) {
+       std::string Error = std::string("Cannot create remark serializer: ") +
+                           toString(std::move(E));
+@@ -1722,12 +1736,16 @@ extern "C" LLVMValueRef LLVMRustConstPtrAuth(LLVMValueRef Ptr, uint32_t Key,
+       AddrDiversity ? dyn_cast<Constant>(unwrap<Value>(AddrDiversity))
+                     : ConstantPointerNull::get(cast<PointerType>(C->getType()));
+   assert(AddrDiv && "Failed to get Address Diversity");
++#if LLVM_VERSION_GE(22, 0)
+   Constant *DeactivationSym =
+       DeactivationSymbol ? dyn_cast<Constant>(unwrap<Value>(DeactivationSymbol))
+                          : ConstantPointerNull::get(PTy);
+   assert(DeactivationSym && "Failed to get Deactivation Symbol");
+ 
+   return wrap(ConstantPtrAuth::get(C, KeyC, DiscC, AddrDiv, DeactivationSym));
++#else
++  return wrap(ConstantPtrAuth::get(C, KeyC, DiscC, AddrDiv));
++#endif
+ }
+ 
+ // Statically assert that the fixed metadata kind IDs declared in
+@@ -1826,6 +1844,7 @@ private:
+ 
+   std::vector<SanitizerSection> SanitizerSections;
+ 
++#if LLVM_VERSION_GE(22, 0)
+   static bool matchSection(const Section &S, llvm::StringRef Name) {
+     return S.matchName(Name);
+   }
+@@ -1834,9 +1853,24 @@ private:
+     return S.getLastMatch(Prefix, Query, Category);
+   }
+   static unsigned getFileIndex(const Section &S) { return S.fileIndex(); }
++#else
++  static bool matchSection(const Section &S, llvm::StringRef Name) {
++    return S.SectionMatcher && S.SectionMatcher->match(Name) != 0;
++  }
++  unsigned getLastMatch(const Section &S, llvm::StringRef Prefix,
++                        llvm::StringRef Query, llvm::StringRef Category) const {
++    return llvm::SpecialCaseList::inSectionBlame(S.Entries, Prefix, Query,
++                                                 Category);
++  }
++  static unsigned getFileIndex(const Section &S) { return S.FileIdx; }
++#endif
+ 
+   void createSanitizerSections() {
++#if LLVM_VERSION_GE(22, 0)
+     const auto &SecList = sections();
++#else
++    const auto &SecList = Sections;
++#endif
+     for (const auto &S : SecList) {
+       uint32_t Mask = 0;
+ 
+@@ -1938,3 +1972,20 @@ LLVMRustSpecialCaseListInSectionBlame(LLVMSpecialCaseListRef List,
+   OutSan->FileIdx = San.first;
+   OutSan->LineNo = San.second;
+ }
++
++#if LLVM_VERSION_LT(22, 0)
++extern "C" LLVMValueRef LLVMGetOrInsertFunction(LLVMModuleRef M,
++                                                const char *Name,
++                                                size_t NameLen,
++                                                LLVMTypeRef FunctionTy) {
++  return wrap(unwrap(M)
++                  ->getOrInsertFunction(StringRef(Name, NameLen),
++                                        unwrap<FunctionType>(FunctionTy))
++                  .getCallee());
++}
++
++extern "C" void LLVMGlobalAddMetadata(LLVMValueRef Global, unsigned Kind,
++                                      LLVMMetadataRef MD) {
++  unwrap<GlobalObject>(Global)->addMetadata(Kind, *unwrap<MDNode>(MD));
++}
++#endif
+diff --git a/src/bootstrap/src/core/build_steps/llvm.rs b/src/bootstrap/src/core/build_steps/llvm.rs
+index 0897fcd1d..19faff85d 100644
+--- a/src/bootstrap/src/core/build_steps/llvm.rs
++++ b/src/bootstrap/src/core/build_steps/llvm.rs
+@@ -817,11 +817,11 @@ fn check_llvm_version(builder: &Builder<'_>, llvm_config: &Path) {
+     let version = get_llvm_version(builder, llvm_config);
+     let mut parts = version.split('.').take(2).filter_map(|s| s.parse::<u32>().ok());
+     if let (Some(major), Some(_minor)) = (parts.next(), parts.next())
+-        && major >= 22
++        && major >= 21
+     {
+         return;
+     }
+-    panic!("\n\nbad LLVM version: {version}, need >=22\n\n")
++    panic!("\n\nbad LLVM version: {version}, need >=21\n\n")
+ }
+ 
+ /// C/C++ debug info remap flags for LLVM build.
