@@ -1,0 +1,22 @@
+TIFFClose() closes the descriptor owned by the input FILE, which bionic's
+fdsan aborts on.
+
+--- a/converter/other/tifftopnm.c
++++ b/converter/other/tifftopnm.c
+@@ -53,6 +53,7 @@
+ #include <assert.h>
+ #include <string.h>
+ #include <stdio.h>
++#include <unistd.h>
+ #include <sys/wait.h>  /* WIFSIGNALED, etc. */
+ 
+ #include "pm_c_util.h"
+@@ -165,7 +166,7 @@ newTiffImageObject(const char * const inputFileName) {
+ 
+     TIFF * retval;
+ 
+-    retval = TIFFFdOpen(fileno(pm_openr_seekable(inputFileName)),
++    retval = TIFFFdOpen(dup(fileno(pm_openr_seekable(inputFileName))),
+                         tiffSourceName,
+                         "r");
+ 

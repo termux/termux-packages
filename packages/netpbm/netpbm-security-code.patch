@@ -1,8 +1,6 @@
-diff --git a/analyzer/pgmtexture.c b/analyzer/pgmtexture.c
-index ea0db9b..da66708 100644
 --- a/analyzer/pgmtexture.c
 +++ b/analyzer/pgmtexture.c
-@@ -99,6 +99,8 @@ vector(unsigned int const nl,
+@@ -100,6 +100,8 @@ vector(unsigned int const nl,
  
      assert(nh >= nl);
  
@@ -11,7 +9,7 @@ index ea0db9b..da66708 100644
      MALLOCARRAY(v, (unsigned) (nh - nl + 1));
  
      if (v == NULL)
-@@ -132,6 +134,7 @@ matrix (unsigned int const nrl,
+@@ -133,6 +135,7 @@ matrix (unsigned int const nrl,
      assert(nrh >= nrl);
  
      /* allocate pointers to rows */
@@ -19,7 +17,7 @@ index ea0db9b..da66708 100644
      MALLOCARRAY(m, (unsigned) (nrh - nrl + 1));
      if (m == NULL)
          pm_error("Unable to allocate memory for a matrix.");
-@@ -140,6 +143,7 @@ matrix (unsigned int const nrl,
+@@ -141,6 +144,7 @@ matrix (unsigned int const nrl,
  
      assert (nch >= ncl);
  
@@ -27,23 +25,19 @@ index ea0db9b..da66708 100644
      /* allocate rows and set pointers to them */
      for (i = nrl; i <= nrh; ++i) {
          MALLOCARRAY(m[i], (unsigned) (nch - ncl + 1));
-diff --git a/converter/other/gemtopnm.c b/converter/other/gemtopnm.c
-index aac7479..5f1a51a 100644
 --- a/converter/other/gemtopnm.c
 +++ b/converter/other/gemtopnm.c
 @@ -106,6 +106,7 @@ main(argc, argv)
  
- 	pnm_writepnminit( stdout, cols, rows, MAXVAL, type, 0 );
+     pnm_writepnminit( stdout, cols, rows, MAXVAL, type, 0 );
  
 +    overflow_add(cols, padright);
-     { 
+     {
          /* allocate input row data structure */
          int plane;
-diff --git a/converter/other/jpegtopnm.c b/converter/other/jpegtopnm.c
-index deaccaf..d5600bb 100644
 --- a/converter/other/jpegtopnm.c
 +++ b/converter/other/jpegtopnm.c
-@@ -861,6 +861,8 @@ convertImage(FILE *                          const ofP,
+@@ -862,6 +862,8 @@ convertImage(FILE *                          const ofP,
      /* Calculate output image dimensions so we can allocate space */
      jpeg_calc_output_dimensions(cinfoP);
  
@@ -52,23 +46,19 @@ index deaccaf..d5600bb 100644
      /* Start decompressor */
      jpeg_start_decompress(cinfoP);
  
-diff --git a/converter/other/pbmtopgm.c b/converter/other/pbmtopgm.c
-index c35e1cb..511528b 100644
 --- a/converter/other/pbmtopgm.c
 +++ b/converter/other/pbmtopgm.c
-@@ -53,6 +53,7 @@ main(int argc, char *argv[]) {
-                  "than the image height (%u rows)", height, rows);
+@@ -59,6 +59,7 @@ main(int argc, char *argv[]) {
+                  width, height);
  
      outrow = pgm_allocrow(cols) ;
 +    overflow2(width, height);
      maxval = MIN(PGM_OVERALLMAXVAL, width*height);
      pgm_writepgminit(stdout, cols, rows, maxval, 0) ;
  
-diff --git a/converter/other/pnmtoddif.c b/converter/other/pnmtoddif.c
-index ae8c852..9ee037b 100644
 --- a/converter/other/pnmtoddif.c
 +++ b/converter/other/pnmtoddif.c
-@@ -632,6 +632,7 @@ main(int argc, char *argv[]) {
+@@ -629,6 +629,7 @@ main(int argc, char *argv[]) {
      switch (PNM_FORMAT_TYPE(format)) {
      case PBM_TYPE:
          ip.bits_per_pixel = 1;
@@ -76,7 +66,7 @@ index ae8c852..9ee037b 100644
          ip.bytes_per_line = (cols + 7) / 8;
          ip.spectral = 2;
          ip.components = 1;
-@@ -647,6 +648,7 @@ main(int argc, char *argv[]) {
+@@ -644,6 +645,7 @@ main(int argc, char *argv[]) {
          ip.polarity = 2;
          break;
      case PPM_TYPE:
@@ -84,11 +74,9 @@ index ae8c852..9ee037b 100644
          ip.bytes_per_line = 3 * cols;
          ip.bits_per_pixel = 24;
          ip.spectral = 5;
-diff --git a/converter/other/pnmtojpeg.c b/converter/other/pnmtojpeg.c
-index 7e7272a..4bfc779 100644
 --- a/converter/other/pnmtojpeg.c
 +++ b/converter/other/pnmtojpeg.c
-@@ -605,7 +605,11 @@ read_scan_script(j_compress_ptr const cinfo,
+@@ -606,7 +606,11 @@ read_scan_script(j_compress_ptr const cinfo,
             want JPOOL_PERMANENT.  
          */
          const unsigned int scan_info_size = nscans * sizeof(jpeg_scan_info);
@@ -101,7 +89,7 @@ index 7e7272a..4bfc779 100644
              (jpeg_scan_info *)
              (*cinfo->mem->alloc_small) ((j_common_ptr) cinfo, JPOOL_IMAGE,
                                          scan_info_size);
-@@ -937,6 +941,8 @@ compute_rescaling_array(JSAMPLE ** const rescale_p, const pixval maxval,
+@@ -938,6 +942,8 @@ compute_rescaling_array(JSAMPLE ** const rescale_p, const pixval maxval,
    const long half_maxval = maxval / 2;
    long val;
  
@@ -110,7 +98,7 @@ index 7e7272a..4bfc779 100644
    *rescale_p = (JSAMPLE *)
      (cinfo.mem->alloc_small) ((j_common_ptr) &cinfo, JPOOL_IMAGE,
                                (size_t) (((long) maxval + 1L) * 
-@@ -1015,6 +1021,7 @@ convert_scanlines(struct jpeg_compress_struct * const cinfo_p,
+@@ -1016,6 +1022,7 @@ convert_scanlines(struct jpeg_compress_struct * const cinfo_p,
      */
  
    /* Allocate the libpnm output and compressor input buffers */
@@ -118,11 +106,9 @@ index 7e7272a..4bfc779 100644
    buffer = (*cinfo_p->mem->alloc_sarray)
      ((j_common_ptr) cinfo_p, JPOOL_IMAGE,
       (unsigned int) cinfo_p->image_width * cinfo_p->input_components, 
-diff --git a/converter/other/pnmtops.c b/converter/other/pnmtops.c
-index 200c752..bae5632 100644
 --- a/converter/other/pnmtops.c
 +++ b/converter/other/pnmtops.c
-@@ -293,17 +293,21 @@ parseCommandLine(int argc, const char ** argv,
+@@ -294,17 +294,21 @@ parseCommandLine(int argc, const char ** argv,
      validateCompDimension(width, 72, "-width value");
      validateCompDimension(height, 72, "-height value");
      
@@ -145,8 +131,6 @@ index 200c752..bae5632 100644
          cmdlineP->imageheight = imageheight * 72;
      }
      else
-diff --git a/converter/other/rletopnm.c b/converter/other/rletopnm.c
-index 9995914..058278c 100644
 --- a/converter/other/rletopnm.c
 +++ b/converter/other/rletopnm.c
 @@ -19,6 +19,8 @@
@@ -158,8 +142,6 @@ index 9995914..058278c 100644
   */
  /*
   * rletopnm - A conversion program to convert from Utah's "rle" image format
-diff --git a/converter/other/sirtopnm.c b/converter/other/sirtopnm.c
-index fafcc91..9fe49d0 100644
 --- a/converter/other/sirtopnm.c
 +++ b/converter/other/sirtopnm.c
 @@ -69,6 +69,7 @@ char* argv[];
@@ -170,11 +152,9 @@ index fafcc91..9fe49d0 100644
  	    picsize = cols * rows * 3;
  	    planesize = cols * rows;
              if ( !( sirarray = (unsigned char*) malloc( picsize ) ) ) 
-diff --git a/converter/other/tifftopnm.c b/converter/other/tifftopnm.c
-index 4a8cf90..65dc248 100644
 --- a/converter/other/tifftopnm.c
 +++ b/converter/other/tifftopnm.c
-@@ -1302,7 +1302,9 @@ convertRasterByRows(pnmOut *       const pnmOutP,
+@@ -1372,7 +1372,9 @@ convertRasterByRows(pnmOut *       const pnmOutP,
      if (scanbuf == NULL)
          pm_error("can't allocate memory for scanline buffer");
  
@@ -185,14 +165,12 @@ index 4a8cf90..65dc248 100644
      if (samplebuf == NULL)
          pm_error("can't allocate memory for row buffer");
  
-diff --git a/converter/other/xwdtopnm.c b/converter/other/xwdtopnm.c
-index d49a2b0..3a6b335 100644
 --- a/converter/other/xwdtopnm.c
 +++ b/converter/other/xwdtopnm.c
-@@ -209,6 +209,10 @@ processX10Header(X10WDFileHeader *  const h10P,
-         *colorsP = pnm_allocrow(2);
-         PNM_ASSIGN1((*colorsP)[0], 0);
-         PNM_ASSIGN1((*colorsP)[1], *maxvalP);
+@@ -214,6 +214,10 @@ processX10Header(X10WDFileHeader *  const h10P,
+         colors = pnm_allocrow(2);
+         PNM_ASSIGN1(colors[0], 0);
+         PNM_ASSIGN1(colors[1], maxval);
 +        overflow_add(h10P->pixmap_width, 15);
 +        if(h10P->pixmap_width < 0)
 +            pm_error("assert: negative width");
@@ -200,7 +178,7 @@ index d49a2b0..3a6b335 100644
          *padrightP =
              (((h10P->pixmap_width + 15) / 16) * 16 - h10P->pixmap_width) * 8;
          *bits_per_itemP = 16;
-@@ -634,6 +638,7 @@ processX11Header(X11WDFileHeader *  const h11P,
+@@ -651,6 +655,7 @@ processX11Header(X11WDFileHeader *  const h11P,
  
      *colsP = h11FixedP->pixmap_width;
      *rowsP = h11FixedP->pixmap_height;
@@ -208,12 +186,10 @@ index d49a2b0..3a6b335 100644
      *padrightP =
          h11FixedP->bytes_per_line * 8 -
          h11FixedP->pixmap_width * h11FixedP->bits_per_pixel;
-diff --git a/converter/pbm/mdatopbm.c b/converter/pbm/mdatopbm.c
-index d8e0657..12c7468 100644
 --- a/converter/pbm/mdatopbm.c
 +++ b/converter/pbm/mdatopbm.c
-@@ -245,10 +245,13 @@ main(int argc, char **argv) {
-         pm_readlittleshort(infile, &yy); nInCols = yy;
+@@ -251,10 +251,13 @@ main(int argc, char **argv) {
+         pm_readlittleshort(infile, &yy); nInCols = (unsigned short)yy;
      }
      
 +    overflow2(nOutCols, 8);
@@ -227,8 +203,6 @@ index d8e0657..12c7468 100644
  
      data = pbm_allocarray(nOutCols, nOutRows);
      
-diff --git a/converter/pbm/pbmto4425.c b/converter/pbm/pbmto4425.c
-index 1d97ac6..c4c8cbb 100644
 --- a/converter/pbm/pbmto4425.c
 +++ b/converter/pbm/pbmto4425.c
 @@ -2,6 +2,7 @@
@@ -248,8 +222,6 @@ index 1d97ac6..c4c8cbb 100644
      if(vmap == NULL)
  	{
          pm_error( "Cannot allocate memory" );
-diff --git a/converter/pbm/pbmtogem.c b/converter/pbm/pbmtogem.c
-index 9eab041..13b0257 100644
 --- a/converter/pbm/pbmtogem.c
 +++ b/converter/pbm/pbmtogem.c
 @@ -79,6 +79,7 @@ putinit (int const rows, int const cols)
@@ -260,8 +232,6 @@ index 9eab041..13b0257 100644
    outmax = (cols + 7) / 8;
    outrow = (unsigned char *) pm_allocrow (outmax, sizeof (unsigned char));
    lastrow = (unsigned char *) pm_allocrow (outmax, sizeof (unsigned char));
-diff --git a/converter/pbm/pbmtogo.c b/converter/pbm/pbmtogo.c
-index 23b2ee9..d2ee91f 100644
 --- a/converter/pbm/pbmtogo.c
 +++ b/converter/pbm/pbmtogo.c
 @@ -158,6 +158,7 @@ main(int           argc,
@@ -272,8 +242,6 @@ index 23b2ee9..d2ee91f 100644
      rucols = ( cols + 7 ) / 8;
      bytesperrow = rucols;       /* GraphOn uses bytes */
      rucols = rucols * 8;
-diff --git a/converter/pbm/pbmtolj.c b/converter/pbm/pbmtolj.c
-index 0cceb4f..fdab6df 100644
 --- a/converter/pbm/pbmtolj.c
 +++ b/converter/pbm/pbmtolj.c
 @@ -120,7 +120,11 @@ parseCommandLine(int argc, char ** argv,
@@ -288,8 +256,6 @@ index 0cceb4f..fdab6df 100644
      packBufferSize = rowBufferSize + (rowBufferSize + 127) / 128 + 1;
      deltaBufferSize = rowBufferSize + rowBufferSize / 8 + 10;
  
-diff --git a/converter/pbm/pbmtomda.c b/converter/pbm/pbmtomda.c
-index 3ad5149..9efe5cf 100644
 --- a/converter/pbm/pbmtomda.c
 +++ b/converter/pbm/pbmtomda.c
 @@ -179,6 +179,7 @@ int main(int argc, char **argv)
@@ -300,31 +266,31 @@ index 3ad5149..9efe5cf 100644
      nOutRows = ((nOutRowsUnrounded + 3) / 4) * 4;
          /* MDA wants rows a multiple of 4 */   
      nOutCols = nInCols / 8;
-diff --git a/converter/pbm/pbmtoppa/pbm.c b/converter/pbm/pbmtoppa/pbm.c
-index 2f8a42b..1c8d236 100644
 --- a/converter/pbm/pbmtoppa/pbm.c
 +++ b/converter/pbm/pbmtoppa/pbm.c
-@@ -106,6 +106,7 @@ int pbm_readline(pbm_stat* pbm,unsigned char* data)
-     return 0;
+@@ -154,7 +154,8 @@ pbm_readline(pbm_stat *      const pbmStatP,
+                 break;
+             case P4: {
+                 int tmp, tmp2;
+-                tmp = (pbmStatP->width+7)/8;
++                overflow_add(pbmStatP->width, 7);
++                tmp =(pbmStatP->width+7)/8;
+                 tmp2 = fread(data,1,tmp,pbmStatP->fptr);
+                 if (tmp2 == tmp) {
+                     ++pbmStatP->current_line;
+@@ -186,7 +187,8 @@ pbm_unreadline(pbm_stat * const pbmStatP,
  
-   case P4:
-+    overflow_add(pbm->width, 7);
-     tmp=(pbm->width+7)/8;
-     tmp2=fread(data,1,tmp,pbm->fptr);
-     if(tmp2 == tmp)
-@@ -130,6 +131,7 @@ void pbm_unreadline (pbm_stat *pbm, void *data)
-     return;
- 
-   pbm->unread = 1;
-+  overflow_add(pbm->width, 7);
-   pbm->revdata = malloc ((pbm->width+7)/8);
-   memcpy (pbm->revdata, data, (pbm->width+7)/8);
-   pbm->current_line--;
-diff --git a/converter/pbm/pbmtoppa/pbmtoppa.c b/converter/pbm/pbmtoppa/pbmtoppa.c
-index f43c08a..98e0284 100644
+     if (!pbmStatP->unread) {
+         pbmStatP->unread = 1;
+-        pbmStatP->revdata = malloc ((pbmStatP->width+7)/8);
++        overflow_add(pbmStatP->width, 7);
++        pbmStatP->revdata =malloc ((pbmStatP->width+7)/8);
+         memcpy(pbmStatP->revdata, data, (pbmStatP->width+7)/8);
+         --pbmStatP->current_line;
+     }
 --- a/converter/pbm/pbmtoppa/pbmtoppa.c
 +++ b/converter/pbm/pbmtoppa/pbmtoppa.c
-@@ -452,6 +452,7 @@ main(int argc, char *argv[]) {
+@@ -453,6 +453,7 @@ main(int argc, char *argv[]) {
              pm_error("main(): unrecognized parameter '%s'", argv[argn]);
      }
  
@@ -332,8 +298,6 @@ index f43c08a..98e0284 100644
      Pwidth=(Width+7)/8;
      printer.fptr=out;
  
-diff --git a/converter/pbm/pbmtoppa/ppapbm.h b/converter/pbm/pbmtoppa/ppapbm.h
-index 1ffc093..a8e2a48 100644
 --- a/converter/pbm/pbmtoppa/ppapbm.h
 +++ b/converter/pbm/pbmtoppa/ppapbm.h
 @@ -26,4 +26,12 @@ int pbm_readline(pbm_stat*,unsigned char*);
@@ -349,24 +313,20 @@ index 1ffc093..a8e2a48 100644
 +void *realloc2(void *, int, int);
 +
  #endif
-diff --git a/converter/pbm/pbmtoxbm.c b/converter/pbm/pbmtoxbm.c
-index 14c6b85..6323483 100644
 --- a/converter/pbm/pbmtoxbm.c
 +++ b/converter/pbm/pbmtoxbm.c
-@@ -351,6 +351,8 @@ convertRaster(FILE *          const ifP,
+@@ -352,6 +352,8 @@ convertRaster(FILE *          const ifP,
  
      unsigned char * bitrow;
      unsigned int row;
 +    
 +    overflow_add(cols, padright);
  
-     putinit(xbmVersion);
- 
-diff --git a/converter/pbm/pktopbm.c b/converter/pbm/pktopbm.c
-index 712f339..b6fcb02 100644
+     if (cols > UINT_MAX - bitsPerUnit)
+         pm_error("Image is too wide (%u columns) for computations",
 --- a/converter/pbm/pktopbm.c
 +++ b/converter/pbm/pktopbm.c
-@@ -280,6 +280,7 @@ main(int argc, char *argv[]) {
+@@ -288,6 +288,7 @@ main(int argc, char *argv[]) {
          if (flagbyte == 7) {            /* long form preamble */
              integer packetlength = get32() ;    /* character packet length */
              car = get32() ;         /* character number */
@@ -374,11 +334,9 @@ index 712f339..b6fcb02 100644
              endofpacket = packetlength + pktopbm_pkloc;
                  /* calculate end of packet */
              if ((car >= MAXPKCHAR) || !filename[car]) {
-diff --git a/converter/pbm/thinkjettopbm.l b/converter/pbm/thinkjettopbm.l
-index 5de4f2b..7f31de5 100644
 --- a/converter/pbm/thinkjettopbm.l
 +++ b/converter/pbm/thinkjettopbm.l
-@@ -114,7 +114,9 @@ DIG             [0-9]
+@@ -115,7 +115,9 @@ DIG             [0-9]
  <RASTERMODE>\033\*b{DIG}+W  {
                              int l;
                              if (rowCount >= rowCapacity) {
@@ -389,7 +347,7 @@ index 5de4f2b..7f31de5 100644
                                  rows = realloc (rows, rowCapacity * sizeof *rows);
                                  if (rows == NULL)
                                      pm_error ("Out of memory.");
-@@ -226,6 +228,8 @@ yywrap (void)
+@@ -232,6 +234,8 @@ yywrap (void)
      /*
       * Quite simple since ThinkJet bit arrangement matches PBM
       */
@@ -398,8 +356,6 @@ index 5de4f2b..7f31de5 100644
      pbm_writepbminit(stdout, maxRowLength*8, rowCount, 0);
  
      packed_bitrow = malloc(maxRowLength);
-diff --git a/converter/pbm/ybmtopbm.c b/converter/pbm/ybmtopbm.c
-index ea7e66a..7c8dbab 100644
 --- a/converter/pbm/ybmtopbm.c
 +++ b/converter/pbm/ybmtopbm.c
 @@ -49,6 +49,7 @@ getinit(FILE *  const ifP,
@@ -410,19 +366,17 @@ index ea7e66a..7c8dbab 100644
  }
  
  
-diff --git a/converter/pgm/lispmtopgm.c b/converter/pgm/lispmtopgm.c
-index 40dd3fb..b5469f7 100644
 --- a/converter/pgm/lispmtopgm.c
 +++ b/converter/pgm/lispmtopgm.c
-@@ -58,6 +58,7 @@ main( argc, argv )
-         pm_error( "depth (%d bits) is too large", depth);
+@@ -55,6 +55,7 @@ main( argc, argv )
+     maxval = pm_bitstomaxval(depth);
  
      pgm_writepgminit( stdout, cols, rows, (gray) maxval, 0 );
 +    overflow_add(cols, 7);
      grayrow = pgm_allocrow( ( cols + 7 ) / 8 * 8 );
  
      for ( row = 0; row < rows; ++row )
-@@ -102,6 +103,8 @@ getinit( file, colsP, rowsP, depthP, padrightP )
+@@ -101,6 +102,8 @@ getinit( file, colsP, rowsP, depthP, padrightP )
      
      if ( *depthP == 0 )
  	*depthP = 1;	/* very old file */
@@ -431,8 +385,6 @@ index 40dd3fb..b5469f7 100644
      
      *padrightP = ( ( *colsP + 31 ) / 32 ) * 32 - *colsP;
      
-diff --git a/converter/pgm/psidtopgm.c b/converter/pgm/psidtopgm.c
-index 07417d1..25bb311 100644
 --- a/converter/pgm/psidtopgm.c
 +++ b/converter/pgm/psidtopgm.c
 @@ -78,6 +78,7 @@ main(int     argc,
@@ -443,8 +395,6 @@ index 07417d1..25bb311 100644
      grayrow = pgm_allocrow((cols + 7) / 8 * 8);
      for (row = 0; row < rows; ++row) {
          unsigned int col;
-diff --git a/converter/ppm/Makefile b/converter/ppm/Makefile
-index 003ef8d..b97349d 100644
 --- a/converter/ppm/Makefile
 +++ b/converter/ppm/Makefile
 @@ -11,7 +11,7 @@ SUBDIRS = hpcdtoppm ppmtompeg
@@ -456,11 +406,9 @@ index 003ef8d..b97349d 100644
  		ppmtoacad ppmtoapplevol ppmtoarbtxt ppmtoascii \
  		ppmtobmp ppmtoeyuv ppmtogif ppmtoicr ppmtoilbm \
  		ppmtoleaf ppmtolj ppmtomitsu ppmtoneo \
-diff --git a/converter/ppm/ilbmtoppm.c b/converter/ppm/ilbmtoppm.c
-index 280ca93..220dbd0 100644
 --- a/converter/ppm/ilbmtoppm.c
 +++ b/converter/ppm/ilbmtoppm.c
-@@ -608,6 +608,7 @@ decode_row(FILE *          const ifP,
+@@ -609,6 +609,7 @@ decode_row(FILE *          const ifP,
      rawtype *chp;
  
      cols = bmhdP->w;
@@ -468,7 +416,7 @@ index 280ca93..220dbd0 100644
      bytes = RowBytes(cols);
      for( plane = 0; plane < nPlanes; plane++ ) {
          int mask;
-@@ -695,6 +696,23 @@ decode_mask(FILE *          const ifP,
+@@ -696,6 +697,23 @@ decode_mask(FILE *          const ifP,
   Multipalette handling
   ****************************************************************************/
  
@@ -491,28 +439,27 @@ index 280ca93..220dbd0 100644
 +
  
  static void
- multi_adjust(cmap, row, palchange)
-@@ -1357,6 +1375,9 @@ dcol_to_ppm(FILE *         const ifP,
+ multi_adjust(ColorMap *            const cmapP,
+@@ -1364,6 +1382,10 @@ dcol_to_ppm(FILE *         const ifP,
      if( redmaxval != maxval || greenmaxval != maxval || bluemaxval != maxval )
          pm_message("scaling colors to %d bits", pm_maxvaltobits(maxval));
-     
+ 
 +    overflow_add(redmaxval, 1);
 +    overflow_add(greenmaxval, 1);
 +    overflow_add(bluemaxval, 1);
++
      MALLOCARRAY_NOFAIL(redtable,   redmaxval   +1);
      MALLOCARRAY_NOFAIL(greentable, greenmaxval +1);
      MALLOCARRAY_NOFAIL(bluetable,  bluemaxval  +1);
-@@ -1786,7 +1807,9 @@ PCHG_ConvertSmall(PCHG, cmap, mask, datasize)
+@@ -1822,6 +1844,7 @@ PCHG_ConvertSmall(PCHGHeader *    const pchgP,
              ChangeCount32 = *data++;
-             datasize -= 2;
+             remDataSize -= 2;
  
 +            overflow_add(ChangeCount16, ChangeCount32);
              changes = ChangeCount16 + ChangeCount32;
-+            overflow_add(changes, 1);
-             for( i = 0; i < changes; i++ ) {
-                 if( totalchanges >= PCHG->TotalChanges ) goto fail;
-                 if( datasize < 2 ) goto fail;
-@@ -2051,6 +2074,9 @@ read_pchg(FILE *     const ifP,
+             for (i = 0; i < changes; ++i) {
+                 if (totalchanges >= pchgP->TotalChanges) goto fail;
+@@ -2089,6 +2112,9 @@ read_pchg(FILE *     const ifP,
              cmap->mp_change[i] = NULL;
          if( PCHG.StartLine < 0 ) {
              int nch;
@@ -522,7 +469,7 @@ index 280ca93..220dbd0 100644
              nch = PCHG.MaxReg - PCHG.MinReg +1;
              MALLOCARRAY_NOFAIL(cmap->mp_init, nch + 1);
              for( i = 0; i < nch; i++ )
-@@ -2127,6 +2153,7 @@ process_body( FILE *          const ifP,
+@@ -2165,6 +2191,7 @@ process_body( FILE *          const ifP,
      if (typeid == ID_ILBM) {
          int isdeep;
  
@@ -530,19 +477,17 @@ index 280ca93..220dbd0 100644
          MALLOCARRAY_NOFAIL(ilbmrow, RowBytes(bmhdP->w));
          *viewportmodesP |= fakeviewport;      /* -isham/-isehb */
  
-diff --git a/converter/ppm/imgtoppm.c b/converter/ppm/imgtoppm.c
-index 7078b88..eb8509e 100644
 --- a/converter/ppm/imgtoppm.c
 +++ b/converter/ppm/imgtoppm.c
-@@ -84,6 +84,7 @@ main(int argc, char ** argv) {
-             len = atoi((char*) buf );
+@@ -89,6 +89,7 @@ main(int argc, char ** argv) {
+                          "a maximum of %u", len, (unsigned)sizeof(buf));
              if ( fread( buf, len, 1, ifp ) != 1 )
                  pm_error( "bad colormap buf" );
 +            overflow2(cmaplen, 3);
              if ( cmaplen * 3 != len )
              {
                  pm_message(
-@@ -105,6 +106,7 @@ main(int argc, char ** argv) {
+@@ -110,6 +111,7 @@ main(int argc, char ** argv) {
                  pm_error( "bad pixel data header" );
              buf[8] = '\0';
              len = atoi((char*) buf );
@@ -550,8 +495,6 @@ index 7078b88..eb8509e 100644
              if ( len != cols * rows )
                  pm_message(
                      "pixel data length (%d) does not match image size (%d)",
-diff --git a/converter/ppm/pcxtoppm.c b/converter/ppm/pcxtoppm.c
-index e252ba2..270ae3b 100644
 --- a/converter/ppm/pcxtoppm.c
 +++ b/converter/ppm/pcxtoppm.c
 @@ -409,6 +409,7 @@ pcx_planes_to_pixels(pixels, bitplanes, bytesperline, planes, bitsperpixel)
@@ -570,8 +513,6 @@ index e252ba2..270ae3b 100644
      rawcols = BytesPerLine * 8 / BitsPerPixel;
      if (headerCols > rawcols) {
          pm_message("warning - BytesPerLine = %d, "
-diff --git a/converter/ppm/picttoppm.c b/converter/ppm/picttoppm.c
-index ed384e8..12f3271 100644
 --- a/converter/ppm/picttoppm.c
 +++ b/converter/ppm/picttoppm.c
 @@ -1,3 +1,4 @@
@@ -579,65 +520,28 @@ index ed384e8..12f3271 100644
  /*
   * picttoppm.c -- convert a MacIntosh PICT file to PPM format.
   *
-diff --git a/converter/ppm/pjtoppm.c b/converter/ppm/pjtoppm.c
-index b89ce10..4128141 100644
 --- a/converter/ppm/pjtoppm.c
 +++ b/converter/ppm/pjtoppm.c
-@@ -143,20 +143,22 @@ main(argc, argv)
+@@ -168,8 +168,10 @@ main(int argc, const char ** argv) {
                  case 'V':   /* send plane */
                  case 'W':   /* send last plane */
-                     if (rows == -1 || r >= rows || image == NULL) {
--                        if (rows == -1 || r >= rows)
-+                        if (rows == -1 || r >= rows) {
-+                            overflow_add(rows, 100);
-                             rows += 100;
+                     if (row >= rowsX || image == NULL) {
+-                        if (row >= rowsX)
++                        if (row >= rowsX) {
++                            overflow_add(rowsX, 100);
+                             rowsX += 100;
 +                        }
-+
                          if (image == NULL) {
--                            MALLOCARRAY(image, rows * planes);
--                            MALLOCARRAY(imlen, rows * planes);
-+                            image = (unsigned char **)
-+                                malloc3(rows , planes , sizeof(unsigned char *));
-+                            imlen = (int *) malloc3(rows , planes,  sizeof(int));
-                         }
-                         else {
--                            image = (unsigned char **) 
--                                realloc(image, 
--                                        rows * planes * 
--                                        sizeof(unsigned char *));
--                            imlen = (int *) 
--                                realloc(imlen, rows * planes * sizeof(int));
--                        }
-+                            overflow2(rows,planes);
-+                            image = (unsigned char **)
-+                                realloc2(image, rows * planes,
-+                                    sizeof(unsigned char *));
-+                            imlen = (int *) realloc2(imlen, rows * planes, sizeof(int));                        }
-                     }
-                     if (image == NULL || imlen == NULL)
-                         pm_error("out of memory");
-@@ -232,8 +234,10 @@ main(argc, argv)
-                 for (i = 0, c = 0; c < imlen[p + r * planes]; c += 2)
-                     for (cmd = image[p + r * planes][c],
-                              val = image[p + r * planes][c+1]; 
--                         cmd >= 0 && i < newcols; cmd--, i++) 
-+                         cmd >= 0 && i < newcols; cmd--, i++) {
-                         buf[i] = val;
-+                        overflow_add(i, 1);
-+                    }
-                 cols = cols > i ? cols : i;
-                 free(image[p + r * planes]);
-                 /* 
-@@ -244,6 +248,7 @@ main(argc, argv)
-                 image[p + r * planes] = (unsigned char *) realloc(buf, i);
+                             MALLOCARRAY(image, uintProduct(rowsX, planes));
+                             MALLOCARRAY(imlen, uintProduct(rowsX, planes));
+@@ -290,6 +292,7 @@ main(int argc, const char ** argv) {
+                 imlen[plane + row * planes] = i;
              }
          }
 +        overflow2(cols, 8);
          cols *= 8;
      }
-             
-diff --git a/converter/ppm/ppmtoeyuv.c b/converter/ppm/ppmtoeyuv.c
-index f5ce115..6f072be 100644
+ 
 --- a/converter/ppm/ppmtoeyuv.c
 +++ b/converter/ppm/ppmtoeyuv.c
 @@ -114,6 +114,7 @@ create_multiplication_tables(const pixval maxval) {
@@ -648,8 +552,6 @@ index f5ce115..6f072be 100644
      MALLOCARRAY_NOFAIL(mult299   , maxval+1);
      MALLOCARRAY_NOFAIL(mult587   , maxval+1);
      MALLOCARRAY_NOFAIL(mult114   , maxval+1);
-diff --git a/converter/ppm/ppmtolj.c b/converter/ppm/ppmtolj.c
-index 7ed814e..b4e7db1 100644
 --- a/converter/ppm/ppmtolj.c
 +++ b/converter/ppm/ppmtolj.c
 @@ -182,6 +182,7 @@ int main(int argc, char *argv[]) {
@@ -660,8 +562,6 @@ index 7ed814e..b4e7db1 100644
      obuf = (unsigned char *) pm_allocrow(cols * 3, sizeof(unsigned char));
      cbuf = (unsigned char *) pm_allocrow(cols * 6, sizeof(unsigned char));
      if (mode == C_TRANS_MODE_DELTA)
-diff --git a/converter/ppm/ppmtomitsu.c b/converter/ppm/ppmtomitsu.c
-index e59f09b..1d2be20 100644
 --- a/converter/ppm/ppmtomitsu.c
 +++ b/converter/ppm/ppmtomitsu.c
 @@ -685,6 +685,8 @@ main(int argc, char * argv[]) {
@@ -673,8 +573,6 @@ index e59f09b..1d2be20 100644
          medias.maxcols *= 2;
          medias.maxrows *= 2;
      }
-diff --git a/converter/ppm/ppmtopcx.c b/converter/ppm/ppmtopcx.c
-index fa68edc..97dfb2b 100644
 --- a/converter/ppm/ppmtopcx.c
 +++ b/converter/ppm/ppmtopcx.c
 @@ -425,6 +425,8 @@ ppmTo16ColorPcx(pixel **            const pixels,
@@ -686,11 +584,9 @@ index fa68edc..97dfb2b 100644
      BytesPerLine = ((cols * BitsPerPixel) + 7) / 8;
      MALLOCARRAY_NOFAIL(indexRow, cols);
      MALLOCARRAY_NOFAIL(planesrow, BytesPerLine);
-diff --git a/converter/ppm/ppmtopict.c b/converter/ppm/ppmtopict.c
-index 36464b6..c91ccf2 100644
 --- a/converter/ppm/ppmtopict.c
 +++ b/converter/ppm/ppmtopict.c
-@@ -450,6 +450,8 @@ main(int argc, const char ** argv) {
+@@ -460,6 +460,8 @@ main(int argc, const char ** argv) {
      putShort(stdout, 0);            /* mode */
  
      /* Finally, write out the data. */
@@ -699,8 +595,6 @@ index 36464b6..c91ccf2 100644
      outBuf = malloc((unsigned)(cols+cols/MAX_COUNT+1));
      for (row = 0, oc = 0; row < rows; ++row) {
          unsigned int rowSize;
-diff --git a/converter/ppm/ppmtopj.c b/converter/ppm/ppmtopj.c
-index d116773..fc84cac 100644
 --- a/converter/ppm/ppmtopj.c
 +++ b/converter/ppm/ppmtopj.c
 @@ -179,6 +179,7 @@ char *argv[];
@@ -711,8 +605,6 @@ index d116773..fc84cac 100644
  	obuf = (unsigned char *) pm_allocrow(cols, sizeof(unsigned char));
  	cbuf = (unsigned char *) pm_allocrow(cols * 2, sizeof(unsigned char));
  
-diff --git a/converter/ppm/ppmtopjxl.c b/converter/ppm/ppmtopjxl.c
-index 90bcef0..72d0027 100644
 --- a/converter/ppm/ppmtopjxl.c
 +++ b/converter/ppm/ppmtopjxl.c
 @@ -267,6 +267,9 @@ main(int argc, const char * argv[]) {
@@ -748,8 +640,6 @@ index 90bcef0..72d0027 100644
      inrow = (char *)malloc((unsigned)bpp);
      outrow = (char *)malloc((unsigned)bpp*2);
      runcnt = (signed char *)malloc((unsigned)bpp);
-diff --git a/converter/ppm/ppmtowinicon.c b/converter/ppm/ppmtowinicon.c
-index c673798..af2b445 100644
 --- a/converter/ppm/ppmtowinicon.c
 +++ b/converter/ppm/ppmtowinicon.c
 @@ -12,6 +12,7 @@
@@ -797,11 +687,9 @@ index c673798..af2b445 100644
          xorBitmap->size + andBitmap->size + 40 + (4 * entry->color_count);
      if (verbose) 
          pm_message("entry->size_in_bytes = %d + %d + %d = %d",
-diff --git a/converter/ppm/ppmtoxpm.c b/converter/ppm/ppmtoxpm.c
-index 38d9997..904c98d 100644
 --- a/converter/ppm/ppmtoxpm.c
 +++ b/converter/ppm/ppmtoxpm.c
-@@ -197,6 +197,7 @@ genNumstr(unsigned int const input, int const digits) {
+@@ -198,6 +198,7 @@ genNumstr(unsigned int const input, int const digits) {
      unsigned int i;
  
      /* Allocate memory for printed number.  Abort if error. */
@@ -809,7 +697,7 @@ index 38d9997..904c98d 100644
      if (!(str = (char *) malloc(digits + 1)))
          pm_error("out of memory");
  
-@@ -314,6 +315,7 @@ genCmap(colorhist_vector const chv,
+@@ -315,6 +316,7 @@ genCmap(colorhist_vector const chv,
      unsigned int charsPerPixel;
      unsigned int xpmMaxval;
      
@@ -817,8 +705,6 @@ index 38d9997..904c98d 100644
      MALLOCARRAY(cmap, cmapSize);
      if (cmapP == NULL)
          pm_error("Out of memory allocating %u bytes for a color map.",
-diff --git a/converter/ppm/qrttoppm.c b/converter/ppm/qrttoppm.c
-index 935463e..653084c 100644
 --- a/converter/ppm/qrttoppm.c
 +++ b/converter/ppm/qrttoppm.c
 @@ -46,7 +46,7 @@ main( argc, argv )
@@ -830,36 +716,21 @@ index 935463e..653084c 100644
      if ( buf == (unsigned char *) 0 )
  	pm_error( "out of memory" );
  
-diff --git a/converter/ppm/sldtoppm.c b/converter/ppm/sldtoppm.c
-index 550eed5..6a22744 100644
 --- a/converter/ppm/sldtoppm.c
 +++ b/converter/ppm/sldtoppm.c
-@@ -464,6 +464,8 @@ slider(slvecfn   slvec,
-     
-     /* Allocate image buffer and clear it to black. */
-     
+@@ -467,6 +467,9 @@ slider(slvecfn   slvec,
+         adjust = false;           /* Mark no adjustment needed */
+     }
+ 
 +    overflow_add(ixdots, 1);
 +    overflow_add(iydots, 1);
-     pixels = ppm_allocarray(pixcols = ixdots + 1, pixrows = iydots + 1);
-     PPM_ASSIGN(rgbcolor, 0, 0, 0);
-     ppmd_filledrectangle(pixels, pixcols, pixrows, pixmaxval, 0, 0,
-diff --git a/converter/ppm/ximtoppm.c b/converter/ppm/ximtoppm.c
-index 238a7a0..593df14 100644
---- a/converter/ppm/ximtoppm.c
-+++ b/converter/ppm/ximtoppm.c
-@@ -137,6 +137,7 @@ ReadXimHeader(FILE *     const in_fp,
-     if (header->nchannels == 3 && header->bits_channel == 8)
-         header->ncolors = 0;
-     else if (header->nchannels == 1 && header->bits_channel == 8) {
-+        overflow2(header->ncolors, sizeof(Color));
-         header->colors = (Color *)calloc((unsigned int)header->ncolors,
-                 sizeof(Color));
-         if (header->colors == NULL) {
-diff --git a/editor/pamcut.c b/editor/pamcut.c
-index 0f0144e..16c7ec2 100644
++
+     /* If there's a uniform scale factor specified, apply it. */
+ 
+     if (uscale > 0) {
 --- a/editor/pamcut.c
 +++ b/editor/pamcut.c
-@@ -655,6 +655,8 @@ cutOneImage(FILE *             const ifP,
+@@ -796,6 +796,8 @@ cutOneImage(FILE *             const ifP,
  
      outpam = inpam;    /* Initial value -- most fields should be same */
      outpam.file   = ofP;
@@ -868,20 +739,16 @@ index 0f0144e..16c7ec2 100644
      outpam.width  = rightcol - leftcol + 1;
      outpam.height = bottomrow - toprow + 1;
  
-diff --git a/editor/pbmreduce.c b/editor/pbmreduce.c
-index ee4a4fb..bb70a63 100644
 --- a/editor/pbmreduce.c
 +++ b/editor/pbmreduce.c
-@@ -97,6 +97,7 @@ main( argc, argv )
-     if (halftone == QT_FS) {
-         unsigned int col;
-         /* Initialize Floyd-Steinberg. */
-+        overflow_add(newcols, 2);
-         MALLOCARRAY(thiserr, newcols + 2);
-         MALLOCARRAY(nexterr, newcols + 2);
-         if (thiserr == NULL || nexterr == NULL)
-diff --git a/editor/pnmgamma.c b/editor/pnmgamma.c
-index 0ed217d..dc2d9be 100644
+@@ -150,6 +150,7 @@ initializeFloydSteinberg(struct FS  * const fsP,
+ 
+     unsigned int col;
+ 
++    overflow_add(newcols, 2);
+     MALLOCARRAY(fsP->thiserr, newcols + 2);
+     MALLOCARRAY(fsP->nexterr, newcols + 2);
+ 
 --- a/editor/pnmgamma.c
 +++ b/editor/pnmgamma.c
 @@ -596,6 +596,7 @@ createGammaTables(enum transferFunction const transferFunction,
@@ -892,8 +759,6 @@ index 0ed217d..dc2d9be 100644
      MALLOCARRAY(*rtableP, maxval+1);
      MALLOCARRAY(*gtableP, maxval+1);
      MALLOCARRAY(*btableP, maxval+1);
-diff --git a/editor/pnmhisteq.c b/editor/pnmhisteq.c
-index 8af4201..0c8d6e5 100644
 --- a/editor/pnmhisteq.c
 +++ b/editor/pnmhisteq.c
 @@ -107,6 +107,7 @@ computeLuminosityHistogram(xel * const *   const xels,
@@ -904,8 +769,6 @@ index 8af4201..0c8d6e5 100644
      MALLOCARRAY(lumahist, maxval + 1);
      if (lumahist == NULL)
          pm_error("Out of storage allocating array for %u histogram elements",
-diff --git a/editor/pnmindex.csh b/editor/pnmindex.csh
-index c6f1e84..c513a84 100644
 --- a/editor/pnmindex.csh
 +++ b/editor/pnmindex.csh
 @@ -1,5 +1,7 @@
@@ -916,11 +779,9 @@ index c6f1e84..c513a84 100644
  # pnmindex - build a visual index of a bunch of anymaps
  #
  # Copyright (C) 1991 by Jef Poskanzer.
-diff --git a/editor/pnmpad.c b/editor/pnmpad.c
-index a4f7c5c..8878bb3 100644
 --- a/editor/pnmpad.c
 +++ b/editor/pnmpad.c
-@@ -631,6 +631,8 @@ main(int argc, const char ** argv) {
+@@ -637,6 +637,8 @@ main(int argc, const char ** argv) {
  
      computePadSizes(cmdline, cols, rows, &lpad, &rpad, &tpad, &bpad);
  
@@ -929,11 +790,9 @@ index a4f7c5c..8878bb3 100644
      newcols = cols + lpad + rpad;
  
      if (PNM_FORMAT_TYPE(format) == PBM_TYPE)
-diff --git a/editor/pnmremap.c b/editor/pnmremap.c
-index ed758aa..73968be 100644
 --- a/editor/pnmremap.c
 +++ b/editor/pnmremap.c
-@@ -430,6 +430,7 @@ initFserr(struct pam *   const pamP,
+@@ -468,6 +468,7 @@ fserr_init(struct pam *   const pamP,
  
      unsigned int const fserrSize = pamP->width + 2;
  
@@ -941,16 +800,6 @@ index ed758aa..73968be 100644
      fserrP->width = pamP->width;
  
      MALLOCARRAY(fserrP->thiserr, pamP->depth);
-@@ -467,6 +468,7 @@ floydInitRow(struct pam * const pamP, struct fserr * const fserrP) {
- 
-     int col;
-     
-+    overflow_add(pamP->width, 2);
-     for (col = 0; col < pamP->width + 2; ++col) {
-         unsigned int plane;
-         for (plane = 0; plane < pamP->depth; ++plane) 
-diff --git a/editor/pnmscalefixed.c b/editor/pnmscalefixed.c
-index 884ca31..747cd8f 100644
 --- a/editor/pnmscalefixed.c
 +++ b/editor/pnmscalefixed.c
 @@ -214,6 +214,7 @@ compute_output_dimensions(const struct cmdline_info cmdline,
@@ -980,8 +829,6 @@ index 884ca31..747cd8f 100644
      sxscale = SCALE * newcols / cols;
      syscale = SCALE * newrows / rows;
  
-diff --git a/editor/ppmdither.c b/editor/ppmdither.c
-index ec1b977..e701e09 100644
 --- a/editor/ppmdither.c
 +++ b/editor/ppmdither.c
 @@ -356,6 +356,11 @@ dithMatrix(unsigned int const dithPower) {
@@ -996,8 +843,6 @@ index ec1b977..e701e09 100644
          dithMat = malloc(dithMatSize);
          
          if (dithMat == NULL) 
-diff --git a/editor/specialty/pamoil.c b/editor/specialty/pamoil.c
-index 6cb8d3a..6f4bde9 100644
 --- a/editor/specialty/pamoil.c
 +++ b/editor/specialty/pamoil.c
 @@ -112,6 +112,7 @@ main(int argc, char *argv[] ) {
@@ -1008,60 +853,36 @@ index 6cb8d3a..6f4bde9 100644
      MALLOCARRAY(hist, inpam.maxval + 1);
      if (hist == NULL)
          pm_error("Unable to allocate memory for histogram.");
-diff --git a/generator/pbmtext.c b/generator/pbmtext.c
-index 9f4366d..445d718 100644
 --- a/generator/pbmtext.c
 +++ b/generator/pbmtext.c
-@@ -96,12 +96,14 @@ parseCommandLine(int argc, const char ** argv,
-         
-         for (i = 1; i < argc; ++i) {
-             if (i > 1) {
-+                overflow_add(totaltextsize, 1);
-                 totaltextsize += 1;
-                 text = realloc(text, totaltextsize);
-                 if (text == NULL)
-                     pm_error("out of memory allocating space for input text");
-                 strcat(text, " ");
--            } 
-+            }
-+            overflow_add(totaltextsize, strlen(argv[i]));
-             totaltextsize += strlen(argv[i]);
-             text = realloc(text, totaltextsize);
-             if (text == NULL)
-@@ -712,6 +714,7 @@ getText(const char          cmdline_text[],
-                 pm_error("A line of input text is longer than %u characters."
-                          "Cannot process.", (unsigned)sizeof(buf)-1);
-             if (lineCount >= maxlines) {
-+                overflow2(maxlines, 2);
-                 maxlines *= 2;
-                 REALLOCARRAY(text_array, maxlines);
-                 if (text_array == NULL)
-@@ -832,6 +835,7 @@ main(int argc, const char *argv[]) {
-             hmargin = fontP->maxwidth;
+@@ -998,6 +998,7 @@ getText(PM_WCHAR       const cmdlineText[],
+                             "Cannot process",
+                             lineCount, (unsigned int) MAXLINECHARS-1);
+                     if (lineCount >= maxlines) {
++                        overflow2(maxlines, 2);
+                         maxlines *= 2;
+                         REALLOCARRAY(textArray, maxlines);
+                         if (textArray == NULL)
+@@ -1038,6 +1039,7 @@ computeMargins(struct CmdlineInfo const cmdline,
+             *hmarginP = fontP->maxwidth;
          } else {
-             vmargin = fontP->maxheight;
+             *vmarginP = fontP->maxheight;
 +            overflow2(2, fontP->maxwidth);
-             hmargin = 2 * fontP->maxwidth;
+             *hmarginP = 2 * fontP->maxwidth;
          }
      }
-diff --git a/lib/libpam.c b/lib/libpam.c
-index cc6368e..4e10572 100644
 --- a/lib/libpam.c
 +++ b/lib/libpam.c
-@@ -224,8 +224,9 @@ allocPamRow(const struct pam * const pamP) {
+@@ -225,7 +225,8 @@ allocPamRow(const struct pam * const pamP) {
      unsigned int const bytesPerTuple = allocationDepth(pamP) * sizeof(sample);
      tuple * tuplerow;
  
 -    tuplerow = malloc(pamP->width * (sizeof(tuple *) + bytesPerTuple));
--                      
 +    overflow_add(sizeof(tuple *), bytesPerTuple);
 +    tuplerow = malloc2(pamP->width, (sizeof(tuple *) + bytesPerTuple));
-+
+ 
      if (tuplerow != NULL) {
          /* Now we initialize the pointers to the individual tuples
-            to make this a regulation C two dimensional array.  
-diff --git a/lib/libpammap.c b/lib/libpammap.c
-index 2222491..ba27a4c 100644
 --- a/lib/libpammap.c
 +++ b/lib/libpammap.c
 @@ -108,7 +108,9 @@ allocTupleIntListItem(struct pam * const pamP) {
@@ -1075,11 +896,9 @@ index 2222491..ba27a4c 100644
          sizeof(*retval) - sizeof(retval->tupleint.tuple) 
          + pamP->depth * sizeof(sample);
  
-diff --git a/lib/libpm.c b/lib/libpm.c
-index 4374bbe..5ab7f83 100644
 --- a/lib/libpm.c
 +++ b/lib/libpm.c
-@@ -841,5 +841,53 @@ pm_parse_height(const char * const arg) {
+@@ -888,5 +888,53 @@ pm_parse_height(const char * const arg) {
      return height;
  }
  
@@ -1133,11 +952,9 @@ index 4374bbe..5ab7f83 100644
 +        return realloc(a, b*c);
 +}
  
-diff --git a/lib/pm.h b/lib/pm.h
-index 47cbfe8..a90a930 100644
 --- a/lib/pm.h
 +++ b/lib/pm.h
-@@ -434,5 +434,12 @@ pm_parse_height(const char * const arg);
+@@ -441,5 +441,12 @@ pm_parse_height(const char * const arg);
  }
  #endif
  
@@ -1150,20 +967,16 @@ index 47cbfe8..a90a930 100644
 +void *realloc2(void *, int, int);
  
  #endif
-diff --git a/other/pnmcolormap.c b/other/pnmcolormap.c
-index 57db432..7195295 100644
 --- a/other/pnmcolormap.c
 +++ b/other/pnmcolormap.c
 @@ -840,6 +840,7 @@ colormapToSquare(struct pam * const pamP,
              pamP->width = intsqrt;
-         else 
+         else
              pamP->width = intsqrt + 1;
 +            overflow_add(intsqrt, 1);
      }
      {
          unsigned int const intQuotient = colormap.size / pamP->width;
-diff --git a/urt/Runput.c b/urt/Runput.c
-index 3bc562a..645a376 100644
 --- a/urt/Runput.c
 +++ b/urt/Runput.c
 @@ -202,10 +202,11 @@ RunSetup(rle_hdr * the_hdr)
@@ -1191,8 +1004,6 @@ index 3bc562a..645a376 100644
  	if ( h_cmap == NULL )
  	{
  	    fprintf( stderr,
-diff --git a/urt/rle.h b/urt/rle.h
-index 0766d22..c80a5fa 100644
 --- a/urt/rle.h
 +++ b/urt/rle.h
 @@ -160,6 +160,17 @@ rle_hdr             /* End of typedef. */
@@ -1213,8 +1024,6 @@ index 0766d22..c80a5fa 100644
  
  /* Declare RLE library routines. */
  
-diff --git a/urt/rle_addhist.c b/urt/rle_addhist.c
-index b165175..e09ed94 100644
 --- a/urt/rle_addhist.c
 +++ b/urt/rle_addhist.c
 @@ -70,13 +70,18 @@ rle_addhist(char *          argv[],
@@ -1250,20 +1059,6 @@ index b165175..e09ed94 100644
  
      ++length;                               /*Cater for the null. */
  
-diff --git a/urt/rle_getrow.c b/urt/rle_getrow.c
-index 679811c..cc1f5cb 100644
---- a/urt/rle_getrow.c
-+++ b/urt/rle_getrow.c
-@@ -160,6 +160,7 @@ rle_get_setup(rle_hdr * const the_hdr) {
-         char * cp;
- 
-         VAXSHORT(comlen, infile); /* get comment length */
-+        overflow_add(comlen, 1);
-         evenlen = (comlen + 1) & ~1;    /* make it even */
-         if (evenlen) {
-             MALLOCARRAY(comment_buf, evenlen);
-diff --git a/urt/rle_hdr.c b/urt/rle_hdr.c
-index 1611324..7c9c010 100644
 --- a/urt/rle_hdr.c
 +++ b/urt/rle_hdr.c
 @@ -80,7 +80,10 @@ int img_num;
@@ -1327,8 +1122,6 @@ index 1611324..7c9c010 100644
  	    size *= sizeof(char *);
  	    to_hdr->comments = (CONST_DECL char **)malloc( size );
  	    RLE_CHECK_ALLOC( to_hdr->cmd, to_hdr->comments, "comments" );
-diff --git a/urt/rle_open_f.c b/urt/rle_open_f.c
-index ae8548b..c2ef37d 100644
 --- a/urt/rle_open_f.c
 +++ b/urt/rle_open_f.c
 @@ -163,65 +163,7 @@ dealWithSubprocess(const char *  const file_name,
@@ -1397,8 +1190,6 @@ index ae8548b..c2ef37d 100644
  }
  
  
-diff --git a/urt/rle_putcom.c b/urt/rle_putcom.c
-index ab2eb20..ce83615 100644
 --- a/urt/rle_putcom.c
 +++ b/urt/rle_putcom.c
 @@ -98,12 +98,14 @@ rle_putcom(const char * const value,
@@ -1417,8 +1208,6 @@ index ab2eb20..ce83615 100644
          /* Not found */
          /* Can't realloc because somebody else might be pointing to this
           * comments block.  Of course, if this were true, then the
-diff --git a/urt/scanargs.c b/urt/scanargs.c
-index f3af334..5e114bb 100644
 --- a/urt/scanargs.c
 +++ b/urt/scanargs.c
 @@ -62,9 +62,8 @@ typedef int *ptr;
