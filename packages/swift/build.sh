@@ -163,15 +163,17 @@ termux_step_make() {
 		--cross-compile-append-host-target-to-destdir=False"
 	fi
 
+	local status=0
 	SWIFT_BUILD_ROOT=$TERMUX_PKG_BUILDDIR $TERMUX_PKG_SRCDIR/swift/utils/build-script \
 	$SWIFT_BUILD_FLAGS --xctest --swift-testing -b -p --swift-driver --sourcekit-lsp \
 	--android-api-level $TERMUX_PKG_API_LEVEL --build-swift-static-stdlib \
 	--swift-install-components=$SWIFT_COMPONENTS --llvm-install-components=IndexStore \
 	--install-llvm --install-swift --install-libdispatch --install-foundation \
 	--install-xctest --install-llbuild --install-swift-testing --install-swiftpm \
-	--install-swift-driver --install-sourcekit-lsp
+	--install-swift-driver --install-sourcekit-lsp || status=$?
 
 	rm $TERMUX_STANDALONE_TOOLCHAIN/sysroot/usr/include/{execinfo.h,glob.h,iconv.h,spawn.h,sys/sem.h,sys/shm.h}
+	(( status == 0 )) || return $status
 	rm $TERMUX_STANDALONE_TOOLCHAIN/sysroot/usr/lib/swift
 }
 
