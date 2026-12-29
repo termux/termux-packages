@@ -27,6 +27,8 @@ termux_step_pre_configure() {
 	: "${CARGO_HOME:=$HOME/.cargo}"
 	export CARGO_HOME
 
+	export "CFLAGS_${CARGO_TARGET_NAME//-/_}=$CFLAGS --target=$CCTERMUX_HOST_PLATFORM"
+
 	cargo fetch --target "${CARGO_TARGET_NAME}"
 
 	local _patch=$TERMUX_PKG_BUILDER_DIR/mdbook-src-renderer-html_handlebars-helpers-navigation.rs.diff
