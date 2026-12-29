@@ -7,7 +7,10 @@ TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL="https://dlcdn.apache.org/commons/lang/source/commons-lang3-${TERMUX_PKG_VERSION}-src.tar.gz"
 TERMUX_PKG_SHA256=691d7bb779ff7d5fb240fba94b4987170d46f492dcc93c54518e293ceb82e1af
 TERMUX_PKG_AUTO_UPDATE=true
-TERMUX_PKG_DEPENDS="openjdk-21"
+TERMUX_PKG_DEPENDS="java-runtime (>= 17)"
+if [[ "$TERMUX_PACKAGE_FORMAT" == "debian" ]]; then
+	TERMUX_PKG_DEPENDS="default-jdk | java-runtime (>= 17)"
+fi
 TERMUX_PKG_PLATFORM_INDEPENDENT=true
 TERMUX_PKG_BUILD_IN_SRC=true
 

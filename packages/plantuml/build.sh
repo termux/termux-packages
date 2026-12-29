@@ -7,7 +7,10 @@ TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL="https://github.com/plantuml/plantuml/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
 TERMUX_PKG_SHA256=be2f2096ec2e8200bc4f18930de74448aa7f36932aceb12875381ce29ffdfeb4
 TERMUX_PKG_AUTO_UPDATE=true
-TERMUX_PKG_DEPENDS="openjdk-21"
+TERMUX_PKG_DEPENDS="java-runtime-x (>= 17)"
+if [[ "$TERMUX_PACKAGE_FORMAT" == "debian" ]]; then
+	TERMUX_PKG_DEPENDS="default-jdk-x | java-runtime-x (>= 17)"
+fi
 TERMUX_PKG_RECOMMENDS="graphviz"
 TERMUX_PKG_PLATFORM_INDEPENDENT=true
 TERMUX_PKG_BUILD_IN_SRC=true

@@ -8,6 +8,7 @@ TERMUX_PKG_SRCURL="https://github.com/openjdk/jdk17u/archive/refs/tags/jdk-${TER
 TERMUX_PKG_SHA256=e25ed894ac1c20173e52435d56bc3d44030e7a468a9fd12d184a097e3ebde752
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_UPDATE_VERSION_REGEXP='17\.\d+\.\d+(\.\d+)*(?=-ga)'
+TERMUX_PKG_PROVIDES="java-runtime (= 17)"
 TERMUX_PKG_DEPENDS="ca-certificates-java, libandroid-shmem, libandroid-spawn, libiconv, libjpeg-turbo, zlib, littlecms, alsa-plugins"
 TERMUX_PKG_BUILD_DEPENDS="cups, fontconfig, libxrandr, libxt, xorgproto, alsa-lib"
 # openjdk-17-x is recommended because X11 separation is still very experimental.

@@ -4,13 +4,17 @@ TERMUX_PKG_LICENSE="custom"
 TERMUX_PKG_LICENSE_FILE="LICENSE.txt"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_VERSION="2.7.5b1+really2.7.5"
+TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL="https://github.com/jython/jython/archive/refs/tags/v${TERMUX_PKG_VERSION#*really}.tar.gz"
 TERMUX_PKG_REPOLOGY_METADATA_VERSION="${TERMUX_PKG_VERSION#*really}"
 TERMUX_PKG_SHA256=fca93f436d871bca775223ca859965c80a1211632b1e1e22ea14026b7f38533b
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_UPDATE_VERSION_REGEXP='^v\d+\.\d+\.\d+$'
 TERMUX_PKG_BUILD_IN_SRC=true
-TERMUX_PKG_DEPENDS="openjdk-21"
+TERMUX_PKG_DEPENDS="java-runtime (>= 17)"
+if [[ "$TERMUX_PACKAGE_FORMAT" == "debian" ]]; then
+	TERMUX_PKG_DEPENDS="default-jdk | java-runtime (>= 17)"
+fi
 TERMUX_PKG_BUILD_DEPENDS="ant"
 TERMUX_PKG_PLATFORM_INDEPENDENT=true
 # The build is not reproducible: jar entries and $py.class files carry build
