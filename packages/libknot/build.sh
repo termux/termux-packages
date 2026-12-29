@@ -11,6 +11,7 @@ TERMUX_PKG_EXTRA_CONFIGURE_ARGS="
 ac_cv_func_gnutls_pubkey_import_mldsa_raw=no
 --disable-daemon
 --disable-modules
+--enable-redis=no
 --enable-utilities
 "
 
