@@ -6,10 +6,10 @@
 -LDFLAGS := -s -w
 +# for https://github.com/wlynxg/anet?tab=readme-ov-file#how-to-build-with-go-1230-or-later
 +LDFLAGS := -s -w -checklinkname=0
+ # Preserve an explicit environment override for the benchmark runner's own tag detection.
+ bench bench-e2e-quick bench-e2e: NOWEB_TAG := $(NOWEB_TAG)
  NOWEB_TAG = $(shell [ ! -d web/frps/dist ] || [ ! -d web/frpc/dist ] && echo ',noweb')
- 
- .PHONY: web frps-web frpc-web frps frpc
-@@ -33,10 +34,10 @@
+@@ -40,10 +41,10 @@ vet:
  	go vet -tags "$(NOWEB_TAG)" ./...
  
  frps:
