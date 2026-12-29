@@ -176,7 +176,8 @@ aptly_remove_package() {
     echo "[$(date +%H:%M:%S)] Error: failed to remove '$pkg'. Server returned $http_status_code code."
     return 1
   fi
-  echo "[$(date +%H:%M:%S)] Removed: $(echo "$package_refs" | jq -r '.PackageRefs[]' | cut -d' ' -f2-3 | tr '\n' ' ')"
+  echo "[$(date +%H:%M:%S)] Removed: $(echo "$package_refs" | jq -r --arg repo "$REPOSITORY_NAME" \
+    '.PackageRefs[] | split(" ") | "\(.[1]) \(.[2]) [\($repo)/\(.[0] | ltrimstr("P"))]"' | tr '\n' ' ')"
   return 0
 }
 
