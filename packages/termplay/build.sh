@@ -13,6 +13,7 @@ TERMUX_PKG_BUILD_IN_SRC=true
 
 termux_step_make() {
 	termux_setup_rust
+	export CFLAGS_${CARGO_TARGET_NAME//-/_}+=" --target=$CCTERMUX_HOST_PLATFORM"
 	cargo build --jobs $TERMUX_PKG_MAKE_PROCESSES --target $CARGO_TARGET_NAME --release \
 		--features bin
 }
