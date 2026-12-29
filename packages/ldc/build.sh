@@ -7,7 +7,7 @@ TERMUX_PKG_VERSION+=(14.0.3)  # LLVM version
 TERMUX_PKG_VERSION+=(2.100.1) # TOOLS version
 TERMUX_PKG_VERSION+=(1.30.0)  # DUB version
 TERMUX_PKG_VERSION+=(14.0.21)  # SPIRV-LLVM-Translator version
-TERMUX_PKG_REVISION=3
+TERMUX_PKG_REVISION=4
 TERMUX_PKG_SRCURL=(https://github.com/ldc-developers/ldc/releases/download/v${TERMUX_PKG_VERSION}/ldc-${TERMUX_PKG_VERSION}-src.tar.gz
                    https://github.com/ldc-developers/llvm-project/releases/download/ldc-v${TERMUX_PKG_VERSION[1]}/llvm-${TERMUX_PKG_VERSION[1]}.src.tar.xz
                    https://github.com/llvm/llvm-project/releases/download/llvmorg-${TERMUX_PKG_VERSION[1]}/libunwind-${TERMUX_PKG_VERSION[1]}.src.tar.xz
@@ -105,6 +105,7 @@ termux_step_host_build() {
 	# Build native llvm-tblgen, a prerequisite for cross-compiling LLVM
 	cmake -GNinja $TERMUX_PKG_SRCDIR/llvm \
 		-DCMAKE_BUILD_TYPE=Release \
+		-DCMAKE_CXX_FLAGS="-include cstdint" \
 		-DLLVM_BUILD_TOOLS=OFF \
 		-DLLVM_BUILD_UTILS=OFF \
 		-DLLVM_INCLUDE_BENCHMARKS=OFF \
@@ -199,6 +200,14 @@ termux_step_post_configure() {
 
 	LDC_PATH=$TERMUX_PKG_SRCDIR/ldc2-$TERMUX_PKG_VERSION-linux-x86_64
 	DMD=$LDC_PATH/bin/ldmd2
+	# ldc2 itself is compiled against the imports of the host compiler
+	patch -p4 -d $LDC_PATH/import < $TERMUX_PKG_BUILDER_DIR/druntime-bionic-stat.patch
+
+	# The prebuilt host ldc2 needs libxml2.so.2
+	local -a ubuntu_packages=("libicu74" "libxml2")
+	DESTINATION="$TERMUX_PKG_TMPDIR/ubuntu" UBUNTU_RELEASE="noble" \
+		termux_download_ubuntu_packages "${ubuntu_packages[@]}"
+	export LD_LIBRARY_PATH="$TERMUX_PKG_TMPDIR/ubuntu/usr/lib/x86_64-linux-gnu"
 
 	TERMUX_PKG_EXTRA_CONFIGURE_ARGS=" -DLLVM_ROOT_DIR=$LLVM_INSTALL_DIR \
 		-DD_COMPILER=$DMD \
