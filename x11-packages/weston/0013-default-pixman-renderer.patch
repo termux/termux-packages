@@ -1,0 +1,61 @@
+Use the pixman renderer unless another one is requested, so that starting
+weston does not depend on a working GPU stack.
+
+--- a/libweston/backend-drm/drm.c
++++ b/libweston/backend-drm/drm.c
+@@ -4746,18 +4746,8 @@ drm_backend_create(struct weston_compositor *compositor,
+ 	if (config->additional_devices)
+ 		open_additional_devices(b, config->additional_devices);
+ 
+-	/* GL renderer is the default whenever it is enabled.
+-	 * Only on a build without GL but with Vulkan, Vulkan is picked
+-	 * as the default. Otherwise, pick pixman as the default */
+-	if (config->renderer == WESTON_RENDERER_AUTO) {
+-#if defined(ENABLE_EGL)
+-		config->renderer = WESTON_RENDERER_GL;
+-#elif defined(ENABLE_VULKAN)
+-		config->renderer = WESTON_RENDERER_VULKAN;
+-#else
++	if (config->renderer == WESTON_RENDERER_AUTO)
+ 		config->renderer = WESTON_RENDERER_PIXMAN;
+-#endif
+-	}
+ 
+ 	switch (config->renderer) {
+ 	case WESTON_RENDERER_PIXMAN:
+--- a/libweston/backend-wayland/wayland.c
++++ b/libweston/backend-wayland/wayland.c
+@@ -2859,7 +2859,6 @@ wayland_backend_create(struct weston_compositor *compositor,
+ 	b->formats = pixel_format_get_array(wayland_formats, b->formats_count);
+ 
+ 	switch (renderer) {
+-	case WESTON_RENDERER_AUTO:
+ 	case WESTON_RENDERER_GL: {
+ 		const struct gl_renderer_display_options options = {
+ 			.egl_platform = EGL_PLATFORM_WAYLAND_KHR,
+@@ -2884,6 +2883,7 @@ wayland_backend_create(struct weston_compositor *compositor,
+ 		weston_log_continue("; falling back to Pixman.\n");
+ 		FALLTHROUGH;
+ 	}
++	case WESTON_RENDERER_AUTO:
+ 	case WESTON_RENDERER_PIXMAN:
+ 		if (weston_compositor_init_renderer(compositor,
+ 						    WESTON_RENDERER_PIXMAN,
+--- a/libweston/backend-x11/x11.c
++++ b/libweston/backend-x11/x11.c
+@@ -2013,6 +2013,7 @@ x11_backend_create(struct weston_compositor *compositor,
+ 	b->formats = pixel_format_get_array(x11_formats, b->formats_count);
+ 
+ 	switch (config->renderer) {
++	case WESTON_RENDERER_AUTO:
+ 	case WESTON_RENDERER_PIXMAN:
+ 		if (weston_compositor_init_renderer(compositor,
+ 						    WESTON_RENDERER_PIXMAN,
+@@ -2021,7 +2022,6 @@ x11_backend_create(struct weston_compositor *compositor,
+ 			goto err_xdisplay;
+ 		}
+ 		break;
+-	case WESTON_RENDERER_AUTO:
+ 	case WESTON_RENDERER_GL: {
+ 		const struct gl_renderer_display_options options = {
+ 			.egl_platform = EGL_PLATFORM_X11_KHR,
