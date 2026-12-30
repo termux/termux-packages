@@ -104,6 +104,7 @@ termux_step_configure() {
 		--audio-drv-list=pa,sdl \
 		--enable-trace-backends=nop \
 		--disable-guest-agent \
+		--disable-linux-aio \
 		--enable-gnutls \
 		--enable-nettle \
 		--enable-sdl \
