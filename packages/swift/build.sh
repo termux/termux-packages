@@ -173,8 +173,8 @@ termux_step_make() {
 	--install-swift-driver --install-sourcekit-lsp || status=$?
 
 	rm $TERMUX_STANDALONE_TOOLCHAIN/sysroot/usr/include/{execinfo.h,glob.h,iconv.h,spawn.h,sys/sem.h,sys/shm.h}
+	rm -f $TERMUX_STANDALONE_TOOLCHAIN/sysroot/usr/lib/swift
 	(( status == 0 )) || return $status
-	rm $TERMUX_STANDALONE_TOOLCHAIN/sysroot/usr/lib/swift
 }
 
 termux_step_make_install() {
