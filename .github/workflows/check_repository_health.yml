@@ -11,6 +11,10 @@ jobs:
   check-repository-health:
     if: github.repository == 'termux/termux-packages'
     runs-on: ubuntu-slim
+    concurrency:
+      group: packages-upload
+      cancel-in-progress: false
+      queue: max
     steps:
       - name: Clone repository
         uses: actions/checkout@v7
@@ -22,13 +26,40 @@ jobs:
           OUTPUT_DIR="$(mktemp -d)"
           echo "OUTPUT_DIR=$OUTPUT_DIR" >> "$GITHUB_OUTPUT"
           ./scripts/generate-apt-packages-list.sh "$OUTPUT_DIR"
-      - name: Check repository health
+      - id: check-repository-health
+        name: Check repository health
         run: |
           set -euo pipefail
           # This should not be needed when GitHub runners update to node v25.2.0+
           # Ref: https://github.com/nodejs/node/commit/506b79e888
           export NODE_OPTIONS="--network-family-autoselection-attempt-timeout=500"
           ./scripts/check-repository-health.js "${{ steps.generate-apt-packages-list.outputs.OUTPUT_DIR }}" | tee repository-health.txt
+      - name: Remove obsolete packages
+        if: ${{ !cancelled() && steps.check-repository-health.outcome != 'skipped' }}
+        env:
+          REPOSITORY_URL: https://packages.termux.dev/aptly-api
+          APTLY_API_AUTH: ${{ secrets.APTLY_API_AUTH }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+          OUTPUT_DIR: ${{ steps.generate-apt-packages-list.outputs.OUTPUT_DIR }}
+        run: |
+          source scripts/aptly_api.sh
+
+          for repo in $(jq --raw-output 'del(.pkg_format) | keys | .[]' repo.json); do
+            export REPOSITORY_NAME=$(jq --raw-output '.["'$repo'"].name' repo.json)
+            export REPOSITORY_DISTRIBUTION=$(jq --raw-output '.["'$repo'"].distribution' repo.json)
+            queries="$OUTPUT_DIR/obsolete-${REPOSITORY_NAME}.txt"
+            [ -s "$queries" ] || continue
+
+            while read -r query; do
+              if ! aptly_remove_query "$query" "$query"; then
+                echo "Failed to remove from ${REPOSITORY_NAME}: $query" >> repository-health.txt
+                failed=true
+              fi
+            done < "$queries"
+
+            aptly_publish_repo_and_staging
+          done
+          [ -z "${failed:-}" ]
       - name: Create issue if health check fails
         env:
           GITHUB_TOKEN: ${{ secrets.TERMUXBOT2_TOKEN }}
