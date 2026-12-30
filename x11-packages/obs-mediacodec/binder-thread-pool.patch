@@ -1,0 +1,27 @@
+The encoder never consumes its input surface in a process without a binder thread pool.
+
+--- a/src/obs-mediacodec.c
++++ b/src/obs-mediacodec.c
+@@ -180,8 +180,22 @@ static void probe_and_register(const char *mime, const char *codec_type, const c
+ 	AMediaCodec_delete(codec);
+ }
+ 
++static void start_binder_thread_pool(void)
++{
++	void *lib = dlopen("libbinder_ndk.so", RTLD_LAZY);
++	if (lib) {
++		typedef void (*func_t)(void);
++		func_t startThreadPool = (func_t)dlsym(lib, "ABinderProcess_startThreadPool");
++		if (startThreadPool) {
++			startThreadPool();
++		}
++	}
++}
++
+ bool obs_module_load(void)
+ {
++	start_binder_thread_pool();
++
+ 	probe_and_register("video/avc", "h264", "H.264");
+ 	probe_and_register("video/hevc", "hevc", "HEVC");
+ 	probe_and_register("video/av01", "av1", "AV1");
