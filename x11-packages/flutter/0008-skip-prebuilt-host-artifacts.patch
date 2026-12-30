@@ -1,0 +1,42 @@
+The package ships all host tools, so do not download the glibc ones.
+
+diff --git a/packages/flutter_tools/lib/src/flutter_cache.dart b/packages/flutter_tools/lib/src/flutter_cache.dart
+index 1dffef3..ad8880b 100644
+--- a/packages/flutter_tools/lib/src/flutter_cache.dart
++++ b/packages/flutter_tools/lib/src/flutter_cache.dart
+@@ -273,8 +273,6 @@ class FlutterSdk extends EngineCachedArtifact {
+         <String>['windows-$arch', 'windows-$arch/artifacts.zip']
+       else if (_platform.isMacOS)
+         <String>['darwin-x64', 'darwin-$arch/artifacts.zip']
+-      else if (_platform.isLinux)
+-        <String>['linux-$arch', 'linux-$arch/artifacts.zip'],
+     ];
+   }
+ 
+@@ -347,7 +345,7 @@ class LinuxEngineArtifacts extends EngineCachedArtifact {
+ 
+   @override
+   List<List<String>> getBinaryDirs() {
+-    if (_platform.isLinux || ignorePlatformFiltering) {
++    if (ignorePlatformFiltering) {
+       final String arch = cache.getHostPlatformArchName();
+       return <List<String>>[
+         <String>['linux-$arch', 'linux-$arch-debug/linux-$arch-flutter-gtk.zip'],
+@@ -387,8 +385,6 @@ class AndroidGenSnapshotArtifacts extends EngineCachedArtifact {
+         ..._windowsBinaryDirs
+       else if (_platform.isMacOS)
+         ..._osxBinaryDirs
+-      else if (_platform.isLinux)
+-        ..._linuxBinaryDirs,
+     ];
+   }
+ 
+@@ -763,6 +759,8 @@ class FontSubsetArtifacts extends EngineCachedArtifact {
+     };
+     if (cache.includeAllPlatforms) {
+       return artifacts.values.toList();
++    } else if (_platform.isLinux) {
++      return <List<String>>[];
+     } else {
+       final List<String>? binaryDirs = artifacts[_platform.operatingSystem];
+       if (binaryDirs == null) {

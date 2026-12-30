@@ -1,0 +1,30 @@
+Build the Android AOT gen_snapshot for the device instead of the builder.
+Based on github.com/termuxvoid/flutter-termux patches.
+
+diff --git a/engine/src/flutter/BUILD.gn b/engine/src/flutter/BUILD.gn
+index 524cc5b..b8e0f3d 100644
+--- a/engine/src/flutter/BUILD.gn
++++ b/engine/src/flutter/BUILD.gn
+@@ -2,6 +2,7 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//build/config/termux/termux.gni")
+ import("//build/toolchain/clang.gni")
+ import("//flutter/common/config.gni")
+ import("//flutter/examples/examples.gni")
+@@ -349,3 +350,14 @@ if (host_os == "win") {
+     outputs = [ "$root_build_dir/gen_snapshot/gen_snapshot.exe" ]
+   }
+ }
++
++if (termux_snapshot_cpu != "") {
++  _device_gen_snapshot =
++      "$dart_src/runtime/bin:gen_snapshot(//build/toolchain/termux:$termux_snapshot_cpu)"
++  copy("device_gen_snapshot") {
++    deps = [ _device_gen_snapshot ]
++    _out = get_label_info(_device_gen_snapshot, "root_out_dir")
++    sources = [ "$_out/gen_snapshot" ]
++    outputs = [ "$root_build_dir/device_gen_snapshot" ]
++  }
++}

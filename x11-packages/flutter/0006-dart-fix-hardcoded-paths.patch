@@ -1,0 +1,84 @@
+Point the Dart SDK at the prefix for shell, tmp and CA certificates.
+
+diff --git a/engine/src/flutter/third_party/dart/pkg/_fe_analyzer_shared/lib/src/util/colors.dart b/engine/src/flutter/third_party/dart/pkg/_fe_analyzer_shared/lib/src/util/colors.dart
+index 202ae76..07b1d07 100644
+--- a/engine/src/flutter/third_party/dart/pkg/_fe_analyzer_shared/lib/src/util/colors.dart
++++ b/engine/src/flutter/third_party/dart/pkg/_fe_analyzer_shared/lib/src/util/colors.dart
+@@ -149,7 +149,7 @@ bool _computeEnableColors() {
+ 
+   // The `-S` option of `tput` allows us to query multiple capabilities at
+   // once.
+-  ProcessResult result = Process.runSync("/bin/sh", [
++  ProcessResult result = Process.runSync("@TERMUX_PREFIX@/bin/sh", [
+     "-c",
+     "printf '%s' '$TERMINAL_CAPABILITIES' | tput -S",
+   ]);
+diff --git a/engine/src/flutter/third_party/dart/runtime/bin/directory_linux.cc b/engine/src/flutter/third_party/dart/runtime/bin/directory_linux.cc
+index 319caaa..723196a 100644
+--- a/engine/src/flutter/third_party/dart/runtime/bin/directory_linux.cc
++++ b/engine/src/flutter/third_party/dart/runtime/bin/directory_linux.cc
+@@ -459,7 +459,7 @@ const char* Directory::SystemTemp(Namespace* namespc) {
+ #if defined(DART_HOST_OS_ANDROID)
+     temp_dir = "/data/local/tmp";
+ #else
+-    temp_dir = "/tmp";
++    temp_dir = "@TERMUX_PREFIX@/tmp";
+ #endif
+   }
+   NamespaceScope ns(namespc, temp_dir);
+diff --git a/engine/src/flutter/third_party/dart/runtime/bin/security_context_linux.cc b/engine/src/flutter/third_party/dart/runtime/bin/security_context_linux.cc
+index ba6cf04..465f94c 100644
+--- a/engine/src/flutter/third_party/dart/runtime/bin/security_context_linux.cc
++++ b/engine/src/flutter/third_party/dart/runtime/bin/security_context_linux.cc
+@@ -68,6 +68,7 @@ void SSLCertContext::TrustBuiltinRoots() {
+     //
+     // This set of locations was copied from gRPC.
+     const char* kCertFiles[] = {
++        "@TERMUX_PREFIX@/etc/tls/cert.pem",
+         "/etc/ssl/certs/ca-certificates.crt",
+         "/etc/pki/tls/certs/ca-bundle.crt",
+         "/etc/ssl/ca-bundle.pem",
+diff --git a/engine/src/flutter/third_party/dart/runtime/vm/os_linux.cc b/engine/src/flutter/third_party/dart/runtime/vm/os_linux.cc
+index 27506e4..427d639 100644
+--- a/engine/src/flutter/third_party/dart/runtime/vm/os_linux.cc
++++ b/engine/src/flutter/third_party/dart/runtime/vm/os_linux.cc
+@@ -86,7 +86,7 @@ class PerfCodeObserver : public CodeObserver {
+       return;
+     }
+     intptr_t pid = getpid();
+-    char* filename = OS::SCreate(nullptr, "/tmp/perf-%" Pd ".map", pid);
++    char* filename = OS::SCreate(nullptr, "@TERMUX_PREFIX@/tmp/perf-%" Pd ".map", pid);
+     out_file_ = (*file_open)(filename, true);
+     free(filename);
+   }
+@@ -144,7 +144,7 @@ class PerfCodeObserver : public CodeObserver {
+ class JitDumpCodeObserver : public CodeObserver {
+  public:
+   JitDumpCodeObserver() : pid_(getpid()) {
+-    char* const filename = OS::SCreate(nullptr, "/tmp/jit-%" Pd ".dump", pid_);
++    char* const filename = OS::SCreate(nullptr, "@TERMUX_PREFIX@/tmp/jit-%" Pd ".dump", pid_);
+     const int fd = open(filename, O_CREAT | O_TRUNC | O_RDWR, 0666);
+     free(filename);
+ 
+@@ -312,7 +312,7 @@ class JitDumpCodeObserver : public CodeObserver {
+     // the mapping between PCs and lines goes out of sync (might be
+     // perf-annotate bug).
+     char* comments_file_name =
+-        OS::SCreate(nullptr, "/tmp/jit-%" Pd "-%" Pd ".cmts", pid_, code_id_);
++        OS::SCreate(nullptr, "@TERMUX_PREFIX@/tmp/jit-%" Pd "-%" Pd ".cmts", pid_, code_id_);
+     const intptr_t filename_length = strlen(comments_file_name);
+     FILE* comments_file = fopen(comments_file_name, "w");
+     setvbuf(comments_file, nullptr, _IOFBF, 2 * MB);
+diff --git a/engine/src/flutter/third_party/dart/sdk/lib/_internal/vm/bin/process_patch.dart b/engine/src/flutter/third_party/dart/sdk/lib/_internal/vm/bin/process_patch.dart
+index 7c45843..44b4191 100644
+--- a/engine/src/flutter/third_party/dart/sdk/lib/_internal/vm/bin/process_patch.dart
++++ b/engine/src/flutter/third_party/dart/sdk/lib/_internal/vm/bin/process_patch.dart
+@@ -320,7 +320,7 @@ base class _ProcessImpl extends _ProcessImplNativeWrapper implements _Process {
+     if (Platform.isAndroid) {
+       return '/system/bin/sh';
+     }
+-    return '/bin/sh';
++    return '@TERMUX_PREFIX@/bin/sh';
+   }
+ 
+   static List<String> _getShellArguments(

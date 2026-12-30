@@ -1,0 +1,21 @@
+Never replace the source built Dart SDK with a downloaded glibc one.
+
+diff --git a/bin/internal/update_dart_sdk.sh b/bin/internal/update_dart_sdk.sh
+index 080a41c..7861e4f 100755
+--- a/bin/internal/update_dart_sdk.sh
++++ b/bin/internal/update_dart_sdk.sh
+@@ -25,6 +25,14 @@ ENGINE_VERSION=$(< "$FLUTTER_ROOT/bin/cache/engine.stamp")
+ ENGINE_REALM=$(< "$FLUTTER_ROOT/bin/cache/engine.realm")
+ ENGINE_REALM="${ENGINE_REALM//[[:space:]]/}"
+ 
++if [ -x "$DART_SDK_PATH/bin/dart" ]; then
++  if [ "$ENGINE_VERSION" != "$(cat "$ENGINE_STAMP" 2>/dev/null)" ]; then
++    >&2 echo "Flutter is managed by pkg, run: pkg upgrade flutter"
++    exit 1
++  fi
++  exit 0
++fi
++
+ if [ ! -f "$ENGINE_STAMP" ] || [ "$ENGINE_VERSION" != "$(< "$ENGINE_STAMP")" ]; then
+   command -v curl > /dev/null 2>&1 || {
+     >&2 echo

@@ -1,0 +1,15 @@
+/var/cache is not writable on Android.
+
+diff --git a/packages/flutter_tools/lib/src/test/font_config_manager.dart b/packages/flutter_tools/lib/src/test/font_config_manager.dart
+index 5a2f819..440fbcc 100644
+--- a/packages/flutter_tools/lib/src/test/font_config_manager.dart
++++ b/packages/flutter_tools/lib/src/test/font_config_manager.dart
+@@ -17,7 +17,7 @@ class FontConfigManager {
+     final sb = StringBuffer();
+     sb.writeln('<fontconfig>');
+     sb.writeln('  <dir>${globals.cache.getCacheArtifacts().path}</dir>');
+-    sb.writeln('  <cachedir>/var/cache/fontconfig</cachedir>');
++    sb.writeln('  <cachedir>@TERMUX_PREFIX@/var/cache/fontconfig</cachedir>');
+     sb.writeln('</fontconfig>');
+ 
+     if (_fontsDirectory == null) {
