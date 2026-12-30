@@ -7,12 +7,12 @@ commit added the minizip in xlsxwriter.pc pkgconfig file.
 
 --- a/src/Makefile
 +++ b/src/Makefile
-@@ -126,7 +126,7 @@ ifneq (, $(shell which pkg-config))
+@@ -128,7 +128,7 @@ ifneq (, $(shell which pkg-config))
  
    # NOTE: libxlsxwriter is required for xlsx file export support
    ifneq ($(shell pkg-config --exists xlsxwriter || echo 'no'),no)
 -    CFLAGS += -DXLSX_EXPORT $(shell pkg-config --cflags xlsxwriter)
 +    CFLAGS += -DXLSX_EXPORT $(shell pkg-config --cflags-only-other xlsxwriter)
      LDLIBS += $(shell pkg-config --libs xlsxwriter)
+ 	LDFLAGS += -Wl,-rpath,$(shell pkg-config --variable=libdir xlsxwriter)
    endif
- 
