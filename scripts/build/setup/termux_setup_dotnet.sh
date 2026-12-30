@@ -14,18 +14,18 @@ termux_setup_dotnet() {
 
 	if [[ -z "${TERMUX_DOTNET_VERSION-}" ]]; then
 		# LTS version
-		TERMUX_DOTNET_VERSION=8.0
+		TERMUX_DOTNET_VERSION=10.0
 	fi
 
 	if [[ "${TERMUX_ON_DEVICE_BUILD}" == "true" ]]; then
-		if [[ -z "$(command -v dotnet)" ]]; then
+		if type -P dotnet &>/dev/null; then
 			cat <<- EOL >&2
-			Package 'dotnet8.0' is not installed.
+			Package 'dotnet10.0' is not installed.
 			You can install it with
 
-			pkg install dotnet8.0
+			pkg install dotnet10.0
 
-			pacman -S dotnet8.0
+			pacman -S dotnet10.0
 			EOL
 			exit 1
 		fi
