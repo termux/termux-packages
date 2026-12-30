@@ -2,9 +2,9 @@ TERMUX_PKG_HOMEPAGE=https://dopewars.sourceforge.io
 TERMUX_PKG_DESCRIPTION="Drug-dealing game set in streets of New York City"
 TERMUX_PKG_LICENSE="GPL-2.0"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION=1.7.0
+TERMUX_PKG_VERSION=1.7.1
 TERMUX_PKG_SRCURL="https://prdownloads.sourceforge.net/dopewars/dopewars-${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=106dfea6a019b00b69a26044c82d6977296c0c7c684c0c9c256a04ed8adfb20f
+TERMUX_PKG_SHA256=4dc2c018b59de2c4f3ed57241e92732511df0752b5bd08ce9ce2ab9ed29f821d
 TERMUX_PKG_DEPENDS="glib, libcurl, ncurses"
 TERMUX_PKG_EXTRA_CONFIGURE_ARGS="
 --without-sdl
