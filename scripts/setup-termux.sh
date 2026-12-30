@@ -42,6 +42,7 @@ PACKAGES+=" protobuf"
 PACKAGES+=" python2"
 PACKAGES+=" re2c"				# Needed by kphp-timelib
 PACKAGES+=" rust"
+PACKAGES+=" cargo-auditable"
 PACKAGES+=" scdoc"
 PACKAGES+=" texinfo"
 PACKAGES+=" spirv-tools"			# Needed by mesa
