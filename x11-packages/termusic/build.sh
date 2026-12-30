@@ -26,7 +26,10 @@ termux_step_pre_configure() {
 	find ./vendor \
 		-mindepth 1 -maxdepth 1 -type d \
 		! -wholename ./vendor/cpal \
+		! -wholename ./vendor/soundtouch-ffi \
 		-exec rm -rf '{}' \;
+
+	patch -p1 -d vendor/soundtouch-ffi < "$TERMUX_PKG_BUILDER_DIR"/soundtouch-ffi-lib-name.diff
 
 	find ./vendor/cpal -type f -print0 | \
 		xargs -0 sed -i \
@@ -37,6 +40,7 @@ termux_step_pre_configure() {
 
 	[patch.crates-io]
 	cpal = { path = "./vendor/cpal" }
+	soundtouch-ffi = { path = "./vendor/soundtouch-ffi" }
 	EOF
 }
 
