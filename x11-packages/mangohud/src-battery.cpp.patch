@@ -1,0 +1,21 @@
+--- a/src/battery.cpp
++++ b/src/battery.cpp
+@@ -8,10 +8,14 @@
+ void BatteryStats::numBattery() {
+     int batteryCount = 0;
+-    if (!fs::exists("/sys/class/power_supply/")) {
+-         batteryCount = 0;
+-    }
++    std::error_code ec;
+     fs::path path("/sys/class/power_supply/");
+-    for (auto& p : fs::directory_iterator(path)) {
++    if (!fs::exists(path, ec) || ec) {
++        batt_count = 0;
++        batt_check = true;
++        return;
++    }
++    for (fs::directory_iterator it(path, ec), end; !ec && it != end; it.increment(ec)) {
++        const auto& p = *it;
+         string fileName = p.path().filename();
+         if (fileName.find("BAT") != std::string::npos) {
+             battPath[batteryCount] = p.path();

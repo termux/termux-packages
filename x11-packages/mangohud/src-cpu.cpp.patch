@@ -1,0 +1,16 @@
+--- a/src/cpu.cpp
++++ b/src/cpu.cpp
+@@ -541,9 +541,11 @@
+     std::string sysfs_thermal = "/sys/class/thermal/";
+ 
+-    if (!fs::exists(sysfs_thermal))
++    std::error_code ec;
++    if (!fs::exists(sysfs_thermal, ec) || ec)
+         return;
+ 
+-    for (auto& d : fs::directory_iterator(sysfs_thermal)) {
++    for (fs::directory_iterator it(sysfs_thermal, ec), end; !ec && it != end; it.increment(ec)) {
++        const auto& d = *it;
+         if (d.path().filename().string().substr(0, 12) != "thermal_zone")
+             continue;
+ 

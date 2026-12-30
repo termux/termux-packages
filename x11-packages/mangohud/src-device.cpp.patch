@@ -1,0 +1,25 @@
+--- a/src/device.cpp
++++ b/src/device.cpp
+@@ -39,7 +39,11 @@
+     switch_count = 0;
+     bitdo_count = 0;
+     shield_count = 0;
+-    for (auto &p : fs::directory_iterator(path)) {
++    std::error_code ec;
++    if (!fs::exists(path, ec) || ec)
++        return;
++    for (fs::directory_iterator it(path, ec), end; !ec && it != end; it.increment(ec)) {
++        const auto& p = *it;
+         string fileName = p.path().filename();
+ //Gamepads
+         if (std::find(params.device_battery.begin(), params.device_battery.end(), "gamepad") != params.device_battery.end()){
+@@ -193,7 +197,8 @@
+                  device_data[device_count].is_charging = true;
+         }
+         //Get device Battery
+-        if (fs::exists(capacity)) {
++        std::error_code ec;
++        if (fs::exists(capacity, ec) && !ec) {
+             if (std::getline(input_capacity, line)) {
+                 device_data[device_count].battery_percent = line;
+                 device_data[device_count].report_percent = true;

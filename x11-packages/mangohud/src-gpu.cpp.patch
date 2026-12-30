@@ -1,0 +1,63 @@
+--- a/src/gpu.cpp
++++ b/src/gpu.cpp
+@@ -8,8 +8,11 @@
+     std::set<std::string> gpu_entries;
+     auto params = early_params ? early_params : get_params().get();
+ 
+-    for (const auto& entry : fs::directory_iterator("/sys/class/drm")) {
+-        if (!entry.is_directory())
++    std::error_code ec;
++    for (fs::directory_iterator it("/sys/class/drm", ec), end; !ec && it != end; it.increment(ec)) {
++        const auto& entry = *it;
++        std::error_code dir_ec;
++        if (!entry.is_directory(dir_ec) || dir_ec)
+             continue;
+ 
+         std::string node_name = entry.path().filename().string();
+@@ -118,33 +121,41 @@
+ std::string GPUS::get_driver(const std::string& node) {
+     std::string path = "/sys/class/drm/" + node + "/device/driver";
+ 
+-    if (!fs::exists(path)) {
++    std::error_code ec;
++    if (!fs::exists(path, ec) || ec) {
+         SPDLOG_ERROR("{} doesn't exist", path);
+         return "";
+     }
+ 
+-    if (!fs::is_symlink(path)) {
++    if (!fs::is_symlink(path, ec) || ec) {
+         SPDLOG_ERROR("{} is not a symlink (it should be)", path);
+         return "";
+     }
+ 
+-    std::string driver = fs::read_symlink(path).string();
++    std::string driver = fs::read_symlink(path, ec).string();
++    if (ec || driver.empty())
++        return "";
+     driver = driver.substr(driver.rfind("/") + 1);
+ 
+     return driver;
+ }
+ 
+ std::string GPUS::get_pci_device_address(const std::string& drm_card_path) {
+     // /sys/class/drm/renderD128/device/subsystem -> /sys/bus/pci
+-    auto subsystem = fs::canonical(drm_card_path + "/device/subsystem").string();
++    std::error_code ec;
++    auto subsystem = fs::canonical(drm_card_path + "/device/subsystem", ec).string();
++    if (ec)
++        return "";
+     auto idx = subsystem.rfind("/") + 1; // /sys/bus/pci
+                                          //         ^
+                                          //         |- find this guy
+     if (subsystem.substr(idx) != "pci")
+         return "";
+ 
+     // /sys/class/drm/renderD128/device -> /sys/devices/pci0000:00/0000:00:01.0/0000:01:00.0/0000:02:01.0/0000:03:00.0
+-    auto pci_addr = fs::read_symlink(drm_card_path + "/device").string();
++    auto pci_addr = fs::read_symlink(drm_card_path + "/device", ec).string();
++    if (ec)
++        return "";
+     idx = pci_addr.rfind("/") + 1; // /sys/.../0000:03:00.0
+                                    //         ^
+                                    //         |- find this guy
