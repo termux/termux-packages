@@ -5,6 +5,7 @@ TERMUX_PKG_LICENSE_FILE=LICENSE
 TERMUX_PKG_MAINTAINER="@termux"
 # Please revbump php-* extensions along with "minor" bump (e.g. 8.1.x to 8.2.0)
 TERMUX_PKG_VERSION="8.5.14"
+TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL="https://github.com/php/php-src/archive/refs/tags/php-${TERMUX_PKG_VERSION}.tar.gz"
 TERMUX_PKG_SHA256=d0adc061d393462c185bdea1cb597ae96670b7e18bb4968da0d7be0910fd8292
 # Build native php for phar to build (see pear-Makefile.frag.patch):
@@ -147,7 +148,7 @@ termux_step_post_make_install() {
 	# Shared extensions for PHP/Apache
 	mkdir -p "$TERMUX_PREFIX/lib/php-apache"
 	local f
-	for f in ldap pdo_pgsql pgsql sodium; do
+	for f in gd ldap pdo_pgsql pgsql sodium; do
 		local so="$TERMUX_PREFIX/lib/php-apache/${f}.so"
 		rm -f "${so}"
 		cp -T "$TERMUX_PREFIX/lib/php/${f}.so" "${so}"
