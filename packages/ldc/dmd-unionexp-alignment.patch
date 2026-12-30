@@ -1,0 +1,24 @@
+real is 128 bits wide and needs 16 byte alignment on x86_64 Android, UnionExp provides only 8.
+
+--- a/dmd/expression.d
++++ b/dmd/expression.d
+@@ -558,7 +558,7 @@ extern (C++) struct UnionExp
+ 
+ private:
+     // Ensure that the union is suitably aligned.
+-    align(8) union __AnonStruct__u
++    align(16) union __AnonStruct__u
+     {
+         char[__traits(classInstanceSize, Expression)] exp;
+         char[__traits(classInstanceSize, IntegerExp)] integerexp;
+--- a/dmd/expression.h
++++ b/dmd/expression.h
+@@ -1420,7 +1420,7 @@ struct UnionExp
+ private:
+     // Ensure that the union is suitably aligned.
+ #if defined(__GNUC__) || defined(__clang__)
+-    __attribute__((aligned(8)))
++    __attribute__((aligned(16)))
+ #elif defined(_MSC_VER)
+     __declspec(align(8))
+ #elif defined(__DMC__)
