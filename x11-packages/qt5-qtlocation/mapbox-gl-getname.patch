@@ -1,0 +1,21 @@
+bionic has pthread_getname_np() only since API level 26 and Termux builds for 24.
+prctl(PR_GET_NAME) does the same for the current thread.
+
+--- a/src/3rdparty/mapbox-gl-native/platform/default/thread.cpp
++++ b/src/3rdparty/mapbox-gl-native/platform/default/thread.cpp
+@@ -5,13 +5,14 @@
+ 
+ #include <pthread.h>
+ #include <sched.h>
++#include <sys/prctl.h>
+ 
+ namespace mbgl {
+ namespace platform {
+ 
+ std::string getCurrentThreadName() {
+     char name[32] = "unknown";
+-    pthread_getname_np(pthread_self(), name, sizeof(name));
++    prctl(PR_GET_NAME, name);
+ 
+     return name;
+ }
