@@ -3,9 +3,9 @@ TERMUX_PKG_DESCRIPTION="Live reload for Go apps - rebuilds and restarts your bin
 TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Development"
 TERMUX_PKG_LICENSE="GPL-3.0"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
-TERMUX_PKG_VERSION="1.68.0"
+TERMUX_PKG_VERSION="1.69.0"
 TERMUX_PKG_SRCURL="https://github.com/air-verse/air/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=aa1d7d3b83e88efa9150adb3f60a5c9b11fed6d5d7932dc4dc488f970642858d
+TERMUX_PKG_SHA256=0066735431d6c39e6e9d328dcc8004f58e2bc8fb06d89bbcd0b6ccf8772827c9
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_BUILD_IN_SRC=true
 
