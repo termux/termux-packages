@@ -137,15 +137,20 @@ aptly_prepare_removal() {
 }
 
 aptly_remove_package() {
-  ! check_login && return 0
-  local pkg="$1" query
+  local query
   query=$(printf ' | Name (= %s)' "$@")
+  aptly_remove_query "$1" "${query:3}"
+}
+
+aptly_remove_query() {
+  ! check_login && return 0
+  local pkg="$1" query="$2"
   echo "[$(date +%H:%M:%S)] Removing '$pkg' from repository '$REPOSITORY_NAME'..."
   curl_response=$(
     curl \
       "${CURL_COMMON_OPTIONS[@]}" "${CURL_ADDITIONAL_OPTIONS[@]}" \
       --get \
-      --data-urlencode "q=${query:3}" \
+      --data-urlencode "q=${query}" \
       ${REPOSITORY_URL}/repos/${REPOSITORY_NAME}/packages || true
   )
   http_status_code=$(echo "$curl_response" | cut -d'|' -f2 | grep -oP '\d{3}$')

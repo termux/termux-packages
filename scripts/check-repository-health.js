@@ -10,7 +10,7 @@
 //   packages is removed in termux-packages, but wasn't removed from the apt
 //   repository)
 //
-import { readFile } from "node:fs/promises";
+import { readdir, readFile, writeFile } from "node:fs/promises";
 import { gunzip } from "node:zlib";
 import { promisify } from "node:util";
 import { execFile } from "node:child_process";
@@ -82,61 +82,72 @@ async function getAptPackages(
   let pkgName = undefined;
   let pkgVersion = undefined;
   let pkgFilename = undefined;
-  data
-    .toString()
-    .split("\n")
-    .forEach(async (line) => {
-      // Package: <package-name>
-      if (line.startsWith("Package: ")) {
-        pkgName = line.substring("Package: ".length);
-      }
-      // Version: <package-version>
-      else if (line.startsWith("Version: ")) {
-        pkgVersion = line.substring("Version: ".length);
-      } else if (line.startsWith("Filename: ")) {
-        pkgFilename = line.substring("Filename: ".length);
-      }
-      // New line indicates the end of a package entry
-      else if (line == "") {
-        if (pkgName && pkgVersion && pkgFilename) {
-          if (aptPackages.has(pkgName)) {
-            const currentTime = Math.floor(new Date().getTime() / 1000);
-            let lastModified = currentTime;
-            if (termuxPackages.has(pkgName)) {
-              lastModified = termuxPackages.get(pkgName).lastModified;
-            }
-            // Only make this an error if the oldest deb with for the same package is older than 24 hours. The cron job on the server running aptly runs once every 6 hours, 24 hour is a bit more reasonable to make sure we don't fill errors that should not be there in case the cron job fails due to some reason
-            if (currentTime - lastModified >= 3600 * 24) {
-              errors.push(
-                `Duplicate package: "${pkgName}" when parsing Packages file for "${repo.name}" for "${arch}"`,
-              );
-              proposedManualFixes.push(
-                `Duplicate package "${pkgName}" will likely be removed automatically once the cron job responsible for cleaning older versions of packages kicks in on the aptly server.`,
-              );
-            }
-            try {
-              await execFileAsync("dpkg", [
-                "--compare-versions",
-                pkgVersion,
-                "ge",
-                aptPackages.get(pkgName).version,
-              ]);
-              aptPackages.get(pkgName).version = pkgVersion;
-            } catch (e) {}
-          } else {
-            // Only add the package version.
-            aptPackages.set(pkgName, {
+  let pkgArchitecture = undefined;
+  let pkgDepends = [];
+  for (const line of data.toString().split("\n")) {
+    // Package: <package-name>
+    if (line.startsWith("Package: ")) {
+      pkgName = line.substring("Package: ".length);
+    }
+    // Version: <package-version>
+    else if (line.startsWith("Version: ")) {
+      pkgVersion = line.substring("Version: ".length);
+    } else if (line.startsWith("Filename: ")) {
+      pkgFilename = line.substring("Filename: ".length);
+    } else if (line.startsWith("Architecture: ")) {
+      pkgArchitecture = line.substring("Architecture: ".length);
+    } else if (line.startsWith("Depends: ")) {
+      pkgDepends = line.substring("Depends: ".length).split(", ");
+    }
+    // New line indicates the end of a package entry
+    else if (line == "") {
+      if (pkgName && pkgVersion && pkgFilename) {
+        if (aptPackages.has(pkgName)) {
+          const currentTime = Math.floor(new Date().getTime() / 1000);
+          let lastModified = currentTime;
+          if (termuxPackages.has(pkgName)) {
+            lastModified = termuxPackages.get(pkgName).lastModified;
+          }
+          // Only make this an error if the oldest deb with for the same package is older than 24 hours. The cron job on the server running aptly runs once every 6 hours, 24 hour is a bit more reasonable to make sure we don't fill errors that should not be there in case the cron job fails due to some reason
+          if (currentTime - lastModified >= 3600 * 24) {
+            errors.push(
+              `Duplicate package: "${pkgName}" when parsing Packages file for "${repo.name}" for "${arch}"`,
+            );
+            proposedManualFixes.push(
+              `Duplicate package "${pkgName}" will likely be removed automatically once the cron job responsible for cleaning older versions of packages kicks in on the aptly server.`,
+            );
+          }
+          if (
+            await compareVersions(
+              pkgVersion,
+              "ge",
+              aptPackages.get(pkgName).version,
+            )
+          ) {
+            Object.assign(aptPackages.get(pkgName), {
               version: pkgVersion,
-              filename: pkgFilename,
-              repo: repo.name,
+              architecture: pkgArchitecture,
+              depends: pkgDepends,
             });
           }
+        } else {
+          // Only add the package version.
+          aptPackages.set(pkgName, {
+            version: pkgVersion,
+            filename: pkgFilename,
+            architecture: pkgArchitecture,
+            depends: pkgDepends,
+            repo: repo.name,
+          });
         }
-        pkgName = undefined;
-        pkgFilename = undefined;
-        pkgVersion = undefined;
       }
-    });
+      pkgName = undefined;
+      pkgFilename = undefined;
+      pkgVersion = undefined;
+      pkgArchitecture = undefined;
+      pkgDepends = [];
+    }
+  }
   // There should be extra newline at the end of the file, so this should
   // never be true, but just in case we check it to ensure we parsed the file
   // correctly.
@@ -192,7 +203,7 @@ async function getTermuxPackages(
   return termuxPackages;
 }
 
-async function getErrorsForArch(arch) {
+async function loadArch(arch) {
   const errors = [];
   // This is a shell script which the maintainers can simply run on the aptly
   // server to fix all errors that can the script was able to figure out the
@@ -205,7 +216,7 @@ async function getErrorsForArch(arch) {
     proposedAutomatedFixes,
     proposedManualFixes,
   );
-  const aptPackages = new Map();
+  const repoPackages = new Map();
   for (const path in repos) {
     if (path == "pkg_format") continue;
     const repo = repos[path];
@@ -219,6 +230,29 @@ async function getErrorsForArch(arch) {
       proposedManualFixes,
       termuxPackages,
     );
+    repoPackages.set(repo.name, currentAptRepoPackages);
+  }
+  return {
+    errors,
+    proposedAutomatedFixes,
+    proposedManualFixes,
+    termuxPackages,
+    repoPackages,
+  };
+}
+
+function getErrorsForArch(
+  arch,
+  {
+    errors,
+    proposedAutomatedFixes,
+    proposedManualFixes,
+    termuxPackages,
+    repoPackages,
+  },
+) {
+  const aptPackages = new Map();
+  for (const currentAptRepoPackages of repoPackages.values()) {
     for (const [pkgName, pkgInfo] of currentAptRepoPackages) {
       // Check if the package should exist in this repository in the first place
       if (termuxPackages.has(pkgName)) {
@@ -309,13 +343,148 @@ async function getErrorsForArch(arch) {
   };
 }
 
+// Counts recipes of packages and subpackages in the repository directories by
+// name, whatever architectures they are built for.
+async function getRecipes() {
+  const recipes = new Map();
+  const add = (name) => recipes.set(name, (recipes.get(name) ?? 0) + 1);
+  for (const path of repoPathMap.values()) {
+    for (const dir of await readdir(path, { withFileTypes: true })) {
+      if (!dir.isDirectory()) continue;
+      add(dir.name);
+      for (const file of await readdir(`${path}/${dir.name}`)) {
+        if (file.endsWith(".subpackage.sh")) {
+          add(file.slice(0, -".subpackage.sh".length));
+        }
+      }
+    }
+  }
+  return recipes;
+}
+
+async function compareVersions(first, operator, second) {
+  try {
+    await execFileAsync("dpkg", [
+      "--compare-versions",
+      first,
+      operator,
+      second,
+    ]);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+// Returns the newest of the versions, or undefined if there are none.
+async function newestVersion(versions) {
+  let newest = versions[0];
+  for (const version of versions) {
+    if (await compareVersions(version, "gt", newest)) newest = version;
+  }
+  return newest;
+}
+
+// Writes "obsolete-<repo>.txt" files with aptly queries matching packages that
+// are safe to remove without maintainers looking at them, and drops these
+// packages from the lists to be checked:
+// - copies left in the old repository after a package moved to another one,
+//   provided that the new repository already has the same or a newer version
+//   for every architecture the old one has;
+// - automatically generated -static packages whose parent is not published
+//   with the matching version and either has a newer one or was removed.
+async function takeObsoletePackages(results) {
+  const termuxRepos = new Map();
+  for (const { termuxPackages } of results) {
+    for (const [pkgName, pkgInfo] of termuxPackages) {
+      termuxRepos.set(pkgName, pkgInfo.repo);
+    }
+  }
+  const recipes = await getRecipes();
+
+  // Both are keyed by "<repo> <query without version>": a package which is not
+  // obsolete for one of the architectures is kept for all of them.
+  const obsolete = new Map();
+  const kept = new Set();
+  for (const { repoPackages } of results) {
+    for (const [repoName, packages] of repoPackages) {
+      for (const [pkgName, pkgInfo] of packages) {
+        const { version, architecture, depends } = pkgInfo;
+        const basePkgName = pkgName.replace(/-static$/, "");
+        const isAutoStatic =
+          basePkgName != pkgName &&
+          !recipes.has(pkgName) &&
+          depends.includes(`${basePkgName} (= ${version})`);
+        const recipeName = isAutoStatic ? basePkgName : pkgName;
+        const newRepo =
+          recipes.get(recipeName) == 1
+            ? termuxRepos.get(recipeName)
+            : undefined;
+        const newVersion =
+          newRepo && newRepo != repoName
+            ? repoPackages.get(newRepo).get(pkgName)?.version
+            : undefined;
+
+        let versions;
+        if (newVersion && (await compareVersions(newVersion, "ge", version))) {
+          versions = `<= ${newVersion}`;
+        } else if (isAutoStatic) {
+          const parents = [...repoPackages.values()].flatMap(
+            (other) => other.get(basePkgName)?.version ?? [],
+          );
+          const newest = await newestVersion(parents);
+          if (!newest && !recipes.has(basePkgName)) {
+            versions = `<= ${version}`;
+          } else if (
+            newest &&
+            !parents.includes(version) &&
+            (await compareVersions(newest, "gt", version))
+          ) {
+            versions = `<< ${newest}`;
+          }
+        }
+
+        const key = `${repoName} Name (= ${pkgName}), $Architecture (= ${architecture})`;
+        if (!versions) {
+          kept.add(key);
+          continue;
+        }
+        if (!obsolete.has(key)) obsolete.set(key, []);
+        obsolete.get(key).push({ repoName, packages, pkgName, versions });
+      }
+    }
+  }
+
+  const queries = new Map([...repoPathMap.keys()].map((r) => [r, new Set()]));
+  for (const [key, entries] of obsolete) {
+    if (kept.has(key)) continue;
+    for (const { repoName, packages, pkgName, versions } of entries) {
+      queries
+        .get(repoName)
+        .add(`${key.slice(repoName.length + 1)}, Version (${versions})`);
+      packages.delete(pkgName);
+    }
+  }
+
+  for (const [repoName, repoQueries] of queries) {
+    await writeFile(
+      `${outputDir}/obsolete-${repoName}.txt`,
+      [...repoQueries].map((q) => `${q}\n`).join(""),
+    );
+  }
+}
+
 const promises = [];
 
 for (const arch of archs) {
-  promises.push(getErrorsForArch(arch));
+  promises.push(loadArch(arch));
 }
 
-const results = await Promise.all(promises);
+const loaded = await Promise.all(promises);
+
+await takeObsoletePackages(loaded);
+
+const results = archs.map((arch, i) => getErrorsForArch(arch, loaded[i]));
 
 let hasErrors = false;
 
