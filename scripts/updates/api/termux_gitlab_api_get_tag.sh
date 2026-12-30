@@ -33,8 +33,6 @@ termux_gitlab_api_get_tag() {
 		-A "Termux update checker 1.1 (github.com/termux/termux-packages)"
 		--silent
 		--location
-		--retry 10
-		--retry-delay 1
 		--write-out '|%{http_code}'
 	)
 
@@ -63,7 +61,7 @@ termux_gitlab_api_get_tag() {
 	# Replace slash '/' with '%2F' in project name, as required by Gitlab's API.
 	local api_url="https://${api_host}/api/v4/projects/${project//\//%2F}/${api_path}"
 	local http_code response
-	response="$(curl "${curl_opts[@]}" "${api_url}")"
+	response="$(termux_curl_with_retry "${curl_opts[@]}" "${api_url}")"
 
 	http_code="${response##*|}"
 	# echo interpolates control characters, which jq does not like.

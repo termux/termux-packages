@@ -45,6 +45,10 @@ readarray -t TERMUX_PACKAGES_DIRECTORIES < <(jq --raw-output 'del(.pkg_format) |
 # shellcheck source=scripts/updates/utils/termux_pkg_is_update_needed.sh
 . "${TERMUX_SCRIPTDIR}"/scripts/updates/utils/termux_pkg_is_update_needed.sh
 
+# Utility function to run curl with retries on transient errors.
+# shellcheck source=scripts/updates/utils/termux_curl_with_retry.sh
+. "${TERMUX_SCRIPTDIR}"/scripts/updates/utils/termux_curl_with_retry.sh
+
 # Wrapper around github api to get latest release or newest tag.
 # shellcheck source=scripts/updates/api/termux_github_api_get_tag.sh
 . "${TERMUX_SCRIPTDIR}"/scripts/updates/api/termux_github_api_get_tag.sh
