@@ -49,6 +49,8 @@ ac_cv_path_RAWCPP=/usr/bin/cpp
 --disable-pciaccess
 --disable-linux-acpi
 --disable-linux-apm
+--disable-config-udev
+--disable-config-udev-kms
 --enable-xorg
 --disable-glamor
 --disable-dmx
