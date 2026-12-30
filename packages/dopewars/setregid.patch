@@ -1,11 +1,11 @@
 --- a/src/serverside.c
 +++ b/src/serverside.c
-@@ -1950,7 +1950,7 @@ void CloseHighScoreFile()
+@@ -1967,7 +1967,7 @@ gboolean WasStartedPrivileged(void)
   */
  void DropPrivileges()
  {
 -#ifndef CYGWIN
 +#if !defined(CYGWIN) && !defined(__ANDROID__)
+   StartedPrivileged = (getgid() != getegid() || getuid() != geteuid());
  
  #ifdef HAVE_ISSETUGID
-   if (issetugid() == 0) return;

@@ -1,6 +1,6 @@
 --- a/src/serverside.c
 +++ b/src/serverside.c
-@@ -784,7 +784,7 @@ void CreatePidFile(void)
+@@ -793,7 +793,7 @@ void CreatePidFile(void)
      dopelog(1, LF_SERVER, _("Maintaining pid file %s"), PidFile);
      fprintf(fp, "%ld\n", (long)getpid());
      fclose(fp);
@@ -9,7 +9,7 @@
    } else {
      gchar *OpenError = ErrStrFromErrno(errno);
      g_warning(_("Cannot create pid file %s: %s"), PidFile, OpenError);
-@@ -1111,7 +1111,7 @@ void RemovePlayerFromServer(Player *Play)
+@@ -1115,7 +1115,7 @@ void RemovePlayerFromServer(Player *Play)
  }
  
  #ifndef CYGWIN
@@ -18,7 +18,7 @@
  
  static gchar *GetLocalSockDir(void)
  {
-@@ -1296,7 +1296,7 @@ void ServerLoop(struct CMDLINE *cmdline)
+@@ -1302,7 +1302,7 @@ void ServerLoop(struct CMDLINE *cmdline)
    if (localsock == -1) {
      dopelog(0, LF_SERVER,
              _("Could not set up Unix domain socket for admin "
