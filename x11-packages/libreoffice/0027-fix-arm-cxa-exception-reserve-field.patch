@@ -1,0 +1,29 @@
+From: SjnExe <SjnExe@users.noreply.github.com>
+Subject: [PATCH] fix __cxa_exception layout on 32-bit ARM with libc++abi
+
+Modern LLVM libc++abi places `void *reserve;` before `size_t referenceCount;`
+in `struct __cxa_exception` on ARM EHABI (`_LIBCXXABI_ARM_EHABI`) so that the
+8-byte aligned `_Unwind_Exception` at the end does not introduce 4 bytes of
+mid-struct padding.
+
+In `bridges/source/cpp_uno/gcc3_linux_arm/share.hxx`, only `referenceCount`
+was present, shifting `exceptionType` and subsequent fields up by 4 bytes
+relative to `libc++abi`. As a result, `deleteException(pExc)` read
+`header->exceptionType` from `libc++abi`'s `referenceCount` slot (`0x0`) and
+dereferenced a null pointer (`SIGSEGV`), causing LibreOffice to abort on
+startup with `Unspecified Application Error`.
+
+Add `void *reserve;` before `referenceCount` under `__ARM_EABI__`.
+
+--- a/bridges/source/cpp_uno/gcc3_linux_arm/share.hxx
++++ b/bridges/source/cpp_uno/gcc3_linux_arm/share.hxx
+@@ -64,6 +64,9 @@
+     struct __cxa_exception
+     {
+ #if defined _LIBCPPABI_VERSION // detect libc++abi
++#if defined __ARM_EABI__
++        void *reserve;
++#endif
+ #if defined __LP64__ || defined __ARM_EABI__
+         // Quoting android-ndk-r18b/sources/cxx-stl/llvm-libc++abi/src/cxa_exception.hpp: "This is a
+         // new field to support C++ 0x exception_ptr. For binary compatibility it is at the start of
