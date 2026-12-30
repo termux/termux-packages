@@ -397,6 +397,7 @@ termux_step_configure() {
 	fi
 
 	LDFLAGS+=" -landroid-shmem"
+	CXXFLAGS="-I$TERMUX_PREFIX/include/qt6 $CXXFLAGS"
 
 	cd "$TERMUX_PKG_BUILDDIR"
 	termux_step_configure_cmake
