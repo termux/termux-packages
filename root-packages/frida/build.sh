@@ -3,8 +3,8 @@ TERMUX_PKG_DESCRIPTION="Dynamic instrumentation toolkit for developers, reverse-
 TERMUX_PKG_LICENSE="wxWindows"
 TERMUX_PKG_MAINTAINER="Henrik Grimler @Grimler91"
 _MAJOR_VERSION=17
-_MINOR_VERSION=30
-_MICRO_VERSION=1
+_MINOR_VERSION=32
+_MICRO_VERSION=3
 TERMUX_PKG_VERSION=${_MAJOR_VERSION}.${_MINOR_VERSION}.${_MICRO_VERSION}
 TERMUX_PKG_GIT_BRANCH=$TERMUX_PKG_VERSION
 TERMUX_PKG_SRCURL="git+https://github.com/frida/frida"
@@ -97,7 +97,7 @@ termux_step_post_configure() {
 	# android. To work around issue we build glib in
 	# post_configure and replace the library that was fetched as
 	# part of the sdk in the configure step.
-	local _FRIDA_GLIB_COMMIT=c0b58a65f1137fafaf5847fbdd459f1f3a337056
+	local _FRIDA_GLIB_COMMIT=7c2e1974ed059b7d58a6266ffde8098c0fd698f6
 	git clone https://github.com/frida-forks/glib \
 		$TERMUX_PKG_SRCDIR/subprojects/glib
 	cd $TERMUX_PKG_SRCDIR/subprojects/glib
