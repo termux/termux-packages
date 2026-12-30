@@ -4,6 +4,7 @@ TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Development"
 TERMUX_PKG_LICENSE="Apache-2.0"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
 TERMUX_PKG_VERSION="13.5.0"
+TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL="https://github.com/Kong/insomnia/archive/refs/tags/core@${TERMUX_PKG_VERSION}.tar.gz"
 TERMUX_PKG_SHA256=b8c01e840507cf49f089a0646009cde884a3a749670b80907d424cb5ff5d67df
 TERMUX_PKG_DEPENDS="electron43, libcurl, libx11, xdg-utils"
