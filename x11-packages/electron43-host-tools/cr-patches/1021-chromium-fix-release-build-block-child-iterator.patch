@@ -1,0 +1,20 @@
+LayoutObject::IsInDetachedNonDomTree() only exists when DCHECK_IS_ON().
+
+--- a/third_party/blink/renderer/core/layout/block_child_iterator.h
++++ b/third_party/blink/renderer/core/layout/block_child_iterator.h
+@@ -78,6 +78,7 @@ struct BlockChildIterator::Entry {
+     // may hold a break token for a removed box. As long as we just walk live
+     // node siblings, we're fine, so keep this a DCHECK on the non-fragmented
+     // hot path and only release-CHECK when resuming from a break token.
++#if DCHECK_IS_ON()
+     if (const LayoutBox* box = node.GetLayoutBox()) {
+       if (token && node.IsBlock()) {
+         CHECK(box->IsInDetachedNonDomTree() || box->Parent());
+@@ -85,6 +86,7 @@ struct BlockChildIterator::Entry {
+         DCHECK(box->IsInDetachedNonDomTree() || box->Parent());
+       }
+     }
++#endif
+   }
+ 
+   LayoutInputNode node;
