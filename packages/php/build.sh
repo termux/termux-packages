@@ -5,7 +5,7 @@ TERMUX_PKG_LICENSE_FILE=LICENSE
 TERMUX_PKG_MAINTAINER="@termux"
 # Please revbump php-* extensions along with "minor" bump (e.g. 8.1.x to 8.2.0)
 TERMUX_PKG_VERSION="8.5.14"
-TERMUX_PKG_REVISION=1
+TERMUX_PKG_REVISION=2
 TERMUX_PKG_SRCURL="https://github.com/php/php-src/archive/refs/tags/php-${TERMUX_PKG_VERSION}.tar.gz"
 TERMUX_PKG_SHA256=d0adc061d393462c185bdea1cb597ae96670b7e18bb4968da0d7be0910fd8292
 # Build native php for phar to build (see pear-Makefile.frag.patch):
@@ -93,8 +93,6 @@ termux_step_pre_configure() {
 	# Regenerate configure again since we have patched config.m4 files.
 	./buildconf --force
 
-	export EXTENSION_DIR=$TERMUX_PREFIX/lib/php
-
 	# Use a wrapper since bin/apxs has the Termux shebang:
 	echo "perl $TERMUX_PREFIX/bin/apxs \$@" > "$TERMUX_PKG_TMPDIR/apxs-wrapper.sh"
 	chmod +x "$TERMUX_PKG_TMPDIR/apxs-wrapper.sh"
@@ -117,28 +115,65 @@ termux_step_pre_configure() {
 	export PATH="$wrapper_bin:$PATH"
 }
 
-termux_step_post_configure() {
-	# Avoid src/ext/gd/gd.c trying to include <X11/xpm.h>:
-	sed -i 's/#define HAVE_GD_XPM 1//' "$TERMUX_PKG_BUILDDIR/main/php_config.h"
-	# Avoid src/ext/standard/dns.c trying to use struct __res_state:
-	sed -i 's/#define HAVE_RES_NSEARCH 1//' "$TERMUX_PKG_BUILDDIR/main/php_config.h"
-	# fix error: call to undeclared function pthread_* (https://github.com/php/php-src/blob/php-8.4.1/sapi/phpdbg/phpdbg_watch.c#L314)
-	sed -i 's/#define HAVE_USERFAULTFD_WRITEFAULT 1//' "$TERMUX_PKG_BUILDDIR/main/php_config.h"
+termux_step_configure() {
+	:
 }
 
-termux_step_post_make_install() {
+termux_step_make() {
+	:
+}
+
+termux_step_make_install() {
+	local build
+	for build in php php-apache; do
+	(
+		TERMUX_PKG_BUILDDIR+="/${build}"
+		mkdir -p "${TERMUX_PKG_BUILDDIR}"
+		cd "${TERMUX_PKG_BUILDDIR}"
+		# PREFIX/lib/php        for php, php-config, php-fpm
+		# PREFIX/lib/php-apache for libexec/apache2/libphp.so
+		export EXTENSION_DIR="${TERMUX_PREFIX}/lib/${build}"
+		termux_step_configure_autotools
+		# Avoid src/ext/gd/gd.c trying to include <X11/xpm.h>:
+		sed -i 's/#define HAVE_GD_XPM 1//' "$TERMUX_PKG_BUILDDIR/main/php_config.h"
+		# Avoid src/ext/standard/dns.c trying to use struct __res_state:
+		sed -i 's/#define HAVE_RES_NSEARCH 1//' "$TERMUX_PKG_BUILDDIR/main/php_config.h"
+		# fix error: call to undeclared function pthread_* (https://github.com/php/php-src/blob/php-8.4.1/sapi/phpdbg/phpdbg_watch.c#L314)
+		sed -i 's/#define HAVE_USERFAULTFD_WRITEFAULT 1//' "$TERMUX_PKG_BUILDDIR/main/php_config.h"
+	)
+	done
+
+	(
+		TERMUX_PKG_BUILDDIR+="/php"
+		cd "${TERMUX_PKG_BUILDDIR}"
+		make -j"${TERMUX_PKG_MAKE_PROCESSES}" install
+	)
+	(
+		TERMUX_PKG_BUILDDIR+="/php-apache"
+		cd "${TERMUX_PKG_BUILDDIR}"
+		make -j"${TERMUX_PKG_MAKE_PROCESSES}" install \
+			INSTALL_ROOT="${TERMUX_PKG_BUILDDIR}/install"
+
+		install -Dm644 -t "${TERMUX_PREFIX}/libexec/apache2" \
+			"${TERMUX_PKG_BUILDDIR}/install/${TERMUX_PREFIX}/libexec/apache2/libphp.so"
+	)
+
+	TERMUX_PKG_BUILDDIR+="/php"
+	cd "${TERMUX_PKG_BUILDDIR}"
 	mkdir -p "$TERMUX_PREFIX/etc/php-fpm.d"
 	cp sapi/fpm/php-fpm.conf "$TERMUX_PREFIX/etc/"
 	cp sapi/fpm/www.conf "$TERMUX_PREFIX/etc/php-fpm.d/"
 
 	docdir="$TERMUX_PREFIX/share/doc/php"
 	mkdir -p "$docdir"
+	local suffix
 	for suffix in development production; do
 		cp "$TERMUX_PKG_SRCDIR/php.ini-$suffix" "$docdir/"
 	done
 
 	local extdir="$TERMUX_PREFIX/etc/$TERMUX_PKG_NAME/conf.d"
 	mkdir -p "$extdir"
+	local ext
 	for ext in gd ldap pgsql pdo_pgsql sodium; do
 		echo "extension=$ext" > "$extdir/$ext.ini"
 	done
