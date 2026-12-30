@@ -36,8 +36,6 @@ termux_github_api_get_tag() {
 		-A "Termux update checker 1.1 (github.com/termux/termux-packages)"
 		--silent
 		--location
-		--retry 10
-		--retry-delay 1
 		--write-out '|%{http_code}'
 	)
 	local -a graphql_request=(
@@ -97,7 +95,7 @@ termux_github_api_get_tag() {
 	# Assemble the complete URL for the API request
 	local api_url="https://api.github.com/${api_path}"
 	local http_code response
-	response="$(curl "${curl_opts[@]}" "${api_url}")"
+	response="$(termux_curl_with_retry "${curl_opts[@]}" "${api_url}")"
 
 	http_code="${response##*|}"
 	# echo interpolates control characters, which jq does not like.
