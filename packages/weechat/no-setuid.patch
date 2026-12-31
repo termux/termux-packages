@@ -1,9 +1,7 @@
-diff --git a/src/core/hook/hook-process.c b/src/core/hook/hook-process.c
-index b0a3c1d..d408c9c 100644
 --- a/src/core/hook/hook-process.c
 +++ b/src/core/hook/hook-process.c
-@@ -693,8 +693,6 @@ hook_process_run (struct t_hook *hook_process)
-             return;
+@@ -768,8 +768,6 @@ hook_process_run (struct t_hook *hook_process)
+             return 0;
          /* child process */
          case 0:
 -            rc = setuid (getuid ());
@@ -11,12 +9,10 @@ index b0a3c1d..d408c9c 100644
              hook_process_child (hook_process);
              /* never executed */
              _exit (EXIT_SUCCESS);
-diff --git a/src/core/core-network.c b/src/core/core-network.c
-index ced066e..0ac5360 100644
 --- a/src/core/core-network.c
 +++ b/src/core/core-network.c
-@@ -1925,8 +1925,6 @@ network_connect_with_fork (struct t_hook *hook_connect)
-             return;
+@@ -2065,8 +2065,6 @@ network_connect_with_fork (struct t_hook *hook_connect)
+             return 0;
          /* child process */
          case 0:
 -            rc = setuid (getuid ());
@@ -24,11 +20,9 @@ index ced066e..0ac5360 100644
              close (HOOK_CONNECT(hook_connect, child_read));
              if (hook_socketpair_ok)
                  close (HOOK_CONNECT(hook_connect, child_recv));
-diff --git a/src/plugins/xfer/xfer-network.c b/src/plugins/xfer/xfer-network.c
-index ac23ac619..182953084 100644
 --- a/src/plugins/xfer/xfer-network.c
 +++ b/src/plugins/xfer/xfer-network.c
-@@ -236,8 +236,6 @@ xfer_network_send_file_fork (struct t_xfer *xfer)
+@@ -453,8 +453,6 @@ xfer_network_send_file_fork (struct t_xfer *xfer)
              xfer_buffer_refresh (WEECHAT_HOTLIST_MESSAGE);
              return;
          case 0:  /* child process */
@@ -37,7 +31,7 @@ index ac23ac619..182953084 100644
              close (xfer->child_read);
              switch (xfer->protocol)
              {
-@@ -309,8 +307,6 @@ xfer_network_recv_file_fork (struct t_xfer *xfer)
+@@ -555,8 +553,6 @@ xfer_network_recv_file_fork (struct t_xfer *xfer)
              xfer_buffer_refresh (WEECHAT_HOTLIST_MESSAGE);
              return;
          case 0:  /* child process */

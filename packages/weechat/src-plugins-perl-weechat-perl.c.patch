@@ -1,0 +1,28 @@
+PERL_SET_CONTEXT(NULL) segfaults when the first script is loaded or the last one unloaded.
+
+--- a/src/plugins/perl/weechat-perl.c
++++ b/src/plugins/perl/weechat-perl.c
+@@ -713,7 +713,10 @@ end:
+     perl_registered_script = old_perl_registered_script;
+ #ifdef MULTIPLICITY
+     perl_current_interpreter = old_perl_current_interpreter;
+-    PERL_SET_CONTEXT (old_context);
++    if (old_context)
++        PERL_SET_CONTEXT (old_context);
++    else
++        pthread_setspecific (PL_thr_key, NULL);
+ #endif /* MULTIPLICITY */
+ 
+     return new_script;
+@@ -794,7 +797,10 @@ weechat_perl_unload (struct t_plugin_script *script)
+      */
+     interpreter = (perl_current_script) ?
+         perl_current_script->interpreter : NULL;
+-    PERL_SET_CONTEXT (interpreter);
++    if (interpreter)
++        PERL_SET_CONTEXT (interpreter);
++    else
++        pthread_setspecific (PL_thr_key, NULL);
+ #else
+     free (interpreter);
+ #endif /* MULTIPLICITY */
