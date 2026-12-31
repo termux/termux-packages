@@ -1,0 +1,16 @@
+Termux provides libnotify.so without a version suffix, as on OpenBSD.
+
+--- a/toolkit/system/gnome/nsAlertsIconListener.cpp
++++ b/toolkit/system/gnome/nsAlertsIconListener.cpp
+@@ -126,11 +126,7 @@
+       mBackend(aBackend),
+       mAlertNotification(aAlertNotification) {
+   if (!libNotifyHandle && !libNotifyNotAvail) {
+-#ifdef __OpenBSD__
+     libNotifyHandle = dlopen("libnotify.so", RTLD_LAZY);
+-#else
+-    libNotifyHandle = dlopen("libnotify.so.4", RTLD_LAZY);
+-#endif
+     if (!libNotifyHandle) {
+       libNotifyHandle = dlopen("libnotify.so.1", RTLD_LAZY);
+       if (!libNotifyHandle) {
