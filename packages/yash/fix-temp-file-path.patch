@@ -1,0 +1,15 @@
+--- a/path.c
++++ b/path.c
+@@ -326,9 +326,10 @@
+     sb_initwithmax(&buf, 31);
+     for (int i = 0; i < 100; i++) {
+         num = (num ^ n) * 16777619;
+-        sb_printf(&buf, "/tmp/yash-%" PRIXMAX, num);
++        sb_printf(&buf, "@TERMUX_PREFIX@/tmp/yash-%" PRIXMAX, num);
+ 
+-        size_t maxlen = _POSIX_NAME_MAX + 5 - strlen(suffix);
++        /* sizeof includes NUL, accounting for the trailing '/' separator */
++        size_t maxlen = _POSIX_NAME_MAX + sizeof "@TERMUX_PREFIX@/tmp" - strlen(suffix);
+         if (buf.length > maxlen)
+             sb_truncate(&buf, maxlen);
+         sb_cat(&buf, suffix);
