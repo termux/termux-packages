@@ -1,0 +1,14 @@
+Disable external dependency (depext) handling by default on Android/Termux,
+where opam has no OS family mapping or opam-repository depexts entries.
+
+--- a/src/format/opamFile.ml
++++ b/src/format/opamFile.ml
+@@ -1564,7 +1564,7 @@
+     validation_hook = None;
+     default_compiler = OpamFormula.Empty;
+     default_invariant = OpamFormula.Empty;
+-    depext = true;
++    depext = false;
+     depext_run_installs = true;
+     depext_cannot_install = false;
+     depext_bypass = OpamSysPkg.Set.empty;
