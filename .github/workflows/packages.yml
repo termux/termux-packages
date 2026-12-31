@@ -409,7 +409,7 @@ jobs:
       queue: max
     permissions:
       contents: read
-    if: github.repository == 'termux/termux-packages' && github.ref != 'refs/heads/master'
+    if: github.repository == 'termux/termux-packages'
     needs: build
     runs-on: ubuntu-26.04
     steps:
@@ -454,7 +454,7 @@ jobs:
     permissions:
       contents: read
     if: github.repository == 'termux/termux-packages' && github.ref == 'refs/heads/master'
-    needs: build
+    needs: [build, upload-test]
     runs-on: ubuntu-26.04
     steps:
     - name: Clone repository
