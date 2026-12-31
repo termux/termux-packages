@@ -72,9 +72,7 @@ Ensure the gitProperties.dotGitDirectory property points to the correct .git dir
  // `patchCompilationInfo` injects build metadata (version, git commit id, compile timestamp)
  // directly into src/main/java/.../CompilationInfo.java.
  //
-@@ -760,14 +724,11 @@ val patchCompilationInfo by tasks.registering {
- 	group = "build"
- 	description = "Patches src/main/java/.../CompilationInfo.java in place with version, git commit id and compile timestamp. NOT wired automatically -- call explicitly (typically from CI)."
+@@ -850,12 +814,9 @@ val patchCompilationInfo = tasks.register("patchCompilationInfo") {
  
 -	dependsOn("generateGitProperties")
 -
@@ -90,4 +88,5 @@ Ensure the gitProperties.dotGitDirectory property points to the correct .git dir
 +		val commitId = "N/A"
  
  		// 2) Compute compile timestamp (epoch millis)
- 		val compileTs = System.currentTimeMillis().toString()
+-		val compileTs = System.currentTimeMillis().toString()
++		val compileTs = System.getenv("SOURCE_DATE_EPOCH") + "000"
