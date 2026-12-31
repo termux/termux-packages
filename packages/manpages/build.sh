@@ -3,10 +3,10 @@ TERMUX_PKG_DESCRIPTION="Man pages for linux kernel and C library interfaces"
 TERMUX_PKG_LICENSE="custom"
 TERMUX_PKG_LICENSE_FILE="LICENSES/Linux-man-pages-copyleft.txt, _man-pages-posix/POSIX-COPYRIGHT"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="6.21"
+TERMUX_PKG_VERSION="6.21.1"
 _POSIX_MANPAGE_VERSION="2017"
 TERMUX_PKG_SHA256=(
-	074b40760c7cf9ad5c8c26e92616435d433870a5d78cbaf6269aeea11b833aa6
+	54a252f685ab8b6f76bed774810be8c2b2d6f090b5f371cfec8a73d38e276bc2
 	ce67bb25b5048b20dad772e405a83f4bc70faf051afa289361c81f9660318bc3
 )
 TERMUX_PKG_SRCURL=(https://www.kernel.org/pub/linux/docs/man-pages/man-pages-${TERMUX_PKG_VERSION}.tar.xz
