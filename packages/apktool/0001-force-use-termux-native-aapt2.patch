@@ -7,53 +7,44 @@ Subject: [PATCH 1/2] feat: force use termux native aapt2 binary
  .../java/brut/androlib/res/AaptManager.java   | 31 ++-----------------
  1 file changed, 2 insertions(+), 29 deletions(-)
 
-diff --git a/brut.apktool/apktool-lib/src/main/java/brut/androlib/res/AaptManager.java b/brut.apktool/apktool-lib/src/main/java/brut/androlib/res/AaptManager.java
-index 326e3ce7..cb95efe0 100644
 --- a/brut.apktool/apktool-lib/src/main/java/brut/androlib/res/AaptManager.java
 +++ b/brut.apktool/apktool-lib/src/main/java/brut/androlib/res/AaptManager.java
 @@ -35,34 +35,7 @@ public final class AaptManager {
      }
  
-     public static File getBinaryFile() throws AndrolibException {
+     public static Path getBinaryFile() throws AndrolibException {
 -        String binName = getBinaryName();
 -
--        if (!OSDetection.is64Bit()) {
+-        if (!SystemUtils.IS_64BIT) {
 -            throw new AndrolibException(binName + " binaries are not available for 32-bit platforms.");
 -        }
 -
 -        StringBuilder binPath = new StringBuilder("/prebuilt/");
--        if (OSDetection.isUnix()) {
+-        if (SystemUtils.IS_OS_LINUX) {
 -            binPath.append("linux"); // ELF 64-bit LSB executable, x86-64
--        } else if (OSDetection.isMacOSX()) {
+-        } else if (SystemUtils.IS_OS_MAC_OSX) {
 -            binPath.append("macosx"); // fat binary x86_64 + arm64
--        } else if (OSDetection.isWindows()) {
+-        } else if (SystemUtils.IS_OS_WINDOWS) {
 -            binPath.append("windows"); // x86_64
 -        } else {
--            throw new AndrolibException("Could not identify platform: " + OSDetection.returnOS());
+-            throw new AndrolibException("Could not identify platform: " + SystemUtils.OS_NAME);
 -        }
 -        binPath.append('/');
 -        binPath.append(binName);
--        if (OSDetection.isWindows()) {
+-        if (SystemUtils.IS_OS_WINDOWS) {
 -            binPath.append(".exe");
 -        }
 -
--        File binFile;
+-        Path binFile;
 -        try {
--            binFile = Jar.getResourceAsFile(AaptManager.class, binPath.toString(), binName + "_");
--        } catch (BrutException ex) {
+-            binFile = JarUtils.getResourceAsFile(AaptManager.class, binPath.toString(), binName + "_");
+-        } catch (IOException ex) {
 -            throw new AndrolibException(ex);
 -        }
-+        File binFile = new File("/data/data/com.termux/files/usr/bin/aapt2");
++        Path binFile = java.nio.file.Paths.get("@TERMUX_PREFIX@/bin/aapt2");
          setBinaryExecutable(binFile);
          return binFile;
      }
-@@ -99,4 +72,4 @@ public final class AaptManager {
-         }
-         throw new AndrolibException("Could not identify aapt binary version: " + versionStr);
-     }
--}
-+}
-\ No newline at end of file
 -- 
 2.54.0
 
