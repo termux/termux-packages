@@ -3,9 +3,10 @@ TERMUX_PKG_DESCRIPTION="GPU-accelerated cross-platform terminal emulator and mul
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_VERSION="20261218+ge832d45d"
+TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL="git+https://github.com/wezterm/wezterm"
 TERMUX_PKG_GIT_BRANCH=main
-TERMUX_PKG_DEPENDS="fontconfig, freetype, glib, harfbuzz, hicolor-icon-theme, libpng, libssh2, libx11, libxcb, libxkbcommon, openssl, ttf-jetbrains-mono, xdg-utils, xcb-util, xcb-util-image, zlib, zstd"
+TERMUX_PKG_DEPENDS="fontconfig, freetype, glib, harfbuzz, hicolor-icon-theme, libcairo, libgit2, libpng, libssh, libssh2, libx11, libxcb, libxkbcommon, lua54, openssl, ttf-jetbrains-mono, xdg-utils, xcb-imdkit, xcb-util, xcb-util-image, zlib, zstd"
 TERMUX_PKG_RECOMMENDS="ncurses, ttf-nerd-fonts-symbols"
 TERMUX_PKG_BREAKS="wezterm"
 TERMUX_PKG_CONFLICTS="wezterm"
@@ -96,6 +97,12 @@ termux_step_pre_configure() {
 	export PKG_CONFIG_PATH_x86_64_unknown_linux_gnu
 	export LIBSSH2_SYS_USE_PKG_CONFIG=1
 	export ZSTD_SYS_USE_PKG_CONFIG=1
+	export LIBZ_SYS_STATIC=0
+	export OPENSSL_NO_VENDOR=1
+
+	local -u env_host="${CARGO_TARGET_NAME//-/_}"
+	local rustflags="CARGO_TARGET_${env_host}_RUSTFLAGS"
+	export "$rustflags=${!rustflags/#-L/-C link-arg=-L}"
 
 	cargo vendor
 	find ./vendor \
@@ -165,7 +172,9 @@ termux_step_make() {
 		--jobs "${TERMUX_PKG_MAKE_PROCESSES}" \
 		--target "${CARGO_TARGET_NAME}" \
 		--release \
-		--features distro-defaults
+		--features distro-defaults \
+		--config "target.${CARGO_TARGET_NAME}.freetype.rustc-link-lib=['freetype']" \
+		--config "target.${CARGO_TARGET_NAME}.harfbuzz.rustc-link-lib=['harfbuzz']"
 }
 
 termux_step_make_install() {
