@@ -5,9 +5,18 @@ set -euo pipefail
 # and against published repos for filename collisions or undeclared file conflicts.
 # If BY_ARCH_DIR (optional) is given, also checks that platform independent packages
 # are identical on all architectures.
+# With --platform-independent-only BY_ARCH_DIR, runs only the platform independent check.
 
-DEBS_DIR="$(realpath -m "${1:-debs}")"
-BY_ARCH_DIR="${2:+$(realpath -m "$2")}"
+PLATFORM_INDEPENDENT_ONLY=false
+if [[ "${1:-}" == "--platform-independent-only" ]]; then
+	PLATFORM_INDEPENDENT_ONLY=true
+	shift
+	DEBS_DIR=""
+	BY_ARCH_DIR="${1:+$(realpath -m "$1")}"
+else
+	DEBS_DIR="$(realpath -m "${1:-debs}")"
+	BY_ARCH_DIR="${2:+$(realpath -m "$2")}"
+fi
 
 cd "$(realpath "$(dirname "$0")")/../.."
 
@@ -29,15 +38,17 @@ termux_pkg_relations_match() {
 }
 
 shopt -s nullglob
-if [[ -n "$BY_ARCH_DIR" ]]; then
-	mkdir -p "$DEBS_DIR"
-	for deb in "$BY_ARCH_DIR"/*/debs/*.deb; do
-		ln -sf "$deb" "$DEBS_DIR"/
-	done
+if [[ "$PLATFORM_INDEPENDENT_ONLY" != true ]]; then
+	if [[ -n "$BY_ARCH_DIR" ]]; then
+		mkdir -p "$DEBS_DIR"
+		for deb in "$BY_ARCH_DIR"/*/debs/*.deb; do
+			ln -sf "$deb" "$DEBS_DIR"/
+		done
+	fi
+	debs=("${DEBS_DIR}"/*.deb)
+	[[ ${#debs[@]} -eq 0 ]] && exit 0
 fi
-debs=("${DEBS_DIR}"/*.deb)
 shopt -u nullglob
-[[ ${#debs[@]} -eq 0 ]] && exit 0
 
 error=0
 download_jobs=()
@@ -154,6 +165,12 @@ termux_check_platform_independent() {
 	shopt -u nullglob
 	rm -rf "$work_dir"
 }
+
+if [[ "$PLATFORM_INDEPENDENT_ONLY" == true ]]; then
+	[[ -n "$BY_ARCH_DIR" && -d "$BY_ARCH_DIR" ]] || { echo "ERROR: --platform-independent-only requires an existing BY_ARCH_DIR" >&2; exit 1; }
+	termux_check_platform_independent "$BY_ARCH_DIR"
+	exit "$error"
+fi
 
 # Stage 1: Check for file conflicts between the newly built packages themselves.
 declare -a deb_arches deb_names deb_versions deb_relations

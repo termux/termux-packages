@@ -463,6 +463,101 @@ jobs:
       uses: actions/download-artifact@v8
       with:
         path: ./
+    - name: Check platform independent packages
+      id: check_platform_independent
+      continue-on-error: true
+      run: |
+        set -o pipefail
+        for arch in aarch64 arm i686 x86_64; do
+          mkdir -p "debs-by-arch/$arch"
+          tar xf "debs-$arch-${{ github.sha }}/debs-$arch-${{ github.sha }}.tar" -C "debs-by-arch/$arch"
+        done
+
+        # Scope check to *_all.deb packages that upload actually publishes (built_*_packages.txt).
+        shopt -s nullglob
+        sort -u debs-by-arch/*/debs/built_*_packages.txt > built-pkgs.txt || true
+        if [ ! -s built-pkgs.txt ]; then
+          echo "INFO: No packages listed in built_*_packages.txt."
+          exit 0
+        fi
+
+        for arch in aarch64 arm i686 x86_64; do
+          mkdir -p "filtered-by-arch/$arch/debs"
+          while IFS= read -r pkg; do
+            [ -n "$pkg" ] || continue
+            for deb in "debs-by-arch/$arch/debs/${pkg}_"*_all.deb "debs-by-arch/$arch/debs/${pkg}-static_"*_all.deb; do
+              ln -sf "$(realpath "$deb")" "filtered-by-arch/$arch/debs/"
+            done
+          done < built-pkgs.txt
+        done
+        for deb in filtered-by-arch/*/debs/*_all.deb; do
+          basename "$deb"
+        done | cut -d_ -f1 | sort -u > checked-all-pkgs.txt
+        shopt -u nullglob
+
+        if [ ! -s checked-all-pkgs.txt ]; then
+          echo "INFO: No matching *_all.deb files to check."
+          exit 0
+        fi
+
+        ./scripts/utils/termux_check_file_conflicts.sh --platform-independent-only filtered-by-arch 2>&1 | tee platform-independent-check.log
+    - name: Report or auto-close platform independent issues
+      if: always() && !cancelled() && steps.check_platform_independent.outcome != 'skipped'
+      continue-on-error: true
+      env:
+        GH_TOKEN: ${{ secrets.TERMUXBOT2_TOKEN }}
+        GITHUB_SHA: ${{ github.sha }}
+        RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        CHECK_OUTCOME: ${{ steps.check_platform_independent.outcome }}
+        REPO: ${{ github.repository }}
+      run: |
+        [ -s checked-all-pkgs.txt ] || exit 0
+        touch platform-independent-check.log
+
+        declare -A pkg_errors=()
+        while IFS= read -r line; do
+          if [[ "$line" =~ ^::error::\"([^\"]+)\" ]]; then
+            pkg="${BASH_REMATCH[1]%%_*}"
+            msg="${line#::error::}"
+            pkg_errors["$pkg"]+="${pkg_errors[$pkg]:+$'\n'}- ${msg}"
+          fi
+        done < <(grep '^::error::' platform-independent-check.log || true)
+
+        declare -A open_issues=()
+        while IFS=$'\t' read -r num title; do
+          [ -n "$num" ] && open_issues["$title"]="$num"
+        done < <(
+          gh issue list \
+            --repo "$REPO" \
+            --limit 1000 \
+            --label "bot" \
+            --state open \
+            --search '"Platform independent check failed:" in:title type:issue' \
+            --json number,title \
+            --jq '.[] | "\(.number)\t\(.title)"'
+        )
+
+        while IFS= read -r pkg; do
+          [ -n "$pkg" ] || continue
+          title="Platform independent check failed: ${pkg}"
+          existing="${open_issues[$title]:-}"
+
+          if [ -n "${pkg_errors[$pkg]:-}" ]; then
+            errors="${pkg_errors[$pkg]}"
+            body="$(printf 'Hi, I'\''m Termux 🤖.\n\n`%s` is marked platform independent (`all`), but its `.deb` differs between architectures on `master`:\n\n%s\n\n<hr>\n<i>\nCommit: <code>%s</code><br>\nRun: <a href="%s">%s</a>\n</i>\n' "$pkg" "$errors" "$GITHUB_SHA" "$RUN_URL" "${{ github.run_id }}")"
+            if [ -n "$existing" ]; then
+              existing_text="$(gh issue view "$existing" --repo "$REPO" --json body,comments --jq '[.body, (.comments[].body)] | join("\n")')"
+              if [[ "$existing_text" != *"$errors"* ]]; then
+                gh issue comment "$existing" --repo "$REPO" --body "$body"
+              fi
+            else
+              gh issue create --repo "$REPO" --title "$title" --body "$body" --label "bot"
+            fi
+          elif [ -n "$existing" ] && [ "$CHECK_OUTCOME" = "success" ]; then
+            gh issue comment "$existing" --repo "$REPO" --body "$(printf 'Resolved on `master` in `%s` (run: %s).\n' "$GITHUB_SHA" "$RUN_URL")"
+            gh issue close "$existing" --repo "$REPO" --reason completed
+          fi
+        done < checked-all-pkgs.txt
     - name: Upload to packages.termux.dev
       env:
         REPOSITORY_URL: https://packages.termux.dev/aptly-api
