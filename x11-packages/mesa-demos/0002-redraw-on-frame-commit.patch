@@ -1,0 +1,34 @@
+From c3500ee526594d26f8217708e5405b599ed84757 Mon Sep 17 00:00:00 2001
+From: Hoe Hao Cheng <haochengho12907@gmail.com>
+Date: Sun, 1 Sep 2024 19:27:29 +0800
+Subject: [PATCH] eglut/wsi/wayland: schedule a redraw on frame commit
+
+...instead of immediately doing a buffer swap.
+
+This seems to eliminate the stutters that occur when you hover over the
+buttons in libdecor's decoration.
+
+Reviewed-by: Erik Faye-Lund <erik.faye-lund@collabora.com>
+---
+ src/egl/eglut/eglut_wayland.c | 5 ++---
+ 1 file changed, 2 insertions(+), 3 deletions(-)
+
+diff --git a/src/egl/eglut/eglut_wayland.c b/src/egl/eglut/eglut_wayland.c
+index eebd154b..f5beaa23 100644
+--- a/src/egl/eglut/eglut_wayland.c
++++ b/src/egl/eglut/eglut_wayland.c
+@@ -423,9 +423,8 @@ frame_close(struct libdecor_frame *frame, void *user_data)
+ static void
+ frame_commit(struct libdecor_frame *frame, void *user_data)
+ {
+-   struct eglut_window *window = user_data;
+-
+-   eglSwapBuffers(_eglut->dpy, window->surface);
++   /* struct eglut_window *window = user_data; */
++   _eglut->redisplay = true;
+ }
+ 
+ 
+-- 
+GitLab
+
