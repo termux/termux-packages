@@ -3,13 +3,12 @@ TERMUX_PKG_DESCRIPTION="C/C++ WebRTC network library featuring Data Channels, Me
 TERMUX_PKG_LICENSE="MPL-2.0, MIT, BSD 3-Clause"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_VERSION=(
-	"0.24.6"
+	"0.25.1"
 	"1.1.11"
 	"0.9.5.0"
-	"1.7.4"
+	"1.7.7"
 	"2.8.0"
 )
-TERMUX_PKG_REVISION=2
 TERMUX_PKG_SRCURL=(
 	"https://github.com/paullouisageneau/libdatachannel/archive/refs/tags/v${TERMUX_PKG_VERSION[0]}.tar.gz"
 	"https://github.com/SergiusTheBest/plog/archive/refs/tags/${TERMUX_PKG_VERSION[1]}.tar.gz"
@@ -18,10 +17,10 @@ TERMUX_PKG_SRCURL=(
 	"https://github.com/cisco/libsrtp/archive/refs/tags/v${TERMUX_PKG_VERSION[4]}.tar.gz"
 )
 TERMUX_PKG_SHA256=(
-	22a66aebebd8dae561d8e5181da96f2fcc203e067c5b2186c07b39af913464c0
+	52098c08ed791ccc7b9420dc6af7e3c1f179b4200337a4f690434ff398780d3d
 	d60b8b35f56c7c852b7f00f58cbe9c1c2e9e59566c5b200512d0cdbb6309a7c2
 	260107caf318650a57a8caa593550e39bca6943e93f970c80d6c17e59d62cd92
-	95c088862aa1b88b73d62aa99577135010eb768fcafb252d13aa85a8515ef798
+	dd14e73b6d308d9101e56c5cea7444f8b002621a28465faa5c14d09ae0c4351a
 	d123dcff5c56d4f1a9006f2b311ea99a85016cbf3bb24b1007885d422237db85
 )
 TERMUX_PKG_DEPENDS="openssl"
