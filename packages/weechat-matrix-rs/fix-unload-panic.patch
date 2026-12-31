@@ -1,0 +1,76 @@
+Avoid panics on quit. Backport of
+https://github.com/poljar/weechat-matrix-rs/commit/f0855c8e3bd938c3ab1b04116b122d750ba5f4c7
+
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -274,14 +274,14 @@ impl Drop for Matrix {
+     fn drop(&mut self) {
+         let servers = self.servers.borrow();
+ 
+-        // Buffer close callbacks get called after this, so disconnect here so
+-        // we don't leave all our rooms.
++        // Buffer close callbacks get called after this, so drop active
++        // connections here so we don't leave all our rooms.
+         //
+         // TODO set a flag on the server as well so we don't even try to leave
+         // the rooms, once leaving the rooms is implemented when the buffer gets
+         // closed.
+         for server in servers.values() {
+-            server.disconnect();
++            server.shutdown();
+         }
+ 
+         drop(servers);
+--- a/src/server.rs
++++ b/src/server.rs
+@@ -420,9 +420,14 @@ impl Drop for MatrixServer {
+             let config = &self.config;
+             let mut config_borrow = config.borrow_mut();
+ 
+-            let mut section = config_borrow
+-                .search_section_mut("server")
+-                .expect("Can't get server section");
++            let Some(mut section) = config_borrow.search_section_mut("server")
++            else {
++                error!(
++                    "Can't get server section while dropping Matrix server {}",
++                    self.server_name
++                );
++                return;
++            };
+ 
+             for option_name in &[
+                 "autoconnect",
+@@ -434,9 +439,9 @@ impl Drop for MatrixServer {
+             ] {
+                 let option_name =
+                     &format!("{}.{}", self.server_name, option_name);
+-                section.free_option(option_name).unwrap_or_else(|_| {
+-                    panic!("Can't free option {}", option_name)
+-                });
++                if section.free_option(option_name).is_err() {
++                    error!("Can't free option {}", option_name);
++                }
+             }
+         }
+     }
+@@ -1198,6 +1203,19 @@ impl InnerServer {
+         ));
+     }
+ 
++    pub fn shutdown(&self) {
++        let _runtime_guard = self.servers.runtime().enter();
++
++        let mut connection = self.connection.borrow_mut();
++        connection.take();
++        drop(connection);
++
++        self.rooms.borrow_mut().clear();
++
++        let mut client = self.client.borrow_mut();
++        client.take();
++    }
++
+     pub fn get_info_str(&self, details: bool) -> String {
+         let mut s = String::from(&format!(
+             "{}{}{} [{}]",

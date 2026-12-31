@@ -1,0 +1,13 @@
+WeeChat 4.1 reports integer options with string values as "enum".
+
+--- a/src/config/config.rs
++++ b/src/config/config.rs
+@@ -316,7 +316,7 @@ impl Config {
+                 weechat_ptr,
+                 _phantom: PhantomData,
+             }),
+-            "integer" => ConfigOption::Integer(IntegerOption {
++            "integer" | "enum" => ConfigOption::Integer(IntegerOption {
+                 ptr: option_ptr,
+                 weechat_ptr,
+                 _phantom: PhantomData,
