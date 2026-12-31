@@ -1,0 +1,15 @@
+https://github.com/termux/termux-packages/issues/34694
+
+--- a/content/child/runtime_features.cc
++++ b/content/child/runtime_features.cc
+@@ -488,6 +488,10 @@
+           network::features::kLocalNetworkAccessChecks) &&
+       base::FeatureList::IsEnabled(
+           network::features::kLocalNetworkAccessChecksWebRTC));
++
++#if BUILDFLAG(IS_LINUX) && !defined(USE_UDEV)
++  WebRuntimeFeatures::EnableFeatureFromString("Serial", false);
++#endif
+ }
+ 
+ // Ensures that the various ways of enabling/disabling features do not produce
