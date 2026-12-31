@@ -1,0 +1,68 @@
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -79,26 +79,26 @@ path = "examples/wait-once.rs"
+ [dev-dependencies.env_logger]
+ version = "0.10.2"
+ 
+-[target.'cfg(all(unix, not(any(target_os="macos", target_os="android", target_os="emscripten"))))'.dependencies.image]
++[target.'cfg(all(unix, not(any(target_os="macos", target_os="emscripten"))))'.dependencies.image]
+ version = "0.25"
+ features = ["png"]
+ optional = true
+ default-features = false
+ 
+-[target.'cfg(all(unix, not(any(target_os="macos", target_os="android", target_os="emscripten"))))'.dependencies.log]
++[target.'cfg(all(unix, not(any(target_os="macos", target_os="emscripten"))))'.dependencies.log]
+ version = "0.4"
+ 
+-[target.'cfg(all(unix, not(any(target_os="macos", target_os="android", target_os="emscripten"))))'.dependencies.parking_lot]
++[target.'cfg(all(unix, not(any(target_os="macos", target_os="emscripten"))))'.dependencies.parking_lot]
+ version = "0.12"
+ 
+-[target.'cfg(all(unix, not(any(target_os="macos", target_os="android", target_os="emscripten"))))'.dependencies.percent-encoding]
++[target.'cfg(all(unix, not(any(target_os="macos", target_os="emscripten"))))'.dependencies.percent-encoding]
+ version = "2.3.1"
+ 
+-[target.'cfg(all(unix, not(any(target_os="macos", target_os="android", target_os="emscripten"))))'.dependencies.wl-clipboard-rs]
++[target.'cfg(all(unix, not(any(target_os="macos", target_os="emscripten"))))'.dependencies.wl-clipboard-rs]
+ version = "0.9.3"
+ optional = true
+ 
+-[target.'cfg(all(unix, not(any(target_os="macos", target_os="android", target_os="emscripten"))))'.dependencies.x11rb]
++[target.'cfg(all(unix, not(any(target_os="macos", target_os="emscripten"))))'.dependencies.x11rb]
+ version = "0.13"
+ 
+ [target.'cfg(target_os = "macos")'.dependencies.image]
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -23,7 +23,7 @@ mod platform;
+ 
+ #[cfg(all(
+ 	unix,
+-	not(any(target_os = "macos", target_os = "android", target_os = "emscripten")),
++	not(any(target_os = "macos", target_os = "emscripten")),
+ ))]
+ pub use platform::{ClearExtLinux, GetExtLinux, LinuxClipboardKind, SetExtLinux};
+ 
+@@ -423,7 +423,7 @@ mod tests {
+ 		}
+ 		#[cfg(all(
+ 			unix,
+-			not(any(target_os = "macos", target_os = "android", target_os = "emscripten")),
++			not(any(target_os = "macos", target_os = "emscripten")),
+ 		))]
+ 		{
+ 			use crate::{LinuxClipboardKind, SetExtLinux};
+--- a/src/platform/mod.rs
++++ b/src/platform/mod.rs
+@@ -1,8 +1,8 @@
+-#[cfg(all(unix, not(any(target_os = "macos", target_os = "android", target_os = "emscripten"))))]
++#[cfg(all(unix, not(any(target_os = "macos", target_os = "emscripten"))))]
+ mod linux;
+ #[cfg(all(
+ 	unix,
+-	not(any(target_os = "macos", target_os = "android", target_os = "emscripten"))
++	not(any(target_os = "macos", target_os = "emscripten"))
+ ))]
+ pub use linux::*;
+ 
