@@ -11,9 +11,14 @@ termux_step_create_debian_package() {
 		--owner=0 --group=0 --numeric-owner \
 		-cJf "$TERMUX_PKG_PACKAGEDIR/data.tar.xz" -H gnu .
 
-	# Get install size. This will be written as the "Installed-Size" deb field so is measured in 1024-byte blocks:
+	# Get install size. This will be written as the "Installed-Size" deb field so is measured in 1024-byte blocks.
+	# Match Debian's dpkg-gencontrol calculation rather than `du -sk`, which depends on filesystem block/directory allocation.
+	# https://salsa.debian.org/dpkg-team/dpkg/-/blob/1.23.12/scripts/dpkg-gencontrol.pl#L421-451
 	local TERMUX_PKG_INSTALLSIZE
-	TERMUX_PKG_INSTALLSIZE=$(du -sk . | cut -f 1)
+	TERMUX_PKG_INSTALLSIZE=$(find . -mindepth 1 -printf '%y %D:%i %s\n' | awk '
+		$1 == "f" || $1 == "l" { if (!seen[$2]++) s += int(($3 + 1023) / 1024); next }
+		{ s++ }
+		END { print s + 0 }')
 
 	# From here on TERMUX_ARCH is set to "all" if TERMUX_PKG_PLATFORM_INDEPENDENT is set by the package
 	[ "$TERMUX_PKG_PLATFORM_INDEPENDENT" = "true" ] && TERMUX_ARCH=all

@@ -83,10 +83,15 @@ termux_create_debian_subpackages() {
 			cd "$TERMUX_PKG_MASSAGEDIR/$TERMUX_PREFIX_CLASSICAL"
 			continue
 		fi
-		local SUB_PKG_INSTALLSIZE
-		SUB_PKG_INSTALLSIZE=$(du -sk . | cut -f 1)
 		# Clean up DEBIAN metadata directory from previous runs to prevent bundling it in data.tar.xz on continued builds.
 		rm -rf DEBIAN
+		# Match Debian's dpkg-gencontrol calculation rather than `du -sk`, which depends on filesystem block/directory allocation.
+		# https://salsa.debian.org/dpkg-team/dpkg/-/blob/1.23.12/scripts/dpkg-gencontrol.pl#L421-451
+		local SUB_PKG_INSTALLSIZE
+		SUB_PKG_INSTALLSIZE=$(find . -mindepth 1 -printf '%y %D:%i %s\n' | awk '
+			$1 == "f" || $1 == "l" { if (!seen[$2]++) s += int(($3 + 1023) / 1024); next }
+			{ s++ }
+			END { print s + 0 }')
 		XZ_OPT="-T$TERMUX_PKG_MAKE_PROCESSES" \
 		tar --sort=name \
 			--mtime="@${SOURCE_DATE_EPOCH}" \
