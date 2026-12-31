@@ -204,6 +204,14 @@ source "$TERMUX_SCRIPTDIR/scripts/build/setup/termux_setup_protobuf.sh"
 # shellcheck source=scripts/build/setup/termux_setup_treesitter.sh
 source "$TERMUX_SCRIPTDIR/scripts/build/setup/termux_setup_treesitter.sh"
 
+# Utility function for OCaml-using packages to setup a host and cross OCaml toolchain.
+# shellcheck source=scripts/build/setup/termux_setup_ocaml.sh
+source "$TERMUX_SCRIPTDIR/scripts/build/setup/termux_setup_ocaml.sh"
+
+# Utility function for opam-using packages to setup a host opam binary.
+# shellcheck source=scripts/build/setup/termux_setup_opam.sh
+source "$TERMUX_SCRIPTDIR/scripts/build/setup/termux_setup_opam.sh"
+
 # Setup variables used by the build. Not to be overridden by packages.
 # shellcheck source=scripts/build/termux_step_setup_variables.sh
 source "$TERMUX_SCRIPTDIR/scripts/build/termux_step_setup_variables.sh"
