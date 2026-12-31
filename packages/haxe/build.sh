@@ -10,12 +10,14 @@ TERMUX_PKG_AUTO_UPDATE=true
 # OCaml is not supported for 32-bit architectures.
 TERMUX_PKG_EXCLUDED_ARCHES="arm, i686"
 TERMUX_PKG_DEPENDS="libuv, neko, openssl, pcre2, zlib"
-TERMUX_PKG_BUILD_DEPENDS="ocaml, opam"
 TERMUX_PKG_BUILD_IN_SRC=true
 
 termux_step_pre_configure() {
 	termux_setup_ocaml
 	termux_setup_opam
+	export OPAMROOT="$TERMUX_PKG_TMPDIR/opam"
+	opam init --yes --disable-sandboxing --no-setup --compiler=ocaml-system
+	eval "$(opam env)"
 	cd "$TERMUX_PKG_SRCDIR" || exit 1
 	opam pin add --yes haxe "$TERMUX_PKG_SRCDIR" --kind=path --no-action
 	opam install --yes haxe --deps-only
