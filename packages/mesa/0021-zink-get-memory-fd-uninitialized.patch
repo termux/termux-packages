@@ -1,0 +1,33 @@
+backport: https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/47746
+
+Don't use an uninitialized fd when the driver's vkGetMemoryFdKHR returns
+VK_SUCCESS without writing it: zink would close an unrelated descriptor.
+
+--- a/src/gallium/drivers/zink/zink_resource.c
++++ b/src/gallium/drivers/zink/zink_resource.c
+@@ -2313,12 +2313,12 @@ zink_resource_get_handle(struct pipe_screen *pscreen,
+          }
+ 
+          VkMemoryGetFdInfoKHR fd_info = {0};
+-         int fd;
++         int fd = -1;
+          fd_info.sType = VK_STRUCTURE_TYPE_MEMORY_GET_FD_INFO_KHR;
+          fd_info.memory = zink_bo_get_mem(obj->bo);
+          fd_info.handleType = VK_EXTERNAL_MEMORY_HANDLE_TYPE_DMA_BUF_BIT_EXT;
+          VkResult result = VKSCR(GetMemoryFdKHR)(screen->dev, &fd_info, &fd);
+-         if (result != VK_SUCCESS) {
++         if (result != VK_SUCCESS || fd < 0) {
+             mesa_loge("ZINK: vkGetMemoryFdKHR failed");
+             return false;
+          }
+--- a/src/gallium/drivers/zink/zink_screen.c
++++ b/src/gallium/drivers/zink/zink_screen.c
+@@ -2538,7 +2538,7 @@ zink_resource_get_dma_buf(struct zink_screen *screen, struct zink_resource *res)
+       fd_info.memory = zink_bo_get_mem(res->obj->bo);
+       fd_info.handleType = VK_EXTERNAL_MEMORY_HANDLE_TYPE_DMA_BUF_BIT_EXT;
+ 
+-      int fd;
++      int fd = -1;
+       if (VKSCR(GetMemoryFdKHR)(screen->dev, &fd_info, &fd) != VK_SUCCESS)
+          return -1;
+ 
