@@ -1,23 +1,37 @@
 --- a/src/calibre/gui2/__init__.py
 +++ b/src/calibre/gui2/__init__.py
-@@ -1531,12 +1531,18 @@ def setup_to_run_webengine() -> None:
+@@ -1600,18 +1600,24 @@ def setup_to_run_webengine() -> None:
      # Allow import of webengine after construction of QApplication on new enough PyQt
      QApplication.setAttribute(Qt.ApplicationAttribute.AA_ShareOpenGLContexts)
      # this import is needed to have Qt call qt_registerDefaultPlatformBackingStoreOpenGLSupport
 -    from qt.core import QOpenGLWidget
-+    try:
-+        from qt.core import QOpenGLWidget
- 
+-
 -    del QOpenGLWidget
 -    from qt.core import QQuickWindow, QSGRendererInterface
+-
+-    # Otherwise Qt chooses the platform default: Direct3D on Windows, Metal on
+-    # macOS and OpenGL on Linux
+-    match qt_graphics_backend():
+-        case 'opengl':
+-            QQuickWindow.setGraphicsApi(QSGRendererInterface.GraphicsApi.OpenGL)
+-        case 'software':
+-            QQuickWindow.setGraphicsApi(QSGRendererInterface.GraphicsApi.Software)
++    try:
++        from qt.core import QOpenGLWidget
++
 +        del QOpenGLWidget
 +    except Exception:
 +        pass
 +    try:
 +        from qt.core import QQuickWindow, QSGRendererInterface
- 
--    QQuickWindow.setGraphicsApi(QSGRendererInterface.GraphicsApi.OpenGL)
-+        QQuickWindow.setGraphicsApi(QSGRendererInterface.GraphicsApi.OpenGL)
++
++        # Otherwise Qt chooses the platform default: Direct3D on Windows, Metal on
++        # macOS and OpenGL on Linux
++        match qt_graphics_backend():
++            case 'opengl':
++                QQuickWindow.setGraphicsApi(QSGRendererInterface.GraphicsApi.OpenGL)
++            case 'software':
++                QQuickWindow.setGraphicsApi(QSGRendererInterface.GraphicsApi.Software)
 +    except Exception:
 +        pass
  
