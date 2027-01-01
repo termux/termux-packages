@@ -3,8 +3,6 @@ Native AOT on linux-bionic, as for Mono. The Native AOT aggregate has no SONAME,
 so Android's linker can't resolve the shims' versioned symbols, and on x86_64
 it needs __tls_get_addr, which bionic only exports from API 29.
 
-diff --git a/src/aspnetcore/eng/Build.props b/src/aspnetcore/eng/Build.props
-index e3e3a5569..aa69a35c3 100644
 --- a/src/aspnetcore/eng/Build.props
 +++ b/src/aspnetcore/eng/Build.props
 @@ -188,7 +188,7 @@
@@ -16,8 +14,6 @@ index e3e3a5569..aa69a35c3 100644
          <!-- Only build the composite R2R runtime pack when we will actually ship it -->
          <DotNetProjects Include="$(RepoRoot)src\Framework\App.Runtime\src\aspnetcore-runtime-composite.proj"
                          Condition=" '$(BuildMainlyReferenceProviders)' != 'true' and '$(TargetOsName)' != 'win' " />
-diff --git a/src/aspnetcore/src/Tools/NativeAot/aspnetcoretools/aspnetcoretools.csproj b/src/aspnetcore/src/Tools/NativeAot/aspnetcoretools/aspnetcoretools.csproj
-index dab280f69..1276dcb47 100644
 --- a/src/aspnetcore/src/Tools/NativeAot/aspnetcoretools/aspnetcoretools.csproj
 +++ b/src/aspnetcore/src/Tools/NativeAot/aspnetcoretools/aspnetcoretools.csproj
 @@ -8,7 +8,7 @@
@@ -29,8 +25,6 @@ index dab280f69..1276dcb47 100644
      <PublishAot Condition="'$(NativeAotSupported)' == 'true'">true</PublishAot>
      <NativeLib>Shared</NativeLib>
      <EnablePreviewFeatures>true</EnablePreviewFeatures>
-diff --git a/src/aspnetcore/src/Tools/dotnet-dev-certs/src/dotnet-dev-certs.csproj b/src/aspnetcore/src/Tools/dotnet-dev-certs/src/dotnet-dev-certs.csproj
-index e856f779b..011b55055 100644
 --- a/src/aspnetcore/src/Tools/dotnet-dev-certs/src/dotnet-dev-certs.csproj
 +++ b/src/aspnetcore/src/Tools/dotnet-dev-certs/src/dotnet-dev-certs.csproj
 @@ -12,7 +12,7 @@
@@ -42,8 +36,6 @@ index e856f779b..011b55055 100644
      <PublishAot>true</PublishAot>
      <RuntimeIdentifiers Condition="'$(DotNetBuild)' != 'true'">$(BundledToolTargetRuntimeIdentifiers)</RuntimeIdentifiers>
      <RuntimeIdentifiers Condition="'$(DotNetBuild)' == 'true'">$(TargetRuntimeIdentifier)</RuntimeIdentifiers>
-diff --git a/src/aspnetcore/src/Tools/dotnet-user-jwts/src/dotnet-user-jwts.csproj b/src/aspnetcore/src/Tools/dotnet-user-jwts/src/dotnet-user-jwts.csproj
-index debfca691..2a88ec58b 100644
 --- a/src/aspnetcore/src/Tools/dotnet-user-jwts/src/dotnet-user-jwts.csproj
 +++ b/src/aspnetcore/src/Tools/dotnet-user-jwts/src/dotnet-user-jwts.csproj
 @@ -13,7 +13,7 @@
@@ -55,8 +47,6 @@ index debfca691..2a88ec58b 100644
      <PublishAot>true</PublishAot>
      <RuntimeIdentifiers Condition="'$(DotNetBuild)' != 'true'">$(BundledToolTargetRuntimeIdentifiers)</RuntimeIdentifiers>
      <RuntimeIdentifiers Condition="'$(DotNetBuild)' == 'true'">$(TargetRuntimeIdentifier)</RuntimeIdentifiers>
-diff --git a/src/aspnetcore/src/Tools/dotnet-user-secrets/src/dotnet-user-secrets.csproj b/src/aspnetcore/src/Tools/dotnet-user-secrets/src/dotnet-user-secrets.csproj
-index be73f302d..08039a703 100644
 --- a/src/aspnetcore/src/Tools/dotnet-user-secrets/src/dotnet-user-secrets.csproj
 +++ b/src/aspnetcore/src/Tools/dotnet-user-secrets/src/dotnet-user-secrets.csproj
 @@ -13,7 +13,7 @@
@@ -68,8 +58,6 @@ index be73f302d..08039a703 100644
      <PublishAot>true</PublishAot>
      <RuntimeIdentifiers Condition="'$(DotNetBuild)' != 'true'">$(BundledToolTargetRuntimeIdentifiers)</RuntimeIdentifiers>
      <RuntimeIdentifiers Condition="'$(DotNetBuild)' == 'true'">$(TargetRuntimeIdentifier)</RuntimeIdentifiers>
-diff --git a/src/sdk/src/Layout/redist/targets/BundledDotnetTools.targets b/src/sdk/src/Layout/redist/targets/BundledDotnetTools.targets
-index bd9241221..fa32732d5 100644
 --- a/src/sdk/src/Layout/redist/targets/BundledDotnetTools.targets
 +++ b/src/sdk/src/Layout/redist/targets/BundledDotnetTools.targets
 @@ -3,13 +3,15 @@
