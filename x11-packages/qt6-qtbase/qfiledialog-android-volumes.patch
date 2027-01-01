@@ -1,0 +1,258 @@
+Show connected USB flash drives (and other Android storage volumes) in the
+sidebar of file dialogs.
+
+--- a/src/widgets/dialogs/qsidebar.cpp
++++ b/src/widgets/dialogs/qsidebar.cpp
+@@ -16,10 +16,124 @@
+ #include <qabstractfileiconprovider.h>
+ #include <qfiledialog.h>
+ 
++#ifdef __ANDROID__
++#include <qfile.h>
++#include <qhash.h>
++#include <qprocess.h>
++#include <qregularexpression.h>
++#include <qsocketnotifier.h>
++#include <android/api-level.h>
++#include <unistd.h>
++#endif
++
+ QT_BEGIN_NAMESPACE
+ 
+ using namespace Qt::StringLiterals;
+ 
++#ifdef __ANDROID__
++static QStringList androidVolumePaths()
++{
++    const auto accessible = [](const QString &path) {
++        return access(QFile::encodeName(path).constData(), R_OK | X_OK) == 0;
++    };
++    QFile mounts(u"/proc/self/mounts"_s);
++    if (!mounts.open(QIODevice::ReadOnly))
++        return {};
++
++    QStringList paths;
++    const QList<QByteArray> lines = mounts.readAll().split('\n');
++    for (const QByteArray &line : lines) {
++        const QString mountpoint = QFile::decodeName(line.split(' ').value(1));
++        QString path;
++        if (mountpoint == "/storage/emulated"_L1) {
++            path = "/storage/emulated/"_L1 + QString::number(getuid() / 100000);
++        } else if (mountpoint.startsWith("/storage/"_L1)) {
++            path = mountpoint;
++        } else if (mountpoint.startsWith("/mnt/media_rw/"_L1)
++                   && !accessible("/storage/"_L1 + mountpoint.section(u'/', -1))) {
++            // A removable volume may also be visible under /storage.
++            path = mountpoint;
++        }
++        if (!path.isEmpty() && accessible(path) && !paths.contains(path))
++            paths.append(path);
++    }
++    return paths;
++}
++
++static QByteArray androidVolumeList()
++{
++    QByteArray parcel;
++#if QT_CONFIG(process)
++    const uint uid = getuid();
++    const uint user = android_get_device_api_level() >= 33 ? uid / 100000 : uid;
++    QProcessEnvironment environment = QProcessEnvironment::systemEnvironment();
++    environment.remove(u"LD_LIBRARY_PATH"_s);
++
++    QProcess service;
++    service.setProcessEnvironment(environment);
++    service.start(u"/system/bin/service"_s,
++                  {u"call"_s, u"mount"_s, u"30"_s, u"i32"_s, QString::number(user),
++                   u"s16"_s, u"@TERMUX_APP_PACKAGE@"_s, u"i32"_s, u"1024"_s});
++    if (!service.waitForFinished(5000))
++        return {};
++
++    static const QRegularExpression dumpLine(u"0x[0-9a-f]+: ((?:[0-9a-f]{8} ?)+)"_s);
++    auto match = dumpLine.globalMatch(QString::fromLatin1(service.readAllStandardOutput()));
++    while (match.hasNext()) {
++        const QStringList words = match.next().captured(1).split(u' ', Qt::SkipEmptyParts);
++        for (const QString &word : words) {
++            const quint32 value = word.toUInt(nullptr, 16);
++            parcel.append(reinterpret_cast<const char *>(&value), sizeof(value));
++        }
++    }
++#endif
++    return parcel;
++}
++
++static QString androidParcelString(const QByteArray &parcel, qsizetype &offset, qsizetype unit)
++{
++    qint32 length = 0;
++    if (offset + 4 > parcel.size())
++        return {};
++    memcpy(&length, parcel.constData() + offset, sizeof(length));
++    if (length <= 0 || length > (parcel.size() - offset - 4) / unit)
++        return {};
++    const char *data = parcel.constData() + offset + 4;
++    offset += 4 + (((length + 1) * unit + 3) & ~qsizetype(3));
++    return unit == 1 ? QString::fromUtf8(data, length)
++                     : QString::fromUtf16(reinterpret_cast<const char16_t *>(data), length);
++}
++
++// The volume description is the first string following its path, in every Parcel layout of StorageVolume.
++static QString androidFindVolumeLabel(const QByteArray &parcel, const QString &path)
++{
++    for (qsizetype unit = 1; unit <= 2; ++unit) {
++        for (qsizetype start = 0; start + 4 <= parcel.size(); start += 4) {
++            qsizetype offset = start;
++            if (androidParcelString(parcel, offset, unit) != path)
++                continue;
++            QString label = androidParcelString(parcel, offset, unit);
++            if (label == path)
++                label = androidParcelString(parcel, offset, unit);
++            return label;
++        }
++    }
++    return {};
++}
++
++static QString androidVolumeLabel(const QString &path)
++{
++    static QHash<QString, QString> labels;
++    QString label = labels.value(path);
++    if (label.isEmpty()) {
++        label = androidFindVolumeLabel(androidVolumeList(), path);
++        if (!label.isEmpty())
++            labels.insert(path, label);
++    }
++    return label.isEmpty() ? path.section(u'/', -1) : label;
++}
++#endif
++
+ void QSideBarDelegate::initStyleOption(QStyleOptionViewItem *option,
+                                          const QModelIndex &index) const
+ {
+@@ -30,6 +144,13 @@ void QSideBarDelegate::initStyleOption(QStyleOptionViewItem *option,
+         if (!qvariant_cast<bool>(value))
+             option->state &= ~QStyle::State_Enabled;
+     }
++#ifdef __ANDROID__
++    const QString label = index.data(QUrlModel::VolumeLabelRole).toString();
++    if (!label.isEmpty()) {
++        option->text = label;
++        option->icon = QIcon::fromTheme(u"drive-harddisk"_s, option->icon);
++    }
++#endif
+ }
+ 
+ /*!
+@@ -220,8 +341,39 @@ void QUrlModel::setUrls(const QList<QUrl> &list)
+     invalidUrls.clear();
+     watching.clear();
+     addUrls(list, 0);
++#ifdef __ANDROID__
++    updateVolumes();
++#endif
+ }
+ 
++#ifdef __ANDROID__
++/*!
++    Keeps an entry per accessible Android storage volume at the end of the list.
++    These entries are not part of urls().
++*/
++void QUrlModel::updateVolumes()
++{
++    for (int i = rowCount() - 1; i >= 0; --i) {
++        if (index(i, 0).data(VolumeLabelRole).isValid())
++            removeRow(i);
++    }
++
++    const QStringList paths = androidVolumePaths();
++    const QList<QUrl> existing = urls();
++    for (const QString &path : paths) {
++        const QUrl url = QUrl::fromLocalFile(path);
++        const QModelIndex dirIndex = fileSystemModel->index(path);
++        if (existing.contains(url) || !fileSystemModel->isDir(dirIndex))
++            continue;
++        const int row = rowCount();
++        insertRows(row, 1);
++        setData(index(row, 0), androidVolumeLabel(path), VolumeLabelRole);
++        setUrl(index(row, 0), url, dirIndex);
++        watching.append({dirIndex, path});
++    }
++}
++#endif
++
+ /*!
+     Add urls \a list into the list at \a row.  If move then movie
+     existing ones to row.
+@@ -275,8 +427,13 @@ QList<QUrl> QUrlModel::urls() const
+     QList<QUrl> list;
+     const int numRows = rowCount();
+     list.reserve(numRows);
+-    for (int i = 0; i < numRows; ++i)
++    for (int i = 0; i < numRows; ++i) {
++#ifdef __ANDROID__
++        if (data(index(i, 0), VolumeLabelRole).isValid())
++            continue;
++#endif
+         list.append(data(index(i, 0), UrlRole).toUrl());
++    }
+     return list;
+ }
+ 
+@@ -389,6 +546,14 @@ void QSidebar::setModelAndUrls(QFileSystemModel *model, const QList<QUrl> &newUr
+ #endif
+     urlModel->setUrls(newUrls);
+     setCurrentIndex(this->model()->index(0,0));
++#ifdef __ANDROID__
++    // The kernel reports changes of the mount table as an exceptional condition.
++    auto *mounts = new QFile(u"/proc/self/mounts"_s, this);
++    if (mounts->open(QIODevice::ReadOnly)) {
++        auto *notifier = new QSocketNotifier(mounts->handle(), QSocketNotifier::Exception, this);
++        connect(notifier, &QSocketNotifier::activated, urlModel, &QUrlModel::updateVolumes);
++    }
++#endif
+ }
+ 
+ QSidebar::~QSidebar()
+@@ -442,6 +607,10 @@ void QSidebar::showContextMenu(const QPoint &position)
+         QAction *action = new QAction(QFileDialog::tr("Remove"), this);
+         if (indexAt(position).data(QUrlModel::UrlRole).toUrl().path().isEmpty())
+             action->setEnabled(false);
++#ifdef __ANDROID__
++        if (indexAt(position).data(QUrlModel::VolumeLabelRole).isValid())
++            action->setEnabled(false);
++#endif
+         connect(action, &QAction::triggered, this, &QSidebar::removeEntry);
+         actions.append(action);
+     }
+@@ -462,6 +631,10 @@ void QSidebar::removeEntry()
+     // invalidate the indexes in "idxs"
+     const QList<QPersistentModelIndex> persIndexes(idxs.cbegin(), idxs.cend());
+     for (const QPersistentModelIndex &persistent : persIndexes) {
++#ifdef __ANDROID__
++        if (persistent.data(QUrlModel::VolumeLabelRole).isValid())
++            continue;
++#endif
+         if (!persistent.data(QUrlModel::UrlRole).toUrl().path().isEmpty())
+             model()->removeRow(persistent.row());
+     }
+--- a/src/widgets/dialogs/qsidebar_p.h
++++ b/src/widgets/dialogs/qsidebar_p.h
+@@ -44,7 +44,8 @@ class Q_AUTOTEST_EXPORT QUrlModel : public QStandardItemModel
+ public:
+     enum Roles {
+         UrlRole = Qt::UserRole + 1,
+-        EnabledRole = Qt::UserRole + 2
++        EnabledRole = Qt::UserRole + 2,
++        VolumeLabelRole = Qt::UserRole + 3
+     };
+ 
+     QUrlModel(QObject *parent = nullptr);
+@@ -63,6 +64,9 @@ public:
+     void addUrls(const QList<QUrl> &urls, int row = -1, bool move = true);
+     QList<QUrl> urls() const;
+     void setFileSystemModel(QFileSystemModel *model);
++#ifdef __ANDROID__
++    void updateVolumes();
++#endif
+     bool showFullPath;
+ 
+ private Q_SLOTS:
