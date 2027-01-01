@@ -1,8 +1,6 @@
 Revert https://github.com/dotnet/runtime/commit/da5bd2bc91c78a457c4bf28c09759f368e0f3238
 Workaround https://github.com/dotnet/runtime/issues/111071
 
-diff --git a/src/runtime/docs/design/features/host-runtime-information.md b/src/runtime/docs/design/features/host-runtime-information.md
-index b42102930..e6557a1e0 100644
 --- a/src/runtime/docs/design/features/host-runtime-information.md
 +++ b/src/runtime/docs/design/features/host-runtime-information.md
 @@ -88,16 +88,10 @@ List of directory paths corresponding to shared store paths and additional probi
@@ -22,8 +20,6 @@ index b42102930..e6557a1e0 100644
  Hex string representation of a function pointer. It is set when running a self-contained single-file application. The function is called by the runtime to check for redirected p/invokes. The expected signature is defined as `PInvokeOverrideFn` in [`coreclrhost.h`](/src/coreclr/hosts/inc/coreclrhost.h) and [`mono-private-unstable-types.h`](/src/native/public/mono/metadata/details/mono-private-unstable-types.h).
 -
 -**.NET 9 and above** This property is no longer set by the host. `host_runtime_contract.pinvoke_override` is set when running a self-contained single-file application.
-diff --git a/src/runtime/src/coreclr/dlls/mscoree/exports.cpp b/src/runtime/src/coreclr/dlls/mscoree/exports.cpp
-index 151542344..71aae1573 100644
 --- a/src/runtime/src/coreclr/dlls/mscoree/exports.cpp
 +++ b/src/runtime/src/coreclr/dlls/mscoree/exports.cpp
 @@ -136,6 +136,7 @@ static void ConvertConfigPropertiesToUnicode(
@@ -71,8 +67,6 @@ index 151542344..71aae1573 100644
      if (hostContract != nullptr)
      {
          HostInformation::SetContract(hostContract);
-diff --git a/src/runtime/src/coreclr/vm/ceemain.cpp b/src/runtime/src/coreclr/vm/ceemain.cpp
-index 4be75dc91..bb1f922fd 100644
 --- a/src/runtime/src/coreclr/vm/ceemain.cpp
 +++ b/src/runtime/src/coreclr/vm/ceemain.cpp
 @@ -228,12 +228,13 @@ extern "C" HRESULT __cdecl CorDBGetInterface(DebugInterface** rcInterface);
@@ -90,8 +84,6 @@ index 4be75dc91..bb1f922fd 100644
  #endif
  
  // Remember how the last startup of EE went.
-diff --git a/src/runtime/src/mono/mono/mini/monovm.c b/src/runtime/src/mono/mono/mini/monovm.c
-index 9d9b1ae39..7541bc315 100644
 --- a/src/runtime/src/mono/mono/mini/monovm.c
 +++ b/src/runtime/src/mono/mono/mini/monovm.c
 @@ -15,8 +15,6 @@
@@ -150,8 +142,6 @@ index 9d9b1ae39..7541bc315 100644
  	return TRUE;
  }
  
-diff --git a/src/runtime/src/native/corehost/apphost/static/CMakeLists.txt b/src/runtime/src/native/corehost/apphost/static/CMakeLists.txt
-index 7187162d6..cb2420489 100644
 --- a/src/runtime/src/native/corehost/apphost/static/CMakeLists.txt
 +++ b/src/runtime/src/native/corehost/apphost/static/CMakeLists.txt
 @@ -36,6 +36,7 @@ set(HEADERS
@@ -162,8 +152,6 @@ index 7187162d6..cb2420489 100644
  # TODO: https://github.com/dotnet/runtime/issues/111523
  if (NOT CLR_CMAKE_TARGET_ANDROID)
      add_compile_definitions(NATIVE_LIBS_EMBEDDED)
-diff --git a/src/runtime/src/native/corehost/host_runtime_contract.h b/src/runtime/src/native/corehost/host_runtime_contract.h
-index 65bc3c746..1c93b192e 100644
 --- a/src/runtime/src/native/corehost/host_runtime_contract.h
 +++ b/src/runtime/src/native/corehost/host_runtime_contract.h
 @@ -19,6 +19,7 @@
@@ -174,8 +162,6 @@ index 65bc3c746..1c93b192e 100644
  #define HOST_PROPERTY_NATIVE_DLL_SEARCH_DIRECTORIES "NATIVE_DLL_SEARCH_DIRECTORIES"
  #define HOST_PROPERTY_PINVOKE_OVERRIDE "PINVOKE_OVERRIDE"
  #define HOST_PROPERTY_PLATFORM_RESOURCE_ROOTS "PLATFORM_RESOURCE_ROOTS"
-diff --git a/src/runtime/src/native/corehost/hostpolicy/coreclr.cpp b/src/runtime/src/native/corehost/hostpolicy/coreclr.cpp
-index 8f71aa18c..a2d436f47 100644
 --- a/src/runtime/src/native/corehost/hostpolicy/coreclr.cpp
 +++ b/src/runtime/src/native/corehost/hostpolicy/coreclr.cpp
 @@ -165,6 +165,9 @@ namespace
@@ -188,8 +174,6 @@ index 8f71aa18c..a2d436f47 100644
      };
  
      static_assert((sizeof(PropertyNameMapping) / sizeof(*PropertyNameMapping)) == static_cast<size_t>(common_property::Last), "Invalid property count");
-diff --git a/src/runtime/src/native/corehost/hostpolicy/coreclr.h b/src/runtime/src/native/corehost/hostpolicy/coreclr.h
-index 1ee29ba7e..c007e67fe 100644
 --- a/src/runtime/src/native/corehost/hostpolicy/coreclr.h
 +++ b/src/runtime/src/native/corehost/hostpolicy/coreclr.h
 @@ -64,6 +64,9 @@ enum class common_property
@@ -202,8 +186,6 @@ index 1ee29ba7e..c007e67fe 100644
      // Sentinel value - new values should be defined above
      Last
  };
-diff --git a/src/runtime/src/native/corehost/hostpolicy/hostpolicy_context.cpp b/src/runtime/src/native/corehost/hostpolicy/hostpolicy_context.cpp
-index e51347221..b6715c2fa 100644
 --- a/src/runtime/src/native/corehost/hostpolicy/hostpolicy_context.cpp
 +++ b/src/runtime/src/native/corehost/hostpolicy/hostpolicy_context.cpp
 @@ -343,6 +343,44 @@ int hostpolicy_context_t::initialize(const hostpolicy_init_t &hostpolicy_init, c
