@@ -2,10 +2,10 @@ TERMUX_PKG_HOMEPAGE=https://gmic.eu
 TERMUX_PKG_DESCRIPTION="Full-featured framework for image processing"
 TERMUX_PKG_LICENSE="CeCILL-2.1"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="4.1.1"
+TERMUX_PKG_VERSION="4.1.2"
 # https://gmic.eu/files/source/gmic_$TERMUX_PKG_VERSION.tar.gz
 TERMUX_PKG_SRCURL="https://github.com/GreycLab/gmic/releases/download/v.${TERMUX_PKG_VERSION}/gmic_${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=75edac80b2ea682612fb59f746f27a699e63ea478a0ab4cc35548922508a53cc
+TERMUX_PKG_SHA256=9075280d46a768c8416adb5273533e836de6a824d219a32d0bb7f03112c709ee
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_DEPENDS="fftw, imath, libc++, libcurl, libjpeg-turbo, libpng, libtiff, libx11, openexr, zlib"
 TERMUX_PKG_BUILD_DEPENDS="graphicsmagick"
