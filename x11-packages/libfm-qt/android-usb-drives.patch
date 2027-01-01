@@ -1,0 +1,40 @@
+Needed to display connected USB flash drives: apps cannot unmount them, so no
+eject icon or "Unmount" menu item is shown.
+
+--- a/src/placesmodel.cpp
++++ b/src/placesmodel.cpp
+@@ -123,7 +123,7 @@ PlacesModel::PlacesModel(QObject* parent):
+                 }
+                 else {
+                     PlacesModelItem* item = new PlacesModelMountItem(mount);
+-                    QStandardItem* eject_btn = new QStandardItem(ejectIcon_, QString());
++                    QStandardItem* eject_btn = g_mount_can_unmount(mount) ? new QStandardItem(ejectIcon_, QString()) : new QStandardItem();
+                     devicesRoot->appendRow(QList<QStandardItem*>() << item << eject_btn);
+                 }
+             }
+@@ -370,7 +370,7 @@ void PlacesModel::onMountAdded(GVolumeMonitor* /*monitor*/, GMount* mount, Place
+          * signals and added a device more than one. So, make a sanity check here. */
+         if(!item) {
+             item = new PlacesModelMountItem(mount);
+-            QStandardItem* eject_btn = new QStandardItem(pThis->ejectIcon_, QString());
++            QStandardItem* eject_btn = g_mount_can_unmount(mount) ? new QStandardItem(pThis->ejectIcon_, QString()) : new QStandardItem();
+             pThis->devicesRoot->appendRow(QList<QStandardItem*>() << item << eject_btn);
+         }
+     }
+--- a/src/placesview.cpp
++++ b/src/placesview.cpp
+@@ -681,9 +681,11 @@ void PlacesView::contextMenuEvent(QContextMenuEvent* event) {
+             break;
+         }
+         case PlacesModelItem::Mount: {
+-            action = new PlacesModel::ItemAction(item->index(), tr("Unmount"), menu);
+-            connect(action, &QAction::triggered, this, &PlacesView::onUnmountMount);
+-            menu->addAction(action);
++            if(g_mount_can_unmount(static_cast<PlacesModelMountItem*>(item)->mount())) {
++                action = new PlacesModel::ItemAction(item->index(), tr("Unmount"), menu);
++                connect(action, &QAction::triggered, this, &PlacesView::onUnmountMount);
++                menu->addAction(action);
++            }
+             break;
+         }
+         }
