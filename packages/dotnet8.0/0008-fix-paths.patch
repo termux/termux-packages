@@ -9,6 +9,17 @@
  #else
                  // We should never get here. This would be a net35 task host running on unix.
                  ErrorUtilities.ThrowInternalError("Task host used on unix in retrieving the pipe name.");
+--- a/src/roslyn/src/Compilers/Shared/NamedPipeUtil.cs
++++ b/src/roslyn/src/Compilers/Shared/NamedPipeUtil.cs
+@@ -31,7 +31,7 @@ private static string GetPipeNameOrPath(string pipeName)
+                 // can be quite long, leaving very little room for the actual pipe name. Fortunately,
+                 // '/tmp' is mandated by POSIX to always be a valid temp directory, so we can use that
+                 // instead.
+-                return Path.Combine("/tmp", pipeName);
++                return Path.Combine("@TERMUX_PREFIX@/tmp", pipeName);
+             }
+             else
+             {
 --- a/src/runtime/src/coreclr/debug/createdump/createdumpmain.cpp
 +++ b/src/runtime/src/coreclr/debug/createdump/createdumpmain.cpp
 @@ -7,7 +7,7 @@
@@ -22,7 +33,7 @@
  
 --- a/src/runtime/src/coreclr/debug/createdump/createdumppal.cpp
 +++ b/src/runtime/src/coreclr/debug/createdump/createdumppal.cpp
-@@ -142,7 +142,7 @@ QueryPerformanceFrequency(
+@@ -143,7 +143,7 @@ QueryPerformanceFrequency(
      return TRUE;
  }
  
@@ -198,7 +209,7 @@
          // These are expected in environments without time zone globalization data
 --- a/src/runtime/src/libraries/System.Security.Cryptography/src/System/Security/Cryptography/X509Certificates/OpenSslCachedSystemStoreProvider.cs
 +++ b/src/runtime/src/libraries/System.Security.Cryptography/src/System/Security/Cryptography/X509Certificates/OpenSslCachedSystemStoreProvider.cs
-@@ -177,7 +177,7 @@ private static Tuple<SafeX509StackHandle, SafeX509StackHandle> LoadMachineStores
+@@ -180,7 +180,7 @@ private static Tuple<SafeX509StackHandle, SafeX509StackHandle> LoadMachineStores
  
              if (firstLoad && !hasStoreData && s_defaultRootDir)
              {
@@ -273,7 +284,7 @@
  $graph->plot(\@data);
 --- a/src/runtime/src/native/corehost/hostmisc/pal.unix.cpp
 +++ b/src/runtime/src/native/corehost/hostmisc/pal.unix.cpp
-@@ -416,7 +416,7 @@ bool pal::get_global_dotnet_dirs(std::vector<pal::string_t>* recv)
+@@ -421,7 +421,7 @@ bool pal::get_global_dotnet_dirs(std::vector<pal::string_t>* recv)
  
  pal::string_t pal::get_dotnet_self_registered_config_location(pal::architecture arch)
  {
@@ -282,7 +293,7 @@
  
      //  ***Used only for testing***
      pal::string_t environment_install_location_override;
-@@ -592,7 +592,7 @@ bool pal::get_default_installation_dir_for_arch(pal::architecture arch, pal::str
+@@ -597,7 +597,7 @@ bool pal::get_default_installation_dir_for_arch(pal::architecture arch, pal::str
      }
  #endif
  #else
@@ -291,7 +302,7 @@
  #endif
      return true;
  }
-@@ -797,7 +797,7 @@ pal::string_t normalize_linux_rid(pal::string_t rid)
+@@ -802,7 +802,7 @@ pal::string_t normalize_linux_rid(pal::string_t rid)
  pal::string_t pal::get_current_os_rid_platform()
  {
      pal::string_t ridOS;
