@@ -1,0 +1,254 @@
+Show connected USB flash drives (and other Android storage volumes) in file
+managers, named by their volume labels. Apps cannot unmount these volumes, and
+internal storage opens in the current user's directory.
+
+--- a/gio/gunixmount.c
++++ b/gio/gunixmount.c
+@@ -168,6 +168,16 @@ g_unix_mount_get_root (GMount *mount)
+ {
+   GUnixMount *unix_mount = G_UNIX_MOUNT (mount);
+ 
++#ifdef __ANDROID__
++  if (strcmp (unix_mount->mount_path, "/storage/emulated") == 0)
++    {
++      char *path = g_strdup_printf ("%s/%u", unix_mount->mount_path, getuid () / 100000);
++      GFile *file = g_file_new_for_path (path);
++      g_free (path);
++      return file;
++    }
++#endif
++
+   return g_file_new_for_path (unix_mount->mount_path);
+ }
+ 
+@@ -233,6 +243,11 @@ g_unix_mount_get_volume (GMount *mount)
+ static gboolean
+ g_unix_mount_can_unmount (GMount *mount)
+ {
++#ifdef __ANDROID__
++  if (g_str_has_prefix (G_UNIX_MOUNT (mount)->mount_path, "/mnt/media_rw/") ||
++      g_str_has_prefix (G_UNIX_MOUNT (mount)->mount_path, "/storage/"))
++    return FALSE;
++#endif
+   return TRUE;
+ }
+ 
+--- a/gio/gunixmounts.c
++++ b/gio/gunixmounts.c
+@@ -23,6 +23,9 @@
+  */
+ 
+ #include <mntent.h>
++#ifdef __ANDROID__
++#include <android/api-level.h>
++#endif
+ 
+ /* Prologue {{{1 */
+ 
+@@ -660,7 +663,12 @@ _g_unix_mounts_get_from_file (const char *table_path,
+        */
+       if (mntent->mnt_fsname != NULL &&
+ 	  mntent->mnt_fsname[0] == '/' &&
+-	  g_hash_table_lookup (mounts_hash, mntent->mnt_fsname))
++	  g_hash_table_lookup (mounts_hash, mntent->mnt_fsname)
++#ifdef __ANDROID__
++	  /* Every storage volume is also mounted under /mnt with the same device. */
++	  && !g_str_has_prefix (mntent->mnt_dir, "/storage/")
++#endif
++	  )
+         continue;
+ 
+       if (g_strcmp0 (mntent->mnt_fsname, "/dev/root") == 0)
+@@ -3500,6 +3508,138 @@ g_unix_mount_guess_name (GUnixMountEntry *mount_entry)
+   return g_unix_mount_entry_guess_name (mount_entry);
+ }
+ 
++#ifdef __ANDROID__
++static gsize
++android_parcel_string_size (gsize length, gsize unit)
++{
++  return 4 + (((length + 1) * unit + 3) & ~(gsize) 3);
++}
++
++static gchar *
++android_parcel_read_string (const GByteArray *parcel, gsize *offset, gsize unit)
++{
++  gint32 length;
++  const guint8 *data;
++  gchar *string;
++
++  if (*offset + 4 > parcel->len)
++    return NULL;
++
++  memcpy (&length, parcel->data + *offset, 4);
++  if (length <= 0 || (gsize) length > (parcel->len - *offset - 4) / unit)
++    return NULL;
++
++  data = parcel->data + *offset + 4;
++  if (unit == 1)
++    string = g_strndup ((const gchar *) data, length);
++  else
++    {
++      gunichar2 *utf16 = g_new (gunichar2, length);
++      memcpy (utf16, data, length * 2);
++      string = g_utf16_to_utf8 (utf16, length, NULL, NULL, NULL);
++      g_free (utf16);
++    }
++
++  *offset += android_parcel_string_size (length, unit);
++  return string;
++}
++
++static GByteArray *
++android_get_volume_list (void)
++{
++  uid_t uid = getuid ();
++  gchar *user = g_strdup_printf ("%u", android_get_device_api_level () >= 33 ? uid / 100000 : uid);
++  const gchar *argv[] = { "/system/bin/service", "call", "mount", "30", "i32", user,
++                          "s16", "@TERMUX_APP_PACKAGE@", "i32", "1024", NULL };
++  gchar **envp = g_environ_unsetenv (g_get_environ (), "LD_LIBRARY_PATH");
++  gchar *output = NULL;
++  GByteArray *parcel = g_byte_array_new ();
++
++  if (g_spawn_sync (NULL, (gchar **) argv, envp, G_SPAWN_STDERR_TO_DEV_NULL,
++                    NULL, NULL, &output, NULL, NULL, NULL))
++    {
++      gchar **lines = g_strsplit (output, "\n", -1);
++
++      for (gsize i = 0; lines[i] != NULL; i++)
++        {
++          const gchar *word = strstr (lines[i], "0x");
++          word = word != NULL ? strchr (word, ':') : NULL;
++
++          while (word != NULL && word[1] == ' ' && g_ascii_isxdigit (word[2]))
++            {
++              gchar *end;
++              guint32 value = GUINT32_TO_LE (strtoul (word + 2, &end, 16));
++              g_byte_array_append (parcel, (const guint8 *) &value, 4);
++              word = *end == ' ' ? end - 1 : NULL;
++            }
++        }
++
++      g_strfreev (lines);
++    }
++
++  g_free (output);
++  g_strfreev (envp);
++  g_free (user);
++  return parcel;
++}
++
++/* The volume description is the first string following its path, in every
++ * Parcel layout of StorageVolume. */
++static gchar *
++android_find_volume_label (const GByteArray *parcel, const gchar *path)
++{
++  for (gsize unit = 1; unit <= 2; unit++)
++    for (gsize start = 0; start + 4 <= parcel->len; start += 4)
++      {
++        gsize offset = start;
++        gchar *string = android_parcel_read_string (parcel, &offset, unit);
++        gboolean found = g_strcmp0 (string, path) == 0;
++
++        g_free (string);
++        if (!found)
++          continue;
++
++        string = android_parcel_read_string (parcel, &offset, unit);
++        if (g_strcmp0 (string, path) == 0)
++          {
++            g_free (string);
++            string = android_parcel_read_string (parcel, &offset, unit);
++          }
++        return string;
++      }
++
++  return NULL;
++}
++
++static gchar *
++android_volume_label (const gchar *path)
++{
++  static GHashTable *labels = NULL;
++  G_LOCK_DEFINE_STATIC (labels);
++  gchar *label;
++
++  G_LOCK (labels);
++
++  if (labels == NULL)
++    labels = g_hash_table_new (g_str_hash, g_str_equal);
++
++  label = g_strdup (g_hash_table_lookup (labels, path));
++  if (label == NULL)
++    {
++      GByteArray *parcel = android_get_volume_list ();
++
++      label = android_find_volume_label (parcel, path);
++      if (label != NULL)
++        g_hash_table_insert (labels, g_strdup (path), g_strdup (label));
++      g_byte_array_unref (parcel);
++    }
++
++  G_UNLOCK (labels);
++
++  return label;
++}
++#endif
++
+ /**
+  * g_unix_mount_entry_guess_name:
+  * @mount_entry: a [struct@GioUnix.MountEntry]
+@@ -3516,6 +3656,24 @@ g_unix_mount_entry_guess_name (GUnixMountEntry *mount_entry)
+ {
+   char *name;
+ 
++#ifdef __ANDROID__
++  if (strcmp (mount_entry->mount_path, "/storage/emulated") == 0)
++    {
++      char *path = g_strdup_printf ("/storage/emulated/%u", getuid () / 100000);
++      name = android_volume_label (path);
++      g_free (path);
++      if (name != NULL)
++        return name;
++    }
++  else if (g_str_has_prefix (mount_entry->mount_path, "/mnt/media_rw/") ||
++           g_str_has_prefix (mount_entry->mount_path, "/storage/"))
++    {
++      name = android_volume_label (mount_entry->mount_path);
++      if (name != NULL)
++        return name;
++    }
++#endif
++
+   if (strcmp (mount_entry->mount_path, "/") == 0)
+     name = g_strdup (_("Filesystem root"));
+   else
+@@ -3721,6 +3879,28 @@ g_unix_mount_entry_guess_should_display (GUnixMountEntry *mount_entry)
+       if (g_strstr_len (mount_path, -1, "/.") != NULL)
+         return FALSE;
+ 
++#ifdef __ANDROID__
++      if (strcmp (mount_path, "/storage/emulated") == 0)
++        {
++          char *path = g_strdup_printf ("%s/%u", mount_path, getuid () / 100000);
++          gboolean accessible = g_access (path, R_OK|X_OK) == 0;
++          g_free (path);
++          return accessible;
++        }
++
++      if (g_str_has_prefix (mount_path, "/storage/"))
++        return g_access (mount_path, R_OK|X_OK) == 0;
++
++      /* A removable volume may also be visible under /storage. */
++      if (g_str_has_prefix (mount_path, "/mnt/media_rw/"))
++        {
++          char *path = g_strconcat ("/storage/", mount_path + strlen ("/mnt/media_rw/"), NULL);
++          gboolean duplicate = g_access (path, R_OK|X_OK) == 0;
++          g_free (path);
++          return !duplicate && g_access (mount_path, R_OK|X_OK) == 0;
++        }
++#endif
++
+       /* Check /run/media/$USER/. If running as root, display any mounts below
+        * /run/media/. */
+       if (running_as_root)
