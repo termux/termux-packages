@@ -3,39 +3,22 @@ TERMUX_PKG_DESCRIPTION="A modular cross-platform audio player"
 TERMUX_PKG_LICENSE="ZLIB, GPL-2.0, LGPL-2.1, BSD 3-Clause, MIT"
 TERMUX_PKG_LICENSE_FILE="COPYING"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="1.10.4"
+TERMUX_PKG_VERSION="1.11.0"
 TERMUX_PKG_SRCURL="https://downloads.sourceforge.net/deadbeef/Builds/${TERMUX_PKG_VERSION}/linux/deadbeef-${TERMUX_PKG_VERSION}.tar.bz2"
-TERMUX_PKG_SHA256=9c6a6ed21b2cd524019f8f6db5a3a798b993e3353cab33e04817d795299864f0
+TERMUX_PKG_SHA256=c706596af2155ac00a3afab5ce543383e2adf12af40b82605d4ed0294683ec17
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_DEPENDS="atk, dbus, ffmpeg, gdk-pixbuf, glib, gtk3, harfbuzz, libblocksruntime, libc++, libcairo, libcurl, libdispatch, libflac, libiconv, libjansson, libmad, libogg, libsamplerate, libsndfile, libvorbis, libwavpack, libx11, libzip, libmpg123, opusfile, pango, pulseaudio, zlib"
 TERMUX_PKG_EXTRA_CONFIGURE_ARGS="
-ax_cv_c_flags__msse2=no
---disable-ffap
---disable-gtk2
---disable-sid
+-Dffap=disabled
+-Dgtk2=disabled
+-Dsid=disabled
 "
 
 termux_step_pre_configure() {
-	autoreconf -fi
-
-	CPPFLAGS+=" -Wno-implicit-function-declaration -D_FILE_OFFSET_BITS=64"
-
-	# ERROR: ./lib/deadbeef/adplug.so contains undefined symbols: __extendsftf2
-	local _libgcc_file="$($CC -print-libgcc-file-name)"
-	local _libgcc_path="$(dirname $_libgcc_file)"
-	local _libgcc_name="$(basename $_libgcc_file)"
-	LDFLAGS+=" -lm -L$_libgcc_path -l:$_libgcc_name"
-
-	rm -rf intl
-	mkdir -p intl
-	cat > intl/Makefile.in <<-EOF
-		all:
-		install:
-	EOF
-}
-
-termux_step_post_configure() {
-	echo '!<arch>' >> intl/libintl.a
+	# for strtok
+	CPPFLAGS+=" -Wno-deprecated-declarations"
+	# for roundf in 32 bit
+	LDFLAGS+=" -lm"
 }
 
 termux_step_post_make_install() {
