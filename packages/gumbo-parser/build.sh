@@ -3,9 +3,9 @@ TERMUX_PKG_DESCRIPTION="An HTML5 parsing library"
 TERMUX_PKG_LICENSE="Apache-2.0"
 TERMUX_PKG_MAINTAINER="@termux"
 # Revbump revdeps after updating
-TERMUX_PKG_VERSION=0.14.1
+TERMUX_PKG_VERSION="0.14.2"
 TERMUX_PKG_SRCURL="https://codeberg.org/gumbo-parser/gumbo-parser/archive/$TERMUX_PKG_VERSION.tar.gz"
-TERMUX_PKG_SHA256=ba5d13b9b508ec693613b3b61518163aced38f8e885f7e28dc047348a4e61365
+TERMUX_PKG_SHA256=69a9b706da7f0f66b646d4a6e115d33bf99ae208c18ce12029eded6d44e19e65
 TERMUX_PKG_AUTO_UPDATE=true
 
 termux_step_post_get_source() {
