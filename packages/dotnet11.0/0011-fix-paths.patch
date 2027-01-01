@@ -1,5 +1,3 @@
-diff --git a/src/msbuild/src/Framework/BackEnd/NamedPipeUtil.cs b/src/msbuild/src/Framework/BackEnd/NamedPipeUtil.cs
-index 987a9d4eb..6e9b54dd9 100644
 --- a/src/msbuild/src/Framework/BackEnd/NamedPipeUtil.cs
 +++ b/src/msbuild/src/Framework/BackEnd/NamedPipeUtil.cs
 @@ -28,7 +28,7 @@ internal static class NamedPipeUtil
@@ -11,8 +9,6 @@ index 987a9d4eb..6e9b54dd9 100644
          }
          else
          {
-diff --git a/src/msbuild/src/Framework/MultiThreadedTaskEnvironmentDriver.cs b/src/msbuild/src/Framework/MultiThreadedTaskEnvironmentDriver.cs
-index c0b1fa779..d5abc0480 100644
 --- a/src/msbuild/src/Framework/MultiThreadedTaskEnvironmentDriver.cs
 +++ b/src/msbuild/src/Framework/MultiThreadedTaskEnvironmentDriver.cs
 @@ -100,7 +100,7 @@ namespace Microsoft.Build.Framework
@@ -24,8 +20,6 @@ index c0b1fa779..d5abc0480 100644
              }
  
              // .NET uses GetTempPath2W when that export exists. It changes the result only for SYSTEM processes.
-diff --git a/src/msbuild/src/Shared/NamedPipeUtil.cs b/src/msbuild/src/Shared/NamedPipeUtil.cs
-index b62192b44..b122a02e3 100644
 --- a/src/msbuild/src/Shared/NamedPipeUtil.cs
 +++ b/src/msbuild/src/Shared/NamedPipeUtil.cs
 @@ -31,7 +31,7 @@ namespace Microsoft.Build.Shared
@@ -37,8 +31,17 @@ index b62192b44..b122a02e3 100644
              }
              else
              {
-diff --git a/src/runtime/src/coreclr/debug/createdump/createdumpmain.cpp b/src/runtime/src/coreclr/debug/createdump/createdumpmain.cpp
-index 68e5f6929..f1e1310bb 100644
+--- a/src/roslyn/src/Compilers/Shared/NamedPipeUtil.cs
++++ b/src/roslyn/src/Compilers/Shared/NamedPipeUtil.cs
+@@ -33,7 +33,7 @@ private static string GetPipeNameOrPath(string pipeName)
+                 // can be quite long, leaving very little room for the actual pipe name. Fortunately,
+                 // '/tmp' is mandated by POSIX to always be a valid temp directory, so we can use that
+                 // instead.
+-                return Path.Combine("/tmp", pipeName);
++                return Path.Combine("@TERMUX_PREFIX@/tmp", pipeName);
+             }
+             else
+             {
 --- a/src/runtime/src/coreclr/debug/createdump/createdumpmain.cpp
 +++ b/src/runtime/src/coreclr/debug/createdump/createdumpmain.cpp
 @@ -8,7 +8,7 @@
@@ -50,8 +53,6 @@ index 68e5f6929..f1e1310bb 100644
  #define DEFAULT_DUMP_TEMPLATE "coredump.%p"
  #endif
  
-diff --git a/src/runtime/src/coreclr/debug/createdump/createdumppal.cpp b/src/runtime/src/coreclr/debug/createdump/createdumppal.cpp
-index b58df0132..7b245b5f9 100644
 --- a/src/runtime/src/coreclr/debug/createdump/createdumppal.cpp
 +++ b/src/runtime/src/coreclr/debug/createdump/createdumppal.cpp
 @@ -96,7 +96,7 @@ UninitializePAL(
@@ -63,8 +64,6 @@ index b58df0132..7b245b5f9 100644
  
  DWORD
  PALAPI
-diff --git a/src/runtime/src/coreclr/nativeaot/Runtime/eventpipe/ep-rt-aot.h b/src/runtime/src/coreclr/nativeaot/Runtime/eventpipe/ep-rt-aot.h
-index 55e76e03b..fd87858b0 100644
 --- a/src/runtime/src/coreclr/nativeaot/Runtime/eventpipe/ep-rt-aot.h
 +++ b/src/runtime/src/coreclr/nativeaot/Runtime/eventpipe/ep-rt-aot.h
 @@ -1119,7 +1119,7 @@ ep_rt_temp_path_get (
@@ -76,8 +75,6 @@ index 55e76e03b..fd87858b0 100644
          }
      }
  
-diff --git a/src/runtime/src/coreclr/pal/src/include/pal/palinternal.h b/src/runtime/src/coreclr/pal/src/include/pal/palinternal.h
-index 871fb86ed..4094ee635 100644
 --- a/src/runtime/src/coreclr/pal/src/include/pal/palinternal.h
 +++ b/src/runtime/src/coreclr/pal/src/include/pal/palinternal.h
 @@ -227,7 +227,7 @@ function_name() to call the system's implementation
@@ -89,8 +86,6 @@ index 871fb86ed..4094ee635 100644
  #endif
  
  #define PROCESS_PIPE_NAME_PREFIX ".dotnet-pal-processpipe"
-diff --git a/src/runtime/src/coreclr/vm/perfmap.cpp b/src/runtime/src/coreclr/vm/perfmap.cpp
-index e782ef3de..432710493 100644
 --- a/src/runtime/src/coreclr/vm/perfmap.cpp
 +++ b/src/runtime/src/coreclr/vm/perfmap.cpp
 @@ -24,7 +24,7 @@
@@ -102,8 +97,6 @@ index e782ef3de..432710493 100644
  #endif
  
  Volatile<bool> PerfMap::s_enabled = false;
-diff --git a/src/runtime/src/libraries/Common/src/System/Net/NetworkInformation/UnixCommandLinePing.cs b/src/runtime/src/libraries/Common/src/System/Net/NetworkInformation/UnixCommandLinePing.cs
-index c6918cf12..6f58afd3c 100644
 --- a/src/runtime/src/libraries/Common/src/System/Net/NetworkInformation/UnixCommandLinePing.cs
 +++ b/src/runtime/src/libraries/Common/src/System/Net/NetworkInformation/UnixCommandLinePing.cs
 @@ -10,7 +10,7 @@ namespace System.Net.NetworkInformation
@@ -115,8 +108,6 @@ index c6918cf12..6f58afd3c 100644
  
          private const string s_ipv4PingFile = "ping4";
          private const string s_ipv4v6PingFile = "ping";
-diff --git a/src/runtime/src/libraries/Microsoft.Extensions.DependencyModel/src/Resolution/DotNetReferenceAssembliesPathResolver.cs b/src/runtime/src/libraries/Microsoft.Extensions.DependencyModel/src/Resolution/DotNetReferenceAssembliesPathResolver.cs
-index ead221a3f..f1a279e6f 100644
 --- a/src/runtime/src/libraries/Microsoft.Extensions.DependencyModel/src/Resolution/DotNetReferenceAssembliesPathResolver.cs
 +++ b/src/runtime/src/libraries/Microsoft.Extensions.DependencyModel/src/Resolution/DotNetReferenceAssembliesPathResolver.cs
 @@ -49,6 +49,11 @@ public class DotNetReferenceAssembliesPathResolver
@@ -131,8 +122,6 @@ index ead221a3f..f1a279e6f 100644
              if (fileSystem.Directory.Exists("/usr/local/lib/mono/xbuild-frameworks"))
              {
                  return "/usr/local/lib/mono/xbuild-frameworks";
-diff --git a/src/runtime/src/libraries/System.Console/src/System/TermInfo.DatabaseFactory.cs b/src/runtime/src/libraries/System.Console/src/System/TermInfo.DatabaseFactory.cs
-index 8ece87480..a92495022 100644
 --- a/src/runtime/src/libraries/System.Console/src/System/TermInfo.DatabaseFactory.cs
 +++ b/src/runtime/src/libraries/System.Console/src/System/TermInfo.DatabaseFactory.cs
 @@ -16,11 +16,11 @@ internal sealed class DatabaseFactory
@@ -152,8 +141,6 @@ index 8ece87480..a92495022 100644
          };
  
          internal static string? HomeTermInfoLocation
-diff --git a/src/runtime/src/libraries/System.Formats.Tar/src/System/Formats/Tar/TarHeader.Write.cs b/src/runtime/src/libraries/System.Formats.Tar/src/System/Formats/Tar/TarHeader.Write.cs
-index 28f13090b..f175c6c33 100644
 --- a/src/runtime/src/libraries/System.Formats.Tar/src/System/Formats/Tar/TarHeader.Write.cs
 +++ b/src/runtime/src/libraries/System.Formats.Tar/src/System/Formats/Tar/TarHeader.Write.cs
 @@ -1165,7 +1165,7 @@ private static string GenerateGlobalExtendedAttributeName(int globalExtendedAttr
@@ -165,8 +152,6 @@ index 28f13090b..f175c6c33 100644
                  result;
          }
  
-diff --git a/src/runtime/src/libraries/System.Net.NetworkInformation/src/System/Net/NetworkInformation/NetworkFiles.cs b/src/runtime/src/libraries/System.Net.NetworkInformation/src/System/Net/NetworkInformation/NetworkFiles.cs
-index bc31a9fab..675d524d3 100644
 --- a/src/runtime/src/libraries/System.Net.NetworkInformation/src/System/Net/NetworkInformation/NetworkFiles.cs
 +++ b/src/runtime/src/libraries/System.Net.NetworkInformation/src/System/Net/NetworkInformation/NetworkFiles.cs
 @@ -17,15 +17,15 @@ internal static class NetworkFiles
@@ -190,8 +175,6 @@ index bc31a9fab..675d524d3 100644
  
          // Individual file names
          public const string AllNetworkInterfaceFileName = "all";
-diff --git a/src/runtime/src/libraries/System.Private.CoreLib/src/System/Environment.Android.cs b/src/runtime/src/libraries/System.Private.CoreLib/src/System/Environment.Android.cs
-index 23499bfc2..76dddcc99 100644
 --- a/src/runtime/src/libraries/System.Private.CoreLib/src/System/Environment.Android.cs
 +++ b/src/runtime/src/libraries/System.Private.CoreLib/src/System/Environment.Android.cs
 @@ -82,7 +82,7 @@ private static string GetFolderPathCore(SpecialFolder folder, SpecialFolderOptio
@@ -212,8 +195,6 @@ index 23499bfc2..76dddcc99 100644
  
                  default:
                      if (!Enum.IsDefined(folder))
-diff --git a/src/runtime/src/libraries/System.Private.CoreLib/src/System/Environment.GetFolderPathCore.Unix.cs b/src/runtime/src/libraries/System.Private.CoreLib/src/System/Environment.GetFolderPathCore.Unix.cs
-index 9bb364def..dff939eef 100644
 --- a/src/runtime/src/libraries/System.Private.CoreLib/src/System/Environment.GetFolderPathCore.Unix.cs
 +++ b/src/runtime/src/libraries/System.Private.CoreLib/src/System/Environment.GetFolderPathCore.Unix.cs
 @@ -52,8 +52,8 @@ private static string GetFolderPathCore(SpecialFolder folder, SpecialFolderOptio
@@ -227,8 +208,6 @@ index 9bb364def..dff939eef 100644
  #if TARGET_OSX
                  case SpecialFolder.ProgramFiles: return "/Applications";
                  case SpecialFolder.System: return "/System";
-diff --git a/src/runtime/src/libraries/System.Private.CoreLib/src/System/IO/Path.Unix.NoniOS.cs b/src/runtime/src/libraries/System.Private.CoreLib/src/System/IO/Path.Unix.NoniOS.cs
-index b2a9a4b06..44e3c1df6 100644
 --- a/src/runtime/src/libraries/System.Private.CoreLib/src/System/IO/Path.Unix.NoniOS.cs
 +++ b/src/runtime/src/libraries/System.Private.CoreLib/src/System/IO/Path.Unix.NoniOS.cs
 @@ -5,6 +5,6 @@ namespace System.IO
@@ -239,8 +218,6 @@ index b2a9a4b06..44e3c1df6 100644
 +        private static string DefaultTempPath => "@TERMUX_PREFIX@/tmp/";
      }
  }
-diff --git a/src/runtime/src/libraries/System.Private.CoreLib/src/System/IO/SharedMemoryManager.Unix.cs b/src/runtime/src/libraries/System.Private.CoreLib/src/System/IO/SharedMemoryManager.Unix.cs
-index 3b2a9095a..06f6b3e58 100644
 --- a/src/runtime/src/libraries/System.Private.CoreLib/src/System/IO/SharedMemoryManager.Unix.cs
 +++ b/src/runtime/src/libraries/System.Private.CoreLib/src/System/IO/SharedMemoryManager.Unix.cs
 @@ -403,7 +403,7 @@ private static string InitalizeSharedFilesPath()
@@ -252,8 +229,6 @@ index 3b2a9095a..06f6b3e58 100644
          }
  
          private static string? GetApplicationContainerPath()
-diff --git a/src/runtime/src/libraries/System.Private.CoreLib/src/System/TimeZoneInfo.Unix.cs b/src/runtime/src/libraries/System.Private.CoreLib/src/System/TimeZoneInfo.Unix.cs
-index ae2da9723..029d0f133 100644
 --- a/src/runtime/src/libraries/System.Private.CoreLib/src/System/TimeZoneInfo.Unix.cs
 +++ b/src/runtime/src/libraries/System.Private.CoreLib/src/System/TimeZoneInfo.Unix.cs
 @@ -19,7 +19,7 @@ public sealed partial class TimeZoneInfo
@@ -265,8 +240,6 @@ index ae2da9723..029d0f133 100644
  #endif
  
          // Set fallback values using abbreviations, base offset, and id
-diff --git a/src/runtime/src/libraries/System.Security.Cryptography/src/System/Security/Cryptography/X509Certificates/OpenSslCachedSystemStoreProvider.cs b/src/runtime/src/libraries/System.Security.Cryptography/src/System/Security/Cryptography/X509Certificates/OpenSslCachedSystemStoreProvider.cs
-index 9c3fa0252..9c97e21e5 100644
 --- a/src/runtime/src/libraries/System.Security.Cryptography/src/System/Security/Cryptography/X509Certificates/OpenSslCachedSystemStoreProvider.cs
 +++ b/src/runtime/src/libraries/System.Security.Cryptography/src/System/Security/Cryptography/X509Certificates/OpenSslCachedSystemStoreProvider.cs
 @@ -181,7 +181,7 @@ private static Tuple<SafeX509StackHandle, SafeX509StackHandle> LoadMachineStores
@@ -278,8 +251,6 @@ index 9c3fa0252..9c97e21e5 100644
                  hasStoreData = ProcessDir(DefaultCertDir, out DateTime lastModified);
                  if (hasStoreData)
                  {
-diff --git a/src/runtime/src/mono/mono/eglib/gmisc-unix.c b/src/runtime/src/mono/mono/eglib/gmisc-unix.c
-index 09557680a..4d8ead8d1 100644
 --- a/src/runtime/src/mono/mono/eglib/gmisc-unix.c
 +++ b/src/runtime/src/mono/mono/eglib/gmisc-unix.c
 @@ -121,7 +121,7 @@ g_get_tmp_dir (void)
@@ -291,8 +262,6 @@ index 09557680a..4d8ead8d1 100644
  				}
  			}
  		}
-diff --git a/src/runtime/src/mono/mono/mini/graph.c b/src/runtime/src/mono/mono/mini/graph.c
-index 0ebc434c3..55035809c 100644
 --- a/src/runtime/src/mono/mono/mini/graph.c
 +++ b/src/runtime/src/mono/mono/mini/graph.c
 @@ -203,7 +203,7 @@ mono_draw_graph (MonoCompile *cfg, MonoGraphOptions draw_options)
@@ -304,8 +273,6 @@ index 0ebc434c3..55035809c 100644
  	fp = fopen (fn, "w+");
  	g_assert (fp);
  
-diff --git a/src/runtime/src/mono/mono/mini/mini-posix.c b/src/runtime/src/mono/mono/mini/mini-posix.c
-index 292047b29..0da2c34f9 100644
 --- a/src/runtime/src/mono/mono/mini/mini-posix.c
 +++ b/src/runtime/src/mono/mono/mini/mini-posix.c
 @@ -978,7 +978,7 @@ mono_gdb_render_native_backtraces (pid_t crashed_pid)
@@ -317,8 +284,6 @@ index 292047b29..0da2c34f9 100644
  
  	// Create this file, overwriting if it already exists
  	int commands_handle = g_open (commands_filename, O_TRUNC | O_WRONLY | O_CREAT, S_IWUSR | S_IRUSR | S_IRGRP | S_IROTH);
-diff --git a/src/runtime/src/mono/mono/mini/mini-runtime.c b/src/runtime/src/mono/mono/mini/mini-runtime.c
-index 6a2099535..4e3be2764 100644
 --- a/src/runtime/src/mono/mono/mini/mini-runtime.c
 +++ b/src/runtime/src/mono/mono/mini/mini-runtime.c
 @@ -1985,7 +1985,7 @@ mono_enable_jit_map (void)
@@ -339,8 +304,6 @@ index 6a2099535..4e3be2764 100644
  		unlink (name);
  		perf_dump_file = fopen (name, "w+");
  
-diff --git a/src/runtime/src/mono/mono/mini/viewstat.pl b/src/runtime/src/mono/mono/mini/viewstat.pl
-index 50bd05b67..4f1ce2ca6 100644
 --- a/src/runtime/src/mono/mono/mini/viewstat.pl
 +++ b/src/runtime/src/mono/mono/mini/viewstat.pl
 @@ -75,7 +75,7 @@ if ($stattitle ne "") {
@@ -352,8 +315,6 @@ index 50bd05b67..4f1ce2ca6 100644
  }
  
  $graph->plot(\@data);
-diff --git a/src/runtime/src/native/corehost/hostmisc/pal.unix.cpp b/src/runtime/src/native/corehost/hostmisc/pal.unix.cpp
-index be613a0c6..79f70c42a 100644
 --- a/src/runtime/src/native/corehost/hostmisc/pal.unix.cpp
 +++ b/src/runtime/src/native/corehost/hostmisc/pal.unix.cpp
 @@ -324,7 +324,7 @@ bool pal::get_global_dotnet_dirs(std::vector<pal::string_t>* recv)

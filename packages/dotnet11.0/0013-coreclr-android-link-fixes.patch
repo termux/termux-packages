@@ -1,5 +1,3 @@
-diff --git a/src/runtime/src/coreclr/CMakeLists.txt b/src/runtime/src/coreclr/CMakeLists.txt
-index 483f6caee..8d1935c57 100644
 --- a/src/runtime/src/coreclr/CMakeLists.txt
 +++ b/src/runtime/src/coreclr/CMakeLists.txt
 @@ -128,6 +128,20 @@ if(CLR_CMAKE_HOST_UNIX)
@@ -23,8 +21,6 @@ index 483f6caee..8d1935c57 100644
      if(CLR_CMAKE_TARGET_LINUX AND (CLR_CMAKE_TARGET_ARCH_I386 OR CLR_CMAKE_TARGET_ARCH_RISCV64))
        add_linker_flag(-Wl,-z,notext)
      endif()
-diff --git a/src/runtime/src/coreclr/dlls/mscoree/coreclr/CMakeLists.txt b/src/runtime/src/coreclr/dlls/mscoree/coreclr/CMakeLists.txt
-index d51051987..372fe6ab9 100644
 --- a/src/runtime/src/coreclr/dlls/mscoree/coreclr/CMakeLists.txt
 +++ b/src/runtime/src/coreclr/dlls/mscoree/coreclr/CMakeLists.txt
 @@ -210,13 +210,17 @@ if (CLR_CMAKE_HOST_ANDROID OR CLR_CMAKE_HOST_IOS OR CLR_CMAKE_HOST_TVOS OR CLR_C
@@ -46,8 +42,6 @@ index d51051987..372fe6ab9 100644
  elseif (TARGET coreclrpal)
      # If we aren't linking in the PAL directly into coreclr_static, we need to propagate it up to targets
      # that link to coreclr_static
-diff --git a/src/runtime/src/coreclr/pal/src/CMakeLists.txt b/src/runtime/src/coreclr/pal/src/CMakeLists.txt
-index 545ba6550..70f21a65f 100644
 --- a/src/runtime/src/coreclr/pal/src/CMakeLists.txt
 +++ b/src/runtime/src/coreclr/pal/src/CMakeLists.txt
 @@ -322,7 +322,8 @@ if(CLR_CMAKE_TARGET_LINUX)
@@ -60,8 +54,6 @@ index 545ba6550..70f21a65f 100644
    endif(NOT CLR_CMAKE_TARGET_ANDROID)
  
    target_link_libraries(coreclrpal
-diff --git a/src/runtime/src/native/corehost/apphost/static/CMakeLists.txt b/src/runtime/src/native/corehost/apphost/static/CMakeLists.txt
-index 0b1eaacd0..ced2bffb7 100644
 --- a/src/runtime/src/native/corehost/apphost/static/CMakeLists.txt
 +++ b/src/runtime/src/native/corehost/apphost/static/CMakeLists.txt
 @@ -183,6 +183,17 @@ else()
