@@ -27,5 +27,7 @@ termux_step_pre_configure() {
 	CPPFLAGS+=" -D__USE_GNU"
 	CFLAGS+=" -fcommon"
 	LDFLAGS+=" -liconv"
-	export BINDGEN_EXTRA_CLANG_ARGS="--target=${TERMUX_HOST_PLATFORM}${TERMUX_PKG_API_LEVEL} --sysroot=${TERMUX_STANDALONE_TOOLCHAIN}/sysroot -I$TERMUX_PREFIX/include"
+	export "CFLAGS_${CARGO_TARGET_ENV}"+=" -D__USE_GNU -fcommon"
+	export "CXXFLAGS_${CARGO_TARGET_ENV}"+=" -D__USE_GNU"
+	export BINDGEN_EXTRA_CLANG_ARGS="--target=${TERMUX_HOST_PLATFORM}${TERMUX_PKG_API_LEVEL} --sysroot=${TERMUX_STANDALONE_TOOLCHAIN}/sysroot -I${TERMUX__PREFIX__INCLUDE_DIR}"
 }

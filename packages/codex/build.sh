@@ -31,23 +31,13 @@ termux_step_pre_configure() {
 	cargo vendor
 	find ./vendor \
 		-mindepth 1 -maxdepth 1 -type d \
-		! -wholename ./vendor/cc \
 		! -wholename ./vendor/v8 \
 		-exec rm -rf '{}' \;
-
-	patch --silent -p1 \
-		-d ./vendor/cc/ \
-		< "$TERMUX_PKG_BUILDER_DIR"/rust-cc-do-not-concatenate-all-the-CFLAGS.diff
-
-	patch --silent -p1 \
-		-d ./vendor/cc/ \
-		< "$TERMUX_PKG_BUILDER_DIR"/rust-cc-allow-warnings.diff
 
 	patch --silent -p1 \
 		-d ./vendor/v8/ \
 		< "$TERMUX_PKG_BUILDER_DIR"/rusty-v8-search-files-with-target-suffix.diff
 
-	sed -i '/\[patch.crates-io\]/a cc = { path = "./vendor/cc" }' Cargo.toml
 	sed -i 's|^v8 = { git = .*|v8 = { path = "./vendor/v8" }|' Cargo.toml
 }
 

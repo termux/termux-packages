@@ -15,15 +15,14 @@ termux_step_pre_configure() {
 	termux_setup_rust
 
 	cargo vendor vendor >/dev/null
-	find vendor -mindepth 1 -maxdepth 1 -type d ! -wholename vendor/arboard ! -wholename vendor/cc ! -wholename vendor/console -exec rm -rf '{}' \;
+	find vendor \
+		-mindepth 1 -maxdepth 1 -type d \
+		! -wholename vendor/arboard \
+		! -wholename vendor/console \
+		-exec rm -rf {} +
 
 	find vendor/arboard -type f -print0 | xargs -0 sed -i \
 		-E 's/target_os[[:space:]]*=[[:space:]]*"android"/target_os = "disabled_for_termux_x11"/g'
-
-	# fixes 32-bit build: cc-rs concatenates CFLAGS from all matching env
-	# vars instead of taking the first match, mixing target flags into
-	# host-tool builds during cross-compilation
-	patch -p1 -d vendor/cc <"$TERMUX_PKG_BUILDER_DIR/rust-cc-do-not-concatenate-all-the-CFLAGS.diff"
 
 	# console's read_secure() (used by dialoguer's hidden passphrase
 	# prompt) toggles ECHO via tcsetattr(..., TCSAFLUSH, ...). On Termux
@@ -35,7 +34,6 @@ termux_step_pre_configure() {
 	sed -i 's/libc::TCSAFLUSH/libc::TCSADRAIN/g' vendor/console/src/unix_term.rs
 
 	if grep -q '^\[patch\.crates-io\]' Cargo.toml; then
-		sed -i '/^\[patch\.crates-io\]/a cc = { path = "./vendor/cc" }' Cargo.toml
 		sed -i '/^\[patch\.crates-io\]/a arboard = { path = "./vendor/arboard" }' Cargo.toml
 		sed -i '/^\[patch\.crates-io\]/a console = { path = "./vendor/console" }' Cargo.toml
 	else
@@ -43,7 +41,6 @@ termux_step_pre_configure() {
 			echo ""
 			echo '[patch.crates-io]'
 			echo 'arboard = { path = "./vendor/arboard" }'
-			echo 'cc = { path = "./vendor/cc" }'
 			echo 'console = { path = "./vendor/console" }'
 		} >>Cargo.toml
 	fi

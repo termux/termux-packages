@@ -15,8 +15,9 @@ termux_step_pre_configure() {
 
 	CXXFLAGS+=" -Wno-c++11-narrowing"
 	LDFLAGS+=" -landroid-glob"
+	export "CXXFLAGS_${CARGO_TARGET_ENV}"+=" -Wno-c++11-narrowing"
 	export ANDROID_STANDALONE_TOOLCHAIN="$TERMUX_STANDALONE_TOOLCHAIN"
-	export CARGO_TARGET_$(printf $CARGO_TARGET_NAME | tr a-z A-Z | sed s/-/_/g)_RUSTFLAGS+=" -C linker=$(command -v $CC)"
+	export "CARGO_TARGET_${CARGO_TARGET_ENV@U}_RUSTFLAGS"+=" -C linker=$(type -P "${CC}")"
 
 	export CMAKE_POLICY_VERSION_MINIMUM=3.5
 	export BINDGEN_EXTRA_CLANG_ARGS="--sysroot ${TERMUX_STANDALONE_TOOLCHAIN}/sysroot"
