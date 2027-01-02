@@ -370,6 +370,15 @@ lint_package() {
 	fi
 	echo "PASS"
 
+	echo -n "CRLF line ending check: "
+	local crlf_files
+	crlf_files=$(grep -rIl $'\r' "$package_dir" 2>/dev/null || true)
+	if [[ -n "$crlf_files" ]]; then
+		echo -e "FAILED (CRLF line endings found)\n\n${crlf_files}\n"
+		return 1
+	fi
+	echo "PASS"
+
 	# Fields checking is done in subshell since we will source build.sh.
 	(set +e +u
 		local pkg_lint_error
