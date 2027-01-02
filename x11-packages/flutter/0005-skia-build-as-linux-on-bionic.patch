@@ -1,0 +1,15 @@
+Take the Linux code paths in Skia too (fontconfig instead of Android fonts).
+
+diff --git a/engine/src/flutter/third_party/skia/include/private/SkFeatures.h b/engine/src/flutter/third_party/skia/include/private/SkFeatures.h
+index 9ea8063..cd549fd 100644
+--- a/engine/src/flutter/third_party/skia/include/private/SkFeatures.h
++++ b/engine/src/flutter/third_party/skia/include/private/SkFeatures.h
+@@ -17,7 +17,7 @@
+ 
+     #if defined(_WIN32) || defined(__SYMBIAN32__)
+         #define SK_BUILD_FOR_WIN
+-    #elif defined(ANDROID) || defined(__ANDROID__)
++    #elif (defined(ANDROID) || defined(__ANDROID__)) && !defined(__TERMUX__)
+         #define SK_BUILD_FOR_ANDROID
+     #elif defined(__EMSCRIPTEN__)
+         // WASM toolchains expose a Unix-like compilation environment, but it is

@@ -1,0 +1,26 @@
+bionic only has pthread_getname_np from API 26, read the name with prctl below that.
+
+diff --git a/engine/src/flutter/third_party/dart/runtime/vm/os_thread_linux.cc b/engine/src/flutter/third_party/dart/runtime/vm/os_thread_linux.cc
+index c3f112c..40e6136 100644
+--- a/engine/src/flutter/third_party/dart/runtime/vm/os_thread_linux.cc
++++ b/engine/src/flutter/third_party/dart/runtime/vm/os_thread_linux.cc
+@@ -10,6 +10,7 @@
+ 
+ #include <errno.h>
+ #include <stdio.h>
++#include <sys/prctl.h>
+ #include <sys/resource.h>
+ #include <sys/syscall.h>
+ #include <sys/time.h>
+@@ -139,7 +140,11 @@ ThreadId OSThread::GetCurrentThreadTraceId() {
+ char* OSThread::GetCurrentThreadName() {
+   const intptr_t kNameBufferSize = 16;
+   char* name = static_cast<char*>(malloc(kNameBufferSize));
++#if defined(__ANDROID_API__) && __ANDROID_API__ < 26
++  prctl(PR_GET_NAME, name);
++#else
+   pthread_getname_np(pthread_self(), name, kNameBufferSize);
++#endif
+   return name;
+ }
+ 

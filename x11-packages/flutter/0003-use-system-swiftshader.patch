@@ -1,0 +1,36 @@
+Link flutter_tester with the swiftshader package.
+
+diff --git a/engine/src/flutter/shell/testing/BUILD.gn b/engine/src/flutter/shell/testing/BUILD.gn
+index f97ae91..d72cf0a 100644
+--- a/engine/src/flutter/shell/testing/BUILD.gn
++++ b/engine/src/flutter/shell/testing/BUILD.gn
+@@ -2,6 +2,7 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//build/config/termux/termux.gni")
+ import("//flutter/impeller/tools/impeller.gni")
+ import("//flutter/shell/gpu/gpu.gni")
+ 
+@@ -64,6 +65,10 @@ template("tester") {
+       ]
+     }
+ 
++    if (defined(invoker.libs)) {
++      libs += invoker.libs
++    }
++
+     deps = [
+       "$dart_src/runtime:libdart_jit",
+       "$dart_src/runtime/bin:common_embedder_dart_io",
+@@ -104,6 +109,10 @@ tester("flutter_tester") {
+       ":tester_gpu_configuration",
+       "//flutter/third_party/swiftshader/src/Vulkan:swiftshader_libvulkan_static",
+     ]
++    if (is_termux) {
++      libs = [ "vk_swiftshader" ]
++      deps -= [ "//flutter/third_party/swiftshader/src/Vulkan:swiftshader_libvulkan_static" ]
++    }
+   }
+ 
+   metadata = {

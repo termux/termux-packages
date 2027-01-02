@@ -1,0 +1,75 @@
+Build the GTK embedder against the Termux prefix for "flutter run -d linux".
+at-spi2-core >= 2.60 no longer needs the extern "C" wrapper around atk.h.
+Newer pango already defines the PangoContext autoptr cleanup.
+
+diff --git a/engine/src/build/config/sysroot.gni b/engine/src/build/config/sysroot.gni
+index 12c8df9..b4d44a5 100644
+--- a/engine/src/build/config/sysroot.gni
++++ b/engine/src/build/config/sysroot.gni
+@@ -5,6 +5,9 @@
+ # This header file defines the "sysroot" variable which is the absolute path
+ # of the sysroot. If no sysroot applies, the variable will be an empty string.
+ 
++import("//build/config/termux/termux.gni")
++import("//build/toolchain/custom/custom.gni")
++
+ declare_args() {
+   # The absolute path of the sysroot that is applied when compiling using
+   # the target toolchain.
+@@ -17,6 +20,8 @@ declare_args() {
+ 
+ if (current_toolchain == default_toolchain && target_sysroot != "") {
+   sysroot = target_sysroot
++} else if (is_termux && is_linux && current_toolchain == default_toolchain) {
++  sysroot = custom_sysroot
+ } else if (is_android) {
+   import("//build/config/android/config.gni")
+   sysroot = rebase_path("$android_toolchain_root/sysroot", root_build_dir)
+diff --git a/engine/src/flutter/shell/platform/linux/BUILD.gn b/engine/src/flutter/shell/platform/linux/BUILD.gn
+index 8f9e79f..9ad0c1c 100644
+--- a/engine/src/flutter/shell/platform/linux/BUILD.gn
++++ b/engine/src/flutter/shell/platform/linux/BUILD.gn
+@@ -344,6 +344,15 @@ shared_library("flutter_linux_gtk") {
+ 
+   ldflags = [ "-Wl,-rpath,\$ORIGIN" ]
+ 
++  configs += [
++    "//flutter/shell/platform/linux/config:wayland_client",
++    "//flutter/shell/platform/linux/config:wayland_egl",
++  ]
++  libs = [
++    "EGL",
++    "GLESv2",
++  ]
++
+   public_configs = [ "//flutter:config" ]
+ }
+ 
+diff --git a/engine/src/flutter/shell/platform/linux/fl_accessible_text_field.cc b/engine/src/flutter/shell/platform/linux/fl_accessible_text_field.cc
+index e99b123..5934a19 100644
+--- a/engine/src/flutter/shell/platform/linux/fl_accessible_text_field.cc
++++ b/engine/src/flutter/shell/platform/linux/fl_accessible_text_field.cc
+@@ -6,7 +6,6 @@
+ #include "flutter/shell/platform/linux/public/flutter_linux/fl_standard_message_codec.h"
+ #include "flutter/shell/platform/linux/public/flutter_linux/fl_value.h"
+ 
+-G_DEFINE_AUTOPTR_CLEANUP_FUNC(PangoContext, g_object_unref)
+ // PangoLayout g_autoptr macro weren't added until 1.49.4. Add them manually.
+ // https://gitlab.gnome.org/GNOME/pango/-/commit/0b84e14
+ #if !PANGO_VERSION_CHECK(1, 49, 4)
+diff --git a/engine/src/flutter/shell/platform/linux/fl_view_accessible.cc b/engine/src/flutter/shell/platform/linux/fl_view_accessible.cc
+index df3a986..0f1cb1c 100644
+--- a/engine/src/flutter/shell/platform/linux/fl_view_accessible.cc
++++ b/engine/src/flutter/shell/platform/linux/fl_view_accessible.cc
+@@ -2,11 +2,7 @@
+ // Use of this source code is governed by a BSD-style license that can be
+ // found in the LICENSE file.
+ 
+-// Workaround missing C code compatibility in ATK header.
+-// Fixed in https://gitlab.gnome.org/GNOME/at-spi2-core/-/merge_requests/219
+-extern "C" {
+ #include <atk/atk.h>
+-}
+ 
+ #include "flutter/shell/platform/linux/fl_accessible_node.h"
+ #include "flutter/shell/platform/linux/fl_accessible_text_field.h"

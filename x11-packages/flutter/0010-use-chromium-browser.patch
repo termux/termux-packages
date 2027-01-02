@@ -1,0 +1,25 @@
+Default to chromium-browser and pass --no-sandbox, which Android needs.
+
+diff --git a/packages/flutter_tools/lib/src/web/chrome.dart b/packages/flutter_tools/lib/src/web/chrome.dart
+index c3de83b..9942ad5 100644
+--- a/packages/flutter_tools/lib/src/web/chrome.dart
++++ b/packages/flutter_tools/lib/src/web/chrome.dart
+@@ -29,7 +29,7 @@ const kChromeEnvironment = 'CHROME_EXECUTABLE';
+ const kEdgeEnvironment = 'EDGE_ENVIRONMENT';
+ 
+ /// The expected executable name on linux.
+-const kLinuxExecutable = 'google-chrome';
++const kLinuxExecutable = 'chromium-browser';
+ 
+ /// The expected executable name on macOS.
+ const kMacOSExecutable = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+@@ -309,8 +309,8 @@ class ChromiumLauncher {
+       if (_isMacosArm && headless) '--use-angle=metal',
+ 
+       // TODO(kevmoo): Refactor Chrome argument construction to share code across spawning locations.
++      '--no-sandbox',
+       if (headless) ...<String>[
+-        '--no-sandbox',
+         '--headless',
+         // Only supply default 1024x1024 window size if caller has not specified a custom --window-size.
+         if (!webBrowserFlags.any((String flag) => flag.startsWith('--window-size=')))

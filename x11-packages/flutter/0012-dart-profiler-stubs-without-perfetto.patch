@@ -1,0 +1,17 @@
+Dart only defines these with Perfetto, but calls them whenever the profiler is
+included. We build without Perfetto, so add empty definitions.
+
+diff --git a/engine/src/flutter/third_party/dart/runtime/vm/profiler.cc b/engine/src/flutter/third_party/dart/runtime/vm/profiler.cc
+index a7765d6..f2a555a 100644
+--- a/engine/src/flutter/third_party/dart/runtime/vm/profiler.cc
++++ b/engine/src/flutter/third_party/dart/runtime/vm/profiler.cc
+@@ -2160,6 +2160,9 @@ void SampleBlockProcessor::ThreadMain(uword parameters) {
+   // Signal to main thread we are exiting.
+   thread_running_ = false;
+ }
++#else
++void Profiler::IsolateShutdown(Isolate* isolate) {}
++void Profiler::IsolateGroupShutdown(IsolateGroup* isolate_group) {}
+ #endif
+ 
+ #endif  // defined(DART_INCLUDE_PROFILER)

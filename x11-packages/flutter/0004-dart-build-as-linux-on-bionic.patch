@@ -1,0 +1,15 @@
+Termux userland is Linux-like, so take the Linux code paths in the Dart VM.
+
+diff --git a/engine/src/flutter/third_party/dart/runtime/platform/globals.h b/engine/src/flutter/third_party/dart/runtime/platform/globals.h
+index 4bbd9c6..4d640d0 100644
+--- a/engine/src/flutter/third_party/dart/runtime/platform/globals.h
++++ b/engine/src/flutter/third_party/dart/runtime/platform/globals.h
+@@ -105,7 +105,7 @@
+ // for more information on predefined macros:
+ //   - http://msdn.microsoft.com/en-us/library/b0084kay.aspx
+ //   - with gcc, run: "echo | gcc -E -dM -"
+-#if defined(__ANDROID__)
++#if defined(__ANDROID__) && !defined(__TERMUX__)
+ 
+ // Check for Android first, to determine its difference from Linux.
+ #define DART_HOST_OS_ANDROID 1

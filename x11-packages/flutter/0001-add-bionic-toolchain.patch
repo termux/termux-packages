@@ -1,0 +1,227 @@
+GN toolchain that builds the engine against bionic with the Termux sysroot.
+Based on github.com/termuxvoid/flutter-termux patches.
+
+diff --git a/engine/src/build/config/BUILDCONFIG.gn b/engine/src/build/config/BUILDCONFIG.gn
+index a6c8100..2596d74 100644
+--- a/engine/src/build/config/BUILDCONFIG.gn
++++ b/engine/src/build/config/BUILDCONFIG.gn
+@@ -375,15 +375,17 @@ if (is_msan && !is_linux) {
+ 
+ # Holds all configs used for making native executables and libraries, to avoid
+ # duplication in each target below.
++import("//build/config/termux/termux.gni")
++
+ _native_compiler_configs = [
+   "//build/config:feature_flags",
+-  "//build/config/compiler:compiler",
++  "//build/config/termux:compiler",
+   "//build/config/compiler:cxx_version_default",
+   "//build/config/compiler:compiler_arm_fpu",
+   "//build/config/compiler:chromium_code",
+   "//build/config/compiler:default_include_dirs",
+   "//build/config/compiler:no_rtti",
+-  "//build/config/compiler:runtime_library",
++  "//build/config/termux:runtime_library",
+ ]
+ 
+ if (use_flutter_cxx) {
+@@ -411,7 +413,9 @@ if (is_posix) {
+   ]
+ }
+ 
+-if (is_linux) {
++if (is_termux) {
++  _native_compiler_configs += [ "//build/config/termux:sdk" ]
++} else if (is_linux) {
+   _native_compiler_configs += [ "//build/config/linux:sdk" ]
+ } else if (is_mac) {
+   _native_compiler_configs += [ "//build/config/mac:sdk" ]
+@@ -491,7 +495,7 @@ if (is_win) {
+     "//build/config/mac:mac_executable_flags",
+   ]
+ } else if (is_linux || is_android) {
+-  _executable_configs += [ "//build/config/gcc:executable_ldconfig" ]
++  _executable_configs += [ "//build/config/termux:executable_ldconfig" ]
+   if (is_android) {
+     _executable_configs += [ "//build/config/android:executable_config" ]
+   }
+@@ -559,7 +563,10 @@ import("//build/toolchain/custom/custom.gni")
+ # shlib_toolchain is a Fuchsia-specific symbol and not used by Flutter.
+ shlib_toolchain = false
+ 
+-if (custom_toolchain != "") {
++if (is_termux) {
++  host_toolchain = "//build/toolchain/linux:clang_$host_cpu"
++  set_default_toolchain("//build/toolchain/termux:$current_cpu")
++} else if (custom_toolchain != "") {
+   assert(custom_sysroot != "")
+   assert(custom_target_triple != "")
+   host_toolchain = "//build/toolchain/linux:clang_$host_cpu"
+diff --git a/engine/src/build/config/compiler/BUILD.gn b/engine/src/build/config/compiler/BUILD.gn
+index ad938db..fbe66f5 100644
+--- a/engine/src/build/config/compiler/BUILD.gn
++++ b/engine/src/build/config/compiler/BUILD.gn
+@@ -18,6 +18,7 @@ import("//build/config/c++/c++.gni")
+ import("//build/config/profiler.gni")
+ import("//build/config/sanitizers/sanitizers.gni")
+ import("//build/toolchain/ccache.gni")
++import("//build/config/termux/termux.gni")
+ import("//build/toolchain/clang.gni")
+ import("//build/toolchain/toolchain.gni")
+ import("//build/toolchain/wasm.gni")
+@@ -753,7 +754,7 @@ if (is_win) {
+     "-Wno-unused-parameter",  # Unused function parameters.
+   ]
+ 
+-  if (!is_qnx) {
++  if (!is_qnx && !is_termux) {
+     default_warning_flags += [
+       "-Werror",  # Warnings as errors.
+     ]
+diff --git a/engine/src/build/config/termux/BUILD.gn b/engine/src/build/config/termux/BUILD.gn
+new file mode 100644
+index 0000000..b8c6160
+--- /dev/null
++++ b/engine/src/build/config/termux/BUILD.gn
+@@ -0,0 +1,87 @@
++import("//build/config/arm.gni")
++import("//build/config/sysroot.gni")
++import("//build/config/termux/termux.gni")
++
++config("compiler") {
++  if (current_toolchain == "//build/toolchain/termux:${current_cpu}") {
++    cflags = [
++      "-fno-strict-aliasing",
++      "-fstack-protector",
++      "-fPIC",
++      "-pipe",
++      "-ffunction-sections",
++      "-funwind-tables",
++      "-fno-short-enums",
++    ]
++    cflags_cc = [ "-fvisibility-inlines-hidden" ]
++    ldflags = [
++      "-fPIC",
++      "-Wl,-z,noexecstack",
++      "-Wl,-z,now",
++      "-Wl,-z,relro",
++      "-Wl,-z,defs",
++      "-Wl,--undefined-version",
++      "-Wl,--exclude-libs,ALL",
++      "-Wl,--icf=all",
++      "-Wl,-z,max-page-size=16384",
++    ]
++    defines = [
++      "__TERMUX__",
++      "HAVE_SYS_UIO_H",
++    ]
++    if (current_cpu == "arm64") {
++      triple = "aarch64-linux-android${termux_api_level}"
++    } else if (current_cpu == "x64") {
++      triple = "x86_64-linux-android${termux_api_level}"
++    } else if (current_cpu == "arm") {
++      triple = "arm-linux-androideabi${termux_api_level}"
++      cflags += [
++        "-march=$arm_arch",
++        "-mfloat-abi=$arm_float_abi",
++      ]
++    } else {
++      triple = "i686-linux-android${termux_api_level}"
++    }
++    cflags += [ "--target=$triple" ]
++    ldflags += [ "--target=$triple" ]
++    asmflags = cflags
++  } else {
++    configs = [ "//build/config/compiler:compiler" ]
++  }
++}
++
++config("runtime_library") {
++  if (current_toolchain == "//build/toolchain/termux:${current_cpu}") {
++    cflags_cc = [ "-nostdinc++" ]
++    defines = [
++      "__compiler_offsetof=__builtin_offsetof",
++      "nan=__builtin_nan",
++    ]
++    ldflags = [ "-stdlib=libstdc++" ]
++    include_dirs = [
++      "//flutter/third_party/libcxx/include",
++      "//flutter/third_party/libcxxabi/include",
++    ]
++  } else {
++    configs = [ "//build/config/compiler:runtime_library" ]
++  }
++}
++
++config("executable_ldconfig") {
++  if (current_toolchain == "//build/toolchain/termux:${current_cpu}") {
++    ldflags = [
++      "-Wl,-z,nocopyreloc",
++      "-llog",
++    ]
++  } else {
++    configs = [ "//build/config/gcc:executable_ldconfig" ]
++  }
++}
++
++config("sdk") {
++  cflags = [ "-idirafter$custom_sysroot/usr/include" ]
++  if (current_toolchain == "//build/toolchain/termux:${current_cpu}") {
++    lib_dirs = [ "$custom_sysroot/usr/lib" ]
++    ldflags = [ "-Wl,-rpath=@TERMUX_PREFIX@/lib" ]
++  }
++}
+diff --git a/engine/src/build/config/termux/termux.gni b/engine/src/build/config/termux/termux.gni
+new file mode 100644
+index 0000000..314ab55
+--- /dev/null
++++ b/engine/src/build/config/termux/termux.gni
+@@ -0,0 +1,5 @@
++declare_args() {
++  is_termux = false
++  termux_api_level = 24
++  termux_snapshot_cpu = ""
++}
+diff --git a/engine/src/build/toolchain/termux/BUILD.gn b/engine/src/build/toolchain/termux/BUILD.gn
+new file mode 100644
+index 0000000..b39d198
+--- /dev/null
++++ b/engine/src/build/toolchain/termux/BUILD.gn
+@@ -0,0 +1,37 @@
++import("//build/toolchain/custom/custom.gni")
++import("//build/toolchain/gcc_toolchain.gni")
++
++template("termux_toolchain") {
++  gcc_toolchain(target_name) {
++    assert(custom_toolchain != "")
++    is_clang = true
++    toolchain_os = "linux"
++    toolchain_cpu = invoker.toolchain_cpu
++
++    prefix = "$custom_toolchain/bin"
++    cc = prefix + "/clang"
++    cxx = prefix + "/clang++"
++    asm = prefix + "/clang"
++    ar = prefix + "/llvm-ar"
++    ld = prefix + "/clang++"
++    readelf = prefix + "/llvm-readelf"
++    nm = prefix + "/llvm-nm"
++    strip = prefix + "/llvm-strip"
++  }
++}
++
++termux_toolchain("arm64") {
++  toolchain_cpu = "arm64"
++}
++
++termux_toolchain("arm") {
++  toolchain_cpu = "arm"
++}
++
++termux_toolchain("x64") {
++  toolchain_cpu = "x64"
++}
++
++termux_toolchain("x86") {
++  toolchain_cpu = "x86"
++}
