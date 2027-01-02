@@ -4,6 +4,7 @@ TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_LICENSE_FILE="LICENSE.html"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_VERSION="1.87"
+TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL="https://github.com/bcgit/bc-java/archive/refs/tags/r${TERMUX_PKG_VERSION/./rv}.tar.gz"
 TERMUX_PKG_SHA256=5521409ea4f2528f355f10b2c7576e81de34aa3700ca7bf6e7410274a3fe5f8a
 TERMUX_PKG_AUTO_UPDATE=true
@@ -20,12 +21,12 @@ termux_step_make() {
 	_BUILD_JARFILE="$TERMUX_PKG_BUILDDIR/bcprov.jar"
 	rm -f "$_BUILD_JARFILE"
 	for d in $src_dirs; do
-		local jar_op=u
+		local jar_op=--update
 		if [ ! -e "$_BUILD_JARFILE" ]; then
-			jar_op=c
+			jar_op=--create
 		fi
 		pushd $d
-		jar ${jar_op}f "$_BUILD_JARFILE" $(find . -name "*.class")
+		jar "$jar_op" --file="$_BUILD_JARFILE" --date=1980-01-01T00:00:02Z $(find . -name "*.class" | sort)
 		popd
 	done
 }
