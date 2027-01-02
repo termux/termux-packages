@@ -3,6 +3,7 @@ TERMUX_PKG_DESCRIPTION="Go programming language compiler"
 TERMUX_PKG_LICENSE="BSD 3-Clause"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_VERSION="3:1.27.5"
+TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL="https://go.dev/dl/go${TERMUX_PKG_VERSION#*:}.src.tar.gz"
 TERMUX_PKG_SHA256=72b8bac669666b1a72706f0703babf8936f316183afd4cdc479adb2a59b34779
 TERMUX_PKG_DEPENDS="clang"
@@ -16,6 +17,7 @@ termux_step_post_get_source() {
 	. "$TERMUX_PKG_BUILDER_DIR/patch-script/remove-pidfd.sh"
 	. "$TERMUX_PKG_BUILDER_DIR/patch-script/remove-futex_time64.sh"
 	. "$TERMUX_PKG_BUILDER_DIR/patch-script/fix-android-netlink.sh"
+	. "$TERMUX_PKG_BUILDER_DIR/patch-script/fix-android-timezone.sh"
 }
 
 termux_step_make_install() {

@@ -13,7 +13,7 @@ termux_setup_golang() {
 			TERMUX_BUILDGO_FOLDER="${TERMUX_SCRIPTDIR}/build-tools/${TERMUX_GO_VERSION}"
 		fi
 
-		TERMUX_BUILDGO_FOLDER+="-r1"
+		TERMUX_BUILDGO_FOLDER+="-r2"
 
 		export GOROOT="$TERMUX_BUILDGO_FOLDER"
 		export PATH="${GOROOT}/bin:${PATH}"
@@ -41,6 +41,7 @@ termux_setup_golang() {
 			. "${TERMUX_SCRIPTDIR}/packages/golang/patch-script/remove-pidfd.sh"
 			. "${TERMUX_SCRIPTDIR}/packages/golang/patch-script/remove-futex_time64.sh"
 			. "${TERMUX_SCRIPTDIR}/packages/golang/patch-script/fix-android-netlink.sh"
+			. "${TERMUX_SCRIPTDIR}/packages/golang/patch-script/fix-android-timezone.sh"
 		)
 	else
 		if [[ "$TERMUX_APP_PACKAGE_MANAGER" == "apt" && "$(dpkg-query -W -f '${db:Status-Status}\n' golang 2>/dev/null)" != "installed" ]] ||
