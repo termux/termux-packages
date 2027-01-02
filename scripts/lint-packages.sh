@@ -694,6 +694,38 @@ lint_package() {
 			esac
 		fi
 
+		if (( ${#TERMUX_PKG_CONFLICTS} )) && (( ${#TERMUX_PKG_REPLACES} )); then
+			local _conflict _replace _provide _provides_list=()
+			IFS=',' read -ra _provides_list <<< "${TERMUX_PKG_PROVIDES//, /,}"
+			IFS=',' read -ra _conflicts_list <<< "${TERMUX_PKG_CONFLICTS//, /,}"
+			IFS=',' read -ra _replaces_list <<< "${TERMUX_PKG_REPLACES//, /,}"
+			for _conflict in "${_conflicts_list[@]}"; do
+				_conflict="${_conflict#"${_conflict%%[![:space:]]*}"}"
+				_conflict="${_conflict%"${_conflict##*[![:space:]]}"}"
+				[[ -z "$_conflict" || "$_conflict" == *'('* ]] && continue
+				local _in_replaces=false _in_provides=false _is_active=false
+				for _replace in "${_replaces_list[@]}"; do
+					_replace="${_replace#"${_replace%%[![:space:]]*}"}"
+					_replace="${_replace%"${_replace##*[![:space:]]}"}"
+					[[ "$_replace" == "$_conflict" ]] && _in_replaces=true && break
+				done
+				[[ "$_in_replaces" == 'false' ]] && continue
+				for _repo in packages x11-packages root-packages; do
+					[[ -d "$TERMUX_SCRIPTDIR/$_repo/$_conflict" ]] && _is_active=true && break
+				done
+				[[ "$_is_active" == 'false' ]] && continue
+				for _provide in "${_provides_list[@]}"; do
+					_provide="${_provide%%(*}"
+					_provide="${_provide#"${_provide%%[![:space:]]*}"}"
+					_provide="${_provide%"${_provide##*[![:space:]]}"}"
+					[[ "$_provide" == "$_conflict" ]] && _in_provides=true && break
+				done
+				if [[ "$_in_provides" == 'false' ]]; then
+					echo "TERMUX_PKG_PROVIDES: WARN - conflicts+replaces active package '$_conflict' without listing it in TERMUX_PKG_PROVIDES"
+				fi
+			done
+		fi
+
 		if (( ${#TERMUX_PKG_HOSTBUILD} )); then
 		echo -n "TERMUX_PKG_HOSTBUILD: "
 
