@@ -1,0 +1,16 @@
+Stop shiboken from parsing the build machine's headers when cross-compiling,
+and search the target prefix after the NDK headers.
+--- a/sources/pyside6/cmake/Macros/PySideModules.cmake
++++ b/sources/pyside6/cmake/Macros/PySideModules.cmake
+@@ -363,7 +363,10 @@
+         set(android_triple "${CMAKE_ANDROID_ARCH_LLVM_TRIPLE}${CMAKE_ANDROID_API}")
+         list(APPEND shiboken_command
+              "--compiler-argument=--target=${android_triple}"
+-             "--clang-option=--target=${android_triple}")
++             "--clang-option=--target=${android_triple}"
++             "--clang-option=-nostdinc"
++             "--clang-option=-nostdinc++"
++             "--clang-option=-idirafter${CMAKE_INSTALL_PREFIX}/include")
+     endif()
+ 
+     if(CMAKE_SYSTEM_NAME STREQUAL "iOS")

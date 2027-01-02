@@ -1,0 +1,14 @@
+Point the default text font at the ttf-dejavu package
+diff --git a/src/Mod/Part/App/Geometry.cpp b/src/Mod/Part/App/Geometry.cpp
+index 62aac58..5681555 100644
+--- a/src/Mod/Part/App/Geometry.cpp
++++ b/src/Mod/Part/App/Geometry.cpp
+@@ -7642,7 +7642,7 @@ std::vector<TopoDS_Shape> makeTextWires(
+ 
+     if (fontFile.empty()) {
+ #if defined(FC_OS_LINUX)
+-        fontFile = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf";
++        fontFile = "@TERMUX_PREFIX@/share/fonts/TTF/DejaVuSans.ttf";
+ #elif defined(FC_OS_WIN32)
+         fontFile = "C:/Windows/Fonts/Arial.ttf";
+ #elif defined(FC_OS_MAC)
