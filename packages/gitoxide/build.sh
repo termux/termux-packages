@@ -3,9 +3,9 @@ TERMUX_PKG_DESCRIPTION="Rust implementation of Git"
 TERMUX_PKG_LICENSE="Apache-2.0, MIT"
 TERMUX_PKG_LICENSE_FILE="LICENSE-APACHE, LICENSE-MIT"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="0.62.0"
+TERMUX_PKG_VERSION="0.63.0"
 TERMUX_PKG_SRCURL="https://github.com/GitoxideLabs/gitoxide/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=7cd2a69315402cfec90b9ab36624645ed595c7cede95fe4e0f295624ea736383
+TERMUX_PKG_SHA256=397ff265b256fd9b0a41e3037c1d1e3c85ecda1fc58dd2ca419106797cd7c98d
 TERMUX_PKG_DEPENDS="resolv-conf"
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_AUTO_UPDATE=true
@@ -41,11 +41,9 @@ termux_step_pre_configure() {
 		-e "s|ANDROID|DISABLING_THIS_BECAUSE_IT_IS_FOR_BUILDING_AN_APK|g" \
 		-e 's|"linux"|"android"|g'
 
-	echo "" >> Cargo.toml
-	echo '[patch.crates-io]' >> Cargo.toml
-	echo 'aws-lc-sys = { path = "./vendor/aws-lc-sys" }' >> Cargo.toml
-	echo 'hickory-resolver = { path = "./vendor/hickory-resolver" }' >> Cargo.toml
-	echo 'rustls-platform-verifier = { path = "./vendor/rustls-platform-verifier" }' >> Cargo.toml
+	sed -i '/\[patch.crates-io\]/a aws-lc-sys = { path = "./vendor/aws-lc-sys" }' Cargo.toml
+	sed -i '/\[patch.crates-io\]/a hickory-resolver = { path = "./vendor/hickory-resolver" }' Cargo.toml
+	sed -i '/\[patch.crates-io\]/a rustls-platform-verifier = { path = "./vendor/rustls-platform-verifier" }' Cargo.toml
 
 	if [ "$TERMUX_ARCH" == "x86_64" ]; then
 		local env_host=$(printf $CARGO_TARGET_NAME | tr a-z A-Z | sed s/-/_/g)
