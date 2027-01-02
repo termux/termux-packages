@@ -67,9 +67,9 @@ _show_usage() {
 	echo "  which runs docker contains '$BUILDSCRIPT_NAME', and it will run"
 	echo "  'build-package-dry-run-simulation.sh' with arguments passed to this script."
 	echo "- Docker is used if available, with Podman as the fallback. When using Podman,"
-	echo "  the container runs rootless as the image's 'builder' user (uid 1001)."
-	echo "  No sudo is required and host file permissions are never altered."
-	echo "  Your host uid is mapped to builder via explicit uidmap/gidmap."
+	echo "  running it rootless (without TERMUX_DOCKER_USE_SUDO) is recommended. This maps"
+	echo "  your host user to the image's 'builder' user without changing permissions of"
+	echo "  host files, does not need sudo, and requires Podman 4.3 or newer."
 	exit 0
 }
 
@@ -158,8 +158,6 @@ else
 	VOLUME=$REPOROOT:$CONTAINER_HOME_DIR/termux-packages
 fi
 
-USER=builder
-
 if [ -n "${TERMUX_DOCKER_USE_SUDO-}" ]; then
 	SUDO=$(_detect_sudo) || exit 1
 else
@@ -203,6 +201,12 @@ load_apparmor_profile() {
 	fi
 }
 
+# Rootful Podman (run as root or through sudo) has to be handled like Docker:
+# without a user namespace, "builder" is not mapped to the host user.
+__is_rootless_podman() {
+	[ "$RUNTIME" = "podman" ] && [ "$($SUDO $RUNTIME info --format '{{.Host.Security.Rootless}}')" = "true" ]
+}
+
 __change_builder_uid_gid() {
 	if [ "$UNAME" != Darwin ]; then
 		if [ $(id -u) -ne 1001 -a $(id -u) -ne 0 ]; then
@@ -243,38 +247,35 @@ if ! $SUDO $RUNTIME container inspect $CONTAINER_NAME &>/dev/null; then
 	# Load the relaxed profile first as we might need to change permissions.
 	load_apparmor_profile ./scripts/profile-relaxed.apparmor
 
-	RUNTIME_RUN_ARGS=" \
-		--detach \
-		--init \
-		--name $CONTAINER_NAME \
-		--volume $VOLUME \
-		$SEC_OPT \
-		--tty \
-		$TERMUX_DOCKER_RUN_EXTRA_ARGS"
+	RUNTIME_RUN_ARGS=(
+		--detach
+		--init
+		--name "$CONTAINER_NAME"
+		--volume "$VOLUME"
+		$SEC_OPT
+		--tty
+	)
 
 	if [ "$RUNTIME" = "podman" ]; then
-		# Map the host user (parent-ns uid 0) to the image's "builder"
-		# account (container uid/gid 1001) via explicit id mappings.
-		# This gives us:
-		#   • bind-mounted repo files appear as builder-owned  → writable
-		#   • /home/builder and /data are builder-owned         → accessible
-		#   • we run as non-root (uid 1001)                     → compatible with
-		#     proot-based builds that invoke Termux's apt (which refuses uid 0)
-		#   • host file permissions are never altered (rootless user namespace)
-		$SUDO $RUNTIME run \
-			$RUNTIME_RUN_ARGS \
-			--pids-limit=-1 \
-			--uidmap "0:1:1001" --uidmap "1001:0:1" --uidmap "1002:1002:64535" \
-			--gidmap "0:1:1001" --gidmap "1001:0:1" --gidmap "1002:1002:64535" \
-			$TERMUX_BUILDER_IMAGE_NAME
-	elif [ "$RUNTIME" = "docker" ]; then
-		$SUDO $RUNTIME run \
-			$RUNTIME_RUN_ARGS \
-			$TERMUX_BUILDER_IMAGE_NAME
+		# Unlike Docker, Podman limits the number of processes by default.
+		RUNTIME_RUN_ARGS+=(--pids-limit=-1)
+	fi
+
+	if __is_rootless_podman; then
+		# Map the host user to the image's "builder" user (uid/gid 1001), so that:
+		# - the mounted repository is writable without changing its ownership on the host
+		# - /home/builder and /data of the image remain owned by "builder"
+		# - builds do not run as root, which Termux's apt refuses when run through proot
+		RUNTIME_RUN_ARGS+=("--userns=keep-id:uid=1001,gid=1001")
+	fi
+
+	$SUDO $RUNTIME run \
+		"${RUNTIME_RUN_ARGS[@]}" \
+		$TERMUX_DOCKER_RUN_EXTRA_ARGS \
+		$TERMUX_BUILDER_IMAGE_NAME
+
+	if ! __is_rootless_podman; then
 		__change_builder_uid_gid
-	else
-		echo "Error: Unsupported runtime '$RUNTIME'" >&2
-		exit 1
 	fi
 	__change_container_pid_max
 	load_apparmor_profile ./scripts/profile-restricted.apparmor "Loading restricted AppArmor profile"
@@ -294,13 +295,10 @@ if [ "$#" -eq "0" ]; then
 fi
 
 # Execute command in container
-RUNTIME_EXEC_ARGS=" \
-	$CI_OPT \
-	--env DOCKER_EXEC_PID_FILE_PATH=$DOCKER_EXEC_PID_FILE_PATH \
-	--interactive $DOCKER_TTY \
-	$TERMUX_DOCKER_EXEC_EXTRA_ARGS"
-
 $SUDO $RUNTIME exec \
-	$RUNTIME_EXEC_ARGS \
+	$CI_OPT \
+	--env "DOCKER_EXEC_PID_FILE_PATH=$DOCKER_EXEC_PID_FILE_PATH" \
+	--interactive $DOCKER_TTY \
+	$TERMUX_DOCKER_EXEC_EXTRA_ARGS \
 	$CONTAINER_NAME \
 	"$@"
