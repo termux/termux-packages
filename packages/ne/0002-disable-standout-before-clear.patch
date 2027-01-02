@@ -1,0 +1,37 @@
+From: Upstream PR https://github.com/vigna/ne/pull/115
+Subject: Disable standout mode before clearing lines/screen
+
+standout_mode is tracked separately from curr_attr. On terminals with
+msgr (move_standout_mode) and bce (back_color_erase) such as
+xterm-256color, standout_off() defers emitting exit_standout_mode until
+the next character output, leaving reverse video active when
+clear_end_of_line() / clear_to_end() / clear_entire_screen() emit el/ed.
+
+--- a/src/term.c
++++ b/src/term.c
+@@ -650,6 +650,7 @@ void move_cursor (const int row, const int col) {
+ void clear_end_of_line(const int first_unused_hpos) {
+ 	if (curX >= first_unused_hpos) return;
+ 
++	if (standout_mode) turn_off_standout();
+ 	if (curr_attr & BG_NOT_DEFAULT) set_attr(0);
+ 	if (ne_clr_eol) OUTPUT1 (ne_clr_eol);
+ 	else {
+@@ -672,6 +673,8 @@ void clear_to_eol(void) {
+ /* Clears from the cursor position to the end of screen */
+ 
+ void clear_to_end (void) {
++	if (standout_mode) turn_off_standout();
++	if (curr_attr & BG_NOT_DEFAULT) set_attr(0);
+ 
+ 	if (ne_clr_eos) OUTPUT(ne_clr_eos);
+ 	else {
+@@ -686,6 +689,8 @@ void clear_to_end (void) {
+ /* Clears the entire screen */
+ 
+ void clear_entire_screen (void) {
++	if (standout_mode) turn_off_standout();
++	if (curr_attr & BG_NOT_DEFAULT) set_attr(0);
+ 
+ 	if (ne_clear_screen) {
+ 		OUTPUTL(ne_clear_screen, ne_lines);
