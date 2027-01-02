@@ -1,0 +1,32 @@
+Default KDE_INSTALL_QTMETATYPESDIR to LIBDIR/qt6/metatypes and define it as a
+cache variable via _define_relative so packagers can override it with
+-DKDE_INSTALL_QTMETATYPESDIR=... when KDE_INSTALL_USE_QT_SYS_PATHS is OFF.
+
+In Termux, qt6-qtbase-cross-tools lives under @TERMUX_PREFIX@/opt/qt6/cross,
+so QT_INSTALL_PREFIX does not match CMAKE_INSTALL_PREFIX and
+KDE_INSTALL_USE_QT_SYS_PATHS defaults to OFF. Previously,
+_define_non_cache(QTMETATYPESDIR "metatypes") hardcoded the path to
+@TERMUX_PREFIX@/metatypes and ignored command-line overrides.
+
+Fixes https://github.com/termux/termux-packages/issues/30194
+
+--- a/kde-modules/KDEInstallDirs6.cmake
++++ b/kde-modules/KDEInstallDirs6.cmake
+@@ -252,7 +252,7 @@
+     if (qt_archdata_dir)
+         _define_absolute(QTMETATYPESDIR "${qt_archdata_dir}/metatypes" "Qt metatypes files")
+     else()
+-        _define_non_cache(QTMETATYPESDIR "metatypes")
++        _define_relative(QTMETATYPESDIR LIBDIR "qt6/metatypes" "Qt metatypes files")
+     endif()
+ else()
+     set(_pluginsDirParent LIBDIR)
+@@ -266,7 +266,7 @@
+     _define_relative(QMLDIR LIBDIR "qml"
+         "QtQuick2 imports")
+ 
+-    _define_non_cache(QTMETATYPESDIR "metatypes")
++    _define_relative(QTMETATYPESDIR LIBDIR "qt6/metatypes" "Qt metatypes files")
+ endif()
+ 
+ _define_relative(PLUGINDIR QTPLUGINDIR ""
