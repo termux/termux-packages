@@ -12,7 +12,8 @@ CONTAINER_HOME_DIR=/home/builder
 . "$TERMUX_SCRIPTDIR/scripts/utils/docker/docker.sh"
 
 # Detect superuser command.
-# If running as root, no sudo is needed. Otherwise, check for sudo.
+# If running as root, no sudo is needed. Otherwise, check for sudo, doas or run0.
+# Only call this when root privileges are really needed, since none of them may be installed.
 _detect_sudo() {
 	if [ "$(id -u)" = "0" ]; then
 		echo ""
@@ -23,7 +24,7 @@ _detect_sudo() {
 	elif command -v run0 &>/dev/null; then
 		echo "run0"
 	else
-		echo "Error: This script must be run as root or with sudo/doas available in PATH" >&2
+		echo "Error: Root privileges are needed, but none of sudo, doas or run0 were found in PATH" >&2
 		exit 1
 	fi
 }
@@ -50,8 +51,8 @@ _show_usage() {
 	echo "                                creating the container"
 	echo "  TERMUX_DOCKER_EXEC_EXTRA_ARGS Extra arguments to pass to 'docker exec' while"
 	echo "                                running the command in the container"
-	echo "  TERMUX_DOCKER_USE_SUDO        If set to any non-empty value, 'sudo' will be"
-	echo "                                used to run 'docker' commands"
+	echo "  TERMUX_DOCKER_USE_SUDO        If set to any non-empty value, 'sudo' (or 'doas'"
+	echo "                                or 'run0') will be used to run 'docker' commands"
 	echo ""
 	echo ""
 	echo "Kindly note that:"
@@ -158,10 +159,9 @@ else
 fi
 
 USER=builder
-SUDO_CMD=$(_detect_sudo) || exit 1
 
 if [ -n "${TERMUX_DOCKER_USE_SUDO-}" ]; then
-	SUDO=$SUDO_CMD
+	SUDO=$(_detect_sudo) || exit 1
 else
 	SUDO=""
 fi
@@ -194,10 +194,12 @@ load_apparmor_profile() {
 	local profile_path="$1"
 	local msg="${2:-}"
 	if [ -n "$APPARMOR_PARSER" ]; then
+		local sudo_cmd
+		sudo_cmd=$(_detect_sudo) || exit 1
 		if [ -n "$msg" ]; then
 			echo "$msg..."
 		fi
-		cat "$profile_path" | sed -e "s/{{CONTAINER_NAME}}/$CONTAINER_NAME/g" | $SUDO_CMD "$APPARMOR_PARSER" -rK
+		cat "$profile_path" | sed -e "s/{{CONTAINER_NAME}}/$CONTAINER_NAME/g" | $sudo_cmd "$APPARMOR_PARSER" -rK
 	fi
 }
 
@@ -226,7 +228,7 @@ __change_container_pid_max() {
 				echo "Successfully changed /proc/sys/kernel/pid_max for container namespace"
 			else
 				echo "Failed to change /proc/sys/kernel/pid_max for container, falling back to setting it on host..."
-				if ( echo 65535 | sudo tee /proc/sys/kernel/pid_max >/dev/null ); then
+				if ( sudo_cmd=$(_detect_sudo) && echo 65535 | $sudo_cmd tee /proc/sys/kernel/pid_max >/dev/null ); then
 					echo "Successfully changed /proc/sys/kernel/pid_max on host, but it may affect other processes on the host system"
 				else
 					echo "Failed to change /proc/sys/kernel/pid_max on host as well, some packages that need to run native executables using proot (for 32-bit architectures) may not work properly"
