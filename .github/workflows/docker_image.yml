@@ -5,7 +5,9 @@ on:
     branches:
     - master
     paths:
+    - 'docker-bake.hcl'
     - 'scripts/Dockerfile'
+    - 'scripts/Dockerfile.cgct'
     - 'scripts/properties.sh'
     - 'scripts/setup-android-sdk.sh'
     - 'scripts/setup-ubuntu.sh'
@@ -13,7 +15,9 @@ on:
     - '.github/workflows/docker_image.yml'
   pull_request:
     paths:
+    - 'docker-bake.hcl'
     - 'scripts/Dockerfile'
+    - 'scripts/Dockerfile.cgct'
     - 'scripts/properties.sh'
     - 'scripts/setup-android-sdk.sh'
     - 'scripts/setup-ubuntu.sh'
@@ -53,16 +57,10 @@ jobs:
           echo "skip-build=true" >> "$GITHUB_OUTPUT"
         fi
 
-    - name: Build
+    - name: Set up Docker Buildx
       if: ${{ steps.skip-build.outputs.skip-build != 'true' }}
-      run: |
-        docker build --tag termux/package-builder:latest scripts/
-        docker tag termux/package-builder:latest ghcr.io/termux/package-builder:latest
-    - name: Build (CGCT)
-      if: ${{ steps.skip-build.outputs.skip-build != 'true' }}
-      run: |
-        docker build --tag termux/package-builder-cgct:latest --file scripts/Dockerfile.cgct scripts/
-        docker tag termux/package-builder-cgct:latest ghcr.io/termux/package-builder-cgct:latest
+      uses: docker/setup-buildx-action@v4
+
     - name: Login to GHCR
       if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request' && github.repository == 'termux/termux-packages' && steps.skip-build.outputs.skip-build != 'true'
 
@@ -77,24 +75,38 @@ jobs:
       with:
         username: grimler
         password: ${{ secrets.DOCKER_TOKEN }}
-    - name: Push
-      if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request' && github.repository == 'termux/termux-packages' && steps.skip-build.outputs.skip-build != 'true'
+    - name: Build and Push
+      if: ${{ steps.skip-build.outputs.skip-build != 'true' }}
+      env:
+        PUSH: ${{ github.ref == 'refs/heads/master' && github.event_name != 'pull_request' && github.repository == 'termux/termux-packages' }}
       run: |
         # ghcr.io seem to be unstable sometimes. It may suddenly drop connection
         # during docker push when some layers are already uploaded. The workaround
         # is to retry again 1 or 2 more times.
-        for registry in "ghcr.io/" ""; do
-          for image in package-builder package-builder-cgct; do
-            for t in 1 2 3; do
-              if docker push "${registry}termux/${image}:latest"; then
-                break
-              else
-                if [ "$t" = "3" ]; then
-                  echo "Giving up after 3 attempts"
-                  exit 1
-                fi
-                sleep 20
-              fi
-            done
-          done
+        for t in 1 2 3; do
+          if docker buildx bake package-builder; then
+            break
+          else
+            if [ "$t" = "3" ]; then
+              echo "Giving up after 3 attempts"
+              exit 1
+            fi
+            sleep 20
+          fi
+        done
+    - name: Build and Push (CGCT)
+      if: ${{ steps.skip-build.outputs.skip-build != 'true' }}
+      env:
+        PUSH: ${{ github.ref == 'refs/heads/master' && github.event_name != 'pull_request' && github.repository == 'termux/termux-packages' }}
+      run: |
+        for t in 1 2 3; do
+          if docker buildx bake package-builder-cgct; then
+            break
+          else
+            if [ "$t" = "3" ]; then
+              echo "Giving up after 3 attempts"
+              exit 1
+            fi
+            sleep 20
+          fi
         done
