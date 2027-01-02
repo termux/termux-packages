@@ -1,0 +1,24 @@
+--- a/fileio.c
++++ b/fileio.c
+@@ -1776,14 +1776,17 @@
+   ---------------------------------------------------------------------------*/
+ 
+     /* leap = # of leap yrs from YRBASE up to but not including current year */
+-    leap = ((yr + YRBASE - 1) / 4);   /* leap year base factor */
++    leap = ((yr + YRBASE - 1) / 4) - ((yr + YRBASE - 1) / 100) +
++           ((yr + YRBASE - 1) / 400);   /* leap year base factor */
+ 
+     /* calculate days from BASE to this year and add expired days this year */
+-    days = (yr * 365) + (leap - 492) + ydays[mo];
++    days = (yr * 365) + (leap - 477) + ydays[mo];
+ 
+     /* if year is a leap year and month is after February, add another day */
+-    if ((mo > 1) && ((yr+YRBASE)%4 == 0) && ((yr+YRBASE) != 2100))
+-        ++days;                 /* OK through 2199 */
++    if ((mo > 1) &&
++        ((((yr+YRBASE)%4 == 0) && ((yr+YRBASE)%100 != 0)) ||
++         ((yr+YRBASE)%400 == 0)))
++        ++days;
+ 
+     /* convert date & time to seconds relative to 00:00:00, 01/01/YRBASE */
+     m_time = (time_t)((unsigned long)(days + dy) * 86400L +
