@@ -3,15 +3,14 @@ TERMUX_PKG_DESCRIPTION="LLVM's Fortran frontend"
 TERMUX_PKG_LICENSE="Apache-2.0"
 TERMUX_PKG_LICENSE_FILE="flang/LICENSE.TXT"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="21.1.8"
-TERMUX_PKG_REVISION=3
+TERMUX_PKG_VERSION="23.1.7"
 TERMUX_PKG_SRCURL=(
 	"https://github.com/llvm/llvm-project/releases/download/llvmorg-${TERMUX_PKG_VERSION}/llvm-project-${TERMUX_PKG_VERSION}.src.tar.xz"
 	"https://github.com/llvm/llvm-project/releases/download/llvmorg-${TERMUX_PKG_VERSION}/LLVM-${TERMUX_PKG_VERSION}-Linux-X64.tar.xz"
 )
 TERMUX_PKG_SHA256=(
-	4633a23617fa31a3ea51242586ea7fb1da7140e426bd62fc164261fe036aa142
-	b3b7f2801d15d50736acea3c73982994d025b01c2f035b91ae3b49d1b575732b
+	dad1251bcc0b96000c6dc68097b571b7de9794cb77c30c0adbd35d297de6923c
+	18d3b71c62d87d2593e10fb8043b2c7484f3467fd2628c0055ff4629bfe48d78
 )
 TERMUX_PKG_AUTO_UPDATE=false
 TERMUX_PKG_HOSTBUILD=true
@@ -102,11 +101,17 @@ __flang_build_runtime() {
 	mkdir -p "$TERMUX_PKG_TMPDIR/flang-bin"
 	cat <<- EOF > "$TERMUX_PKG_TMPDIR/flang-bin/${TERMUX_HOST_PLATFORM}-flang-new"
 	#!/usr/bin/env bash
-	if [[ "\$1" != "-cpp" && "\$1" != "-fc1" ]]; then
-		"$TERMUX_PKG_SRCDIR/LLVM-$TERMUX_PKG_VERSION-Linux-X64/bin/flang-new" --target="${TERMUX_HOST_PLATFORM}${TERMUX_PKG_API_LEVEL}" -D__ANDROID_API__="$TERMUX_PKG_API_LEVEL" "\$@"
-	else
+	# Add --target for every invocation except -fc1 (frontend execs go
+	# through the real binary path, bypassing this wrapper, and already
+	# carry -triple). The old logic also passed through -cpp, but CMake's
+	# Fortran preprocess step invokes the compiler with -cpp first, so
+	# it silently compiled as the host (x86_64) target: __x86_64__ sections
+	# survived preprocessing and failed with REAL(KIND=10) errors.
+	if [[ "\$1" == "-fc1" ]]; then
 		# Target is already an argument.
 		"$TERMUX_PKG_SRCDIR/LLVM-$TERMUX_PKG_VERSION-Linux-X64/bin/flang-new" "\$@"
+	else
+		"$TERMUX_PKG_SRCDIR/LLVM-$TERMUX_PKG_VERSION-Linux-X64/bin/flang-new" --target="${TERMUX_HOST_PLATFORM}${TERMUX_PKG_API_LEVEL}" -D__ANDROID_API__="$TERMUX_PKG_API_LEVEL" "\$@"
 	fi
 	EOF
 	chmod u+x "$TERMUX_PKG_TMPDIR/flang-bin/${TERMUX_HOST_PLATFORM}-flang-new"
@@ -118,6 +123,11 @@ __flang_build_runtime() {
 	TERMUX_PKG_EXTRA_CONFIGURE_ARGS+=" -DLLVM_ENABLE_RUNTIMES=flang-rt"
 	TERMUX_PKG_EXTRA_CONFIGURE_ARGS+=" -DCMAKE_Fortran_COMPILER=$TERMUX_PKG_TMPDIR/flang-bin/${TERMUX_HOST_PLATFORM}-flang-new"
 	TERMUX_PKG_EXTRA_CONFIGURE_ARGS+=" -DCMAKE_Fortran_COMPILER_WORKS=yes"
+	# Force runtimes target-triple detection to the Android target:
+	# without it LLVM_DEFAULT_TARGET_TRIPLE falls back to the host
+	# (x86_64-pc-linux-gnu), misplacing Fortran module outputs.
+	TERMUX_PKG_EXTRA_CONFIGURE_ARGS+=" -DLLVM_DEFAULT_TARGET_TRIPLE=${CCTERMUX_HOST_PLATFORM/-/-unknown-}"
+	TERMUX_PKG_EXTRA_CONFIGURE_ARGS+=" -DLLVM_HOST_TRIPLE=${CCTERMUX_HOST_PLATFORM/-/-unknown-}"
 
 	# Configure
 	mkdir -p "$TERMUX_PKG_BUILDDIR"
@@ -160,13 +170,23 @@ termux_step_configure() {
 
 # shellcheck disable=SC2031
 termux_step_post_make_install() {
-	# Install flang-rt
-	cp -f "$TERMUX_PKG_BUILDDIR"/flang-rt-build/flang-rt/lib/libflang_rt.runtime.a \
-		"$TERMUX_PREFIX"/lib/libflang_rt.runtime.a
+	# Install flang-rt. LLVM 23 standalone runtimes install libraries
+	# into the per-target resource layout
+	# (lib/clang/<ver>/lib/<triple>/libflang_rt.runtime.a), not the
+	# old <builddir>/flang-rt/lib/ path; locate by explicit per-target
+	# path first, then by name as fallback.
+	local flang_rt_lib="$TERMUX_PKG_BUILDDIR/flang-rt-build/lib/clang/${TERMUX_PKG_VERSION%%.*}/lib/${CCTERMUX_HOST_PLATFORM/-/-unknown-}/libflang_rt.runtime.a"
+	if [ ! -f "$flang_rt_lib" ]; then
+		flang_rt_lib=$(find "$TERMUX_PKG_BUILDDIR/flang-rt-build" -name libflang_rt.runtime.a | head -1)
+	fi
+	cp -f "$flang_rt_lib" "$TERMUX_PREFIX"/lib/libflang_rt.runtime.a
 
-	# Copy module source files
+	# Copy module source files (moved from flang/module/ to
+	# flang-rt/lib/runtime/ in LLVM 23's flang-rt split; their
+	# magic-numbers.h include is rewritten at build time by
+	# 0007 patch to the installed include path)
 	mkdir -p "$TERMUX_PREFIX/opt/flang"/{include,module}
-	cp -f "$TERMUX_PKG_SRCDIR/flang/module"/* "$TERMUX_PREFIX/opt/flang/module/"
+	cp -f "$TERMUX_PKG_SRCDIR/flang-rt/lib/runtime"/*.f90 "$TERMUX_PREFIX/opt/flang/module/"
 	ln -sf "$TERMUX_PREFIX/include/flang" "$TERMUX_PREFIX/opt/flang/include/"
 }
 

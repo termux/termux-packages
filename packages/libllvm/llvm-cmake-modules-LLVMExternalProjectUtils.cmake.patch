@@ -1,0 +1,21 @@
+diff --git a/llvm/cmake/modules/LLVMExternalProjectUtils.cmake b/llvm/cmake/modules/LLVMExternalProjectUtils.cmake
+--- a/llvm/cmake/modules/LLVMExternalProjectUtils.cmake
++++ b/llvm/cmake/modules/LLVMExternalProjectUtils.cmake
+@@ -348,7 +348,16 @@
+       endif()
+       set(flag_types ASM C CXX MODULE_LINKER SHARED_LINKER EXE_LINKER)
+       foreach(type ${flag_types})
+-        set(${type}_flag -DCMAKE_${type}_FLAGS_INIT=-resource-dir=${resource_dir})
++        # Only inject the just-built resource dir when the compiler
++        # actually is the just-built Clang (path under the main build
++        # dir). Foreign cross compilers (e.g. NDK Clang in Termux)
++        # must use their own resource headers: pointing them at the
++        # just-built resource dir breaks builtin header lookup.
++        if(CMAKE_CXX_COMPILER MATCHES "^${CMAKE_BINARY_DIR}/")
++          set(${type}_flag -DCMAKE_${type}_FLAGS_INIT=-resource-dir=${resource_dir})
++        else()
++          set(${type}_flag -DCMAKE_${type}_FLAGS_INIT=)
++        endif()
+       endforeach()
+       string(REPLACE ";" "|" flag_string "${flag_types}")
+       foreach(arg ${ARG_CMAKE_ARGS})

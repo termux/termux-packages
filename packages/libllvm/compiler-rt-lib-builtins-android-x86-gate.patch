@@ -1,0 +1,53 @@
+diff --git a/compiler-rt/lib/builtins/CMakeLists.txt b/compiler-rt/lib/builtins/CMakeLists.txt
+--- a/compiler-rt/lib/builtins/CMakeLists.txt
++++ b/compiler-rt/lib/builtins/CMakeLists.txt
+@@ -357,6 +357,22 @@
+   truncxfhf2.c
+ )
+ 
++# The ANDROID variable is only set when COMPILER_RT_DEFAULT_TARGET_TRIPLE
++# contains "android"; per-target runtimes builds constructed from a
++# linux triple (e.g. i686-unknown-linux-android24 with system Linux)
++# leave it unset, wrongly including the 80-bit long double builtins
++# that do not exist on Android (long double is 64-bit on i386 and
++# 128-bit on x86_64 there). Detect Android from any of the variables
++# the runtimes sub-build does set.
++set(COMPILER_RT_X86_IS_ANDROID FALSE)
++if(ANDROID
++   OR CMAKE_SYSTEM_NAME STREQUAL "Android"
++   OR DEFINED ANDROID_PLATFORM_LEVEL
++   OR "${COMPILER_RT_DEFAULT_TARGET_TRIPLE}" MATCHES "android"
++   OR "${LLVM_TARGET_TRIPLE}" MATCHES "android")
++  set(COMPILER_RT_X86_IS_ANDROID TRUE)
++endif()
++
+ if (NOT MSVC)
+   set(x86_64_SOURCES
+     ${GENERIC_SOURCES}
+@@ -373,7 +389,7 @@
+     )
+   endif()
+ 
+-  if(NOT ANDROID AND (NOT WIN32 OR MINGW))
++  if(NOT COMPILER_RT_X86_IS_ANDROID AND (NOT WIN32 OR MINGW))
+     set(x86_64_SOURCES
+       ${x86_64_SOURCES}
+       ${x86_80_BIT_SOURCES}
+@@ -417,7 +433,7 @@
+     i386/umoddi3.S
+   )
+ 
+-  if (NOT ANDROID)
++  if (NOT COMPILER_RT_X86_IS_ANDROID)
+     set(i386_SOURCES
+       ${i386_SOURCES}
+       i386/floatdixf.S
+@@ -433,7 +449,7 @@
+     )
+   endif()
+ 
+-  if(NOT ANDROID AND NOT (WIN32 AND NOT MINGW))
++  if(NOT COMPILER_RT_X86_IS_ANDROID AND NOT (WIN32 AND NOT MINGW))
+     set(i386_SOURCES
+       ${i386_SOURCES}
+       ${x86_80_BIT_SOURCES})
