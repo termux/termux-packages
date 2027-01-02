@@ -11,6 +11,10 @@ on:
     - 'packages/zig/build.sh'
     - 'scripts/build/setup/termux_setup_zig.sh'
 
+concurrency:
+  group: ${{ case(github.event_name == 'pull_request', format('{0}-pr-{1}', github.workflow, github.event.pull_request.number), github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   planning:
     runs-on: ubuntu-slim
