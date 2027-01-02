@@ -1,0 +1,22 @@
+--- a/libs/std/process.c
++++ b/libs/std/process.c
+@@ -203,7 +203,7 @@
+ 	char **argv;
+ 	if (isRaw) {
+ 		argv = (char**)alloc_private(sizeof(char*)*4);
+-		argv[0] = "/bin/sh";
++		argv[0] = "@TERMUX_PREFIX@/bin/sh";
+ 		argv[1] = "-c";
+ 		argv[2] = val_string(cmd);
+ 		argv[3] = NULL;
+--- a/vm/load.c
++++ b/vm/load.c
+@@ -284,7 +284,7 @@
+ 	}
+ #else
+ 	if( path == NULL ) {
+-		allocated = strdup(NEKO_MODULE_PATH ":/usr/local/lib/neko:/usr/lib/neko:/usr/local/bin:/usr/bin");
++		allocated = strdup(NEKO_MODULE_PATH ":@TERMUX_PREFIX@/lib/neko:@TERMUX_PREFIX@/bin");
+ 		path = allocated;
+ 	}
+ #endif
