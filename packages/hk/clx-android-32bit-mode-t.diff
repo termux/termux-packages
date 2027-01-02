@@ -1,0 +1,28 @@
+On 32-bit Android (arm, i686), libc::stat.st_mode is u32 while
+libc::S_IFMT and libc::S_IFIFO are u16 (mode_t).
+
+diff -uNr a/src/execution/host.rs b/src/execution/host.rs
+--- a/src/execution/host.rs	2027-01-02 13:12:56.763994736 +0530
++++ b/src/execution/host.rs	2027-01-02 13:12:56.915994736 +0530
+@@ -424,7 +424,8 @@
+         // SAFETY: fstat initializes stat on success.
+         let pipeline = unsafe {
+             libc::fstat(libc::STDOUT_FILENO, stat.as_mut_ptr()) == 0
+-                && stat.assume_init().st_mode & libc::S_IFMT == libc::S_IFIFO
++                && u32::from(stat.assume_init().st_mode) & u32::from(libc::S_IFMT)
++                    == u32::from(libc::S_IFIFO)
+         };
+         Self {
+             supervisor: group,
+diff -uNr a/src/progress/pipe.rs b/src/progress/pipe.rs
+--- a/src/progress/pipe.rs	2027-01-02 13:12:56.763994736 +0530
++++ b/src/progress/pipe.rs	2027-01-02 13:12:56.915994736 +0530
+@@ -103,7 +103,7 @@
+     let mode = unsafe { stat.assume_init() }.st_mode;
+     // SAFETY: F_GETFL takes no pointer, and fails for closed descriptors.
+     let flags = unsafe { libc::fcntl(fd, libc::F_GETFL) };
+-    (mode & libc::S_IFMT == libc::S_IFIFO
++    (u32::from(mode) & u32::from(libc::S_IFMT) == u32::from(libc::S_IFIFO)
+         && flags >= 0
+         && flags & libc::O_ACCMODE == libc::O_WRONLY)
+         .then_some(fd)
