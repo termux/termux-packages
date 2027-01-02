@@ -1,0 +1,28 @@
+Needed to display connected USB flash drives: show their volume labels instead
+of mount directory names, and no "Unmount" menu item, as apps cannot unmount
+them.
+
+--- a/thunar/thunar-action-manager.c
++++ b/thunar/thunar-action-manager.c
+@@ -1943,7 +1943,8 @@ thunar_action_manager_append_menu_item (ThunarActionManager      *action_mgr,
+       return xfce_gtk_menu_item_new_from_action_entry (action_entry, G_OBJECT (action_mgr), GTK_MENU_SHELL (menu));
+ 
+     case THUNAR_ACTION_MANAGER_ACTION_UNMOUNT:
+-      if (action_mgr->device_to_process == NULL || thunar_device_is_mounted (action_mgr->device_to_process) == FALSE)
++      if (action_mgr->device_to_process == NULL || thunar_device_is_mounted (action_mgr->device_to_process) == FALSE
++          || thunar_device_can_unmount (action_mgr->device_to_process) == FALSE)
+         return NULL;
+       return xfce_gtk_menu_item_new_from_action_entry (action_entry, G_OBJECT (action_mgr), GTK_MENU_SHELL (menu));
+ 
+--- a/thunar/thunar-device.c
++++ b/thunar/thunar-device.c
+@@ -360,7 +360,8 @@ thunar_device_get_name (const ThunarDevice *device)
+       mount_point = thunar_device_get_root (device);
+       if (mount_point != NULL)
+         {
+-          display_name = thunar_g_file_get_display_name_remote (mount_point);
++          if (!g_file_is_native (mount_point))
++            display_name = thunar_g_file_get_display_name_remote (mount_point);
+           g_object_unref (mount_point);
+         }
+ 

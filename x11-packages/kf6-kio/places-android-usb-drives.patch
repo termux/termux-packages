@@ -1,0 +1,17 @@
+Needed to display connected USB flash drives: apps cannot unmount them, so no
+eject button is shown.
+
+--- a/src/filewidgets/kfileplacesitem.cpp
++++ b/src/filewidgets/kfileplacesitem.cpp
+@@ -625,6 +625,11 @@ void KFilePlacesItem::onAccessibilityChanged(bool isAccessible)
+                 m_isTeardownAllowed = false;
+             }
+         }
++#ifdef __ANDROID__
++        if (m_access->filePath().startsWith(QLatin1String("/mnt/media_rw/")) || m_access->filePath().startsWith(QLatin1String("/storage/"))) {
++            m_isTeardownAllowed = false;
++        }
++#endif
+     }
+ 
+     m_isTeardownOverlayRecommended = m_isTeardownAllowed && !m_networkShare;

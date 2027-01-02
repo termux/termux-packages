@@ -1,0 +1,194 @@
+Show connected USB flash drives (and other Android storage volumes) in file
+managers, named by their volume labels.
+
+--- a/src/solid/devices/backends/fstab/fstabhandling.cpp
++++ b/src/solid/devices/backends/fstab/fstabhandling.cpp
+@@ -35,6 +35,10 @@
+ #include <sys/mount.h>
+ #endif
+ 
++#ifdef __ANDROID__
++#include <unistd.h>
++#endif
++
+ #define FSTAB "/etc/fstab"
+ 
+ // There are currently two APIs implemented:
+@@ -83,6 +87,30 @@ bool _k_isFstabSupportedLocalFileSystem(const QString &fstype)
+     return false;
+ }
+ 
++// Returns the directory to show for an Android storage volume mounted at mountpoint.
++static QString _k_androidStoragePath(const QString &mountpoint)
++{
++#ifdef __ANDROID__
++    const auto accessible = [](const QString &path) {
++        return access(QFile::encodeName(path).constData(), R_OK | X_OK) == 0;
++    };
++    QString path;
++    if (mountpoint == QLatin1String("/storage/emulated")) {
++        path = QStringLiteral("/storage/emulated/%1").arg(getuid() / 100000);
++    } else if (mountpoint.startsWith(QLatin1String("/storage/"))) {
++        path = mountpoint;
++    } else if (mountpoint.startsWith(QLatin1String("/mnt/media_rw/"))
++               && !accessible(QLatin1String("/storage/") + mountpoint.section(QLatin1Char('/'), -1))) {
++        // A removable volume may also be visible under /storage.
++        path = mountpoint;
++    }
++    return !path.isEmpty() && accessible(path) ? path : QString();
++#else
++    Q_UNUSED(mountpoint);
++    return {};
++#endif
++}
++
+ QString _k_mntFstype(const QString &orig)
+ {
+     if (orig == QLatin1String("sshfs") || orig == QLatin1String("rclone")) {
+@@ -351,8 +379,9 @@ void Solid::Backends::Fstab::FstabHandling::_k_updateMtabMountPointsCache()
+ 
+     while (mnt_table_next_fs(table, itr, &fs) == 0) {
+         const QString fstype = _k_mntFstype(QFile::decodeName(mnt_fs_get_fstype(fs)));
+-        if (_k_isFstabNetworkFileSystem(fstype, QString{}) || _k_isFstabSupportedLocalFileSystem(fstype)) {
+-            const QString mountpoint = QFile::decodeName(mnt_fs_get_target(fs));
++        const QString androidPath = _k_androidStoragePath(QFile::decodeName(mnt_fs_get_target(fs)));
++        if (_k_isFstabNetworkFileSystem(fstype, QString{}) || _k_isFstabSupportedLocalFileSystem(fstype) || !androidPath.isEmpty()) {
++            const QString mountpoint = androidPath.isEmpty() ? QFile::decodeName(mnt_fs_get_target(fs)) : androidPath;
+             const QString fsname = QFile::decodeName(mnt_fs_get_srcpath(fs));
+             const QString device = _k_deviceNameForMountpoint(fsname, fstype, mountpoint);
+             char *name = mnt_fs_strdup_options(fs);
+--- a/src/solid/devices/backends/fstab/fstabdevice.cpp
++++ b/src/solid/devices/backends/fstab/fstabdevice.cpp
+@@ -13,6 +13,15 @@
+ #include <QDir>
+ #include <QUrl>
+ 
++#ifdef __ANDROID__
++#include <QHash>
++#include <QMutex>
++#include <QProcess>
++#include <QRegularExpression>
++#include <android/api-level.h>
++#include <unistd.h>
++#endif
++
+ using namespace Solid::Backends::Fstab;
+ 
+ namespace
+@@ -21,6 +30,87 @@ QString mountpointDisplayName(const QString &mountpoint)
+ {
+     return mountpoint.section(QLatin1Char('/'), -1);
+ }
++
++#ifdef __ANDROID__
++QByteArray androidVolumeList()
++{
++    const uint uid = getuid();
++    const uint user = android_get_device_api_level() >= 33 ? uid / 100000 : uid;
++    QProcessEnvironment environment = QProcessEnvironment::systemEnvironment();
++    environment.remove(QStringLiteral("LD_LIBRARY_PATH"));
++
++    QProcess service;
++    service.setProcessEnvironment(environment);
++    service.start(QStringLiteral("/system/bin/service"),
++                  {QStringLiteral("call"), QStringLiteral("mount"), QStringLiteral("30"), QStringLiteral("i32"), QString::number(user),
++                   QStringLiteral("s16"), QStringLiteral("@TERMUX_APP_PACKAGE@"), QStringLiteral("i32"), QStringLiteral("1024")});
++    if (!service.waitForFinished(5000)) {
++        return {};
++    }
++
++    static const QRegularExpression dumpLine(QStringLiteral("0x[0-9a-f]+: ((?:[0-9a-f]{8} ?)+)"));
++    QByteArray parcel;
++    auto match = dumpLine.globalMatch(QString::fromLatin1(service.readAllStandardOutput()));
++    while (match.hasNext()) {
++        const QStringList words = match.next().captured(1).split(QLatin1Char(' '), Qt::SkipEmptyParts);
++        for (const QString &word : words) {
++            const quint32 value = word.toUInt(nullptr, 16);
++            parcel.append(reinterpret_cast<const char *>(&value), sizeof(value));
++        }
++    }
++    return parcel;
++}
++
++QString androidParcelString(const QByteArray &parcel, qsizetype &offset, qsizetype unit)
++{
++    qint32 length = 0;
++    if (offset + 4 > parcel.size()) {
++        return {};
++    }
++    memcpy(&length, parcel.constData() + offset, sizeof(length));
++    if (length <= 0 || length > (parcel.size() - offset - 4) / unit) {
++        return {};
++    }
++    const char *data = parcel.constData() + offset + 4;
++    offset += 4 + (((length + 1) * unit + 3) & ~qsizetype(3));
++    return unit == 1 ? QString::fromUtf8(data, length) : QString::fromUtf16(reinterpret_cast<const char16_t *>(data), length);
++}
++
++// The volume description is the first string following its path, in every Parcel layout of StorageVolume.
++QString androidFindVolumeLabel(const QByteArray &parcel, const QString &path)
++{
++    for (qsizetype unit = 1; unit <= 2; ++unit) {
++        for (qsizetype start = 0; start + 4 <= parcel.size(); start += 4) {
++            qsizetype offset = start;
++            if (androidParcelString(parcel, offset, unit) != path) {
++                continue;
++            }
++            QString label = androidParcelString(parcel, offset, unit);
++            if (label == path) {
++                label = androidParcelString(parcel, offset, unit);
++            }
++            return label;
++        }
++    }
++    return {};
++}
++
++QString androidVolumeLabel(const QString &path)
++{
++    static QMutex mutex;
++    static QHash<QString, QString> labels;
++    const QMutexLocker locker(&mutex);
++
++    QString label = labels.value(path);
++    if (label.isEmpty()) {
++        label = androidFindVolumeLabel(androidVolumeList(), path);
++        if (!label.isEmpty()) {
++            labels.insert(path, label);
++        }
++    }
++    return label;
++}
++#endif
+ }
+ 
+ FstabDevice::FstabDevice(QString uid)
+@@ -54,6 +144,14 @@ FstabDevice::FstabDevice(QString uid)
+         }
+     }
+ 
++#ifdef __ANDROID__
++    if (m_device.contains(QLatin1String(":/mnt/media_rw/")) || m_device.contains(QLatin1String(":/storage/"))) {
++        m_vendor = fstype;
++        m_product = m_device.section(QLatin1Char('/'), -1);
++        m_displayName = androidVolumeLabel(m_device.mid(m_device.indexOf(QLatin1String(":/")) + 1));
++    }
++#endif
++
+     const auto &options = FstabHandling::options(m_device);
+ 
+     const auto gvfsName = options.value(QLatin1String("x-gvfs-name"));
+@@ -93,6 +191,13 @@ FstabDevice::FstabDevice(QString uid)
+                 m_iconName = QStringLiteral("drive-harddisk-root");
+             } else if (mountPoints.contains(home)) {
+                 m_iconName = QStringLiteral("user-home");
++#ifdef __ANDROID__
++            } else if (!mountPoints.filter(QStringLiteral("/storage/emulated/")).isEmpty()) {
++                m_iconName = QStringLiteral("drive-harddisk");
++            } else if (!mountPoints.filter(QStringLiteral("/mnt/media_rw/")).isEmpty()
++                       || !mountPoints.filter(QStringLiteral("/storage/")).isEmpty()) {
++                m_iconName = QStringLiteral("drive-removable-media");
++#endif
+             } else {
+                 m_iconName = QStringLiteral("folder");
+             }

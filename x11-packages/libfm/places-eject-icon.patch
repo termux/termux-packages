@@ -1,0 +1,15 @@
+Needed to display connected USB flash drives: apps cannot unmount them, so no
+eject icon is shown.
+
+--- a/src/gtk/fm-places-model.c
++++ b/src/gtk/fm-places-model.c
+@@ -1423,7 +1423,8 @@ void fm_places_model_mount_indicator_cell_data_func(GtkCellLayout *cell_layout,
+     GdkPixbuf* pix = NULL;
+     g_return_if_fail(FM_IS_PLACES_MODEL(tree_model));
+     gtk_tree_model_get(tree_model, it, FM_PLACES_MODEL_COL_INFO, &item, -1);
+-    if(item && item->mounted)
++    if(item && item->mounted &&
++       (item->type != FM_PLACES_ITEM_MOUNT || g_mount_can_unmount(item->mount)))
+         pix = ((FmPlacesModel*)tree_model)->eject_icon;
+     g_object_set(render, "pixbuf", pix, NULL);
+ }
