@@ -74,6 +74,7 @@ _show_usage() {
 }
 
 dry_run="false"
+mount_termux_dirs="false"
 
 while (( $# != 0 )); do
 	case "$1" in
@@ -82,7 +83,7 @@ while (( $# != 0 )); do
 			dry_run="true"
 			shift 1;;
 		-m|--mount-termux-dirs)
-			TERMUX_DOCKER_RUN_EXTRA_ARGS="--volume /data:/data --volume $HOME/.termux-build:$CONTAINER_HOME_DIR/.termux-build $TERMUX_DOCKER_RUN_EXTRA_ARGS"
+			mount_termux_dirs="true"
 			shift 1;;
 		--) shift 1; break;;
 		-*) echo "Error: Unknown option '$1'" >&2; shift 1; exit 1;;
@@ -153,10 +154,11 @@ fi
 # To reset, use "restorecon -Fr ."
 # To check, use "ls -Z ."
 if [ -n "$(command -v getenforce)" ] && [ "$(getenforce)" = Enforcing ]; then
-	VOLUME=$REPOROOT:$CONTAINER_HOME_DIR/termux-packages:z
+	VOLUME_OPT=":z"
 else
-	VOLUME=$REPOROOT:$CONTAINER_HOME_DIR/termux-packages
+	VOLUME_OPT=""
 fi
+VOLUME=$REPOROOT:$CONTAINER_HOME_DIR/termux-packages$VOLUME_OPT
 
 if [ -n "${TERMUX_DOCKER_USE_SUDO-}" ]; then
 	SUDO=$(_detect_sudo) || exit 1
@@ -249,6 +251,17 @@ __change_container_pid_max() {
 }
 
 if ! $SUDO $RUNTIME container inspect $CONTAINER_NAME &>/dev/null; then
+	if [ "$mount_termux_dirs" = "true" ]; then
+		# Unlike Docker, Podman does not create missing host directories.
+		mkdir -p "$HOME/.termux-build"
+		if [ "$RUNTIME" = "podman" ] && { [ ! -d /data ] || { __is_rootless_podman && [ ! -w /data ]; }; }; then
+			echo "Error: /data must exist on host and be writable by the current user to be mounted into the container" >&2
+			echo "       To create it, run: sudo install -d -o $(id -u) -g $(id -g) /data" >&2
+			exit 1
+		fi
+		TERMUX_DOCKER_RUN_EXTRA_ARGS="--volume /data:/data$VOLUME_OPT --volume $HOME/.termux-build:$CONTAINER_HOME_DIR/.termux-build$VOLUME_OPT $TERMUX_DOCKER_RUN_EXTRA_ARGS"
+	fi
+
 	echo "Creating new container..."
 	# Load the relaxed profile first as we might need to change permissions.
 	load_apparmor_profile ./scripts/profile-relaxed.apparmor
