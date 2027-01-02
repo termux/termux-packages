@@ -1,5 +1,5 @@
 --- a/setup/build.py
-+++ w/setup/build.py
++++ b/setup/build.py
 @@ -533,7 +533,7 @@ class Build(Command):
                  self.build_pyqt_extension(ext, sbf)
  
@@ -10,7 +10,7 @@
      def dest(self, ext, env):
          return os.path.join(self.output_dir, getattr(ext, 'name', ext)) + env.dest_ext
 --- a/setup/build_environment.py
-+++ w/setup/build_environment.py
++++ b/setup/build_environment.py
 @@ -9,6 +9,7 @@ import os
  import re
  import shutil
@@ -119,7 +119,7 @@
                  ffmpeg_lib_dirs.append(lib)
  
 --- a/setup/extensions.json
-+++ w/setup/extensions.json
++++ b/setup/extensions.json
 @@ -96,7 +96,9 @@
          "name": "lzx",
          "sources": "calibre/utils/lzx/lzxmodule.c calibre/utils/lzx/compressor.c calibre/utils/lzx/lzxd.c calibre/utils/lzx/lzc.c calibre/utils/lzx/lzxc.c",
@@ -154,7 +154,7 @@
      {
          "name": "html_as_json",
 --- a/setup/install.py
-+++ w/setup/install.py
++++ b/setup/install.py
 @@ -142,7 +142,7 @@ class Develop(Command):
              raise SystemExit(1)
          # Ensure any config files created as a side effect of importing calibre
@@ -174,18 +174,18 @@
      def add_options(self, parser):
          parser.add_option('--prefix', help='Installation prefix.')
 --- a/setup/resources.py
-+++ w/setup/resources.py
++++ b/setup/resources.py
 @@ -123,7 +123,7 @@ class RapydScript(Command):  # {{{
  
  class Resources(Command):  # {{{
      description = 'Compile various needed calibre resources'
 -    sub_commands = ['liberation_fonts', 'mathjax', 'rapydscript', 'hyphenation', 'piper_voices']
 +    sub_commands = []
-     SYSTEM_CAMOUFOX_PATH = os.path.join(Command.RESOURCES, 'system-camoufox.json')
+     SYSTEM_CAMOUCAT_PATH = os.path.join(Command.RESOURCES, 'system-camoucat.json')
  
      def add_options(self, parser):
 --- a/setup/translations.py
-+++ w/setup/translations.py
++++ b/setup/translations.py
 @@ -27,6 +27,16 @@ from setup import Command, __appname__, __version__, build_cache_dir, dump_json,
  from setup.iso_codes import iso_data
  from setup.parallel_build import batched_parallel_jobs
@@ -240,7 +240,7 @@
          with open(dest, 'wb') as f:
              f.write(msgpack_dumps(x))
 --- a/src/calibre/utils/localization.py
-+++ w/src/calibre/utils/localization.py
++++ b/src/calibre/utils/localization.py
 @@ -8,7 +8,36 @@ import re
  from typing import TYPE_CHECKING, Any, NotRequired, TypedDict, overload
  
