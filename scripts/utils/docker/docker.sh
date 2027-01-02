@@ -5,6 +5,51 @@
 # License-SPDX:   MIT
 
 ##
+# Detect the container runtime to use and print it ("docker" or "podman").
+# .
+# The `TERMUX_CONTAINER_RUNTIME` environment variable takes priority if set.
+# Otherwise, `docker` is preferred if available, with a fallback to `podman`.
+# .
+# .
+# docker__detect_runtime
+##
+docker__detect_runtime() {
+
+    local runtime="${TERMUX_CONTAINER_RUNTIME:-}"
+
+    case "$runtime" in
+        docker|podman)
+            if ! command -v "$runtime" &>/dev/null; then
+                echo "Error: TERMUX_CONTAINER_RUNTIME is set to '$runtime', but it was not found in PATH" >&2
+                return 1
+            fi
+            ;;
+        "")
+            if command -v docker &>/dev/null; then
+                runtime="docker"
+            elif command -v podman &>/dev/null; then
+                runtime="podman"
+            else
+                echo "Error: Neither docker nor podman found in PATH" >&2
+                return 1
+            fi
+            ;;
+        *)
+            echo "Error: TERMUX_CONTAINER_RUNTIME must be 'docker' or 'podman'" >&2
+            return 1
+            ;;
+    esac
+
+    # The podman-docker package provides a `docker` command that runs `podman`.
+    if [ "$runtime" = "docker" ] && [[ "$(docker --version 2>/dev/null)" == podman* ]]; then
+        runtime="podman"
+    fi
+
+    echo "$runtime"
+
+}
+
+##
 # Run trap for `docker exec`.
 # .
 # This will read the pid stored in DOCKER_EXEC_PID_FILE_PATH by the process

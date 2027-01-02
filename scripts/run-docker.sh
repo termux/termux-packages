@@ -9,25 +9,7 @@ TERMUX_SCRIPTDIR=$(cd "$(realpath "$(dirname "$0")")"; cd ..; pwd)
 BUILDSCRIPT_NAME=build-package.sh
 CONTAINER_HOME_DIR=/home/builder
 
-# Detect container runtime.
-# Explicit choice via TERMUX_CONTAINER_RUNTIME takes priority.
-# Otherwise, auto-detect: prefer docker if available, fall back to podman.
-_detect_runtime() {
-	if [ -n "${TERMUX_CONTAINER_RUNTIME:-}" ]; then
-		case "$TERMUX_CONTAINER_RUNTIME" in
-			docker|podman) echo "$TERMUX_CONTAINER_RUNTIME"; return;;
-			*) echo "Error: TERMUX_CONTAINER_RUNTIME must be 'docker' or 'podman'" >&2; exit 1;;
-		esac
-	fi
-	if command -v docker &>/dev/null; then
-		echo "docker"
-	elif command -v podman &>/dev/null; then
-		echo "podman"
-	else
-		echo "Error: Neither docker nor podman found in PATH" >&2
-		exit 1
-	fi
-}
+. "$TERMUX_SCRIPTDIR/scripts/utils/docker/docker.sh"
 
 # Detect superuser command.
 # If running as root, no sudo is needed. Otherwise, check for sudo.
@@ -83,7 +65,7 @@ _show_usage() {
 	echo "- The dry-run option will only work if the first argument passed to this script"
 	echo "  which runs docker contains '$BUILDSCRIPT_NAME', and it will run"
 	echo "  'build-package-dry-run-simulation.sh' with arguments passed to this script."
-	echo "- When using Podman (via TERMUX_CONTAINER_RUNTIME=podman),"
+	echo "- Docker is used if available, with Podman as the fallback. When using Podman,"
 	echo "  the container runs rootless as the image's 'builder' user (uid 1001)."
 	echo "  No sudo is required and host file permissions are never altered."
 	echo "  Your host uid is mapped to builder via explicit uidmap/gidmap."
@@ -107,8 +89,6 @@ while (( $# != 0 )); do
 	esac
 done
 
-RUNTIME=$(_detect_runtime) || exit 1
-
 # If 'build-package-dry-run-simulation.sh' does not return 85 (EX_C__NOOP), or if
 # $1 (the first argument passed to this script which runs docker) does not contain
 # $BUILDSCRIPT_NAME, this condition will evaluate false and this script which
@@ -129,6 +109,8 @@ if [ "${dry_run}" = "true" ]; then
 			;;
 	esac
 fi
+
+RUNTIME=$(docker__detect_runtime) || exit 1
 
 UNAME=$(uname)
 if [ "$RUNTIME" = "podman" ]; then
@@ -303,7 +285,7 @@ if [[ "$($SUDO $RUNTIME container inspect -f '{{ .State.Running }}' $CONTAINER_N
 fi
 
 # Set traps to ensure that the process started with docker exec and all its children are killed.
-. "$TERMUX_SCRIPTDIR/scripts/utils/docker/docker.sh"; docker__setup_docker_exec_traps
+docker__setup_docker_exec_traps
 
 if [ "$#" -eq "0" ]; then
 	set -- bash
