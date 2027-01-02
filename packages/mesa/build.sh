@@ -4,6 +4,7 @@ TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_LICENSE_FILE="docs/license.rst"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_VERSION="26.3.3"
+TERMUX_PKG_REVISION=1
 TERMUX_PKG_SRCURL=(
 	https://archive.mesa3d.org/mesa-${TERMUX_PKG_VERSION}.tar.xz
 	https://gitlab.freedesktop.org/virgl/venus-protocol/-/archive/v1.1.3/venus-protocol-v1.1.3.tar.gz
