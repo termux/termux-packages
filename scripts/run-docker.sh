@@ -231,6 +231,12 @@ __change_container_pid_max() {
 			if [[ "$($SUDO $RUNTIME exec $CONTAINER_NAME cat /proc/sys/kernel/pid_max)" -eq 65535 ]]; then
 				echo "Successfully changed /proc/sys/kernel/pid_max for container namespace"
 			else
+				if __is_rootless_podman; then
+					# Rootless Podman must not require root privileges, so leave the host as is.
+					echo "Failed to change /proc/sys/kernel/pid_max for container, some packages that need to run native executables using proot (for 32-bit architectures) may not work properly"
+					echo "To change it on host, run: echo 65535 | sudo tee /proc/sys/kernel/pid_max"
+					return 0
+				fi
 				echo "Failed to change /proc/sys/kernel/pid_max for container, falling back to setting it on host..."
 				if ( sudo_cmd=$(_detect_sudo) && echo 65535 | $sudo_cmd tee /proc/sys/kernel/pid_max >/dev/null ); then
 					echo "Successfully changed /proc/sys/kernel/pid_max on host, but it may affect other processes on the host system"
