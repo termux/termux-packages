@@ -23,11 +23,17 @@ termux_step_pre_configure() {
 	find ./vendor \
 		-mindepth 1 -maxdepth 1 -type d \
 		! -wholename ./vendor/aws-lc-sys \
+		! -wholename ./vendor/clx \
 		! -wholename ./vendor/rustls-platform-verifier \
 		-exec rm -rf '{}' \;
 
 	local patch="$TERMUX_PKG_BUILDER_DIR/aws-lc-sys.diff"
 	local dir="vendor/aws-lc-sys"
+	echo "Applying patch: $patch"
+	patch --silent -p1 -d "$dir" < "$patch"
+
+	patch="$TERMUX_PKG_BUILDER_DIR/clx-android-32bit-mode-t.diff"
+	dir="vendor/clx"
 	echo "Applying patch: $patch"
 	patch --silent -p1 -d "$dir" < "$patch"
 
@@ -43,6 +49,7 @@ termux_step_pre_configure() {
 
 		[patch.crates-io]
 		aws-lc-sys = { path = "./vendor/aws-lc-sys" }
+		clx = { path = "./vendor/clx" }
 		rustls-platform-verifier = { path = "./vendor/rustls-platform-verifier" }
 	EOL
 
