@@ -1,0 +1,93 @@
+Subject: [PATCH] arm: pass math intrinsic doubles in core registers with softfp
+
+Android builds for armeabi-v7a with -mfloat-abi=softfp: VFP instructions, but
+doubles are passed to and returned from C functions in core registers. That
+defines neither __SOFTFP__ nor __ARM_PCS_VFP, and the interpreter entries for
+java.lang.Math took the hard-float path. They loaded the arguments into D0/D1
+for SharedRuntime::dpow and the others, which read them from R0-R3, and abs
+and sqrt left their result in D0, while the interpreter takes a double result
+from R0/R1 there (see convert_retval_to_tos). Math.pow(2.0, 10.0) came out as
+1.0 and Math.abs(-2.5) as a denormal until the caller was compiled.
+
+Use the core registers whenever the ABI is not hard-float. For Math.abs on
+non-hard-float ABIs (both softfp and __SOFTFP__), clear the IEEE 754 sign bit
+directly in R1 instead of round-tripping through D0 or calling SharedRuntime::dabs.
+
+Origin: https://github.com/MorpheApp/morphe-jvm/blob/main/openjdk-25/morphe-0003-arm-pass-math-intrinsic-doubles-in-core-registers-with-softfp.patch
+Fixes: https://github.com/termux/termux-packages/issues/34625
+---
+ src/hotspot/cpu/arm/templateInterpreterGenerator_arm.cpp | 27 ++++++++++++++++-----------
+ 1 file changed, 16 insertions(+), 11 deletions(-)
+
+--- a/src/hotspot/cpu/arm/templateInterpreterGenerator_arm.cpp
++++ b/src/hotspot/cpu/arm/templateInterpreterGenerator_arm.cpp
+@@ -129,13 +129,14 @@
+   switch (kind) {
+   case Interpreter::java_lang_math_abs:
+     entry_point = __ pc();
+-#ifdef __SOFTFP__
+-    use_runtime_call = true;
++#ifndef __ABI_HARD__
+     __ ldrd(R0, Address(SP));
+-#else // !__SOFTFP__
++    // Little-endian: clear IEEE 754 sign bit in high word (R1).
++    __ bic(R1, R1, static_cast<int>(0x80000000u));
++#else // __ABI_HARD__
+     __ ldr_double(D0, Address(SP));
+     __ abs_double(D0, D0);
+-#endif // __SOFTFP__
++#endif // !__ABI_HARD__
+     break;
+   case Interpreter::java_lang_math_sqrt:
+     entry_point = __ pc();
+@@ -145,6 +146,10 @@
+ #else // !__SOFTFP__
+     __ ldr_double(D0, Address(SP));
+     __ sqrt_double(D0, D0);
++#ifndef __ABI_HARD__
++    // The interpreter takes a double result from R0/R1 unless the ABI is hard-float
++    __ fmrrd(R0, R1, D0);
++#endif // !__ABI_HARD__
+ #endif // __SOFTFP__
+     break;
+   case Interpreter::java_lang_math_sin:
+@@ -155,22 +160,23 @@
+   case Interpreter::java_lang_math_exp:
+     entry_point = __ pc();
+     use_runtime_call = true;
+-#ifdef __SOFTFP__
++#ifndef __ABI_HARD__
++    // With softfp, as on Android, the C function takes its double in R0/R1 and returns it there
+     __ ldrd(R0, Address(SP));
+-#else // !__SOFTFP__
++#else // __ABI_HARD__
+     __ ldr_double(D0, Address(SP));
+-#endif // __SOFTFP__
++#endif // !__ABI_HARD__
+     break;
+   case Interpreter::java_lang_math_pow:
+     entry_point = __ pc();
+     use_runtime_call = true;
+-#ifdef __SOFTFP__
++#ifndef __ABI_HARD__
+     __ ldrd(R0, Address(SP, 2 * Interpreter::stackElementSize));
+     __ ldrd(R2, Address(SP));
+-#else // !__SOFTFP__
++#else // __ABI_HARD__
+     __ ldr_double(D0, Address(SP, 2 * Interpreter::stackElementSize));
+     __ ldr_double(D1, Address(SP));
+-#endif // __SOFTFP__
++#endif // !__ABI_HARD__
+     break;
+   case Interpreter::java_lang_math_fmaD:
+   case Interpreter::java_lang_math_fmaF:
+@@ -198,9 +204,6 @@
+   address fn;
+   switch (kind) {
+ #ifdef __SOFTFP__
+-  case Interpreter::java_lang_math_abs:
+-    fn = CAST_FROM_FN_PTR(address, SharedRuntime::dabs);
+-    break;
+   case Interpreter::java_lang_math_sqrt:
+     fn = CAST_FROM_FN_PTR(address, SharedRuntime::dsqrt);
+     break;

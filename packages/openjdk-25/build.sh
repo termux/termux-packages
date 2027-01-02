@@ -3,7 +3,7 @@ TERMUX_PKG_DESCRIPTION="Java development kit and runtime"
 TERMUX_PKG_LICENSE="GPL-2.0"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_VERSION="25.0.5.1"
-TERMUX_PKG_REVISION=1
+TERMUX_PKG_REVISION=2
 TERMUX_PKG_SRCURL="https://github.com/openjdk/jdk25u/archive/refs/tags/jdk-${TERMUX_PKG_VERSION}-ga.tar.gz"
 TERMUX_PKG_SHA256=b4a28f325bc5f38f87c13489a5825613bba78a0e55ebe4202a993e982c62922e
 TERMUX_PKG_AUTO_UPDATE=true
@@ -54,9 +54,13 @@ termux_step_pre_configure() {
 	# (disabling both commits is necessary,
 	# if either one is disabled alone, respective crash still happens)
 	if [[ "$TERMUX_ARCH" == "arm" ]]; then
-		local arm_patch="$TERMUX_PKG_BUILDER_DIR/0038-arm-align-DataLayout-header-to-cells.diff"
-		echo "Applying patch: $(basename "$arm_patch")"
-		patch --silent -p1 < "$arm_patch"
+		local arm_patch
+		for arm_patch in \
+			"$TERMUX_PKG_BUILDER_DIR/0038-arm-align-DataLayout-header-to-cells.diff" \
+			"$TERMUX_PKG_BUILDER_DIR/0039-arm-pass-math-intrinsic-doubles-in-core-registers-with-softfp.diff"; do
+			echo "Applying patch: $(basename "$arm_patch")"
+			patch --silent -p1 < "$arm_patch"
+		done
 		__jvm_features="-g1gc,-link-time-opt"
 	fi
 }
